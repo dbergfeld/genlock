@@ -4356,6 +4356,31 @@ async function ocSaveFlush(force){let S=ocSaveS(),val=S.pending;if(val==null)ret
     hadDraft&&ocSaveDropDraft(S.tab);ocAutoBackup(val);ocLibSync()}
   catch(e){await ocSaveDraft(val,`A save failed: ${e?.message??e}`);ocSaveSet({state:`failed`,err:String(e?.message??e)})}}
 function ocSaveRetry(force){let S=ocSaveS();S.pending=S.pending??S.draft??JSON.stringify({state:{file:O.getState().file},version:24});force&&(S.state=`saving`);S.q=S.q.then(()=>ocSaveFlush(!!force)).catch(()=>{});return S.q}
+async function ocSaveAndReload(){
+  const save = ocSaveS();
+  const blocked = () => save.state === `stale` || save.state === `conflict`;
+  const checkConflict = () => {
+    if (blocked()) throw new Error(`Another tab saved a newer version. Resolve it in this menu before reloading.`);
+  };
+  if (!O.persist.hasHydrated()) throw new Error(`The show has not finished loading successfully.`);
+  await save.q;
+  checkConflict();
+
+  const file = O.getState().file;
+  const version = O.persist.getOptions().version;
+  const snapshot = JSON.stringify({state:{file},version});
+  await ocSaveWrite(`oncue.show`, snapshot);
+  checkConflict();
+  if (save.state === `failed`) throw new Error(`Save failed. This tab is still open. ${save.err ?? ``}`);
+
+  const stored = await d_(`oncue.show`);
+  checkConflict();
+  if (save.state !== `saved` || save.pending !== null || file !== O.getState().file) {
+    throw new Error(`The show changed during verification. Try Save and reload again.`);
+  }
+  if (stored !== snapshot) throw new Error(`The saved show could not be verified. This tab is still open.`);
+  window.location.reload();
+}
 async function ocAutoBackup(val){let S=ocSaveS(),now=Date.now();if(now-S.lastAuto<10*60*1e3)return;S.lastAuto=now;try{let A=await d_(OCSAVE_AUTO)??[],nm=``;try{nm=JSON.parse(val).state.file.show.name}catch{}A.push({at:new Date().toISOString(),name:nm,val});while(A.length>5)A.shift();await f_(OCSAVE_AUTO,A)}catch{}}
 /* a copy never replaces a show: new show id, every internal id kept so racks, panels, labels and wiring still point at each other */
 function ocShowCopy(file,suffix){let c=iv(structuredClone(file));c.show={...c.show,id:ws(),name:`${c.show.name} (${suffix})`};return c}
@@ -4411,6 +4436,8 @@ function OcSaveChip(){let S=ocSaveUse(),[open,setOpen]=_a.useState(!1),[msg,setM
         S.state===`failed`&&E(`div`,null,E(`p`,null,`The last change was not written: ${S.err}. Your work is still in this tab${S.held&&S.held!==`this tab only`?` and a draft is parked in ${S.held}`:``}. Do not close the tab until a retry works or you have downloaded the show.`),E(`div`,{className:`ocsave-row`},btn(`Retry save`,()=>run(()=>ocSaveRetry(!1),()=>ocSaveS().state===`saved`?`Saved.`:`Still not saved.`),{primary:!0}),btn(`Download this show`,dlMine))),
         S.state===`conflict`&&E(`div`,null,E(`p`,null,`Another tab saved this show${S.remote?.at?` at ${ocSaveHM(S.remote.at)}`:``} after this tab loaded it. Saving from here would overwrite that work, so this tab has stopped saving. Your changes are held as a draft${S.held?` in ${S.held}`:``}.`),E(`div`,{className:`ocsave-row`},btn(`Download my version`,dlMine),btn(`Keep mine as a separate copy`,()=>run(()=>ocRecoverAsCopy({val:S.draft??S.pending}),c=>`Saved as “${c.show.name}” in Shows. Load the other tab's version to carry on.`),{primary:!0}),btn(`Load the other tab's version`,()=>location.reload()),btn(arm===`ow`?`Confirm overwrite`:`Overwrite with mine`,sure(`ow`,()=>run(()=>ocSaveRetry(!0),`Saved from this tab. The other tab's changes were replaced.`))))),
         S.state===`stale`&&E(`div`,null,E(`p`,null,`Another tab saved a newer version${S.remote?.at?` at ${ocSaveHM(S.remote.at)}`:``}. This tab is showing the older one and has nothing unsaved.`),E(`div`,{className:`ocsave-row`},btn(`Load the newer version`,()=>location.reload(),{primary:!0})))),
+      S.state!==`conflict`&&S.state!==`stale`&&E(`div`,{className:`ocsave-sec`},
+        E(`div`,{className:`ocsave-row`},btn(`Save and reload`,()=>run(ocSaveAndReload,`Saved and verified. Reloading…`),{primary:!0}))),
       S.recover.length>0&&E(`div`,{className:`ocsave-sec`},E(`b`,null,`Recovered drafts · ${S.recover.length}`),S.recover.map(r=>{let f=ocDraftFile(r.val);return E(`div`,{key:r.tab,className:`ocsave-rec`},E(`p`,null,`${f?.show?.name??`Unreadable draft`}${r.at?` · ${new Date(r.at).toLocaleString()}`:``}. ${r.reason??``}.`),E(`div`,{className:`ocsave-row`},f&&btn(`Open as a separate copy`,()=>run(async()=>{let c=await ocRecoverAsCopy(r);await ocSaveDropDraft(r.tab);return c},c=>`Added “${c.show.name}” to Shows. Your current show was not changed.`),{primary:!0}),f&&btn(`Download`,()=>{hv(f)}),btn(arm===`d${r.tab}`?`Confirm discard`:`Discard draft`,sure(`d${r.tab}`,()=>run(()=>ocSaveDropDraft(r.tab),`Draft discarded.`)))))})),
       E(`div`,{className:`ocsave-sec`},E(`b`,null,`Backup and restore`),E(`p`,null,`A backup is one file with every show in this browser, the saved rack templates and their links. Restoring never replaces a show: each one comes back as a separate copy you can open and compare.`),
         E(`div`,{className:`ocsave-row`},btn(`Download full backup`,()=>run(ocBackupDownload,b=>`Backup made: ${b.counts.shows} show${b.counts.shows===1?``:`s`}, ${b.counts.templates} template${b.counts.templates===1?``:`s`}. Keep the file somewhere other than this computer.`),{primary:!0}),btn(`Restore from a file…`,pickFile)),
