@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1117"><title>GENLOCK Crew</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}html,body{margin:0;height:100%;background:#0b0e13;color:#e7ecf2;font:15px/1.45 Inter,system-ui,sans-serif}
+#glc{min-height:100%;display:flex;align-items:flex-start;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 16px 32px;box-sizing:border-box}
+.glc-card{width:100%;max-width:460px;background:#10151b;border:1px solid #1c232c;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box}
+.glc-card h1{margin:0;font:600 26px/1.15 'Space Grotesk',Inter,sans-serif}.glc-l{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c9d1da}
+.glc-msg{margin:0;font-size:14px;color:#95a0ae;min-height:1em}.glc-msg.err{color:#ff8a7a}
+</style></head><body><div id="glc" aria-live="polite">Loading…</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="crew-portal.js"></script></body></html>

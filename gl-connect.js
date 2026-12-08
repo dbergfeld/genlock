@@ -119,6 +119,7 @@
     if (!S.user) { S.shows = []; render(); return; }
     var r = await sb.from("show_members").select("role, shows(id,name,status,closed_at)").eq("user_id", S.user.id);
     S.shows = (r.data || []).map(function (m) { return { id: m.shows.id, name: m.shows.name, status: m.shows.status, role: m.role }; });
+    if (!S.shows.length) { try { await sb.rpc("crew_accept_invites"); var c = await sb.rpc("crew_my_shows"); if ((c.data || []).length) setMsg("You are on a crew list. Crew use the crew portal: " + portalUrl(), "ok"); } catch (e) {} }
     render();
   }
 
@@ -193,7 +194,7 @@
     panelEl.appendChild(hdr);
     if (S.user && S.show) {
       var tabs = [["shows", "Shows"], ["lines", "Pull lines"], ["reports", "Reports"], ["review", "Review"], ["revisions", "Revisions"]];
-      if (S.role === "lead") tabs.push(["links", "Crew link"]);
+      if (S.role === "lead") tabs.push(["links", "Crew link"], ["crew", "Crew portal"]);
       if (S.role !== "viewer") tabs.push(["sync", "Sync log"]);
       panelEl.appendChild(el("nav", { role: "tablist" }, tabs.map(function (t) { return el("button", { role: "tab", "aria-selected": S.tab === t[0] ? "true" : "false", text: t[1], onclick: function () { S.tab = t[0]; render(); } }); })));
     }
@@ -202,7 +203,7 @@
     if (S.newer) body.appendChild(el("div", { class: "note", role: "status" }, "Revision R" + S.newer + " has been published. ", el("button", { class: "b", text: "Open R" + S.newer, onclick: function () { openShow(S.show.id); } })));
     if (!S.user) body.appendChild(signIn());
     else if (!S.show || S.tab === "shows") body.appendChild(showsTab());
-    else body.appendChild(({ lines: linesTab, reports: reportsTab, review: reviewTab, revisions: revisionsTab, links: linksTab, sync: syncTab })[S.tab]());
+    else body.appendChild(({ lines: linesTab, reports: reportsTab, review: reviewTab, revisions: revisionsTab, links: linksTab, sync: syncTab, crew: crewTab })[S.tab]());
     panelEl.appendChild(body);
     document.body.appendChild(panelEl);
   }
@@ -216,6 +217,7 @@
       } },
       el("b", { text: "Sign in" }),
       el("p", { class: "dim", text: "Leads and operations sign in individually. You only see shows you're assigned to." }),
+      el("p", { class: "dim" }, "Crew: sign in at the ", el("a", { href: portalUrl(), text: "crew portal", style: "color:#7fd6cf;text-decoration:underline" }), " instead."),
       el("label", null, "Email", el("input", { name: "email", type: "email", required: true, autocomplete: "email" })),
       el("label", null, "Password (leave blank to get an email link)", el("input", { name: "password", type: "password", autocomplete: "current-password" })),
       el("div", { class: "row" }, el("button", { class: "b p", type: "submit", text: "Sign in" })));
@@ -377,6 +379,56 @@
     w.appendChild(el("div", { class: "card" }, el("b", { text: "Close the show" }), el("p", { class: "dim", text: "After returns are reconciled. Closing turns off every crew link for this show." }),
       el("button", { class: "b d", text: S.show.status === "closed" ? "Closed" : "Close show", disabled: S.show.status === "closed", onclick: async function () { var r = await sb.rpc("close_show", { p_show: S.show.id }); if (r.error) setMsg(r.error.message, "err"); else { S.show.status = "closed"; setMsg("Show closed.", "ok"); } } })));
     return w;
+  }
+
+
+  /* ---------------- crew portal (lead): send issued plans, crew list and tasks ---------------- */
+  function portalUrl() { return location.origin + location.pathname.replace(/[^/]*$/, "") + "crew.html"; }
+  function crewTab() {
+    var st = store(), f = st && st.getState().file, w = el("div");
+    w.appendChild(el("p", { class: "dim", text: "Crew sign in at the crew portal with the email you give them below. They see only the Binder issues you send from here, their department's tasks and updates, and the contacts shared with their department. Drafts, pull lines and change requests stay with leads. The crew report link is separate and unchanged." }));
+    w.appendChild(el("div", { class: "card" }, el("b", { text: "Crew portal address" }), el("input", { readonly: true, value: portalUrl(), onfocus: function (e) { e.target.select(); } }), el("div", { class: "row" }, el("a", { class: "b", href: portalUrl(), target: "_blank", rel: "noopener", text: "Open crew portal" }))));
+    if (!f) { w.appendChild(el("p", { class: "dim", text: "GENLOCK is still loading." })); return w; }
+    var issued = ((f.binder && f.binder.issued) || []).filter(function (r) { return r.crew; }), C = f.crew || {}, M = C.members || [], T = C.tasks || [];
+    var mc = el("div", { class: "card" }, el("b", { text: "Crew list in the open show (" + f.show.name + ")" }), el("p", { class: "dim", text: M.length ? "Give each person the email they will sign in with. People without an email are not sent." : "This show has no crew list yet. Open Crew View (#/crew) to start one, or use the Crew View demo." }));
+    var inputs = M.map(function (m) { var i = el("input", { type: "email", value: m.email || "", placeholder: "email", "aria-label": "Email for " + m.name }); mc.appendChild(el("div", { class: "row" }, el("span", { style: "flex:1", text: m.name + " · " + m.dept + (m.role === "lead" ? " · lead" : "") }), i)); return [m.id, i]; });
+    M.length && mc.appendChild(el("div", { class: "row" }, el("button", { class: "b", text: "Save emails", onclick: function () { st.getState().commit("Crew emails", ["crew"], function (t) { inputs.forEach(function (p) { var m = t.crew.members.find(function (x) { return x.id === p[0]; }); m && (m.email = p[1].value.trim() || void 0); }); }); setMsg("Emails saved in the show file.", "ok"); } })));
+    w.appendChild(mc);
+    var ready = M.filter(function (m) { return m.email; }).length;
+    w.appendChild(el("div", { class: "card" }, el("b", { text: "Send to crew" }),
+      el("p", { class: "dim", text: issued.length + " issued Binder revision" + (issued.length === 1 ? "" : "s") + " with crew pages · " + T.length + " tasks · " + ready + " of " + M.length + " people with an email. Target: shared show “" + S.show.name + "”." }),
+      el("p", { class: "dim", text: "Issues already on the server are never rewritten. Task status set by crew is kept; titles, owners, times and order update." }),
+      el("div", { class: "row" }, el("button", { class: "b p", text: "Send to crew", disabled: !issued.length && !T.length, onclick: function () { sendToCrew(f); } })),
+      S.crewSent ? el("p", { class: "dim", text: S.crewSent }) : null));
+    return w;
+  }
+  async function sendToCrew(f) {
+    setMsg("Sending to crew…");
+    try {
+      var id = S.show.id, C = f.crew || {}, M = C.members || [], email = function (uid) { var m = M.find(function (x) { return x.id === uid; }); return m && m.email || ""; };
+      var sim = !!(C.simulated || f.show.crewDemo || f.show.qa), issued = ((f.binder && f.binder.issued) || []).filter(function (r) { return r.crew; });
+      var all = window.__ocBd ? await window.__ocBd.all() : {}, h = await sb.from("crew_plan_issues").select("issue_n").eq("show_id", id); if (h.error) throw h.error;
+      var have = new Set((h.data || []).map(function (x) { return x.issue_n; })), up = 0, contacts = [], latest = issued[issued.length - 1];
+      for (var i = 0; i < issued.length; i++) {
+        var r = issued[i]; if (have.has(r.n)) continue;
+        var pk = JSON.parse(JSON.stringify(r.crew)); delete pk.docs.crewSheet; delete pk.docs.contacts;
+        var ins = await sb.from("crew_plan_issues").insert({ show_id: id, issue_n: r.n, rev: r.rev, issued_at: r.at, packet: pk, digest: r.digest || {}, html: (all[r.key] && all[r.key].html) || null, html_sha: r.hash || null, published_by: S.user.id, simulated: sim });
+        if (ins.error) throw ins.error; up++;
+      }
+      if (latest) {
+        var D = latest.crew.docs || {}, deptOf = (window.__ocxv && window.__ocxv.deptOf) || function () { return null; };
+        if (D.contacts && !D.contacts.withheld) D.contacts.rows.forEach(function (x) { contacts.push({ name: x[1], role: x[0], dept: deptOf(x[0]) || "Production", phone: x[3], email: x[4], visibility: "all", simulated: sim }); });
+        if (D.crewSheet && !D.crewSheet.withheld) D.crewSheet.rows.forEach(function (x) { contacts.push({ name: x[1], role: x[0], dept: deptOf(x[0]) || "Video", phone: x[2], email: x[3], visibility: /lead|director|EIC/i.test(x[0]) ? "all" : "dept", simulated: sim }); });
+      }
+      var ups = (window.__ocxv ? window.__ocxv.updates(f) : []).filter(function (u) { return u.kind === "call" && u.ack && String(u.id).indexOf("call:") === 0; }).map(function (u) { return { key: u.id, kind: "call", title: u.title, text: u.text, dept: u.affects, ack: true, ref: u.ref, simulated: sim }; });
+      var payload = { members: M.filter(function (m) { return m.email && m.email.toLowerCase() !== (S.user.email || "").toLowerCase(); }).map(function (m) { return { email: m.email, name: m.name, dept: m.dept, lead: m.role === "lead", phone: m.phone || null }; }),
+        tasks: (C.tasks || []).map(function (t) { return { key: t.id, title: t.title, dept: t.dept, owner_email: email(t.owner), location: t.loc || null, due: t.due || "", stage: t.stage, needs: t.needs || [], plan: t.plan || {}, plan_revision: latest ? latest.n : null, status: t.status, note: t.note || "", simulated: sim }; }),
+        info: Object.assign({}, C.info || {}, { lead_email: email((C.info || {}).leadOnDuty) }), contacts: contacts, updates: ups };
+      var s = await sb.rpc("lead_sync_crew", { p_show: id, p: payload }); if (s.error) throw s.error; if (!s.data.ok) throw new Error(s.data.error);
+      var un = (s.data.unmatched_owners || []).length;
+      S.crewSent = "Sent " + fmt(new Date()) + ": " + up + " new issue" + (up === 1 ? "" : "s") + ", " + s.data.members + " people, " + s.data.tasks + " tasks, " + contacts.length + " contacts, " + ups.length + " call-time confirms." + (un ? " " + un + " task owner(s) have not signed in yet; assign them again after they do." : "");
+      setMsg(S.crewSent, "ok");
+    } catch (e) { setMsg("Not sent: " + (e.message || e), "err"); }
   }
 
   function syncTab() {
