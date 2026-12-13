@@ -1,0 +1,15 @@
+{
+  "name": "genlock",
+  "private": true,
+  "type": "module",
+  "description": "GENLOCK. app.js is the compiled bundle (served as-is by GitHub Pages); src/production is the maintained source for the modular production scope.",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "node tools/build.mjs",
+    "hooks": "node tools/apply-hooks.mjs",
+    "e2e": "node test/e2e/app.e2e.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}
