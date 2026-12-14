@@ -4,7 +4,7 @@
 import { vals, rackCode, portName, portLocation, profileOf, cableKind, ftToM, portsOf, cableIndex } from './model.js';
 import { describe, cablesForRack } from './wiring.js';
 import { SIGNAL_BY_ID, portSignal } from './ports.js';
-import { latest } from './revisions.js';
+import { latest, compare } from './revisions.js';
 import { xmlEsc as x } from './files.js';
 import { occupancy, span, rackWeight, rackPower } from './racks.js';
 
@@ -116,7 +116,8 @@ export function panelSvg(file, p, side = 'front') {
 
 export function docMeta(file, title) {
   const rev = latest(file);
-  return { show: file.show?.name ?? 'Show', title, revision: rev ? `Rev ${rev.no}${rev.label && rev.label !== `Rev ${rev.no}` ? ` (${rev.label})` : ''}` : 'Not issued (working copy)', issued: rev ? new Date(rev.issuedAt).toLocaleDateString() : new Date().toLocaleDateString(), draft: !rev };
+  const changes = rev ? compare(file, rev.no)?.total ?? 0 : 0;
+  return { show: file.show?.name ?? 'Show', title, revision: rev ? `Rev ${rev.no}${rev.label && rev.label !== `Rev ${rev.no}` ? ` (${rev.label})` : ''}${changes ? ` + ${changes} unissued change(s)` : ''}` : 'Not issued (working copy)', issued: rev ? new Date(rev.issuedAt).toLocaleDateString() : new Date().toLocaleDateString(), draft: !rev || changes > 0 };
 }
 
 const tableHtml = (rows) => `<table><thead><tr>${rows[0].map((h) => `<th>${x(h)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map((r) => `<tr>${r.map((v) => `<td>${x(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;

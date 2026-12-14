@@ -10,6 +10,6 @@ await build({
   format: 'iife',
   target: ['es2020'],
   legalComments: 'none',
-  banner: { js: '/* GENLOCK production layer: generated from src/production by tools/build.mjs. Do not edit by hand. */' },
+  banner: { js: '/* GENLOCK production layer: generated from src/production by tools/build.mjs. Do not edit by hand. Includes qrcode-generator (c) Kazuhiko Arase, MIT licence. */' },
   logLevel: 'info',
 });

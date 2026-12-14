@@ -21,3 +21,7 @@ export * as flow from './flow.js';
 export * as venueroute from './venueroute.js';
 export * as looms from './looms.js';
 export * as cases from './cases.js';
+export * as qr from './qr.js';
+export * as pdf from './pdf.js';
+export * as labels from './labels.js';
+export * as exports from './exports.js';

@@ -11,6 +11,10 @@
     "e2e:eng": "node test/e2e/eng.e2e.mjs"
   },
   "devDependencies": {
-    "esbuild": "^0.24.0"
+    "esbuild": "^0.24.0",
+    "jsqr": "^1.4.0"
+  },
+  "dependencies": {
+    "qrcode-generator": "^1.5.2"
   }
 }

@@ -1,10 +1,1721 @@
-/* GENLOCK production layer: generated from src/production by tools/build.mjs. Do not edit by hand. */
+/* GENLOCK production layer: generated from src/production by tools/build.mjs. Do not edit by hand. Includes qrcode-generator (c) Kazuhiko Arase, MIT licence. */
 (() => {
+  var __create = Object.create;
   var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getProtoOf = Object.getPrototypeOf;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __commonJS = (cb, mod) => function __require() {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  };
   var __export = (target, all) => {
     for (var name in all)
       __defProp(target, name, { get: all[name], enumerable: true });
   };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key2 of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key2) && key2 !== except)
+          __defProp(to, key2, { get: () => from[key2], enumerable: !(desc = __getOwnPropDesc(from, key2)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+    // If the importer is in node compatibility mode or this is not an ESM
+    // file that has been converted to a CommonJS file using a Babel-
+    // compatible transform (i.e. "__esModule" has not been set), then set
+    // "default" to the CommonJS "module.exports" for node compatibility.
+    isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+    mod
+  ));
+
+  // node_modules/qrcode-generator/qrcode.js
+  var require_qrcode = __commonJS({
+    "node_modules/qrcode-generator/qrcode.js"(exports, module) {
+      var qrcode2 = function() {
+        var qrcode3 = function(typeNumber, errorCorrectionLevel) {
+          var PAD0 = 236;
+          var PAD1 = 17;
+          var _typeNumber = typeNumber;
+          var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+          var _modules = null;
+          var _moduleCount = 0;
+          var _dataCache = null;
+          var _dataList = [];
+          var _this = {};
+          var makeImpl = function(test, maskPattern) {
+            _moduleCount = _typeNumber * 4 + 17;
+            _modules = function(moduleCount) {
+              var modules = new Array(moduleCount);
+              for (var row = 0; row < moduleCount; row += 1) {
+                modules[row] = new Array(moduleCount);
+                for (var col = 0; col < moduleCount; col += 1) {
+                  modules[row][col] = null;
+                }
+              }
+              return modules;
+            }(_moduleCount);
+            setupPositionProbePattern(0, 0);
+            setupPositionProbePattern(_moduleCount - 7, 0);
+            setupPositionProbePattern(0, _moduleCount - 7);
+            setupPositionAdjustPattern();
+            setupTimingPattern();
+            setupTypeInfo(test, maskPattern);
+            if (_typeNumber >= 7) {
+              setupTypeNumber(test);
+            }
+            if (_dataCache == null) {
+              _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+            }
+            mapData(_dataCache, maskPattern);
+          };
+          var setupPositionProbePattern = function(row, col) {
+            for (var r = -1; r <= 7; r += 1) {
+              if (row + r <= -1 || _moduleCount <= row + r) continue;
+              for (var c = -1; c <= 7; c += 1) {
+                if (col + c <= -1 || _moduleCount <= col + c) continue;
+                if (0 <= r && r <= 6 && (c == 0 || c == 6) || 0 <= c && c <= 6 && (r == 0 || r == 6) || 2 <= r && r <= 4 && 2 <= c && c <= 4) {
+                  _modules[row + r][col + c] = true;
+                } else {
+                  _modules[row + r][col + c] = false;
+                }
+              }
+            }
+          };
+          var getBestMaskPattern = function() {
+            var minLostPoint = 0;
+            var pattern = 0;
+            for (var i = 0; i < 8; i += 1) {
+              makeImpl(true, i);
+              var lostPoint = QRUtil.getLostPoint(_this);
+              if (i == 0 || minLostPoint > lostPoint) {
+                minLostPoint = lostPoint;
+                pattern = i;
+              }
+            }
+            return pattern;
+          };
+          var setupTimingPattern = function() {
+            for (var r = 8; r < _moduleCount - 8; r += 1) {
+              if (_modules[r][6] != null) {
+                continue;
+              }
+              _modules[r][6] = r % 2 == 0;
+            }
+            for (var c = 8; c < _moduleCount - 8; c += 1) {
+              if (_modules[6][c] != null) {
+                continue;
+              }
+              _modules[6][c] = c % 2 == 0;
+            }
+          };
+          var setupPositionAdjustPattern = function() {
+            var pos = QRUtil.getPatternPosition(_typeNumber);
+            for (var i = 0; i < pos.length; i += 1) {
+              for (var j = 0; j < pos.length; j += 1) {
+                var row = pos[i];
+                var col = pos[j];
+                if (_modules[row][col] != null) {
+                  continue;
+                }
+                for (var r = -2; r <= 2; r += 1) {
+                  for (var c = -2; c <= 2; c += 1) {
+                    if (r == -2 || r == 2 || c == -2 || c == 2 || r == 0 && c == 0) {
+                      _modules[row + r][col + c] = true;
+                    } else {
+                      _modules[row + r][col + c] = false;
+                    }
+                  }
+                }
+              }
+            }
+          };
+          var setupTypeNumber = function(test) {
+            var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+            for (var i = 0; i < 18; i += 1) {
+              var mod = !test && (bits >> i & 1) == 1;
+              _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+            }
+            for (var i = 0; i < 18; i += 1) {
+              var mod = !test && (bits >> i & 1) == 1;
+              _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+            }
+          };
+          var setupTypeInfo = function(test, maskPattern) {
+            var data = _errorCorrectionLevel << 3 | maskPattern;
+            var bits = QRUtil.getBCHTypeInfo(data);
+            for (var i = 0; i < 15; i += 1) {
+              var mod = !test && (bits >> i & 1) == 1;
+              if (i < 6) {
+                _modules[i][8] = mod;
+              } else if (i < 8) {
+                _modules[i + 1][8] = mod;
+              } else {
+                _modules[_moduleCount - 15 + i][8] = mod;
+              }
+            }
+            for (var i = 0; i < 15; i += 1) {
+              var mod = !test && (bits >> i & 1) == 1;
+              if (i < 8) {
+                _modules[8][_moduleCount - i - 1] = mod;
+              } else if (i < 9) {
+                _modules[8][15 - i - 1 + 1] = mod;
+              } else {
+                _modules[8][15 - i - 1] = mod;
+              }
+            }
+            _modules[_moduleCount - 8][8] = !test;
+          };
+          var mapData = function(data, maskPattern) {
+            var inc = -1;
+            var row = _moduleCount - 1;
+            var bitIndex = 7;
+            var byteIndex = 0;
+            var maskFunc = QRUtil.getMaskFunction(maskPattern);
+            for (var col = _moduleCount - 1; col > 0; col -= 2) {
+              if (col == 6) col -= 1;
+              while (true) {
+                for (var c = 0; c < 2; c += 1) {
+                  if (_modules[row][col - c] == null) {
+                    var dark = false;
+                    if (byteIndex < data.length) {
+                      dark = (data[byteIndex] >>> bitIndex & 1) == 1;
+                    }
+                    var mask = maskFunc(row, col - c);
+                    if (mask) {
+                      dark = !dark;
+                    }
+                    _modules[row][col - c] = dark;
+                    bitIndex -= 1;
+                    if (bitIndex == -1) {
+                      byteIndex += 1;
+                      bitIndex = 7;
+                    }
+                  }
+                }
+                row += inc;
+                if (row < 0 || _moduleCount <= row) {
+                  row -= inc;
+                  inc = -inc;
+                  break;
+                }
+              }
+            }
+          };
+          var createBytes = function(buffer, rsBlocks) {
+            var offset = 0;
+            var maxDcCount = 0;
+            var maxEcCount = 0;
+            var dcdata = new Array(rsBlocks.length);
+            var ecdata = new Array(rsBlocks.length);
+            for (var r = 0; r < rsBlocks.length; r += 1) {
+              var dcCount = rsBlocks[r].dataCount;
+              var ecCount = rsBlocks[r].totalCount - dcCount;
+              maxDcCount = Math.max(maxDcCount, dcCount);
+              maxEcCount = Math.max(maxEcCount, ecCount);
+              dcdata[r] = new Array(dcCount);
+              for (var i = 0; i < dcdata[r].length; i += 1) {
+                dcdata[r][i] = 255 & buffer.getBuffer()[i + offset];
+              }
+              offset += dcCount;
+              var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+              var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+              var modPoly = rawPoly.mod(rsPoly);
+              ecdata[r] = new Array(rsPoly.getLength() - 1);
+              for (var i = 0; i < ecdata[r].length; i += 1) {
+                var modIndex = i + modPoly.getLength() - ecdata[r].length;
+                ecdata[r][i] = modIndex >= 0 ? modPoly.getAt(modIndex) : 0;
+              }
+            }
+            var totalCodeCount = 0;
+            for (var i = 0; i < rsBlocks.length; i += 1) {
+              totalCodeCount += rsBlocks[i].totalCount;
+            }
+            var data = new Array(totalCodeCount);
+            var index = 0;
+            for (var i = 0; i < maxDcCount; i += 1) {
+              for (var r = 0; r < rsBlocks.length; r += 1) {
+                if (i < dcdata[r].length) {
+                  data[index] = dcdata[r][i];
+                  index += 1;
+                }
+              }
+            }
+            for (var i = 0; i < maxEcCount; i += 1) {
+              for (var r = 0; r < rsBlocks.length; r += 1) {
+                if (i < ecdata[r].length) {
+                  data[index] = ecdata[r][i];
+                  index += 1;
+                }
+              }
+            }
+            return data;
+          };
+          var createData = function(typeNumber2, errorCorrectionLevel2, dataList) {
+            var rsBlocks = QRRSBlock.getRSBlocks(typeNumber2, errorCorrectionLevel2);
+            var buffer = qrBitBuffer();
+            for (var i = 0; i < dataList.length; i += 1) {
+              var data = dataList[i];
+              buffer.put(data.getMode(), 4);
+              buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber2));
+              data.write(buffer);
+            }
+            var totalDataCount = 0;
+            for (var i = 0; i < rsBlocks.length; i += 1) {
+              totalDataCount += rsBlocks[i].dataCount;
+            }
+            if (buffer.getLengthInBits() > totalDataCount * 8) {
+              throw "code length overflow. (" + buffer.getLengthInBits() + ">" + totalDataCount * 8 + ")";
+            }
+            if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+              buffer.put(0, 4);
+            }
+            while (buffer.getLengthInBits() % 8 != 0) {
+              buffer.putBit(false);
+            }
+            while (true) {
+              if (buffer.getLengthInBits() >= totalDataCount * 8) {
+                break;
+              }
+              buffer.put(PAD0, 8);
+              if (buffer.getLengthInBits() >= totalDataCount * 8) {
+                break;
+              }
+              buffer.put(PAD1, 8);
+            }
+            return createBytes(buffer, rsBlocks);
+          };
+          _this.addData = function(data, mode) {
+            mode = mode || "Byte";
+            var newData = null;
+            switch (mode) {
+              case "Numeric":
+                newData = qrNumber(data);
+                break;
+              case "Alphanumeric":
+                newData = qrAlphaNum(data);
+                break;
+              case "Byte":
+                newData = qr8BitByte(data);
+                break;
+              case "Kanji":
+                newData = qrKanji(data);
+                break;
+              default:
+                throw "mode:" + mode;
+            }
+            _dataList.push(newData);
+            _dataCache = null;
+          };
+          _this.isDark = function(row, col) {
+            if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+              throw row + "," + col;
+            }
+            return _modules[row][col];
+          };
+          _this.getModuleCount = function() {
+            return _moduleCount;
+          };
+          _this.make = function() {
+            if (_typeNumber < 1) {
+              var typeNumber2 = 1;
+              for (; typeNumber2 < 40; typeNumber2++) {
+                var rsBlocks = QRRSBlock.getRSBlocks(typeNumber2, _errorCorrectionLevel);
+                var buffer = qrBitBuffer();
+                for (var i = 0; i < _dataList.length; i++) {
+                  var data = _dataList[i];
+                  buffer.put(data.getMode(), 4);
+                  buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber2));
+                  data.write(buffer);
+                }
+                var totalDataCount = 0;
+                for (var i = 0; i < rsBlocks.length; i++) {
+                  totalDataCount += rsBlocks[i].dataCount;
+                }
+                if (buffer.getLengthInBits() <= totalDataCount * 8) {
+                  break;
+                }
+              }
+              _typeNumber = typeNumber2;
+            }
+            makeImpl(false, getBestMaskPattern());
+          };
+          _this.createTableTag = function(cellSize, margin) {
+            cellSize = cellSize || 2;
+            margin = typeof margin == "undefined" ? cellSize * 4 : margin;
+            var qrHtml = "";
+            qrHtml += '<table style="';
+            qrHtml += " border-width: 0px; border-style: none;";
+            qrHtml += " border-collapse: collapse;";
+            qrHtml += " padding: 0px; margin: " + margin + "px;";
+            qrHtml += '">';
+            qrHtml += "<tbody>";
+            for (var r = 0; r < _this.getModuleCount(); r += 1) {
+              qrHtml += "<tr>";
+              for (var c = 0; c < _this.getModuleCount(); c += 1) {
+                qrHtml += '<td style="';
+                qrHtml += " border-width: 0px; border-style: none;";
+                qrHtml += " border-collapse: collapse;";
+                qrHtml += " padding: 0px; margin: 0px;";
+                qrHtml += " width: " + cellSize + "px;";
+                qrHtml += " height: " + cellSize + "px;";
+                qrHtml += " background-color: ";
+                qrHtml += _this.isDark(r, c) ? "#000000" : "#ffffff";
+                qrHtml += ";";
+                qrHtml += '"/>';
+              }
+              qrHtml += "</tr>";
+            }
+            qrHtml += "</tbody>";
+            qrHtml += "</table>";
+            return qrHtml;
+          };
+          _this.createSvgTag = function(cellSize, margin, alt, title) {
+            var opts = {};
+            if (typeof arguments[0] == "object") {
+              opts = arguments[0];
+              cellSize = opts.cellSize;
+              margin = opts.margin;
+              alt = opts.alt;
+              title = opts.title;
+            }
+            cellSize = cellSize || 2;
+            margin = typeof margin == "undefined" ? cellSize * 4 : margin;
+            alt = typeof alt === "string" ? { text: alt } : alt || {};
+            alt.text = alt.text || null;
+            alt.id = alt.text ? alt.id || "qrcode-description" : null;
+            title = typeof title === "string" ? { text: title } : title || {};
+            title.text = title.text || null;
+            title.id = title.text ? title.id || "qrcode-title" : null;
+            var size = _this.getModuleCount() * cellSize + margin * 2;
+            var c, mc, r, mr, qrSvg2 = "", rect;
+            rect = "l" + cellSize + ",0 0," + cellSize + " -" + cellSize + ",0 0,-" + cellSize + "z ";
+            qrSvg2 += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+            qrSvg2 += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : "";
+            qrSvg2 += ' viewBox="0 0 ' + size + " " + size + '" ';
+            qrSvg2 += ' preserveAspectRatio="xMinYMin meet"';
+            qrSvg2 += title.text || alt.text ? ' role="img" aria-labelledby="' + escapeXml([title.id, alt.id].join(" ").trim()) + '"' : "";
+            qrSvg2 += ">";
+            qrSvg2 += title.text ? '<title id="' + escapeXml(title.id) + '">' + escapeXml(title.text) + "</title>" : "";
+            qrSvg2 += alt.text ? '<description id="' + escapeXml(alt.id) + '">' + escapeXml(alt.text) + "</description>" : "";
+            qrSvg2 += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+            qrSvg2 += '<path d="';
+            for (r = 0; r < _this.getModuleCount(); r += 1) {
+              mr = r * cellSize + margin;
+              for (c = 0; c < _this.getModuleCount(); c += 1) {
+                if (_this.isDark(r, c)) {
+                  mc = c * cellSize + margin;
+                  qrSvg2 += "M" + mc + "," + mr + rect;
+                }
+              }
+            }
+            qrSvg2 += '" stroke="transparent" fill="black"/>';
+            qrSvg2 += "</svg>";
+            return qrSvg2;
+          };
+          _this.createDataURL = function(cellSize, margin) {
+            cellSize = cellSize || 2;
+            margin = typeof margin == "undefined" ? cellSize * 4 : margin;
+            var size = _this.getModuleCount() * cellSize + margin * 2;
+            var min = margin;
+            var max = size - margin;
+            return createDataURL(size, size, function(x2, y) {
+              if (min <= x2 && x2 < max && min <= y && y < max) {
+                var c = Math.floor((x2 - min) / cellSize);
+                var r = Math.floor((y - min) / cellSize);
+                return _this.isDark(r, c) ? 0 : 1;
+              } else {
+                return 1;
+              }
+            });
+          };
+          _this.createImgTag = function(cellSize, margin, alt) {
+            cellSize = cellSize || 2;
+            margin = typeof margin == "undefined" ? cellSize * 4 : margin;
+            var size = _this.getModuleCount() * cellSize + margin * 2;
+            var img = "";
+            img += "<img";
+            img += ' src="';
+            img += _this.createDataURL(cellSize, margin);
+            img += '"';
+            img += ' width="';
+            img += size;
+            img += '"';
+            img += ' height="';
+            img += size;
+            img += '"';
+            if (alt) {
+              img += ' alt="';
+              img += escapeXml(alt);
+              img += '"';
+            }
+            img += "/>";
+            return img;
+          };
+          var escapeXml = function(s) {
+            var escaped = "";
+            for (var i = 0; i < s.length; i += 1) {
+              var c = s.charAt(i);
+              switch (c) {
+                case "<":
+                  escaped += "&lt;";
+                  break;
+                case ">":
+                  escaped += "&gt;";
+                  break;
+                case "&":
+                  escaped += "&amp;";
+                  break;
+                case '"':
+                  escaped += "&quot;";
+                  break;
+                default:
+                  escaped += c;
+                  break;
+              }
+            }
+            return escaped;
+          };
+          var _createHalfASCII = function(margin) {
+            var cellSize = 1;
+            margin = typeof margin == "undefined" ? cellSize * 2 : margin;
+            var size = _this.getModuleCount() * cellSize + margin * 2;
+            var min = margin;
+            var max = size - margin;
+            var y, x2, r1, r2, p;
+            var blocks = {
+              "\u2588\u2588": "\u2588",
+              "\u2588 ": "\u2580",
+              " \u2588": "\u2584",
+              "  ": " "
+            };
+            var blocksLastLineNoMargin = {
+              "\u2588\u2588": "\u2580",
+              "\u2588 ": "\u2580",
+              " \u2588": " ",
+              "  ": " "
+            };
+            var ascii = "";
+            for (y = 0; y < size; y += 2) {
+              r1 = Math.floor((y - min) / cellSize);
+              r2 = Math.floor((y + 1 - min) / cellSize);
+              for (x2 = 0; x2 < size; x2 += 1) {
+                p = "\u2588";
+                if (min <= x2 && x2 < max && min <= y && y < max && _this.isDark(r1, Math.floor((x2 - min) / cellSize))) {
+                  p = " ";
+                }
+                if (min <= x2 && x2 < max && min <= y + 1 && y + 1 < max && _this.isDark(r2, Math.floor((x2 - min) / cellSize))) {
+                  p += " ";
+                } else {
+                  p += "\u2588";
+                }
+                ascii += margin < 1 && y + 1 >= max ? blocksLastLineNoMargin[p] : blocks[p];
+              }
+              ascii += "\n";
+            }
+            if (size % 2 && margin > 0) {
+              return ascii.substring(0, ascii.length - size - 1) + Array(size + 1).join("\u2580");
+            }
+            return ascii.substring(0, ascii.length - 1);
+          };
+          _this.createASCII = function(cellSize, margin) {
+            cellSize = cellSize || 1;
+            if (cellSize < 2) {
+              return _createHalfASCII(margin);
+            }
+            cellSize -= 1;
+            margin = typeof margin == "undefined" ? cellSize * 2 : margin;
+            var size = _this.getModuleCount() * cellSize + margin * 2;
+            var min = margin;
+            var max = size - margin;
+            var y, x2, r, p;
+            var white = Array(cellSize + 1).join("\u2588\u2588");
+            var black = Array(cellSize + 1).join("  ");
+            var ascii = "";
+            var line = "";
+            for (y = 0; y < size; y += 1) {
+              r = Math.floor((y - min) / cellSize);
+              line = "";
+              for (x2 = 0; x2 < size; x2 += 1) {
+                p = 1;
+                if (min <= x2 && x2 < max && min <= y && y < max && _this.isDark(r, Math.floor((x2 - min) / cellSize))) {
+                  p = 0;
+                }
+                line += p ? white : black;
+              }
+              for (r = 0; r < cellSize; r += 1) {
+                ascii += line + "\n";
+              }
+            }
+            return ascii.substring(0, ascii.length - 1);
+          };
+          _this.renderTo2dContext = function(context, cellSize) {
+            cellSize = cellSize || 2;
+            var length = _this.getModuleCount();
+            for (var row = 0; row < length; row++) {
+              for (var col = 0; col < length; col++) {
+                context.fillStyle = _this.isDark(row, col) ? "black" : "white";
+                context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+              }
+            }
+          };
+          return _this;
+        };
+        qrcode3.stringToBytesFuncs = {
+          "default": function(s) {
+            var bytes = [];
+            for (var i = 0; i < s.length; i += 1) {
+              var c = s.charCodeAt(i);
+              bytes.push(c & 255);
+            }
+            return bytes;
+          }
+        };
+        qrcode3.stringToBytes = qrcode3.stringToBytesFuncs["default"];
+        qrcode3.createStringToBytes = function(unicodeData, numChars) {
+          var unicodeMap = function() {
+            var bin = base64DecodeInputStream(unicodeData);
+            var read = function() {
+              var b = bin.read();
+              if (b == -1) throw "eof";
+              return b;
+            };
+            var count = 0;
+            var unicodeMap2 = {};
+            while (true) {
+              var b0 = bin.read();
+              if (b0 == -1) break;
+              var b1 = read();
+              var b2 = read();
+              var b3 = read();
+              var k = String.fromCharCode(b0 << 8 | b1);
+              var v = b2 << 8 | b3;
+              unicodeMap2[k] = v;
+              count += 1;
+            }
+            if (count != numChars) {
+              throw count + " != " + numChars;
+            }
+            return unicodeMap2;
+          }();
+          var unknownChar = "?".charCodeAt(0);
+          return function(s) {
+            var bytes = [];
+            for (var i = 0; i < s.length; i += 1) {
+              var c = s.charCodeAt(i);
+              if (c < 128) {
+                bytes.push(c);
+              } else {
+                var b = unicodeMap[s.charAt(i)];
+                if (typeof b == "number") {
+                  if ((b & 255) == b) {
+                    bytes.push(b);
+                  } else {
+                    bytes.push(b >>> 8);
+                    bytes.push(b & 255);
+                  }
+                } else {
+                  bytes.push(unknownChar);
+                }
+              }
+            }
+            return bytes;
+          };
+        };
+        var QRMode = {
+          MODE_NUMBER: 1 << 0,
+          MODE_ALPHA_NUM: 1 << 1,
+          MODE_8BIT_BYTE: 1 << 2,
+          MODE_KANJI: 1 << 3
+        };
+        var QRErrorCorrectionLevel = {
+          L: 1,
+          M: 0,
+          Q: 3,
+          H: 2
+        };
+        var QRMaskPattern = {
+          PATTERN000: 0,
+          PATTERN001: 1,
+          PATTERN010: 2,
+          PATTERN011: 3,
+          PATTERN100: 4,
+          PATTERN101: 5,
+          PATTERN110: 6,
+          PATTERN111: 7
+        };
+        var QRUtil = function() {
+          var PATTERN_POSITION_TABLE = [
+            [],
+            [6, 18],
+            [6, 22],
+            [6, 26],
+            [6, 30],
+            [6, 34],
+            [6, 22, 38],
+            [6, 24, 42],
+            [6, 26, 46],
+            [6, 28, 50],
+            [6, 30, 54],
+            [6, 32, 58],
+            [6, 34, 62],
+            [6, 26, 46, 66],
+            [6, 26, 48, 70],
+            [6, 26, 50, 74],
+            [6, 30, 54, 78],
+            [6, 30, 56, 82],
+            [6, 30, 58, 86],
+            [6, 34, 62, 90],
+            [6, 28, 50, 72, 94],
+            [6, 26, 50, 74, 98],
+            [6, 30, 54, 78, 102],
+            [6, 28, 54, 80, 106],
+            [6, 32, 58, 84, 110],
+            [6, 30, 58, 86, 114],
+            [6, 34, 62, 90, 118],
+            [6, 26, 50, 74, 98, 122],
+            [6, 30, 54, 78, 102, 126],
+            [6, 26, 52, 78, 104, 130],
+            [6, 30, 56, 82, 108, 134],
+            [6, 34, 60, 86, 112, 138],
+            [6, 30, 58, 86, 114, 142],
+            [6, 34, 62, 90, 118, 146],
+            [6, 30, 54, 78, 102, 126, 150],
+            [6, 24, 50, 76, 102, 128, 154],
+            [6, 28, 54, 80, 106, 132, 158],
+            [6, 32, 58, 84, 110, 136, 162],
+            [6, 26, 54, 82, 110, 138, 166],
+            [6, 30, 58, 86, 114, 142, 170]
+          ];
+          var G15 = 1 << 10 | 1 << 8 | 1 << 5 | 1 << 4 | 1 << 2 | 1 << 1 | 1 << 0;
+          var G18 = 1 << 12 | 1 << 11 | 1 << 10 | 1 << 9 | 1 << 8 | 1 << 5 | 1 << 2 | 1 << 0;
+          var G15_MASK = 1 << 14 | 1 << 12 | 1 << 10 | 1 << 4 | 1 << 1;
+          var _this = {};
+          var getBCHDigit = function(data) {
+            var digit = 0;
+            while (data != 0) {
+              digit += 1;
+              data >>>= 1;
+            }
+            return digit;
+          };
+          _this.getBCHTypeInfo = function(data) {
+            var d = data << 10;
+            while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+              d ^= G15 << getBCHDigit(d) - getBCHDigit(G15);
+            }
+            return (data << 10 | d) ^ G15_MASK;
+          };
+          _this.getBCHTypeNumber = function(data) {
+            var d = data << 12;
+            while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+              d ^= G18 << getBCHDigit(d) - getBCHDigit(G18);
+            }
+            return data << 12 | d;
+          };
+          _this.getPatternPosition = function(typeNumber) {
+            return PATTERN_POSITION_TABLE[typeNumber - 1];
+          };
+          _this.getMaskFunction = function(maskPattern) {
+            switch (maskPattern) {
+              case QRMaskPattern.PATTERN000:
+                return function(i, j) {
+                  return (i + j) % 2 == 0;
+                };
+              case QRMaskPattern.PATTERN001:
+                return function(i, j) {
+                  return i % 2 == 0;
+                };
+              case QRMaskPattern.PATTERN010:
+                return function(i, j) {
+                  return j % 3 == 0;
+                };
+              case QRMaskPattern.PATTERN011:
+                return function(i, j) {
+                  return (i + j) % 3 == 0;
+                };
+              case QRMaskPattern.PATTERN100:
+                return function(i, j) {
+                  return (Math.floor(i / 2) + Math.floor(j / 3)) % 2 == 0;
+                };
+              case QRMaskPattern.PATTERN101:
+                return function(i, j) {
+                  return i * j % 2 + i * j % 3 == 0;
+                };
+              case QRMaskPattern.PATTERN110:
+                return function(i, j) {
+                  return (i * j % 2 + i * j % 3) % 2 == 0;
+                };
+              case QRMaskPattern.PATTERN111:
+                return function(i, j) {
+                  return (i * j % 3 + (i + j) % 2) % 2 == 0;
+                };
+              default:
+                throw "bad maskPattern:" + maskPattern;
+            }
+          };
+          _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+            var a = qrPolynomial([1], 0);
+            for (var i = 0; i < errorCorrectLength; i += 1) {
+              a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0));
+            }
+            return a;
+          };
+          _this.getLengthInBits = function(mode, type) {
+            if (1 <= type && type < 10) {
+              switch (mode) {
+                case QRMode.MODE_NUMBER:
+                  return 10;
+                case QRMode.MODE_ALPHA_NUM:
+                  return 9;
+                case QRMode.MODE_8BIT_BYTE:
+                  return 8;
+                case QRMode.MODE_KANJI:
+                  return 8;
+                default:
+                  throw "mode:" + mode;
+              }
+            } else if (type < 27) {
+              switch (mode) {
+                case QRMode.MODE_NUMBER:
+                  return 12;
+                case QRMode.MODE_ALPHA_NUM:
+                  return 11;
+                case QRMode.MODE_8BIT_BYTE:
+                  return 16;
+                case QRMode.MODE_KANJI:
+                  return 10;
+                default:
+                  throw "mode:" + mode;
+              }
+            } else if (type < 41) {
+              switch (mode) {
+                case QRMode.MODE_NUMBER:
+                  return 14;
+                case QRMode.MODE_ALPHA_NUM:
+                  return 13;
+                case QRMode.MODE_8BIT_BYTE:
+                  return 16;
+                case QRMode.MODE_KANJI:
+                  return 12;
+                default:
+                  throw "mode:" + mode;
+              }
+            } else {
+              throw "type:" + type;
+            }
+          };
+          _this.getLostPoint = function(qrcode4) {
+            var moduleCount = qrcode4.getModuleCount();
+            var lostPoint = 0;
+            for (var row = 0; row < moduleCount; row += 1) {
+              for (var col = 0; col < moduleCount; col += 1) {
+                var sameCount = 0;
+                var dark = qrcode4.isDark(row, col);
+                for (var r = -1; r <= 1; r += 1) {
+                  if (row + r < 0 || moduleCount <= row + r) {
+                    continue;
+                  }
+                  for (var c = -1; c <= 1; c += 1) {
+                    if (col + c < 0 || moduleCount <= col + c) {
+                      continue;
+                    }
+                    if (r == 0 && c == 0) {
+                      continue;
+                    }
+                    if (dark == qrcode4.isDark(row + r, col + c)) {
+                      sameCount += 1;
+                    }
+                  }
+                }
+                if (sameCount > 5) {
+                  lostPoint += 3 + sameCount - 5;
+                }
+              }
+            }
+            ;
+            for (var row = 0; row < moduleCount - 1; row += 1) {
+              for (var col = 0; col < moduleCount - 1; col += 1) {
+                var count = 0;
+                if (qrcode4.isDark(row, col)) count += 1;
+                if (qrcode4.isDark(row + 1, col)) count += 1;
+                if (qrcode4.isDark(row, col + 1)) count += 1;
+                if (qrcode4.isDark(row + 1, col + 1)) count += 1;
+                if (count == 0 || count == 4) {
+                  lostPoint += 3;
+                }
+              }
+            }
+            for (var row = 0; row < moduleCount; row += 1) {
+              for (var col = 0; col < moduleCount - 6; col += 1) {
+                if (qrcode4.isDark(row, col) && !qrcode4.isDark(row, col + 1) && qrcode4.isDark(row, col + 2) && qrcode4.isDark(row, col + 3) && qrcode4.isDark(row, col + 4) && !qrcode4.isDark(row, col + 5) && qrcode4.isDark(row, col + 6)) {
+                  lostPoint += 40;
+                }
+              }
+            }
+            for (var col = 0; col < moduleCount; col += 1) {
+              for (var row = 0; row < moduleCount - 6; row += 1) {
+                if (qrcode4.isDark(row, col) && !qrcode4.isDark(row + 1, col) && qrcode4.isDark(row + 2, col) && qrcode4.isDark(row + 3, col) && qrcode4.isDark(row + 4, col) && !qrcode4.isDark(row + 5, col) && qrcode4.isDark(row + 6, col)) {
+                  lostPoint += 40;
+                }
+              }
+            }
+            var darkCount = 0;
+            for (var col = 0; col < moduleCount; col += 1) {
+              for (var row = 0; row < moduleCount; row += 1) {
+                if (qrcode4.isDark(row, col)) {
+                  darkCount += 1;
+                }
+              }
+            }
+            var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+            lostPoint += ratio * 10;
+            return lostPoint;
+          };
+          return _this;
+        }();
+        var QRMath = function() {
+          var EXP_TABLE = new Array(256);
+          var LOG_TABLE = new Array(256);
+          for (var i = 0; i < 8; i += 1) {
+            EXP_TABLE[i] = 1 << i;
+          }
+          for (var i = 8; i < 256; i += 1) {
+            EXP_TABLE[i] = EXP_TABLE[i - 4] ^ EXP_TABLE[i - 5] ^ EXP_TABLE[i - 6] ^ EXP_TABLE[i - 8];
+          }
+          for (var i = 0; i < 255; i += 1) {
+            LOG_TABLE[EXP_TABLE[i]] = i;
+          }
+          var _this = {};
+          _this.glog = function(n) {
+            if (n < 1) {
+              throw "glog(" + n + ")";
+            }
+            return LOG_TABLE[n];
+          };
+          _this.gexp = function(n) {
+            while (n < 0) {
+              n += 255;
+            }
+            while (n >= 256) {
+              n -= 255;
+            }
+            return EXP_TABLE[n];
+          };
+          return _this;
+        }();
+        function qrPolynomial(num, shift) {
+          if (typeof num.length == "undefined") {
+            throw num.length + "/" + shift;
+          }
+          var _num = function() {
+            var offset = 0;
+            while (offset < num.length && num[offset] == 0) {
+              offset += 1;
+            }
+            var _num2 = new Array(num.length - offset + shift);
+            for (var i = 0; i < num.length - offset; i += 1) {
+              _num2[i] = num[i + offset];
+            }
+            return _num2;
+          }();
+          var _this = {};
+          _this.getAt = function(index) {
+            return _num[index];
+          };
+          _this.getLength = function() {
+            return _num.length;
+          };
+          _this.multiply = function(e) {
+            var num2 = new Array(_this.getLength() + e.getLength() - 1);
+            for (var i = 0; i < _this.getLength(); i += 1) {
+              for (var j = 0; j < e.getLength(); j += 1) {
+                num2[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i)) + QRMath.glog(e.getAt(j)));
+              }
+            }
+            return qrPolynomial(num2, 0);
+          };
+          _this.mod = function(e) {
+            if (_this.getLength() - e.getLength() < 0) {
+              return _this;
+            }
+            var ratio = QRMath.glog(_this.getAt(0)) - QRMath.glog(e.getAt(0));
+            var num2 = new Array(_this.getLength());
+            for (var i = 0; i < _this.getLength(); i += 1) {
+              num2[i] = _this.getAt(i);
+            }
+            for (var i = 0; i < e.getLength(); i += 1) {
+              num2[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i)) + ratio);
+            }
+            return qrPolynomial(num2, 0).mod(e);
+          };
+          return _this;
+        }
+        ;
+        var QRRSBlock = function() {
+          var RS_BLOCK_TABLE = [
+            // L
+            // M
+            // Q
+            // H
+            // 1
+            [1, 26, 19],
+            [1, 26, 16],
+            [1, 26, 13],
+            [1, 26, 9],
+            // 2
+            [1, 44, 34],
+            [1, 44, 28],
+            [1, 44, 22],
+            [1, 44, 16],
+            // 3
+            [1, 70, 55],
+            [1, 70, 44],
+            [2, 35, 17],
+            [2, 35, 13],
+            // 4
+            [1, 100, 80],
+            [2, 50, 32],
+            [2, 50, 24],
+            [4, 25, 9],
+            // 5
+            [1, 134, 108],
+            [2, 67, 43],
+            [2, 33, 15, 2, 34, 16],
+            [2, 33, 11, 2, 34, 12],
+            // 6
+            [2, 86, 68],
+            [4, 43, 27],
+            [4, 43, 19],
+            [4, 43, 15],
+            // 7
+            [2, 98, 78],
+            [4, 49, 31],
+            [2, 32, 14, 4, 33, 15],
+            [4, 39, 13, 1, 40, 14],
+            // 8
+            [2, 121, 97],
+            [2, 60, 38, 2, 61, 39],
+            [4, 40, 18, 2, 41, 19],
+            [4, 40, 14, 2, 41, 15],
+            // 9
+            [2, 146, 116],
+            [3, 58, 36, 2, 59, 37],
+            [4, 36, 16, 4, 37, 17],
+            [4, 36, 12, 4, 37, 13],
+            // 10
+            [2, 86, 68, 2, 87, 69],
+            [4, 69, 43, 1, 70, 44],
+            [6, 43, 19, 2, 44, 20],
+            [6, 43, 15, 2, 44, 16],
+            // 11
+            [4, 101, 81],
+            [1, 80, 50, 4, 81, 51],
+            [4, 50, 22, 4, 51, 23],
+            [3, 36, 12, 8, 37, 13],
+            // 12
+            [2, 116, 92, 2, 117, 93],
+            [6, 58, 36, 2, 59, 37],
+            [4, 46, 20, 6, 47, 21],
+            [7, 42, 14, 4, 43, 15],
+            // 13
+            [4, 133, 107],
+            [8, 59, 37, 1, 60, 38],
+            [8, 44, 20, 4, 45, 21],
+            [12, 33, 11, 4, 34, 12],
+            // 14
+            [3, 145, 115, 1, 146, 116],
+            [4, 64, 40, 5, 65, 41],
+            [11, 36, 16, 5, 37, 17],
+            [11, 36, 12, 5, 37, 13],
+            // 15
+            [5, 109, 87, 1, 110, 88],
+            [5, 65, 41, 5, 66, 42],
+            [5, 54, 24, 7, 55, 25],
+            [11, 36, 12, 7, 37, 13],
+            // 16
+            [5, 122, 98, 1, 123, 99],
+            [7, 73, 45, 3, 74, 46],
+            [15, 43, 19, 2, 44, 20],
+            [3, 45, 15, 13, 46, 16],
+            // 17
+            [1, 135, 107, 5, 136, 108],
+            [10, 74, 46, 1, 75, 47],
+            [1, 50, 22, 15, 51, 23],
+            [2, 42, 14, 17, 43, 15],
+            // 18
+            [5, 150, 120, 1, 151, 121],
+            [9, 69, 43, 4, 70, 44],
+            [17, 50, 22, 1, 51, 23],
+            [2, 42, 14, 19, 43, 15],
+            // 19
+            [3, 141, 113, 4, 142, 114],
+            [3, 70, 44, 11, 71, 45],
+            [17, 47, 21, 4, 48, 22],
+            [9, 39, 13, 16, 40, 14],
+            // 20
+            [3, 135, 107, 5, 136, 108],
+            [3, 67, 41, 13, 68, 42],
+            [15, 54, 24, 5, 55, 25],
+            [15, 43, 15, 10, 44, 16],
+            // 21
+            [4, 144, 116, 4, 145, 117],
+            [17, 68, 42],
+            [17, 50, 22, 6, 51, 23],
+            [19, 46, 16, 6, 47, 17],
+            // 22
+            [2, 139, 111, 7, 140, 112],
+            [17, 74, 46],
+            [7, 54, 24, 16, 55, 25],
+            [34, 37, 13],
+            // 23
+            [4, 151, 121, 5, 152, 122],
+            [4, 75, 47, 14, 76, 48],
+            [11, 54, 24, 14, 55, 25],
+            [16, 45, 15, 14, 46, 16],
+            // 24
+            [6, 147, 117, 4, 148, 118],
+            [6, 73, 45, 14, 74, 46],
+            [11, 54, 24, 16, 55, 25],
+            [30, 46, 16, 2, 47, 17],
+            // 25
+            [8, 132, 106, 4, 133, 107],
+            [8, 75, 47, 13, 76, 48],
+            [7, 54, 24, 22, 55, 25],
+            [22, 45, 15, 13, 46, 16],
+            // 26
+            [10, 142, 114, 2, 143, 115],
+            [19, 74, 46, 4, 75, 47],
+            [28, 50, 22, 6, 51, 23],
+            [33, 46, 16, 4, 47, 17],
+            // 27
+            [8, 152, 122, 4, 153, 123],
+            [22, 73, 45, 3, 74, 46],
+            [8, 53, 23, 26, 54, 24],
+            [12, 45, 15, 28, 46, 16],
+            // 28
+            [3, 147, 117, 10, 148, 118],
+            [3, 73, 45, 23, 74, 46],
+            [4, 54, 24, 31, 55, 25],
+            [11, 45, 15, 31, 46, 16],
+            // 29
+            [7, 146, 116, 7, 147, 117],
+            [21, 73, 45, 7, 74, 46],
+            [1, 53, 23, 37, 54, 24],
+            [19, 45, 15, 26, 46, 16],
+            // 30
+            [5, 145, 115, 10, 146, 116],
+            [19, 75, 47, 10, 76, 48],
+            [15, 54, 24, 25, 55, 25],
+            [23, 45, 15, 25, 46, 16],
+            // 31
+            [13, 145, 115, 3, 146, 116],
+            [2, 74, 46, 29, 75, 47],
+            [42, 54, 24, 1, 55, 25],
+            [23, 45, 15, 28, 46, 16],
+            // 32
+            [17, 145, 115],
+            [10, 74, 46, 23, 75, 47],
+            [10, 54, 24, 35, 55, 25],
+            [19, 45, 15, 35, 46, 16],
+            // 33
+            [17, 145, 115, 1, 146, 116],
+            [14, 74, 46, 21, 75, 47],
+            [29, 54, 24, 19, 55, 25],
+            [11, 45, 15, 46, 46, 16],
+            // 34
+            [13, 145, 115, 6, 146, 116],
+            [14, 74, 46, 23, 75, 47],
+            [44, 54, 24, 7, 55, 25],
+            [59, 46, 16, 1, 47, 17],
+            // 35
+            [12, 151, 121, 7, 152, 122],
+            [12, 75, 47, 26, 76, 48],
+            [39, 54, 24, 14, 55, 25],
+            [22, 45, 15, 41, 46, 16],
+            // 36
+            [6, 151, 121, 14, 152, 122],
+            [6, 75, 47, 34, 76, 48],
+            [46, 54, 24, 10, 55, 25],
+            [2, 45, 15, 64, 46, 16],
+            // 37
+            [17, 152, 122, 4, 153, 123],
+            [29, 74, 46, 14, 75, 47],
+            [49, 54, 24, 10, 55, 25],
+            [24, 45, 15, 46, 46, 16],
+            // 38
+            [4, 152, 122, 18, 153, 123],
+            [13, 74, 46, 32, 75, 47],
+            [48, 54, 24, 14, 55, 25],
+            [42, 45, 15, 32, 46, 16],
+            // 39
+            [20, 147, 117, 4, 148, 118],
+            [40, 75, 47, 7, 76, 48],
+            [43, 54, 24, 22, 55, 25],
+            [10, 45, 15, 67, 46, 16],
+            // 40
+            [19, 148, 118, 6, 149, 119],
+            [18, 75, 47, 31, 76, 48],
+            [34, 54, 24, 34, 55, 25],
+            [20, 45, 15, 61, 46, 16]
+          ];
+          var qrRSBlock = function(totalCount, dataCount) {
+            var _this2 = {};
+            _this2.totalCount = totalCount;
+            _this2.dataCount = dataCount;
+            return _this2;
+          };
+          var _this = {};
+          var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+            switch (errorCorrectionLevel) {
+              case QRErrorCorrectionLevel.L:
+                return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+              case QRErrorCorrectionLevel.M:
+                return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+              case QRErrorCorrectionLevel.Q:
+                return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+              case QRErrorCorrectionLevel.H:
+                return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+              default:
+                return void 0;
+            }
+          };
+          _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+            var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+            if (typeof rsBlock == "undefined") {
+              throw "bad rs block @ typeNumber:" + typeNumber + "/errorCorrectionLevel:" + errorCorrectionLevel;
+            }
+            var length = rsBlock.length / 3;
+            var list = [];
+            for (var i = 0; i < length; i += 1) {
+              var count = rsBlock[i * 3 + 0];
+              var totalCount = rsBlock[i * 3 + 1];
+              var dataCount = rsBlock[i * 3 + 2];
+              for (var j = 0; j < count; j += 1) {
+                list.push(qrRSBlock(totalCount, dataCount));
+              }
+            }
+            return list;
+          };
+          return _this;
+        }();
+        var qrBitBuffer = function() {
+          var _buffer = [];
+          var _length = 0;
+          var _this = {};
+          _this.getBuffer = function() {
+            return _buffer;
+          };
+          _this.getAt = function(index) {
+            var bufIndex = Math.floor(index / 8);
+            return (_buffer[bufIndex] >>> 7 - index % 8 & 1) == 1;
+          };
+          _this.put = function(num, length) {
+            for (var i = 0; i < length; i += 1) {
+              _this.putBit((num >>> length - i - 1 & 1) == 1);
+            }
+          };
+          _this.getLengthInBits = function() {
+            return _length;
+          };
+          _this.putBit = function(bit) {
+            var bufIndex = Math.floor(_length / 8);
+            if (_buffer.length <= bufIndex) {
+              _buffer.push(0);
+            }
+            if (bit) {
+              _buffer[bufIndex] |= 128 >>> _length % 8;
+            }
+            _length += 1;
+          };
+          return _this;
+        };
+        var qrNumber = function(data) {
+          var _mode = QRMode.MODE_NUMBER;
+          var _data = data;
+          var _this = {};
+          _this.getMode = function() {
+            return _mode;
+          };
+          _this.getLength = function(buffer) {
+            return _data.length;
+          };
+          _this.write = function(buffer) {
+            var data2 = _data;
+            var i = 0;
+            while (i + 2 < data2.length) {
+              buffer.put(strToNum(data2.substring(i, i + 3)), 10);
+              i += 3;
+            }
+            if (i < data2.length) {
+              if (data2.length - i == 1) {
+                buffer.put(strToNum(data2.substring(i, i + 1)), 4);
+              } else if (data2.length - i == 2) {
+                buffer.put(strToNum(data2.substring(i, i + 2)), 7);
+              }
+            }
+          };
+          var strToNum = function(s) {
+            var num = 0;
+            for (var i = 0; i < s.length; i += 1) {
+              num = num * 10 + chatToNum(s.charAt(i));
+            }
+            return num;
+          };
+          var chatToNum = function(c) {
+            if ("0" <= c && c <= "9") {
+              return c.charCodeAt(0) - "0".charCodeAt(0);
+            }
+            throw "illegal char :" + c;
+          };
+          return _this;
+        };
+        var qrAlphaNum = function(data) {
+          var _mode = QRMode.MODE_ALPHA_NUM;
+          var _data = data;
+          var _this = {};
+          _this.getMode = function() {
+            return _mode;
+          };
+          _this.getLength = function(buffer) {
+            return _data.length;
+          };
+          _this.write = function(buffer) {
+            var s = _data;
+            var i = 0;
+            while (i + 1 < s.length) {
+              buffer.put(
+                getCode(s.charAt(i)) * 45 + getCode(s.charAt(i + 1)),
+                11
+              );
+              i += 2;
+            }
+            if (i < s.length) {
+              buffer.put(getCode(s.charAt(i)), 6);
+            }
+          };
+          var getCode = function(c) {
+            if ("0" <= c && c <= "9") {
+              return c.charCodeAt(0) - "0".charCodeAt(0);
+            } else if ("A" <= c && c <= "Z") {
+              return c.charCodeAt(0) - "A".charCodeAt(0) + 10;
+            } else {
+              switch (c) {
+                case " ":
+                  return 36;
+                case "$":
+                  return 37;
+                case "%":
+                  return 38;
+                case "*":
+                  return 39;
+                case "+":
+                  return 40;
+                case "-":
+                  return 41;
+                case ".":
+                  return 42;
+                case "/":
+                  return 43;
+                case ":":
+                  return 44;
+                default:
+                  throw "illegal char :" + c;
+              }
+            }
+          };
+          return _this;
+        };
+        var qr8BitByte = function(data) {
+          var _mode = QRMode.MODE_8BIT_BYTE;
+          var _data = data;
+          var _bytes = qrcode3.stringToBytes(data);
+          var _this = {};
+          _this.getMode = function() {
+            return _mode;
+          };
+          _this.getLength = function(buffer) {
+            return _bytes.length;
+          };
+          _this.write = function(buffer) {
+            for (var i = 0; i < _bytes.length; i += 1) {
+              buffer.put(_bytes[i], 8);
+            }
+          };
+          return _this;
+        };
+        var qrKanji = function(data) {
+          var _mode = QRMode.MODE_KANJI;
+          var _data = data;
+          var stringToBytes = qrcode3.stringToBytesFuncs["SJIS"];
+          if (!stringToBytes) {
+            throw "sjis not supported.";
+          }
+          !function(c, code) {
+            var test = stringToBytes(c);
+            if (test.length != 2 || (test[0] << 8 | test[1]) != code) {
+              throw "sjis not supported.";
+            }
+          }("\u53CB", 38726);
+          var _bytes = stringToBytes(data);
+          var _this = {};
+          _this.getMode = function() {
+            return _mode;
+          };
+          _this.getLength = function(buffer) {
+            return ~~(_bytes.length / 2);
+          };
+          _this.write = function(buffer) {
+            var data2 = _bytes;
+            var i = 0;
+            while (i + 1 < data2.length) {
+              var c = (255 & data2[i]) << 8 | 255 & data2[i + 1];
+              if (33088 <= c && c <= 40956) {
+                c -= 33088;
+              } else if (57408 <= c && c <= 60351) {
+                c -= 49472;
+              } else {
+                throw "illegal char at " + (i + 1) + "/" + c;
+              }
+              c = (c >>> 8 & 255) * 192 + (c & 255);
+              buffer.put(c, 13);
+              i += 2;
+            }
+            if (i < data2.length) {
+              throw "illegal char at " + (i + 1);
+            }
+          };
+          return _this;
+        };
+        var byteArrayOutputStream = function() {
+          var _bytes = [];
+          var _this = {};
+          _this.writeByte = function(b) {
+            _bytes.push(b & 255);
+          };
+          _this.writeShort = function(i) {
+            _this.writeByte(i);
+            _this.writeByte(i >>> 8);
+          };
+          _this.writeBytes = function(b, off, len) {
+            off = off || 0;
+            len = len || b.length;
+            for (var i = 0; i < len; i += 1) {
+              _this.writeByte(b[i + off]);
+            }
+          };
+          _this.writeString = function(s) {
+            for (var i = 0; i < s.length; i += 1) {
+              _this.writeByte(s.charCodeAt(i));
+            }
+          };
+          _this.toByteArray = function() {
+            return _bytes;
+          };
+          _this.toString = function() {
+            var s = "";
+            s += "[";
+            for (var i = 0; i < _bytes.length; i += 1) {
+              if (i > 0) {
+                s += ",";
+              }
+              s += _bytes[i];
+            }
+            s += "]";
+            return s;
+          };
+          return _this;
+        };
+        var base64EncodeOutputStream = function() {
+          var _buffer = 0;
+          var _buflen = 0;
+          var _length = 0;
+          var _base64 = "";
+          var _this = {};
+          var writeEncoded = function(b) {
+            _base64 += String.fromCharCode(encode(b & 63));
+          };
+          var encode = function(n) {
+            if (n < 0) {
+            } else if (n < 26) {
+              return 65 + n;
+            } else if (n < 52) {
+              return 97 + (n - 26);
+            } else if (n < 62) {
+              return 48 + (n - 52);
+            } else if (n == 62) {
+              return 43;
+            } else if (n == 63) {
+              return 47;
+            }
+            throw "n:" + n;
+          };
+          _this.writeByte = function(n) {
+            _buffer = _buffer << 8 | n & 255;
+            _buflen += 8;
+            _length += 1;
+            while (_buflen >= 6) {
+              writeEncoded(_buffer >>> _buflen - 6);
+              _buflen -= 6;
+            }
+          };
+          _this.flush = function() {
+            if (_buflen > 0) {
+              writeEncoded(_buffer << 6 - _buflen);
+              _buffer = 0;
+              _buflen = 0;
+            }
+            if (_length % 3 != 0) {
+              var padlen = 3 - _length % 3;
+              for (var i = 0; i < padlen; i += 1) {
+                _base64 += "=";
+              }
+            }
+          };
+          _this.toString = function() {
+            return _base64;
+          };
+          return _this;
+        };
+        var base64DecodeInputStream = function(str) {
+          var _str = str;
+          var _pos = 0;
+          var _buffer = 0;
+          var _buflen = 0;
+          var _this = {};
+          _this.read = function() {
+            while (_buflen < 8) {
+              if (_pos >= _str.length) {
+                if (_buflen == 0) {
+                  return -1;
+                }
+                throw "unexpected end of file./" + _buflen;
+              }
+              var c = _str.charAt(_pos);
+              _pos += 1;
+              if (c == "=") {
+                _buflen = 0;
+                return -1;
+              } else if (c.match(/^\s$/)) {
+                continue;
+              }
+              _buffer = _buffer << 6 | decode(c.charCodeAt(0));
+              _buflen += 6;
+            }
+            var n = _buffer >>> _buflen - 8 & 255;
+            _buflen -= 8;
+            return n;
+          };
+          var decode = function(c) {
+            if (65 <= c && c <= 90) {
+              return c - 65;
+            } else if (97 <= c && c <= 122) {
+              return c - 97 + 26;
+            } else if (48 <= c && c <= 57) {
+              return c - 48 + 52;
+            } else if (c == 43) {
+              return 62;
+            } else if (c == 47) {
+              return 63;
+            } else {
+              throw "c:" + c;
+            }
+          };
+          return _this;
+        };
+        var gifImage = function(width, height) {
+          var _width = width;
+          var _height = height;
+          var _data = new Array(width * height);
+          var _this = {};
+          _this.setPixel = function(x2, y, pixel) {
+            _data[y * _width + x2] = pixel;
+          };
+          _this.write = function(out) {
+            out.writeString("GIF87a");
+            out.writeShort(_width);
+            out.writeShort(_height);
+            out.writeByte(128);
+            out.writeByte(0);
+            out.writeByte(0);
+            out.writeByte(0);
+            out.writeByte(0);
+            out.writeByte(0);
+            out.writeByte(255);
+            out.writeByte(255);
+            out.writeByte(255);
+            out.writeString(",");
+            out.writeShort(0);
+            out.writeShort(0);
+            out.writeShort(_width);
+            out.writeShort(_height);
+            out.writeByte(0);
+            var lzwMinCodeSize = 2;
+            var raster = getLZWRaster(lzwMinCodeSize);
+            out.writeByte(lzwMinCodeSize);
+            var offset = 0;
+            while (raster.length - offset > 255) {
+              out.writeByte(255);
+              out.writeBytes(raster, offset, 255);
+              offset += 255;
+            }
+            out.writeByte(raster.length - offset);
+            out.writeBytes(raster, offset, raster.length - offset);
+            out.writeByte(0);
+            out.writeString(";");
+          };
+          var bitOutputStream = function(out) {
+            var _out = out;
+            var _bitLength = 0;
+            var _bitBuffer = 0;
+            var _this2 = {};
+            _this2.write = function(data, length) {
+              if (data >>> length != 0) {
+                throw "length over";
+              }
+              while (_bitLength + length >= 8) {
+                _out.writeByte(255 & (data << _bitLength | _bitBuffer));
+                length -= 8 - _bitLength;
+                data >>>= 8 - _bitLength;
+                _bitBuffer = 0;
+                _bitLength = 0;
+              }
+              _bitBuffer = data << _bitLength | _bitBuffer;
+              _bitLength = _bitLength + length;
+            };
+            _this2.flush = function() {
+              if (_bitLength > 0) {
+                _out.writeByte(_bitBuffer);
+              }
+            };
+            return _this2;
+          };
+          var getLZWRaster = function(lzwMinCodeSize) {
+            var clearCode = 1 << lzwMinCodeSize;
+            var endCode = (1 << lzwMinCodeSize) + 1;
+            var bitLength = lzwMinCodeSize + 1;
+            var table = lzwTable();
+            for (var i = 0; i < clearCode; i += 1) {
+              table.add(String.fromCharCode(i));
+            }
+            table.add(String.fromCharCode(clearCode));
+            table.add(String.fromCharCode(endCode));
+            var byteOut = byteArrayOutputStream();
+            var bitOut = bitOutputStream(byteOut);
+            bitOut.write(clearCode, bitLength);
+            var dataIndex = 0;
+            var s = String.fromCharCode(_data[dataIndex]);
+            dataIndex += 1;
+            while (dataIndex < _data.length) {
+              var c = String.fromCharCode(_data[dataIndex]);
+              dataIndex += 1;
+              if (table.contains(s + c)) {
+                s = s + c;
+              } else {
+                bitOut.write(table.indexOf(s), bitLength);
+                if (table.size() < 4095) {
+                  if (table.size() == 1 << bitLength) {
+                    bitLength += 1;
+                  }
+                  table.add(s + c);
+                }
+                s = c;
+              }
+            }
+            bitOut.write(table.indexOf(s), bitLength);
+            bitOut.write(endCode, bitLength);
+            bitOut.flush();
+            return byteOut.toByteArray();
+          };
+          var lzwTable = function() {
+            var _map = {};
+            var _size = 0;
+            var _this2 = {};
+            _this2.add = function(key2) {
+              if (_this2.contains(key2)) {
+                throw "dup key:" + key2;
+              }
+              _map[key2] = _size;
+              _size += 1;
+            };
+            _this2.size = function() {
+              return _size;
+            };
+            _this2.indexOf = function(key2) {
+              return _map[key2];
+            };
+            _this2.contains = function(key2) {
+              return typeof _map[key2] != "undefined";
+            };
+            return _this2;
+          };
+          return _this;
+        };
+        var createDataURL = function(width, height, getPixel) {
+          var gif = gifImage(width, height);
+          for (var y = 0; y < height; y += 1) {
+            for (var x2 = 0; x2 < width; x2 += 1) {
+              gif.setPixel(x2, y, getPixel(x2, y));
+            }
+          }
+          var b = byteArrayOutputStream();
+          gif.write(b);
+          var base64 = base64EncodeOutputStream();
+          var bytes = b.toByteArray();
+          for (var i = 0; i < bytes.length; i += 1) {
+            base64.writeByte(bytes[i]);
+          }
+          base64.flush();
+          return "data:image/gif;base64," + base64;
+        };
+        return qrcode3;
+      }();
+      !function() {
+        qrcode2.stringToBytesFuncs["UTF-8"] = function(s) {
+          function toUTF8Array(str) {
+            var utf8 = [];
+            for (var i = 0; i < str.length; i++) {
+              var charcode = str.charCodeAt(i);
+              if (charcode < 128) utf8.push(charcode);
+              else if (charcode < 2048) {
+                utf8.push(
+                  192 | charcode >> 6,
+                  128 | charcode & 63
+                );
+              } else if (charcode < 55296 || charcode >= 57344) {
+                utf8.push(
+                  224 | charcode >> 12,
+                  128 | charcode >> 6 & 63,
+                  128 | charcode & 63
+                );
+              } else {
+                i++;
+                charcode = 65536 + ((charcode & 1023) << 10 | str.charCodeAt(i) & 1023);
+                utf8.push(
+                  240 | charcode >> 18,
+                  128 | charcode >> 12 & 63,
+                  128 | charcode >> 6 & 63,
+                  128 | charcode & 63
+                );
+              }
+            }
+            return utf8;
+          }
+          return toUTF8Array(s);
+        };
+      }();
+      (function(factory) {
+        if (typeof define === "function" && define.amd) {
+          define([], factory);
+        } else if (typeof exports === "object") {
+          module.exports = factory();
+        }
+      })(function() {
+        return qrcode2;
+      });
+    }
+  });
 
   // src/production/registry.js
   var registry_exports = {};
@@ -1865,14 +3576,18 @@
     cases: () => cases_exports,
     demo: () => demo_exports,
     docs: () => docs_exports,
+    exports: () => exports_exports2,
     files: () => files_exports,
     flow: () => flow_exports,
     ids: () => ids_exports,
+    labels: () => labels_exports,
     looms: () => looms_exports,
     migrate: () => migrate_exports2,
     model: () => model_exports2,
     patch: () => patch_exports,
+    pdf: () => pdf_exports,
     ports: () => ports_exports,
+    qr: () => qr_exports,
     rackpower: () => rackpower_exports,
     racks: () => racks_exports,
     ready: () => ready_exports,
@@ -3886,8 +5601,8 @@
     const ids = {};
     const r1 = createRack(file, { name: "PLAYBACK", ru: 12, zone: "foh" });
     const r2 = createRack(file, { name: "PPU / SWITCHING", ru: 16, zone: "videoWorld" });
-    const r3 = createRack(file, { name: "LED PROCESSING", ru: 8, zone: "videoWorld" });
-    ids.racks = { r1: r1.id, r2: r2.id, r3: r3.id };
+    const r32 = createRack(file, { name: "LED PROCESSING", ru: 8, zone: "videoWorld" });
+    ids.racks = { r1: r1.id, r2: r2.id, r3: r32.id };
     const dev = (profileId, label2, rackId, ru) => addDevice(file, { profileId, label: label2, rackId, ru }).id;
     ids.serverA = dev("demo-server", "Server A", r1.id, 10);
     ids.serverB = dev("demo-server", "Server B", r1.id, 8);
@@ -3900,8 +5615,8 @@
     ids.net2 = dev("demo-netswitch", "R02 Network", r2.id, 8);
     const pp2 = createPanel(file, { rackId: r2.id, ru: 1, at: 16, rows: 1, cols: 16, connector: "BNC", name: "Playback inputs" });
     ids.pp2 = pp2.id;
-    ids.proc = dev("demo-ledproc", "LED Proc Main", r3.id, 7);
-    ids.procB = dev("demo-ledproc", "LED Proc Backup", r3.id, 5);
+    ids.proc = dev("demo-ledproc", "LED Proc Main", r32.id, 7);
+    ids.procB = dev("demo-ledproc", "LED Proc Backup", r32.id, 5);
     ids.cam1 = addDevice(file, { profileId: "demo-camera", label: "CAM 1", zone: "foh" }).id;
     ids.main = addDevice(file, { profileId: "demo-screen", label: "MAIN LED", zone: "upstage" }).id;
     ids.imagL = addDevice(file, { profileId: "demo-screen", label: "IMAG SL", zone: "stageLeft" }).id;
@@ -4251,7 +5966,8 @@
   }
   function docMeta(file, title) {
     const rev = latest(file);
-    return { show: file.show?.name ?? "Show", title, revision: rev ? `Rev ${rev.no}${rev.label && rev.label !== `Rev ${rev.no}` ? ` (${rev.label})` : ""}` : "Not issued (working copy)", issued: rev ? new Date(rev.issuedAt).toLocaleDateString() : (/* @__PURE__ */ new Date()).toLocaleDateString(), draft: !rev };
+    const changes = rev ? compare(file, rev.no)?.total ?? 0 : 0;
+    return { show: file.show?.name ?? "Show", title, revision: rev ? `Rev ${rev.no}${rev.label && rev.label !== `Rev ${rev.no}` ? ` (${rev.label})` : ""}${changes ? ` + ${changes} unissued change(s)` : ""}` : "Not issued (working copy)", issued: rev ? new Date(rev.issuedAt).toLocaleDateString() : (/* @__PURE__ */ new Date()).toLocaleDateString(), draft: !rev || changes > 0 };
   }
   var tableHtml = (rows) => `<table><thead><tr>${rows[0].map((h2) => `<th>${xmlEsc(h2)}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map((r) => `<tr>${r.map((v) => `<td>${xmlEsc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   function htmlDoc(file, title, pages) {
@@ -5122,9 +6838,9 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
       else if (kind.kind === "external") loose.push({ id: c.id, tag: c.cable_tag, loom: c.loomId ? f.looms?.[c.loomId]?.code ?? null : null });
     }
     const racks = vals(f.racks).map((r) => ({ id: r.id, code: rackCode(r), name: r.name, place: null }));
-    const sortTag = (a, b) => String(a.tag).localeCompare(String(b.tag), void 0, { numeric: true });
-    for (const k of cases) k.cables.sort(sortTag);
-    loose.sort(sortTag);
+    const sortTag2 = (a, b) => String(a.tag).localeCompare(String(b.tag), void 0, { numeric: true });
+    for (const k of cases) k.cables.sort(sortTag2);
+    loose.sort(sortTag2);
     return { cases, loose, orphans, racks };
   }
   function packSummary(f) {
@@ -5155,6 +6871,554 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
     return lines.join("\n");
   }
 
+  // src/production/eng/qr.js
+  var qr_exports = {};
+  __export(qr_exports, {
+    qrMatrix: () => qrMatrix,
+    qrPdfOps: () => qrPdfOps,
+    qrSvg: () => qrSvg
+  });
+  var import_qrcode_generator = __toESM(require_qrcode(), 1);
+  function qrMatrix(text, ecc = "M") {
+    const s = String(text ?? "").replace(/[^\x20-\x7e]/g, "?");
+    const q2 = (0, import_qrcode_generator.default)(0, ecc);
+    q2.addData(s, "Byte");
+    q2.make();
+    const n = q2.getModuleCount();
+    return { size: n, dark: (r, c) => q2.isDark(r, c), text: s };
+  }
+  function qrSvg(text, { px = 3, margin = 4, ecc = "M" } = {}) {
+    const m = qrMatrix(text, ecc);
+    const W = (m.size + 2 * margin) * px;
+    let d = "";
+    for (let r = 0; r < m.size; r++) for (let c = 0; c < m.size; c++) if (m.dark(r, c)) d += `M${(c + margin) * px} ${(r + margin) * px}h${px}v${px}h-${px}z`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${W}" width="${W}" height="${W}" shape-rendering="crispEdges"><rect width="${W}" height="${W}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  }
+  function qrPdfOps(text, x2, yTop, size, { margin = 2, ecc = "M" } = {}) {
+    const m = qrMatrix(text, ecc);
+    const u = size / (m.size + 2 * margin);
+    const f = (v) => Math.round(v * 1e3) / 1e3;
+    let ops = "0 g\n";
+    for (let r = 0; r < m.size; r++) {
+      let c = 0;
+      while (c < m.size) {
+        if (!m.dark(r, c)) {
+          c++;
+          continue;
+        }
+        let e = c;
+        while (e < m.size && m.dark(r, e)) e++;
+        ops += `${f(x2 + (c + margin) * u)} ${f(yTop - (r + margin + 1) * u)} ${f((e - c) * u)} ${f(u)} re
+`;
+        c = e;
+      }
+    }
+    return ops + "f\n";
+  }
+
+  // src/production/eng/pdf.js
+  var pdf_exports = {};
+  __export(pdf_exports, {
+    PAGE: () => PAGE,
+    PdfDoc: () => PdfDoc,
+    pdfText: () => pdfText,
+    tablesPdf: () => tablesPdf,
+    wrap: () => wrap
+  });
+  var PAGE = { letterPortrait: [612, 792], letterLandscape: [792, 612] };
+  var WIN = { "\u2022": 149, "\u2013": 150, "\u2014": 151, "\u2018": 145, "\u2019": 146, "\u201C": 147, "\u201D": 148, "\u2026": 133, "\u20AC": 128 };
+  var SUB = { "\u2192": "->", "\u2190": "<-", "\u25B8": ">", "\u25C2": "<", "\u2032": "'", "\u2033": '"', "\u2265": ">=", "\u2264": "<=", "\u2713": "v", "\xA0": " " };
+  function pdfText(s) {
+    let out = "";
+    for (const ch of String(s ?? "")) {
+      if (SUB[ch]) {
+        out += SUB[ch];
+        continue;
+      }
+      const code = WIN[ch] ?? ch.codePointAt(0);
+      if (code > 255) {
+        out += "?";
+        continue;
+      }
+      const c = String.fromCharCode(code);
+      out += c === "(" || c === ")" || c === "\\" ? "\\" + c : code < 32 ? " " : c;
+    }
+    return out;
+  }
+  var FONTS = { mono: "/F1", bold: "/F2", sans: "/F3", monoBold: "/F4" };
+  var r3 = (v) => Math.round(v * 1e3) / 1e3;
+  var PdfDoc = class {
+    constructor({ size = PAGE.letterLandscape, title = "" } = {}) {
+      this.size = size;
+      this.title = title;
+      this.pages = [];
+    }
+    page(size = this.size) {
+      const p = { size, ops: [] };
+      this.pages.push(p);
+      this.cur = p;
+      return p;
+    }
+    text(x2, y, s, { font = "sans", size = 9, gray = 0 } = {}) {
+      this.cur.ops.push(`BT ${FONTS[font]} ${size} Tf ${gray} g ${r3(x2)} ${r3(y)} Td (${pdfText(s)}) Tj ET`);
+    }
+    rect(x2, y, w, h2, { fill = null, stroke = 0, lw = 0.5 } = {}) {
+      const ops = [`${lw} w`];
+      if (fill != null) ops.push(`${fill} g`);
+      if (stroke != null) ops.push(`${stroke} G`);
+      ops.push(`${r3(x2)} ${r3(y)} ${r3(w)} ${r3(h2)} re ${fill != null && stroke != null ? "B" : fill != null ? "f" : "S"}`);
+      this.cur.ops.push(ops.join(" "));
+    }
+    line(x1, y1, x2, y2, { lw = 0.5, gray = 0, dash = null } = {}) {
+      this.cur.ops.push(`${lw} w ${gray} G ${dash ? `[${dash}] 0 d` : "[] 0 d"} ${r3(x1)} ${r3(y1)} m ${r3(x2)} ${r3(y2)} l S [] 0 d`);
+    }
+    raw(ops) {
+      this.cur.ops.push(ops);
+    }
+    bytes() {
+      const objs = [];
+      const add = (s) => (objs.push(s), objs.length);
+      const catalog = add(null);
+      const pagesId = add(null);
+      const fonts = [["Courier"], ["Helvetica-Bold"], ["Helvetica"], ["Courier-Bold"]].map(([n]) => add(`<< /Type /Font /Subtype /Type1 /BaseFont /${n} /Encoding /WinAnsiEncoding >>`));
+      const res = `<< /Font << /F1 ${fonts[0]} 0 R /F2 ${fonts[1]} 0 R /F3 ${fonts[2]} 0 R /F4 ${fonts[3]} 0 R >> >>`;
+      const kids = [];
+      for (const p of this.pages) {
+        const body = p.ops.join("\n");
+        const content = add(`<< /Length ${latin1Len(body)} >>
+stream
+${body}
+endstream`);
+        kids.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${p.size[0]} ${p.size[1]}] /Resources ${res} /Contents ${content} 0 R >>`));
+      }
+      objs[catalog - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+      objs[pagesId - 1] = `<< /Type /Pages /Kids [${kids.map((k) => `${k} 0 R`).join(" ")}] /Count ${kids.length} >>`;
+      const info = add(`<< /Title (${pdfText(this.title)}) /Producer (GENLOCK) >>`);
+      let out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
+      const offs = [];
+      objs.forEach((o, i) => {
+        offs.push(latin1Len(out));
+        out += `${i + 1} 0 obj
+${o}
+endobj
+`;
+      });
+      const xref = latin1Len(out);
+      out += `xref
+0 ${objs.length + 1}
+0000000000 65535 f 
+${offs.map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("")}`;
+      out += `trailer
+<< /Size ${objs.length + 1} /Root ${catalog} 0 R /Info ${info} 0 R >>
+startxref
+${xref}
+%%EOF
+`;
+      const u8 = new Uint8Array(out.length);
+      for (let i = 0; i < out.length; i++) u8[i] = out.charCodeAt(i) & 255;
+      return u8;
+    }
+  };
+  var latin1Len = (s) => s.length;
+  var MONO = 0.6;
+  function wrap(s, n) {
+    const out = [];
+    for (const para of String(s ?? "").split("\n")) {
+      let rest = para;
+      while (rest.length > n) {
+        let k = rest.lastIndexOf(" ", n);
+        if (k < n * 0.4) k = n;
+        out.push(rest.slice(0, k).trimEnd());
+        rest = rest.slice(k).trimStart();
+      }
+      out.push(rest);
+    }
+    return out;
+  }
+  function tablesPdf({ show, title, revision, date, draft }, sections, { size = PAGE.letterLandscape, font = 7 } = {}) {
+    const doc = new PdfDoc({ size, title: `${show} - ${title}` });
+    const [W, H] = size;
+    const M = 30;
+    const cw = font * MONO;
+    const lh = font + 2.2;
+    let y = 0;
+    const pages = [];
+    const newPage = () => {
+      const p = doc.page();
+      pages.push(p);
+      doc.text(M, H - M, show, { font: "bold", size: 11 });
+      doc.text(M + 0, H - M - 13, title, { font: "sans", size: 9 });
+      const rv = `${revision} \xB7 ${date}${draft ? " \xB7 DRAFT" : ""}`;
+      doc.text(W - M - rv.length * 9 * 0.5, H - M, rv, { font: "sans", size: 9, gray: draft ? 0.25 : 0 });
+      doc.line(M, H - M - 18, W - M, H - M - 18, { lw: 1 });
+      y = H - M - 32;
+    };
+    newPage();
+    for (const s of sections) {
+      const rows = s.rows?.length ? s.rows : [["(nothing)"]];
+      const head = rows[0];
+      const body = rows.slice(1);
+      const avail = Math.floor((W - 2 * M) / cw);
+      let widths = head.map((h2, i) => Math.max(...String(h2).split(/\s+/).map((w) => w.length), ...body.map((r) => String(r[i] ?? "").length), 1) + 1);
+      widths = widths.map((w) => Math.min(w, 60));
+      while (widths.reduce((a, b) => a + b, 0) > avail) {
+        const i = widths.indexOf(Math.max(...widths));
+        if (widths[i] <= 6) break;
+        widths[i]--;
+      }
+      const drawRow = (r, bold) => {
+        const cells = head.map((_, i) => wrap(String(r[i] ?? ""), Math.max(1, widths[i] - 1)));
+        const n = Math.max(...cells.map((c) => c.length));
+        return { n, draw: () => {
+          let x2 = M;
+          if (bold) doc.rect(M, y - (n - 1) * lh - 2.5, W - 2 * M, n * lh + 1, { fill: 0.9, stroke: null });
+          cells.forEach((c, i) => {
+            c.forEach((ln, k) => doc.text(x2 + 1, y - k * lh, ln, { font: bold ? "monoBold" : "mono", size: font }));
+            x2 += widths[i] * cw;
+          });
+          y -= n * lh;
+          doc.line(M, y + lh - 2.5, W - 2 * M + M, y + lh - 2.5, { lw: 0.2, gray: 0.7 });
+        } };
+      };
+      const need = (n) => y - n * lh < M + 20;
+      if (need(4)) newPage();
+      doc.text(M, y, s.heading, { font: "bold", size: 10 });
+      y -= 14;
+      if (s.note) {
+        for (const ln of wrap(s.note, Math.floor((W - 2 * M) / (8 * 0.5)))) {
+          doc.text(M, y, ln, { font: "sans", size: 8, gray: 0.3 });
+          y -= 10;
+        }
+        y -= 2;
+      }
+      let hr = drawRow(head, true);
+      hr.draw();
+      for (const r of body) {
+        const row = drawRow(r, false);
+        if (need(row.n)) {
+          newPage();
+          doc.text(M, y, `${s.heading} (continued)`, { font: "bold", size: 10 });
+          y -= 14;
+          hr = drawRow(head, true);
+          hr.draw();
+        }
+        row.draw();
+      }
+      y -= 12;
+    }
+    const N = pages.length;
+    pages.forEach((p, i) => {
+      doc.cur = p;
+      doc.line(M, M - 4, W - M, M - 4, { lw: 0.5, gray: 0.5 });
+      doc.text(M, M - 14, `${show} \xB7 ${title} \xB7 ${revision}`, { size: 7, gray: 0.3 });
+      const pg = `Page ${i + 1} of ${N}`;
+      doc.text(W - M - pg.length * 7 * 0.5, M - 14, pg, { size: 7, gray: 0.3 });
+    });
+    return doc.bytes();
+  }
+
+  // src/production/eng/labels.js
+  var labels_exports = {};
+  __export(labels_exports, {
+    KINDS: () => KINDS,
+    LAYOUTS: () => LAYOUTS,
+    buildLabels: () => buildLabels,
+    labelsCsv: () => labelsCsv,
+    labelsHtml: () => labelsHtml,
+    labelsPdf: () => labelsPdf,
+    qrPayload: () => qrPayload,
+    resolveCode: () => resolveCode,
+    scanLink: () => scanLink
+  });
+  var KINDS = { cable: "Cable ends", loom: "Loom ends", leg: "Loom legs", case: "Cases", rack: "Racks" };
+  var LAYOUTS = {
+    sheet30: { name: "Letter sheet, 30 per page (2.625 \xD7 1 in, Avery 5160 / 8160 size)", page: PAGE.letterPortrait, w: 189, h: 72, cols: 3, rows: 10, left: 13.5, top: 36, dx: 198, dy: 72 },
+    roll2x1: { name: "Roll, 2 \xD7 1 in (one label per page)", page: [144, 72], w: 144, h: 72, cols: 1, rows: 1, left: 0, top: 0, dx: 144, dy: 72 },
+    roll4x2: { name: "Roll, 4 \xD7 2 in (one label per page)", page: [288, 144], w: 288, h: 144, cols: 1, rows: 1, left: 0, top: 0, dx: 288, dy: 144 }
+  };
+  function scanLink(base, f, code) {
+    return `${String(base ?? "").replace(/#.*$/, "")}#/production/scan?s=${encodeURIComponent(f.show?.id ?? "")}&c=${encodeURIComponent(code)}`;
+  }
+  function qrPayload(f, code, { qr = "link", base = "" } = {}) {
+    if (qr === "none") return null;
+    if (qr === "code" || !base) return `GENLOCK ${code}`;
+    return scanLink(base, f, code);
+  }
+  var byCode = (a, b) => String(a.code).localeCompare(String(b.code), void 0, { numeric: true });
+  function buildLabels(f, { kinds = ["cable"], qr = "link", base = "", filter = null } = {}) {
+    const out = [];
+    const want = new Set(kinds);
+    const ok = (code) => !filter || filter(code);
+    if (want.has("cable")) {
+      for (const c of vals(f.cables).sort((a, b) => byCode({ code: a.cable_tag }, { code: b.cable_tag }))) {
+        if (!ok(c.cable_tag)) continue;
+        for (const end of ["A", "B"]) {
+          const l = cableLabel(f, c, end);
+          out.push({ kind: "cable", id: c.id, code: c.cable_tag, end, title: c.cable_tag, sub: l.line1.includes(" | ") ? l.line1.split(" | ").slice(1).join(" | ") : "", lines: [l.here, l.to, l.spec, c.loom ? `LOOM ${c.loom}` : ""].filter(Boolean), qr: qrPayload(f, c.cable_tag, { qr, base }) });
+        }
+      }
+    }
+    for (const L of loomList(f)) {
+      if (!ok(L.code)) continue;
+      const ms = cableMembers(L).map((m) => ({ m, c: f.cables?.[m.ref.id] })).filter((z) => z.c);
+      const kase = L.caseId ? caseLabel(f, L.caseId) : "no case";
+      if (want.has("loom")) {
+        const froms = [...new Set(ms.map((z) => portLocation(f, z.c.source_port_id).split(" / ")[0]))];
+        const tos = [...new Set(ms.map((z) => portLocation(f, z.c.destination_port_id).split(" / ")[0]))];
+        for (const end of ["A", "B"]) out.push({ kind: "loom", id: L.id, code: L.code, end, title: L.code, sub: L.name ?? "", lines: [`${end} END \xB7 ${end === "A" ? froms.join(", ") : tos.join(", ")}`, `${end === "A" ? "TO" : "FROM"} ${end === "A" ? tos.join(", ") : froms.join(", ")}`, `${ms.length} legs \xB7 ${kase}`], qr: qrPayload(f, L.code, { qr, base }) });
+      }
+      if (want.has("leg")) {
+        for (const { m, c } of ms.sort((a, b) => String(a.m.code ?? "").localeCompare(String(b.m.code ?? ""), void 0, { numeric: true }))) {
+          const code = m.code ?? `${L.code} ${c.cable_tag}`;
+          for (const end of ["A", "B"]) out.push({ kind: "leg", id: c.id, code, end, title: code, sub: c.cable_tag, lines: [`HERE: ${portLocation(f, end === "A" ? c.source_port_id : c.destination_port_id)}`, `TO:   ${portLocation(f, end === "A" ? c.destination_port_id : c.source_port_id)}`], qr: qrPayload(f, c.cable_tag, { qr, base }) });
+        }
+      }
+    }
+    if (want.has("case")) {
+      for (const k of f.truck?.cases ?? []) {
+        const code = k.code ?? caseLabel(f, k.id);
+        if (!ok(code)) continue;
+        const looms = vals(f.looms).filter((L) => L.caseId === k.id).map((L) => L.code);
+        const cables = vals(f.cables).filter((c) => c.case_id === k.id && !c.loomId).length;
+        const pl = placementOf(f, k.id);
+        out.push({ kind: "case", id: k.id, code, title: code, sub: k.code ? k.name : k.dept ?? "", lines: [looms.length ? `LOOMS ${looms.join(" ")}` : "", cables ? `${cables} loose cable(s)` : "", pl ? `${pl.truckName} \xB7 stack ${pl.stack} \xB7 level ${pl.level}` : "not on a truck yet", k.dept ? `DEPT ${String(k.dept).toUpperCase()}` : ""].filter(Boolean), qr: qrPayload(f, code, { qr, base }) });
+      }
+    }
+    if (want.has("rack")) {
+      for (const r of vals(f.racks)) {
+        const code = rackCode(r);
+        if (!ok(code)) continue;
+        out.push({ kind: "rack", id: r.id, code, title: code, sub: r.name, lines: [`${r.ru} RU${r.zone ? ` \xB7 ${r.zone}` : ""}`, r.caseProfile ?? ""].filter(Boolean), qr: qrPayload(f, code, { qr, base }) });
+      }
+    }
+    return out;
+  }
+  var fit = (s, n) => s.length > n ? s.slice(0, Math.max(1, n - 1)) + "~" : s;
+  function labelsPdf(f, labels, layoutId = "sheet30") {
+    const L = LAYOUTS[layoutId] ?? LAYOUTS.sheet30;
+    const doc = new PdfDoc({ size: L.page, title: `${f.show?.name ?? "Show"} labels` });
+    const per = L.cols * L.rows;
+    labels.forEach((lb, i) => {
+      if (i % per === 0) doc.page(L.page);
+      const k = i % per;
+      const x0 = L.left + k % L.cols * L.dx;
+      const yTop = L.page[1] - L.top - Math.floor(k / L.cols) * L.dy;
+      const pad2 = Math.max(4, L.h * 0.07);
+      const qs = lb.qr ? L.h - 2 * pad2 : 0;
+      if (lb.qr) doc.raw(qrPdfOps(lb.qr, x0 + L.w - pad2 - qs, yTop - pad2, qs, { margin: 1 }));
+      if (L.cols > 1) doc.rect(x0 + 1, yTop - L.h + 1, L.w - 2, L.h - 2, { stroke: 0.85, lw: 0.3 });
+      const tw = L.w - 2 * pad2 - (qs ? qs + pad2 : 0);
+      const big = Math.min(L.h * 0.26, tw / Math.max(4, lb.title.length * 0.62));
+      let y = yTop - pad2 - big * 0.8;
+      doc.text(x0 + pad2, y, lb.title + (lb.end ? `  ${lb.end}` : ""), { font: "bold", size: big });
+      const small = Math.max(4.5, Math.min(L.h * 0.095, 8));
+      y -= small + 3;
+      for (const ln of [lb.sub, ...lb.lines].filter(Boolean)) {
+        if (y < yTop - L.h + pad2) break;
+        const sz = Math.max(4.5, Math.min(small, tw / (ln.length * 0.6)));
+        doc.text(x0 + pad2, y, fit(ln, Math.floor(tw / (sz * 0.6))), { font: "mono", size: sz });
+        y -= small + 1.2;
+      }
+    });
+    if (!labels.length) {
+      doc.page(L.page);
+      doc.text(20, L.page[1] - 30, "No labels for this selection.", { size: 10 });
+    }
+    return doc.bytes();
+  }
+  function labelsHtml(f, labels) {
+    const cells = labels.map((lb) => `<div class="lb"><div class="t"><b>${xmlEsc(lb.title)}${lb.end ? ` <small>${lb.end}</small>` : ""}</b>${lb.sub ? `<div>${xmlEsc(lb.sub)}</div>` : ""}${lb.lines.map((l) => `<div class="m">${xmlEsc(l)}</div>`).join("")}</div>${lb.qr ? `<div class="q">${qrSvg(lb.qr, { px: 2, margin: 2 })}</div>` : ""}</div>`).join("");
+    return `<!doctype html><html><head><meta charset="utf-8"><title>${xmlEsc(f.show?.name ?? "")} labels</title><style>body{font:10px Arial,sans-serif;margin:8mm}.g{display:grid;grid-template-columns:repeat(3,66.7mm);gap:0 3.2mm}.lb{display:flex;justify-content:space-between;height:25.4mm;border:1px dashed #bbb;padding:1.5mm;box-sizing:border-box;overflow:hidden}.t b{font-size:14px}.m{font:8px monospace;white-space:nowrap}.q svg{height:21mm;width:21mm}</style></head><body><div class="g">${cells}</div></body></html>`;
+  }
+  function labelsCsv(labels) {
+    return [["Kind", "Code", "End", "Title", "Sub", "Line 1", "Line 2", "Line 3", "Line 4", "QR"], ...labels.map((l) => [l.kind, l.code, l.end ?? "", l.title, l.sub ?? "", ...[0, 1, 2, 3].map((i) => l.lines[i] ?? ""), l.qr ?? ""])];
+  }
+  function resolveCode(f, code) {
+    const c = String(code ?? "").trim();
+    const lc = c.toLowerCase();
+    const out = [];
+    for (const cb of vals(f.cables)) if (String(cb.cable_tag).toLowerCase() === lc) out.push({ kind: "cable", id: cb.id, code: cb.cable_tag });
+    for (const L of vals(f.looms)) {
+      if (String(L.code).toLowerCase() === lc) out.push({ kind: "loom", id: L.id, code: L.code });
+      for (const m of vals(L.members)) if (String(m.code ?? "").toLowerCase() === lc && m.ref?.kind === "cable") out.push({ kind: "cable", id: m.ref.id, code: m.code, loom: L.code });
+    }
+    for (const k of f.truck?.cases ?? []) if (String(k.code ?? "").toLowerCase() === lc) out.push({ kind: "case", id: k.id, code: k.code });
+    for (const r of vals(f.racks)) if (rackCode(r).toLowerCase() === lc) out.push({ kind: "rack", id: r.id, code: rackCode(r) });
+    for (const p of vals(f.patchPanels)) if (String(p.code ?? "").toLowerCase() === lc) out.push({ kind: "panel", id: p.id, code: p.code });
+    return out;
+  }
+
+  // src/production/eng/exports.js
+  var exports_exports2 = {};
+  __export(exports_exports2, {
+    fileBase: () => fileBase,
+    findingRows: () => findingRows,
+    issuedSchedulePdf: () => issuedSchedulePdf,
+    issuedScheduleRows: () => issuedScheduleRows,
+    lengthRows: () => lengthRows,
+    loomRows: () => loomRows,
+    packRows: () => packRows,
+    revStamp: () => revStamp,
+    revisionRows: () => revisionRows,
+    showHtml: () => showHtml,
+    showJson: () => showJson,
+    showPdf: () => showPdf,
+    showSections: () => showSections,
+    showWorkbook: () => showWorkbook,
+    showZip: () => showZip,
+    summaryRows: () => summaryRows
+  });
+  function revStamp(f, at = /* @__PURE__ */ new Date()) {
+    const r = latest(f);
+    const date = at.toISOString().slice(0, 10);
+    if (!r) return { tag: `DRAFT-${date}`, revision: "Not issued (working copy)", draft: true, date, no: null };
+    const changes = compare(f, r.no)?.total ?? 0;
+    return changes ? { tag: `Rev${r.no}+changes-${date}`, revision: `Rev ${r.no} + ${changes} unissued change(s)`, draft: true, date, no: r.no, changes } : { tag: `Rev${r.no}`, revision: `Rev ${r.no}${r.label && r.label !== `Rev ${r.no}` ? ` (${r.label})` : ""}`, draft: false, date: new Date(r.issuedAt).toISOString().slice(0, 10), no: r.no };
+  }
+  var fileBase = (f, st) => `${String(f.show?.name ?? "show").replace(/[^\w-]+/g, "_").replace(/^_+|_+$/g, "")}_${st.tag}`;
+  var sortTag = (a, b) => String(a.cable_tag).localeCompare(String(b.cable_tag), void 0, { numeric: true });
+  function loomRows(f) {
+    const rows = [["Loom", "Name", "Leg", "Cable", "From", "To", "Length ft", "Cable type", "Case"]];
+    for (const L of loomList(f)) {
+      const ms = cableMembers(L).map((m) => ({ m, c: f.cables?.[m.ref.id] })).sort((a, b) => String(a.m.code ?? a.c?.cable_tag ?? "").localeCompare(String(b.m.code ?? b.c?.cable_tag ?? ""), void 0, { numeric: true }));
+      if (!ms.length) rows.push([L.code, L.name ?? "", "", "", "", "", "", "", L.caseId ? caseLabel(f, L.caseId) : ""]);
+      for (const { m, c } of ms) rows.push([L.code, L.name ?? "", m.code ?? "", c?.cable_tag ?? `${m.snap?.tag ?? "?"} (missing)`, c ? portLocation(f, c.source_port_id) : m.snap?.fromTxt ?? "", c ? portLocation(f, c.destination_port_id) : m.snap?.toTxt ?? "", c ? lengthFt(c) ?? "" : "", c?.cable_type_model ?? "", L.caseId ? caseLabel(f, L.caseId) : ""]);
+    }
+    return rows;
+  }
+  function packRows(f) {
+    const inv = inventory(f);
+    const rows = [["Case", "Size in (W\xD7D\xD7H)", "Truck", "Stack", "Level", "Looms", "Cables"]];
+    for (const k of inv.cases) rows.push([k.label, k.size.filter(Boolean).join(" \xD7 "), k.place?.truckName ?? "not on a truck", k.place?.stack ?? "", k.place?.level ?? "", k.looms.map((l) => l.code).join(" "), k.cables.map((c) => c.tag).join(" ")]);
+    if (inv.loose.length) rows.push(["(no case)", "", "", "", "", "", inv.loose.map((c) => c.tag).join(" ")]);
+    return rows;
+  }
+  function lengthRows(f) {
+    return [["Cable", "From", "To", "Route source", "Route ft", "Need ft", "Suggested stock ft", "Current ft", "Status"], ...lengthPlan(f).map((r) => [r.tag, r.from, r.to, SOURCE_NAME[r.m.source] ?? "end not placed", r.m.routeFt ?? "", r.req?.need ?? "", r.stock?.ft ?? "", r.current ?? "", r.status])];
+  }
+  function findingRows(f) {
+    return [["Severity", "Finding", "Detail", "Fix"], ...validate(f).map((v) => [SEV_NAME[v.severity], v.title, v.detail, v.fix])];
+  }
+  function summaryRows(f) {
+    const cables = vals(f.cables);
+    const ext = cables.filter((c) => cableKind(f, c).kind === "external");
+    const v = validate(f);
+    return [["Item", "Count"], ["Racks", vals(f.racks).length], ["Equipment", vals(f.devices).length], ["Patch panels", vals(f.patchPanels).filter((p) => p.deviceId).length], ["Internal cables", cables.length - ext.length], ["External cables", ext.length], ["Looms", vals(f.looms).length], ["Cases", (f.truck?.cases ?? []).length], ["Engineering revisions issued", (f.engineering?.revisions ?? []).length], ...SEVERITIES.map((s) => [`Findings: ${SEV_NAME[s]}`, v.filter((x2) => x2.severity === s).length])];
+  }
+  function revisionRows(f) {
+    return [["Rev", "Label", "Kind", "Issued", "By", "Note"], ...(f.engineering?.revisions ?? []).map((r) => [r.no, r.label, r.kind, new Date(r.issuedAt).toISOString().replace("T", " ").slice(0, 16), r.issuedBy ?? "", r.note ?? ""])];
+  }
+  function showSections(f) {
+    const cables = vals(f.cables).sort(sortTag);
+    const ext = cables.filter((c) => cableKind(f, c).kind === "external");
+    const int = cables.filter((c) => cableKind(f, c).kind === "internal");
+    const devs = vals(f.devices);
+    const s = [
+      { heading: "Summary", rows: summaryRows(f) },
+      { heading: "Validation findings", rows: findingRows(f) },
+      { heading: "External cable schedule", rows: cableRows(f, ext) },
+      { heading: "Internal cable schedule (all racks)", rows: cableRows(f, int) },
+      { heading: "Loom schedule", rows: loomRows(f) },
+      { heading: "Cable lengths from venue routes", rows: lengthRows(f), note: "Need = route + slack + 5 ft service loop at each end. Proposals only until applied in Routing, looms & cases." },
+      { heading: "Cases and truck", rows: packRows(f) },
+      ...vals(f.patchPanels).filter((p) => p.deviceId).map((p) => ({ heading: `Patch panel ${p.code} termination schedule`, rows: panelRows(f, p) })),
+      { heading: "Equipment inventory", rows: inventoryRows(f, devs) },
+      { heading: "Network assignments", rows: networkRows(f, devs) },
+      { heading: "Revision history", rows: revisionRows(f) }
+    ];
+    return s;
+  }
+  function showPdf(f, at = /* @__PURE__ */ new Date()) {
+    const st = revStamp(f, at);
+    return tablesPdf({ show: f.show?.name ?? "Show", title: "Show engineering package", revision: st.revision, date: st.date, draft: st.draft }, showSections(f));
+  }
+  function showHtml(f) {
+    const pages = showSections(f).map((s) => ({ heading: s.heading, html: tableHtml2(s.rows, s.note) }));
+    const racks = vals(f.racks).sort((a, b) => rackCode(a).localeCompare(rackCode(b), void 0, { numeric: true }));
+    pages.splice(2, 0, ...racks.map((r) => ({ heading: `Rack ${rackCode(r)} elevations`, html: rackSvg(f, r, "front") + rackSvg(f, r, "rear") })));
+    return htmlDoc(f, "Show engineering package", pages);
+  }
+  var tableHtml2 = (rows, note) => `${note ? `<p>${xmlEsc(note)}</p>` : ""}<table><thead><tr>${rows[0].map((h2) => `<th>${xmlEsc(h2)}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map((r) => `<tr>${r.map((v) => `<td>${xmlEsc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  function showWorkbook(f) {
+    const ext = vals(f.cables).filter((c) => cableKind(f, c).kind === "external");
+    const int = vals(f.cables).filter((c) => cableKind(f, c).kind === "internal");
+    return xlsx([
+      { name: "Summary", rows: summaryRows(f) },
+      { name: "External", rows: cableRows(f, ext) },
+      { name: "Internal", rows: cableRows(f, int) },
+      { name: "Looms", rows: loomRows(f) },
+      { name: "Lengths", rows: lengthRows(f) },
+      { name: "Cases", rows: packRows(f) },
+      { name: "Inventory", rows: inventoryRows(f, vals(f.devices)) },
+      { name: "Network", rows: networkRows(f, vals(f.devices)) },
+      { name: "Labels", rows: labelRows(f, vals(f.cables).sort(sortTag)) },
+      { name: "Findings", rows: findingRows(f) },
+      { name: "Revisions", rows: revisionRows(f) }
+    ]);
+  }
+  function showJson(f, at = /* @__PURE__ */ new Date()) {
+    const st = revStamp(f, at);
+    const used = new Set(vals(f.devices).map((d) => d.profileId));
+    return JSON.stringify({
+      format: "genlock-engineering",
+      formatVersion: 1,
+      exportedAt: at.toISOString(),
+      revision: st.revision,
+      show: { id: f.show?.id, name: f.show?.name },
+      gearProfiles: Object.fromEntries(Object.entries(f.gearProfiles ?? {}).filter(([id]) => used.has(id))),
+      devices: f.devices,
+      ports: f.ports,
+      cables: f.cables,
+      racks: f.racks,
+      patchPanels: f.patchPanels,
+      routes: f.routes,
+      looms: f.looms,
+      truck: { cases: f.truck?.cases ?? [], layout: f.truck?.layout ?? [], fleet: f.truck?.fleet ?? [] },
+      engineering: { ...f.engineering ?? {}, log: void 0 }
+    }, null, 2);
+  }
+  function issuedScheduleRows(f, no) {
+    const rev = (f.engineering?.revisions ?? []).find((r) => r.no === no);
+    if (!rev) return null;
+    const S = rev.snapshot;
+    const pn = (pid) => {
+      const p = S.ports?.[pid];
+      if (!p) return "(port not in revision)";
+      const d = S.devices?.[p.deviceId];
+      const r = d?.rack ? S.racks?.[d.rack.split("|")[0]] : null;
+      return [r?.code, d?.label ?? "?", p.label].filter(Boolean).join(" / ");
+    };
+    const loomCode = (id) => id ? Object.entries(S.looms ?? {}).find(([lid]) => lid === id)?.[1]?.code ?? "" : "";
+    const rows = Object.values(S.cables ?? {}).sort((a, b) => String(a.tag).localeCompare(String(b.tag), void 0, { numeric: true })).map((c) => [c.tag, pn(c.src), pn(c.dst), c.sig, c.type, c.spec, c.ft ?? "", loomCode(c.loom), c.kase ? (f.truck?.cases ?? []).find((k) => k.id === c.kase)?.code ?? c.kase.slice(0, 8) : ""]);
+    return { rev, rows: [["Cable ID", "From", "To", "Signal name", "Signal type", "Cable type", "Length ft", "Loom", "Case"], ...rows] };
+  }
+  function issuedSchedulePdf(f, no) {
+    const r = issuedScheduleRows(f, no);
+    if (!r) return null;
+    return tablesPdf({ show: f.show?.name ?? "Show", title: `Cable schedule as issued in Rev ${r.rev.no}`, revision: `Rev ${r.rev.no}${r.rev.label && r.rev.label !== `Rev ${r.rev.no}` ? ` (${r.rev.label})` : ""} \xB7 frozen`, date: new Date(r.rev.issuedAt).toISOString().slice(0, 10), draft: false }, [{ heading: `Cable schedule (${r.rows.length - 1} cables)`, rows: r.rows, note: `Generated from the frozen snapshot of Rev ${r.rev.no}, issued ${new Date(r.rev.issuedAt).toISOString().slice(0, 16).replace("T", " ")}${r.rev.issuedBy ? ` by ${r.rev.issuedBy}` : ""}. Later edits are not included.` }]);
+  }
+  function showZip(f, { base = "", at = /* @__PURE__ */ new Date() } = {}) {
+    const st = revStamp(f, at);
+    const b = fileBase(f, st);
+    const ext = vals(f.cables).filter((c) => cableKind(f, c).kind === "external");
+    const labels = buildLabels(f, { kinds: ["cable", "loom", "leg", "case", "rack"], qr: base ? "link" : "code", base });
+    const files = [
+      { name: `${b}_package.pdf`, data: showPdf(f, at) },
+      { name: `${b}_package.html`, data: showHtml(f) },
+      { name: `${b}.xlsx`, data: showWorkbook(f) },
+      { name: `${b}_external.csv`, data: csv2(cableRows(f, ext)) },
+      { name: `${b}_looms.csv`, data: csv2(loomRows(f)) },
+      { name: `${b}_pack-list.csv`, data: csv2(packRows(f)) },
+      { name: `${b}_lengths.csv`, data: csv2(lengthRows(f)) },
+      { name: `${b}_labels.pdf`, data: labelsPdf(f, labels, "sheet30") },
+      { name: `${b}_labels.csv`, data: csv2(labelsCsv(labels)) },
+      { name: `${b}_data.json`, data: showJson(f, at) },
+      ...vals(f.racks).flatMap((r) => [{ name: `racks/${rackCode(r)}_front.svg`, data: rackSvg(f, r, "front") }, { name: `racks/${rackCode(r)}_rear.svg`, data: rackSvg(f, r, "rear") }]),
+      ...vals(f.patchPanels).filter((p) => p.deviceId).map((p) => ({ name: `panels/${p.code}_front.svg`, data: panelSvg(f, p, "front") }))
+    ];
+    return { name: `${b}.zip`, data: zip(files, at), files: files.map((z) => z.name) };
+  }
+
   // src/production/version.js
   var version_exports = {};
   __export(version_exports, {
@@ -5164,9 +7428,10 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
     LAYER: () => LAYER
   });
   var BUNDLE = "v372";
-  var LAYER = "2.0.0-alpha.5";
+  var LAYER = "2.0.0-alpha.6";
   var LABEL = `GENLOCK ${BUNDLE} \xB7 production/engineering ${LAYER}`;
   var CHANGELOG = [
+    { v: "2.0.0-alpha.6", date: "2026-12-14", notes: ["Exports & labels page: show engineering package as a real PDF (and HTML), 11-sheet workbook, CSV schedules, engineering data JSON, one ZIP with everything", "Every file and page stamped Rev N, or DRAFT with the number of unissued changes; issued revisions export their cable schedule from the frozen snapshot", "Labels for cable ends, loom ends and legs, cases and racks on Letter sheets of 30 or 2\xD71 / 4\xD72 rolls, with an optional QR code", "Scanning a label QR opens the record in GENLOCK; a code can also be typed in"] },
     { v: "2.0.0-alpha.5", date: "2026-12-14", notes: ["Routing, looms & cases page: cable lengths from where each end sits in the venue and the route drawn between them (slack, 5 ft loops, stock lengths); proposals only, Apply writes ticked rows, never shortens, locked lengths kept", "Loom builder on the app's own looms: new loom from cables, member codes given once, case per loom, opens on the loom worksheet", "Wall-mounted XD rule: all etherCON data cables of one XD are one loom and one case; split looms are flagged and fixable", "Cable cases in the Truck pack case list (size typed in or the caddy size), cables and looms into cases, truck/stack/level shown, pack list CSV"] },
     { v: "2.0.0-alpha.4", date: "2026-12-14", notes: ["Signal flow canvas: equipment left to right by signal, runs pass through patch panels, parallel runs bundled, power hidden unless asked, filters by signal and rack, drag to arrange (saved per show), click or Enter on a line to trace it, SVG export", "Open runs (a panel position with nothing behind it) are drawn dotted to the panel", 'Export file names no longer fall back to "download" when the show name has characters like \xB7'] },
     { v: "2.0.0-alpha.3", date: "2026-12-14", notes: ["Rack Power tab: feeds A/B per device from a PDU/UPS outlet or venue circuit, outlet clashes refused, PDU rating/voltage/outlets, load in W/A/% (minimum when draws are unknown)", "Rack Network tab: what each port lands on, IP/VLAN checks, whole-show IP plan CSV", "Validation: power feed, dual-supply, outlet, overload and IP/VLAN rules", "Save as template and failed verification use inline forms instead of browser pop-ups", "Wiring labels avoid port chips and each other"] },
@@ -5472,6 +7737,12 @@ tr[data-skip]{opacity:.45}
 .gle-route{fill:none;stroke:#2dd4bf;stroke-width:2.5}
 .gle-route[data-est]{stroke-dasharray:6 4;stroke:#fbbf24}
 .gle-wp{fill:#2dd4bf;stroke:#0b0e13;stroke-width:1.5}
+.gle-exports td{vertical-align:top}.gle-exports td:first-child{max-width:640px}
+.gle-card[data-draft]{border-color:#6b4a1a}
+.gle-lprev{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:8px}
+.gle-lbl{background:#fff;color:#111;border-radius:6px;padding:8px;display:flex;justify-content:space-between;gap:6px;min-height:90px;font-size:11px}
+.gle-lbl b{font-size:18px}.gle-lm{font:9px ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.gle-lqr svg{width:78px;height:78px}
 `;
   function injectCss() {
     if (typeof document === "undefined" || document.getElementById("glp-css")) return;
@@ -6342,7 +8613,7 @@ tr[data-skip]{opacity:.45}
     const f = useFile();
     const targets = [...activeDepts(f).flatMap((d) => systemsOf(f, d).filter((s) => s.id !== sys.id).map((s) => [`${d}:${s.id}`, `${getDept(d).name} \xB7 ${s.name}`])), ["external:", "External endpoint\u2026"]];
     const [v, setV] = useState({ to: targets[0]?.[0] ?? "external:", ext: "", from: "", toLabel: "", type: "SDI", length: "", qty: 1 });
-    const save2 = () => {
+    const save3 = () => {
       const [d, s] = v.to.split(":");
       const to = d === "external" ? { external: v.ext || "External", label: v.toLabel } : { dept: d, systemId: s, label: v.toLabel };
       const r = commit("Add connection", (x2) => addConnection(x2, { from: { dept: sys.dept, systemId: sys.id, label: v.from }, to, type: v.type, length: Number(v.length) || null, qty: Number(v.qty) || 1 }));
@@ -6358,7 +8629,7 @@ tr[data-skip]{opacity:.45}
       h(Field, { label: "Type" }, h("input", { value: v.type, onChange: (e) => setV({ ...v, type: e.target.value }) })),
       h(Field, { label: "Length (ft)" }, h("input", { type: "number", value: v.length, onChange: (e) => setV({ ...v, length: e.target.value }) })),
       h(Field, { label: "Quantity" }, h("input", { type: "number", value: v.qty, onChange: (e) => setV({ ...v, qty: e.target.value }) })),
-      h("div", { className: "glp-row" }, h(Btn, { primary: true, onClick: save2 }, "Save connection"))
+      h("div", { className: "glp-row" }, h(Btn, { primary: true, onClick: save3 }, "Save connection"))
     );
   }
   function TemplateApplyModal({ dept = null, systemId = null, level = null }) {
@@ -6775,7 +9046,7 @@ tr[data-skip]{opacity:.45}
     const [v, setV] = useState({ spec: "", lengthM: "", signalName: "", signalType: sig, code: "", color: "#FFFFFF", notes: "" });
     const specs = useMemo(() => [...new Set(Object.values(f.cables).map((c) => c.cable_type_model).filter(Boolean))].sort(), [f.cables]);
     const lens = [0.3, 0.5, 1, 1.5, 2, 3, 5, 10, 15, 20, 25, 30, 50, 75, 100];
-    const save2 = () => {
+    const save3 = () => {
       const r = commit(`Connect ${v.code || auto}`, (x2) => eng_exports.wiring.connect(x2, { from, to, ...v, lengthM: v.lengthM === "" ? null : v.lengthM }), ["signal", "racks", "binder"]);
       if (!r.ok) return;
       if (r.result.error) return toast(r.result.error, true);
@@ -6805,7 +9076,7 @@ tr[data-skip]{opacity:.45}
       h("label", { className: "glp-f" }, "Cable ID", h("input", { value: v.code, onChange: set("code"), placeholder: auto })),
       h("label", { className: "glp-f" }, "Colour", h("input", { type: "color", value: v.color, onChange: set("color") })),
       h("label", { className: "glp-f", style: { gridColumn: "1/-1" } }, "Notes", h("input", { value: v.notes, onChange: set("notes") })),
-      h("div", { className: "glp-row", style: { gridColumn: "1/-1" } }, h(Btn, { primary: true, disabled: chk.errs.length > 0, onClick: save2 }, "Save connection"), onDone && h(Btn, { onClick: () => onDone(null) }, "Cancel"))
+      h("div", { className: "glp-row", style: { gridColumn: "1/-1" } }, h(Btn, { primary: true, disabled: chk.errs.length > 0, onClick: save3 }, "Save connection"), onDone && h(Btn, { onClick: () => onDone(null) }, "Cancel"))
     );
   }
   function CableTable({ cables, focus = null, cols = "all" }) {
@@ -7463,7 +9734,7 @@ tr[data-skip]{opacity:.45}
   }
   function RackActions({ rack }) {
     const [naming, setNaming2] = useState(null);
-    const save2 = () => {
+    const save3 = () => {
       const name = (naming ?? "").trim();
       if (!name) return toast("Give the template a name.", true);
       const t = eng_exports.racks.rackToTemplate(getFile(), rack.id, name);
@@ -7480,7 +9751,7 @@ tr[data-skip]{opacity:.45}
       "form",
       { className: "glp-row", onSubmit: (e) => {
         e.preventDefault();
-        save2();
+        save3();
       } },
       h("input", { autoFocus: true, value: naming, onChange: (e) => setNaming2(e.target.value), "aria-label": "Template name", placeholder: "Template name" }),
       h(Btn, { small: true, primary: true, type: "submit" }, "Save template"),
@@ -8276,7 +10547,7 @@ tr[data-skip]{opacity:.45}
       if (r.ok && r.result.error) return toast(r.result.error, true);
       if (r.ok) setRes({ ...r.result, summary: `Added ${pkg.name}: ${r.result.racks.length} rack(s) ${r.result.racks.join(", ")}, ${r.result.devices.length} device(s), ${r.result.cables.length} connection(s).` });
     };
-    const save2 = () => {
+    const save3 = () => {
       const rackIds = Object.keys(selR).filter((k) => selR[k]);
       const deviceIds = Object.keys(selD).filter((k) => selD[k]);
       if (!rackIds.length && !deviceIds.length) return toast("Tick at least one rack or device.", true);
@@ -8332,7 +10603,7 @@ tr[data-skip]{opacity:.45}
           Object.values(f.racks).map((r) => h("label", { key: r.id }, h("input", { type: "checkbox", checked: !!selR[r.id], onChange: (e) => setSelR({ ...selR, [r.id]: e.target.checked }) }), ` ${eng_exports.model.rackCode(r)} \xB7 ${r.name.replace(/^R\d+\s*·\s*/, "")}`)),
           loose.map((d) => h("label", { key: d.id }, h("input", { type: "checkbox", checked: !!selD[d.id], onChange: (e) => setSelD({ ...selD, [d.id]: e.target.checked }) }), ` ${d.label}`))
         ),
-        h("div", { className: "glp-row" }, h("input", { placeholder: "Package name", value: name, onChange: (e) => setName(e.target.value), "aria-label": "Package name" }), h(Btn, { primary: true, onClick: save2 }, "Save package"))
+        h("div", { className: "glp-row" }, h("input", { placeholder: "Package name", value: name, onChange: (e) => setName(e.target.value), "aria-label": "Package name" }), h(Btn, { primary: true, onClick: save3 }, "Save package"))
       )
     );
   }
@@ -9055,6 +11326,195 @@ tr[data-skip]{opacity:.45}
     );
   }
 
+  // src/production/ui/eng/exports.js
+  var MIME = { pdf: "application/pdf", html: "text/html", csv: "text/csv", json: "application/json", zip: "application/zip", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
+  function save2(name, data) {
+    const ext = name.split(".").pop();
+    try {
+      download(name, data instanceof Uint8Array ? new Blob([data], { type: MIME[ext] }) : data, MIME[ext] ?? "text/plain");
+    } catch (e) {
+      toast(`Could not save ${name}: ${e.message}`, true);
+    }
+  }
+  var appBase = () => location.href.split("#")[0];
+  function ExportsView() {
+    const f = useFile();
+    const st = useMemo(() => eng_exports.exports.revStamp(f), [f]);
+    const revs = f.engineering?.revisions ?? [];
+    const [revNo, setRevNo] = useState(revs.at(-1)?.no ?? null);
+    const run = (fn) => () => {
+      try {
+        const x2 = getFile();
+        const s = eng_exports.exports.revStamp(x2);
+        fn(x2, eng_exports.exports.fileBase(x2, s));
+      } catch (e) {
+        toast(e.message || String(e), true);
+      }
+    };
+    const ext = (x2) => Object.values(x2.cables).filter((c) => eng_exports.model.cableKind(x2, c).kind === "external");
+    const row = (name, note, buttons) => h("tr", null, h("td", null, h("strong", null, name), note ? h("div", { className: "glp-faint" }, note) : null), h("td", { className: "gle-actions" }, buttons.map(([label2, fn]) => h(Btn, { key: label2, small: true, onClick: run(fn) }, label2))));
+    return F2(
+      h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Engineering"), h("h2", null, "Exports & labels")), h("span", { className: "glp-sp" }), h(Link, { to: q("revisions"), className: "glp-btn", "data-small": true }, "Revisions")),
+      h(
+        "div",
+        { className: "gle-card", "data-draft": st.draft || void 0 },
+        h("div", { className: "glp-row" }, "Files are stamped ", h(Pill, { tone: st.draft ? "warn" : "ok" }, st.revision), h("span", { className: "glp-dim" }, ` and named \u2026_${st.tag}`)),
+        st.draft ? h("p", { className: "glp-faint" }, st.no ? "There are changes since the last issued revision, so every page says DRAFT. Issue a revision first if these files are going out." : "No engineering revision has been issued, so every page says DRAFT.", " ", h(Link, { to: q("revisions"), className: "glp-link" }, "Issue a revision")) : null
+      ),
+      h("h3", null, "Whole show"),
+      h("table", { className: "glp-table gle-exports" }, h(
+        "tbody",
+        null,
+        row("Show engineering package", "Summary, findings, every cable schedule, looms, lengths, cases and truck, patch panels, inventory, network, revisions. PDF with page numbers; HTML adds rack elevations and prints from the browser.", [["PDF", (x2, b) => save2(`${b}_package.pdf`, eng_exports.exports.showPdf(x2))], ["HTML (print)", (x2, b) => save2(`${b}_package.html`, eng_exports.exports.showHtml(x2))]]),
+        row("Workbook", "One sheet each: summary, external, internal, looms, lengths, cases, inventory, network, labels, findings, revisions.", [["XLSX", (x2, b) => save2(`${b}.xlsx`, eng_exports.exports.showWorkbook(x2))]]),
+        row("Schedules", "Plain CSV for other tools.", [["External CSV", (x2, b) => save2(`${b}_external.csv`, eng_exports.files.csv(eng_exports.docs.cableRows(x2, ext(x2))))], ["Looms CSV", (x2, b) => save2(`${b}_looms.csv`, eng_exports.files.csv(eng_exports.exports.loomRows(x2)))], ["Pack list CSV", (x2, b) => save2(`${b}_pack-list.csv`, eng_exports.files.csv(eng_exports.exports.packRows(x2)))], ["Lengths CSV", (x2, b) => save2(`${b}_lengths.csv`, eng_exports.files.csv(eng_exports.exports.lengthRows(x2)))]]),
+        row("Engineering data", "The records themselves (equipment, ports, cables, racks, panels, looms, cases, revisions) for backup or another tool.", [["JSON", (x2, b) => save2(`${b}_data.json`, eng_exports.exports.showJson(x2))]]),
+        row("Everything", "All of the above plus labels (PDF and CSV) and SVG drawings of every rack and panel, in one ZIP.", [["ZIP", (x2) => {
+          const z = eng_exports.exports.showZip(x2, { base: qrBase() });
+          save2(z.name, z.data);
+        }]])
+      )),
+      h("h3", null, "As issued"),
+      revs.length ? h(
+        "div",
+        { className: "glp-row" },
+        h(Select, { value: String(revNo ?? ""), "aria-label": "Issued revision", onChange: (v) => setRevNo(+v), options: revs.map((r) => [String(r.no), `${r.label} \xB7 ${new Date(r.issuedAt).toLocaleString()}`]).reverse() }),
+        h(Btn, { small: true, onClick: run((x2) => {
+          const p = eng_exports.exports.issuedSchedulePdf(x2, revNo);
+          if (p) save2(`${eng_exports.exports.fileBase(x2, { tag: `Rev${revNo}-issued` })}_cable-schedule.pdf`, p);
+        }) }, "Cable schedule PDF"),
+        h(Btn, { small: true, onClick: run((x2) => {
+          const r = eng_exports.exports.issuedScheduleRows(x2, revNo);
+          if (r) save2(`${eng_exports.exports.fileBase(x2, { tag: `Rev${revNo}-issued` })}_cable-schedule.csv`, eng_exports.files.csv(r.rows));
+        }) }, "CSV"),
+        h("span", { className: "glp-faint" }, "From the frozen snapshot of that revision; later edits are not in it.")
+      ) : h("p", { className: "glp-faint" }, "Nothing issued yet. Issued revisions are kept frozen, and their cable schedule can be exported here exactly as issued."),
+      h("h3", null, "Labels"),
+      h(Labels),
+      h("h3", null, "Per rack and panel"),
+      h("p", { className: "glp-faint" }, "Each rack has its own package (elevations, schedules, panels, verification sheet) on its Docs tab; each patch panel has drawings, schedule and an ID strip."),
+      h("div", { className: "glp-row" }, Object.values(f.racks).map((r) => h(Link, { key: r.id, to: q("rack", { r: r.id, tab: "docs" }), className: "glp-btn", "data-small": true }, `${eng_exports.model.rackCode(r)} docs`)))
+    );
+  }
+  var QR_KEY = "genlock.eng.qrBase";
+  var qrBase = () => loadJson(QR_KEY, null) ?? appBase();
+  function Labels() {
+    const f = useFile();
+    const [kinds, setKinds] = useState(["cable"]);
+    const [layout, setLayout] = useState("sheet30");
+    const [qr, setQr] = useState("link");
+    const [base, setBase] = useState(qrBase());
+    const [filter, setFilter] = useState("");
+    const flt = filter.trim() ? (code) => String(code).toLowerCase().includes(filter.trim().toLowerCase()) : null;
+    const labels = useMemo(() => eng_exports.labels.buildLabels(f, { kinds, qr, base, filter: flt }), [f, kinds, qr, base, filter]);
+    const tog = (k) => setKinds((ks) => ks.includes(k) ? ks.filter((x2) => x2 !== k) : [...ks, k]);
+    const st = eng_exports.exports.revStamp(f);
+    const b = eng_exports.exports.fileBase(f, st);
+    return h(
+      "div",
+      { className: "gle-labels" },
+      h("div", { className: "glp-row gle-tools" }, Object.entries(eng_exports.labels.KINDS).map(([k, n]) => h("label", { key: k, className: "glp-row" }, h("input", { type: "checkbox", checked: kinds.includes(k), onChange: () => tog(k) }), n))),
+      h(
+        "div",
+        { className: "gle-form" },
+        h("label", null, "Layout", h(Select, { value: layout, onChange: setLayout, options: Object.entries(eng_exports.labels.LAYOUTS).map(([k, v]) => [k, v.name]) })),
+        h("label", null, "QR code", h(Select, { value: qr, onChange: setQr, options: [["link", "Link that opens the record in GENLOCK"], ["code", "Code only (GENLOCK C-101)"], ["none", "No QR"]] })),
+        qr === "link" && h("label", null, "Link address", h("input", { value: base, onChange: (e) => setBase(e.target.value), onBlur: () => saveJson(QR_KEY, base) })),
+        h("label", null, "Only codes containing", h("input", { value: filter, placeholder: "e.g. C-1 or R01", onChange: (e) => setFilter(e.target.value) }))
+      ),
+      qr === "link" && /claude\.ai|claudeusercontent|localhost|127\.0\.0\.1/.test(base) ? h("p", { className: "gle-warn" }, 'This link address only works on this computer or inside claude.ai. For labels crew will scan, use the address where GENLOCK is published, or pick "Code only".') : null,
+      h(
+        "div",
+        { className: "glp-row" },
+        h("strong", null, `${labels.length} label(s)`),
+        h("span", { className: "glp-sp" }),
+        h(Btn, { small: true, primary: true, disabled: !labels.length, onClick: () => save2(`${b}_labels_${layout}.pdf`, eng_exports.labels.labelsPdf(getFile(), labels, layout)) }, "PDF"),
+        h(Btn, { small: true, disabled: !labels.length, onClick: () => save2(`${b}_labels.html`, eng_exports.labels.labelsHtml(getFile(), labels)) }, "HTML (print)"),
+        h(Btn, { small: true, disabled: !labels.length, onClick: () => save2(`${b}_labels.csv`, eng_exports.files.csv(eng_exports.labels.labelsCsv(labels))) }, "CSV for label printers")
+      ),
+      labels.length ? h("div", { className: "gle-lprev" }, labels.slice(0, 6).map((l, i) => h(
+        "div",
+        { key: i, className: "gle-lbl" },
+        h("div", null, h("b", null, l.title, l.end ? h("small", null, ` ${l.end}`) : null), l.sub ? h("div", null, l.sub) : null, l.lines.map((t, j) => h("div", { key: j, className: "gle-lm" }, t))),
+        l.qr ? h("div", { className: "gle-lqr", title: l.qr, dangerouslySetInnerHTML: { __html: eng_exports.qr.qrSvg(l.qr, { px: 2, margin: 2 }) } }) : null
+      ))) : h(Empty, { title: "No labels for this selection" }, "Tick a kind of label or clear the filter.")
+    );
+  }
+  function ScanView() {
+    const f = useFile();
+    const Q = useQuery();
+    const sid = Q.get("s");
+    const code = Q.get("c") ?? "";
+    const [other, setOther] = useState(null);
+    const same = !sid || sid === f.show?.id;
+    useEffect(() => {
+      if (same) return;
+      A().listShows?.().then((ls) => setOther(ls.find((s) => s.id === sid) ?? { missing: true })).catch(() => setOther({ missing: true }));
+    }, [sid, same]);
+    if (!same) return F2(
+      h("div", { className: "glp-head" }, h("h2", null, `Label ${code}`)),
+      h("p", { className: "gle-warn" }, other?.missing ? `This label belongs to a show that is not in this browser's library. Open that show here first, then scan again.` : `This label belongs to "${other?.name ?? "\u2026"}", not the open show (${f.show?.name}). Open that show from the show menu, then scan again.`)
+    );
+    const hits = eng_exports.labels.resolveCode(f, code);
+    const finder = h(
+      "form",
+      { className: "glp-row", onSubmit: (e) => {
+        e.preventDefault();
+        const v = new FormData(e.currentTarget).get("code");
+        if (v) location.hash = q("scan", { c: String(v).trim() });
+      } },
+      h("input", { name: "code", placeholder: "Type a code: C-101, L-001-02, CASE-001, R01", defaultValue: code, key: code, "aria-label": "Label code" }),
+      h(Btn, { small: true, type: "submit" }, "Find")
+    );
+    const go2 = (hit) => {
+      if (hit.kind === "cable") return [["Trace", q("trace", { c: hit.id })], ["Edit", (() => {
+        const c = f.cables[hit.id];
+        const k = eng_exports.model.cableKind(f, c);
+        return k.kind === "internal" ? q("rack", { r: k.rackId, tab: "wiring", c: c.id }) : q("cabling", { c: c.id });
+      })()]];
+      if (hit.kind === "loom") return [["Loom", q("looms", { tab: "looms", loom: hit.id })]];
+      if (hit.kind === "case") return [["Cases & truck", q("looms", { tab: "cases" })]];
+      if (hit.kind === "rack") return [["Rack", q("rack", { r: hit.id })]];
+      if (hit.kind === "panel") return [["Patch panel", q("patch", { p: hit.id })]];
+      return [];
+    };
+    const describe2 = (hit) => {
+      if (hit.kind === "cable") {
+        const c = f.cables[hit.id];
+        const d = eng_exports.wiring.describe(f, c);
+        return [`${eng_exports.model.portLocation(f, c.source_port_id)} \u2192 ${eng_exports.model.portLocation(f, c.destination_port_id)}`, [d.signalName, d.spec, eng_exports.wiring.lengthFt(c) != null ? `${eng_exports.wiring.lengthFt(c)} ft` : "no length", c.loom ? `loom ${c.loom}` : "", `status ${d.state}`].filter(Boolean).join(" \xB7 ")];
+      }
+      if (hit.kind === "loom") {
+        const L = f.looms[hit.id];
+        return [`${L.name ?? ""}`, `${eng_exports.looms.cableMembers(L).length} legs \xB7 ${L.caseId ? eng_exports.looms.caseLabel(f, L.caseId) : "no case"}`];
+      }
+      if (hit.kind === "case") {
+        const pl = eng_exports.cases.placementOf(f, hit.id);
+        return [eng_exports.looms.caseLabel(f, hit.id), pl ? `${pl.truckName} \xB7 stack ${pl.stack} \xB7 level ${pl.level}` : "not on a truck"];
+      }
+      if (hit.kind === "rack") {
+        const r = f.racks[hit.id];
+        return [r.name, `${r.ru} RU \xB7 ${r.zone ?? ""}`];
+      }
+      if (hit.kind === "panel") {
+        const p = f.patchPanels[hit.id];
+        return [p.name ?? "", `${(p.connectors ?? []).length} positions`];
+      }
+      return [];
+    };
+    return F2(
+      h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Label"), h("h2", null, code || "Find a label"))),
+      finder,
+      !code ? h("p", { className: "glp-faint" }, "Scanning a label's QR code opens this page with the code filled in.") : hits.length ? hits.map((hit, i) => h(
+        "div",
+        { key: i, className: "gle-card" },
+        h("div", { className: "glp-row" }, h(Pill, { tone: "info" }, hit.kind), h("strong", null, hit.code), hit.loom ? h("span", { className: "glp-dim" }, ` in loom ${hit.loom}`) : null),
+        describe2(hit).filter(Boolean).map((t, j) => h("div", { key: j, className: j ? "glp-dim" : null }, t)),
+        h("div", { className: "glp-row" }, go2(hit).map(([n, to]) => h(Link, { key: n, to, className: "glp-btn", "data-small": true, "data-primary": true }, n)))
+      )) : h(Empty, { title: `${code} is not in ${f.show?.name}` }, "It may have been renumbered or removed since the label was printed. Check the revision history.")
+    );
+  }
+
   // src/production/ui/views.js
   var SUPN = Object.fromEntries(SUPPLY_SOURCES.map((s) => [s.id, s.name]));
   var fname = (f, s) => `${(f.show?.name || "show").replace(/[^\w-]+/g, "_")}_${s}`;
@@ -9078,13 +11538,15 @@ tr[data-skip]{opacity:.45}
     ["cabling", "Show cabling"],
     ["flow", "Signal flow"],
     ["looms", "Routing, looms & cases"],
+    ["exports", "Exports & labels"],
+    ["scan", "Find a label"],
     ["trace", "Signal trace"],
     ["validation", "Validation"],
     ["revisions", "Revisions"]
   ].map(([slug, name]) => ({ id: `glp-${slug}`, slug, name, board: "", summary: "" }));
   function View({ slug }) {
     if (getDept(slug)) return h(DeptWorkspace, { dept: slug });
-    const P = { overview: Overview2, scope: ScopeView, info: InfoView, shared: SharedView, equipment: EquipmentView, connections: ConnectionsView, power: PowerView, rentalworks: RentalWorksView, readiness: ReadinessView, templates: TemplatesView, pm: PMView, rack: RackView, patch: PatchView, cabling: CablingView, trace: TraceView, validation: ValidationView, revisions: RevisionsView, add: AddView, flow: FlowView, looms: LoomsView }[slug] ?? Overview2;
+    const P = { overview: Overview2, scope: ScopeView, info: InfoView, shared: SharedView, equipment: EquipmentView, connections: ConnectionsView, power: PowerView, rentalworks: RentalWorksView, readiness: ReadinessView, templates: TemplatesView, pm: PMView, rack: RackView, patch: PatchView, cabling: CablingView, trace: TraceView, validation: ValidationView, revisions: RevisionsView, add: AddView, flow: FlowView, looms: LoomsView, exports: ExportsView, scan: ScanView }[slug] ?? Overview2;
     return h("div", { className: "glp glp-page" }, h(ModalHost), h(P));
   }
   function Dashboard() {
@@ -9525,7 +11987,7 @@ tr[data-skip]{opacity:.45}
       ["", [base("home"), base("planning")].filter(Boolean)],
       ["Show overview", [it("glp-info", "Show information", P("info")), it("glp-scope", "Production scope", P("scope"))]],
       ["Production", [...prodItems, { key: "glp-add", label: "+ Add department", href: P("scope") + "?add=1", color: "#7FD6CF" }]],
-      ["Engineering", [it("glp-pm", "PM workspace", P("pm")), it("glp-add", "+ Add to show", P("add")), it("glp-rack", "Rack builder", P("rack")), it("glp-cabling", "Show cabling", P("cabling")), it("glp-flow", "Signal flow", P("flow")), it("glp-looms", "Routing, looms & cases", P("looms")), it("glp-trace", "Signal trace", P("trace")), it("glp-validation", "Validation", P("validation")), it("glp-revisions", "Revisions", P("revisions"))]],
+      ["Engineering", [it("glp-pm", "PM workspace", P("pm")), it("glp-add", "+ Add to show", P("add")), it("glp-rack", "Rack builder", P("rack")), it("glp-cabling", "Show cabling", P("cabling")), it("glp-flow", "Signal flow", P("flow")), it("glp-looms", "Routing, looms & cases", P("looms")), it("glp-exports", "Exports & labels", P("exports")), it("glp-trace", "Signal trace", P("trace")), it("glp-validation", "Validation", P("validation")), it("glp-revisions", "Revisions", P("revisions"))]],
       ["Show operations", [
         it("glp-eq", "Equipment summary", P("equipment")),
         { ...base("signal") ?? it("signal", "Cables", A().Ku("signal", "cables")), label: "Signal flow & patch" },
@@ -9552,7 +12014,7 @@ tr[data-skip]{opacity:.45}
       row: pick2(["overview", ...rowDepts, "equipment"]),
       more: [
         ["Departments", pick2(depts.slice(rowDepts.length))],
-        ["Engineering", pick2(["pm", "add", "rack", "patch", "cabling", "flow", "looms", "trace", "validation", "revisions"])],
+        ["Engineering", pick2(["pm", "add", "rack", "patch", "cabling", "flow", "looms", "exports", "trace", "validation", "revisions"])],
         ["Show operations", pick2(["shared", "connections", "power", "rentalworks", "readiness"])],
         ["Show overview & library", pick2(["scope", "info", "templates"])]
       ].filter((g) => g[1].length)

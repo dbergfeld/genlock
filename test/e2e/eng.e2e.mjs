@@ -5,7 +5,7 @@
 //
 // Runs in a fresh browser profile: the only shows touched are the built-in sample and the
 // demo show this script creates. Exits non-zero on any failed check or page error.
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -488,6 +488,68 @@ await check('P5-cases', 'Cases: new caddy case, cables and the XD loom go in it,
   await shot('cases');
   await go('#/production/validation');
   assert(!(await errScreen()), 'validation crashed');
+});
+
+const grab = async (sel) => { const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }), page.click(sel)]); const p = await dl.path(); return { name: dl.suggestedFilename(), bytes: readFileSync(p) }; };
+
+await check('P6-exports', 'Export center: package PDF, workbook, ZIP and JSON download, named and stamped with the revision', async () => {
+  await go('#/production/exports');
+  const t = await text();
+  assert(/Files are stamped/.test(t), 'stamp card');
+  const stamp = /Rev \d+ \+ \d+ unissued change|Rev \d+|Not issued/.exec(t)?.[0];
+  assert(stamp, 'no revision stamp shown');
+  const pdf = await grab('tr:has-text("Show engineering package") button:has-text("PDF")');
+  assert(/_(Rev\d+(\+changes-\d{4}-\d{2}-\d{2})?|DRAFT-\d{4}-\d{2}-\d{2})_package\.pdf$/.test(pdf.name), 'pdf name ' + pdf.name);
+  assert(pdf.bytes.subarray(0, 8).toString('latin1') === '%PDF-1.4', 'not a PDF');
+  const xl = await grab('tr:has-text("Workbook") button:has-text("XLSX")');
+  assert(xl.bytes.readUInt32LE(0) === 0x04034b50 && /\.xlsx$/.test(xl.name), 'xlsx');
+  const z = await grab('tr:has-text("Everything") button:has-text("ZIP")');
+  assert(z.bytes.readUInt32LE(0) === 0x04034b50 && /\.zip$/.test(z.name), 'zip');
+  const j = await grab('tr:has-text("Engineering data") button:has-text("JSON")');
+  const J = JSON.parse(j.bytes.toString('utf8'));
+  assert(J.format === 'genlock-engineering' && Object.keys(J.cables).length === Object.keys((await file()).cables).length, 'json content');
+  await shot('exports');
+});
+
+await check('P6-labels', 'Labels: pick kinds, QR link preview, PDF sheet downloads; issued revision schedule exports from its snapshot', async () => {
+  await go('#/production/exports');
+  await page.check('label:has-text("Loom legs") input');
+  await page.check('label:has-text("Cases") input');
+  await page.waitForTimeout(300);
+  const n = Number(/(\d+) label\(s\)/.exec(await text())[1]);
+  const f = await file();
+  assert(n >= 2 * Object.keys(f.cables).length, 'label count ' + n);
+  assert(await page.$('.gle-lprev .gle-lqr svg'), 'QR preview missing');
+  const qrTitle = await page.getAttribute('.gle-lprev .gle-lqr', 'title');
+  assert(/#\/production\/scan\?s=.+&c=/.test(qrTitle), 'qr payload ' + qrTitle);
+  const pdf = await grab('.gle-labels button:has-text("PDF")');
+  assert(pdf.bytes.subarray(0, 5).toString('latin1') === '%PDF-' && /_labels_sheet30\.pdf$/.test(pdf.name), 'labels pdf ' + pdf.name);
+  const pages = (pdf.bytes.toString('latin1').match(/\/Type \/Page\b/g) ?? []).length;
+  assert(pages === Math.ceil(n / 30), `pages ${pages} for ${n} labels`);
+  if ((f.engineering?.revisions ?? []).length) {
+    const iss = await grab('button:has-text("Cable schedule PDF")');
+    assert(/-issued_cable-schedule\.pdf$/.test(iss.name), 'issued name ' + iss.name);
+  }
+  await shot('labels');
+});
+
+await check('P6-scan', 'A label QR link opens the record; another show\'s label says so; typing a code finds it', async () => {
+  const f = await file();
+  const c = Object.values(f.cables).find((x) => x.cable_tag === 'C-101');
+  await go(`#/production/scan?s=${encodeURIComponent(f.show.id)}&c=C-101`);
+  let t = await text();
+  assert(t.includes('C-101') && /Trace/.test(t), 'scan page did not resolve C-101');
+  await page.click('.gle-card a:has-text("Trace")');
+  await page.waitForTimeout(800);
+  assert((await page.evaluate(() => location.hash)).includes(c.id), 'trace not opened for the cable');
+  await go('#/production/scan?s=someone-elses-show&c=C-101');
+  assert(/belongs to/.test(await text()), 'other show not flagged');
+  await go('#/production/scan');
+  await page.fill('input[aria-label="Label code"]', 'R01');
+  await page.click('button:has-text("Find")');
+  await page.waitForTimeout(600);
+  assert(/PLAYBACK/.test(await text()), 'typed code not found');
+  await shot('scan');
 });
 
 await check('P1-repair', 'A damaged saved show is repaired on load instead of crashing every page', async () => {

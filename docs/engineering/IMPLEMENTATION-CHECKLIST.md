@@ -146,12 +146,32 @@ Page: `/production/looms` (Engineering › Routing, looms & cases), three tabs. 
 
 ## Phase 6: Labels, documentation, exports, revisions (spec 13, 17)
 
-- [~] Rack package exports: HTML document with show, title, revision, date and "Page n of N"; XLSX; CSV internal and
-      external; SVG elevations; ZIP. Patch panel SVG, CSV and ID strip. (Generated in the browser; checked by unit tests of
-      the writers; print layout not yet reviewed on paper.)
-- [ ] Labels with optional QR
-- [ ] Show-wide export center and PDF (the HTML document prints to PDF from the browser today)
-- [x] Frozen revisions with comparison. [eng E16, e2e P1-revisions]
+Page: `/production/exports` (Engineering › Exports & labels). Scan page: `/production/scan?s=<show>&c=<code>`.
+
+- [x] Real PDF, not only browser print: a small built-in PDF writer (standard fonts, vector drawing). Tables wrap instead of
+      cutting text, headers repeat on continued pages, every page has show, title, revision and "Page n of N"; the
+      cross-reference table is checked and text is read back with pdftotext in the tests. [exports X02]
+- [x] Show engineering package: summary, validation findings, external and internal cable schedules, loom schedule,
+      lengths from venue routes, cases and truck, every patch panel's termination schedule, inventory, network, revision
+      history. PDF, and HTML (adds rack elevations) for browser print. [exports X06, e2e P6-exports]
+- [x] Workbook (XLSX, 11 sheets), CSV schedules (external, looms, pack list, lengths), engineering data JSON (the
+      records, no derived data, no log), and one ZIP with all of it plus labels and SVG drawings of every rack and panel.
+- [x] Revision stamp on every file and page: "Rev N" when nothing changed since it was issued, "Rev N + n unissued
+      change(s)" and DRAFT otherwise, "Not issued (working copy)" before any issue; file names carry the same tag. The
+      rack packages use the same rule. [exports X05]
+- [x] Issued revisions stay frozen; the cable schedule of any issued revision exports from its snapshot (CSV/PDF), so a
+      later edit never changes what was issued. [exports X05, e2e P6-labels]
+- [x] Labels: cable ends (A/B with HERE/TO, signal, length, loom), loom ends, loom legs (L-001-01…), cases (looms,
+      truck/stack/level, dept), racks. Layouts: Letter sheet of 30 (2.625 × 1 in, Avery 5160/8160 size), 2 × 1 in roll,
+      4 × 2 in roll; PDF, HTML (print) and CSV for label-printer software; filter by code. Long lines shrink to 4.5 pt
+      before being clipped. [exports X03, X04, e2e P6-labels]
+- [x] QR (optional): a link that opens the record in GENLOCK, or the code only, or none. QR payloads are decoded back
+      in the tests. The scan page shows the record with links (trace, edit, loom, case, rack, panel), says so when the
+      label belongs to another show, and has a box to type a code. [exports X01, e2e P6-scan]
+- Limits: label text uses the PDF standard fonts (Latin characters; others print as "?"); QR links point at the address
+  GENLOCK is opened from, so labels printed from a local copy or claude.ai need the published address typed in (the page
+  warns); HTML print layout depends on the browser's margins; the sheet layout was checked on screen, not on a printed
+  sheet.
 
 ## Phase 7: Crew mobile view (spec 14)
 
@@ -167,7 +187,7 @@ Page: `/production/looms` (Engineering › Routing, looms & cases), three tabs. 
 
 ## Tests
 
-- `npm test`: 92 unit tests (19 engineering, 10 add-to-show, 5 rack power/network, 7 signal flow/auto-patch,
-  8 routing/looms/cases, 43 existing).
+- `npm test`: 98 unit tests (19 engineering, 10 add-to-show, 5 rack power/network, 7 signal flow/auto-patch,
+  8 routing/looms/cases, 6 labels/PDF/exports, 43 existing).
 - `npm run e2e`: 7 existing browser checks.
-- `npm run e2e:eng`: 25 engineering browser checks (10 phase 1, 6 phase 2, 3 phase 3, 3 phase 4, 3 phase 5).
+- `npm run e2e:eng`: 28 engineering browser checks (10 phase 1, 6 phase 2, 3 phase 3, 3 phase 4, 3 phase 5, 3 phase 6).

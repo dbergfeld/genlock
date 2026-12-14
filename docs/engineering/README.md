@@ -15,7 +15,7 @@ Progress against the spec is in [IMPLEMENTATION-CHECKLIST.md](IMPLEMENTATION-CHE
 | `tools/apply-hooks.mjs` | Anchored hooks into the `app.js` bundle (`/*glp:name*/`). |
 | `test/e2e/eng.e2e.mjs` | Browser checks for this layer. |
 
-Build: `npm run build` writes `production.js`. Hooks: `npm run hooks` patches `app.js` (safe to re-run).
+Build: `npm run build` writes `production.js` (run `npm install` first: qrcode-generator is bundled, jsqr is a test-only dependency). Hooks: `npm run hooks` patches `app.js` (safe to re-run).
 
 ## Data model
 
@@ -77,11 +77,12 @@ IDs follow `engineering.naming` (defaults R01, R01-PP01, R01-I-001, C-101, L-001
 - Equipment definitions in the demo are generic and have no weight or power; those show as unknown, not as zero.
 - Rack power covers PDU/UPS feeds inside racks; show distro and LED circuits stay in the existing Distro and LED power tools. Loads use definition wattage only.
 - The trace stops at a device that has no internal links defined, and says so, instead of guessing.
-- Exports are generated in the browser. PDF is the browser's print of the HTML document.
+- Exports are generated in the browser. PDFs come from a built-in writer using the standard PDF fonts (Latin text only);
+  the HTML versions print from the browser. QR codes use qrcode-generator (MIT), bundled into production.js.
 - Packages and rack templates live in this browser; download and import them to move between machines.
 - Venue routing draws on a simple top-down plan (no rotation, no truss snapping); zone positions are estimates until a
   piece is placed. Packing cases onto a truck stays in Truck pack.
-- Not yet built: labels/QR, export center, crew patch screen, scripted 20-step acceptance. See the checklist.
+- Not yet built: crew patch screen on phones, scripted 20-step acceptance. See the checklist.
 
 ## Checking it
 

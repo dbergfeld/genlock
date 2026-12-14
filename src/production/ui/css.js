@@ -194,6 +194,12 @@ tr[data-skip]{opacity:.45}
 .gle-route{fill:none;stroke:#2dd4bf;stroke-width:2.5}
 .gle-route[data-est]{stroke-dasharray:6 4;stroke:#fbbf24}
 .gle-wp{fill:#2dd4bf;stroke:#0b0e13;stroke-width:1.5}
+.gle-exports td{vertical-align:top}.gle-exports td:first-child{max-width:640px}
+.gle-card[data-draft]{border-color:#6b4a1a}
+.gle-lprev{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:8px}
+.gle-lbl{background:#fff;color:#111;border-radius:6px;padding:8px;display:flex;justify-content:space-between;gap:6px;min-height:90px;font-size:11px}
+.gle-lbl b{font-size:18px}.gle-lm{font:9px ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.gle-lqr svg{width:78px;height:78px}
 `;
 
 export function injectCss() {
