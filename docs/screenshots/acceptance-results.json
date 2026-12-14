@@ -1,167 +1,167 @@
 {
- "at": "2026-12-14T11:50:49.058Z",
+ "at": "2026-12-14T13:18:51.981Z",
  "results": [
   {
    "id": "D0",
    "name": "Demo show: separate show with main LED, 2 IMAG, playback, 2 servers, PPU, LED processing, main+backup, panels, network, reference, external runs, 2 looms, cable and equipment cases, venue and truck",
    "ok": true,
-   "ms": 6968
+   "ms": 7048
   },
   {
    "id": "01",
    "name": "Create a new show",
    "ok": true,
-   "ms": 4436
+   "ms": 4519
   },
   {
    "id": "02",
    "name": "Add equipment using the catalog (two media servers into a new PLAYBACK rack)",
    "ok": true,
-   "ms": 3575
+   "ms": 3591
   },
   {
    "id": "03",
    "name": "Add a saved PPU package",
    "ok": true,
-   "ms": 1691
+   "ms": 1708
   },
   {
    "id": "04",
    "name": "Place equipment in the venue",
    "ok": true,
-   "ms": 2198
+   "ms": 2209
   },
   {
    "id": "06",
    "name": "Create and configure a patch panel (PLAYBACK outputs, 16 BNC)",
    "ok": true,
-   "ms": 2009
+   "ms": 1999
   },
   {
    "id": "05",
    "name": "Open a rack and create internal wiring (server outputs to the panel rear)",
    "ok": true,
-   "ms": 3204
+   "ms": 3186
   },
   {
    "id": "07",
    "name": "Connect two racks externally (main and backup, panel to panel)",
    "ok": true,
-   "ms": 2826
+   "ms": 2920
   },
   {
    "id": "08",
    "name": "Trace a signal from the media server to the switcher",
    "ok": true,
-   "ms": 1600
+   "ms": 1607
   },
   {
    "id": "09",
    "name": "Assign a venue cable route (waypoints on the plan)",
    "ok": true,
-   "ms": 2004
+   "ms": 2029
   },
   {
    "id": "10",
    "name": "Calculate required cable lengths (apply ticked rows; never shortens)",
    "ok": true,
-   "ms": 702
+   "ms": 706
   },
   {
    "id": "11",
    "name": "Assign cables to a loom",
    "ok": true,
-   "ms": 1568
+   "ms": 1582
   },
   {
    "id": "12",
    "name": "Assign the loom to a case",
    "ok": true,
-   "ms": 2912
+   "ms": 2892
   },
   {
    "id": "13",
    "name": "Assign the case to a truck (Truck pack packs it)",
    "ok": true,
-   "ms": 2751
+   "ms": 2738
   },
   {
    "id": "14",
    "name": "Generate cable labels (PDF with QR codes)",
    "ok": true,
-   "ms": 1406
+   "ms": 1401
   },
   {
    "id": "15",
    "name": "Generate rack documentation",
    "ok": true,
-   "ms": 1029
+   "ms": 1016
   },
   {
    "id": "16",
    "name": "Generate the complete show workbook",
    "ok": true,
-   "ms": 988
+   "ms": 974
   },
   {
    "id": "17",
    "name": "Publish a test crew revision",
    "ok": true,
-   "ms": 1615
+   "ms": 1611
   },
   {
    "id": "18",
    "name": "Complete a crew patch task (phone screen)",
    "ok": true,
-   "ms": 2578
+   "ms": 2637
   },
   {
    "id": "19",
    "name": "Record verification (test pass)",
    "ok": true,
-   "ms": 526
+   "ms": 510
   },
   {
    "id": "20",
    "name": "Modify a connection and confirm revision tracking",
    "ok": true,
-   "ms": 4342
+   "ms": 4326
   },
   {
    "id": "X1",
    "name": "Renaming equipment and changing a port label / length reaches every view and document",
    "ok": true,
-   "ms": 6148
+   "ms": 6180
   },
   {
    "id": "X2",
    "name": "Deleting a connection lists its dependents first; keeping it changes nothing",
    "ok": true,
-   "ms": 1657
+   "ms": 1660
   },
   {
    "id": "X3",
    "name": "Undo and redo walk the last change (Ctrl+Z / Ctrl+Shift+Z)",
    "ok": true,
-   "ms": 3432
+   "ms": 3438
   },
   {
    "id": "X4",
    "name": "Save and reload: the show, revisions, looms, cases and crew state come back",
    "ok": true,
-   "ms": 9396
+   "ms": 9460
   },
   {
    "id": "X5",
    "name": "Backup (export show file) and restore (import) as a separate copy; engineering data intact; original untouched",
    "ok": true,
-   "ms": 6034
+   "ms": 5956
   },
   {
    "id": "X6",
    "name": "Existing saved shows still load (the sample show opens and its tools render)",
    "ok": true,
-   "ms": 11161
+   "ms": 11354
   },
   {
    "id": "X7",

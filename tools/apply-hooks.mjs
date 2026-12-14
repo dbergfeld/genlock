@@ -21,6 +21,12 @@ const HOOKS = [
       `window.__glApi={get React(){return _a},get store(){return O},get uiStore(){return py},get Link(){return ua},Ku:(...a)=>Ku(...a),useLocation:()=>dn(),addWall:()=>zz(),recalc:f=>Um(f),newId:()=>ws(),useDerived:()=>Fv(),derive:f=>qd(f),toolName:k=>dd[k]?.name??k};` +
       'function ocNavAreas(){',
   },
+  {
+    // the store accessor gl-connect.js uses for cloud sync; the claude.ai artifact build (v381) does not carry it
+    name: 'glstore',
+    find: 'window.__glApi={',
+    replace: '/*glp:glstore*/window.__glStore=window.__glStore||(()=>O);window.__glApi={',
+  },
   { name: 'ts', find: 'function TS(e,t){', replace: '/*glp:ts*/function TS(e,t){return glh("ts",TS0(e,t))}function TS0(e,t){' },
   { name: 'es', find: 'function ES(e,t,n){', replace: '/*glp:es*/function ES(e,t,n){return glh("es",ES0(e,t,n))}function ES0(e,t,n){' },
   { name: 'iv', find: 'function iv(e){', replace: '/*glp:iv*/function iv(e){return glh("iv",iv0(e))}function iv0(e){' },
