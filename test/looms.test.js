@@ -8,7 +8,7 @@ const G = GLProd.eng;
 const V = G.venueroute;
 const L = G.looms;
 const K = G.cases;
-const demo = () => { const f = blankShow('DEMO'); const ids = G.demo.buildDemo(f); return { f, ids }; };
+const demo = () => { const f = blankShow('DEMO'); const ids = G.demo.buildDemo(f, { full: false }); return { f, ids }; };
 const tag = (f, id) => f.cables[id].cable_tag;
 const place = (f, kind, extra, x, y, more = {}) => {
   const id = `p-${f.venue.pieces.length + 1}`;
@@ -189,4 +189,16 @@ test('K02 inventory lists loose external cables and looms in cases; internal wir
   assert.equal(kc.cables.length, 4);
   assert.ok(!inv.loose.some((c) => c.id === ids.cA1), 'internal cable not listed as loose');
   assert.ok(inv.loose.some((c) => c.id === ids.x1));
+});
+
+test('D01 full demo: two looms in cable caddies, XD rule kept, cables cased, nothing blocking from looms', () => {
+  const f = blankShow('DEMO');
+  const ids = G.demo.buildDemo(f);
+  const looms = Object.values(f.looms);
+  assert.equal(looms.length, 2);
+  assert.ok(looms.every((l) => l.caseId && f.truck.cases.some((k) => k.id === l.caseId)));
+  assert.ok(ids.xdRuns.every((id) => f.cables[id].loomId === ids.loomXd));
+  assert.equal(G.looms.xdFindings(f).length, 0);
+  for (const id of [ids.x5, ids.x9]) assert.ok(f.cables[id].case_id);
+  assert.ok(f.truck.cases.every((k) => k.d > 0 && k.w > 0 && k.h > 0));
 });

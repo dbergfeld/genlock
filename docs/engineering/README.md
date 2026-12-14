@@ -61,6 +61,7 @@ IDs follow `engineering.naming` (defaults R01, R01-PP01, R01-I-001, C-101, L-001
 | `header-ready` | Adds the engineering indicator next to the plan checklist %. |
 | `api-eng` | `__glApi.createShow` (used by the demo) and `saveCurrent`. |
 | `api-eng2` | `__glApi.listShows`, `gearLibrary` (the app's 202-definition library), `venueTodo` / `venuePlace` (the app's own venue placement). |
+| `api-eng3` | `__glApi.truckImport` (the Truck pack's own "Import planned cases": racks, kits, cameras, cable trunks) and `repackTruck` (its packer). Used only to finish the demo show. |
 
 ## Audit findings (Phase 1)
 
@@ -82,7 +83,10 @@ IDs follow `engineering.naming` (defaults R01, R01-PP01, R01-I-001, C-101, L-001
 - Packages and rack templates live in this browser; download and import them to move between machines.
 - Venue routing draws on a simple top-down plan (no rotation, no truss snapping); zone positions are estimates until a
   piece is placed. Packing cases onto a truck stays in Truck pack.
-- Not yet built: crew patch screen on phones, scripted 20-step acceptance. See the checklist.
+- Crew steps are saved on the device in the app's own store; there is no multi-device merge, so two phones editing
+  the same show offline follow the app's normal last-save-wins. Crew links and invitations are not sent from here.
+- The acceptance run checks downloads by content (PDF header, ZIP signature, text inside stored ZIPs and CSVs), not by
+  printing them.
 
 ## Checking it
 
@@ -91,4 +95,5 @@ npm test
 python3 -m http.server 8765 &
 GL_URL=http://localhost:8765/ npm run e2e
 GL_URL=http://localhost:8765/ npm run e2e:eng
+GL_URL=http://localhost:8765/ npm run e2e:accept   # spec 20, about 3 minutes
 ```

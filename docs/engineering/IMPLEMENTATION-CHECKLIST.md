@@ -175,19 +175,47 @@ Page: `/production/exports` (Engineering › Exports & labels). Scan page: `/pro
 
 ## Phase 7: Crew mobile view (spec 14)
 
-- [~] Workflow data: PLANNED → ASSIGNED → PACKED → PULLED → PATCHED → TESTED → VERIFIED → STRUCK → RETURNED with history,
+- [x] Workflow data: PLANNED → ASSIGNED → PACKED → PULLED → PATCHED → TESTED → VERIFIED → STRUCK → RETURNED with history,
       mapped to the existing `deployment_status`; field issue reports reach the PM workspace for accept/reject. [eng E13]
-- [ ] Crew patch screen on phones using that workflow
+- [x] Crew patch page `/production/crew` (Engineering menu, PM workspace "Crew patch"): one card per cable with ID, type,
+      length (ft and m), both ends with location and connector, route, case (internal wiring "travels in rack Rxx"),
+      crew, notes, last step (who, when), verification and a Trace link. Buttons are at least 48 px; inputs 16 px so
+      phones do not zoom. [crew W01, e2e P7-crew]
+- [x] Filters: search, status (incl. FAULT), crew member (incl. "me"), location, rack, signal, loom, case, internal or
+      external. `?c=<cable>` opens one card (label QR links land on the record; Open on a card does the same). [crew W03]
+- [x] Actions: Take this (assigns and moves PLANNED → ASSIGNED), Mark NEXT, Test pass (PATCHED → TESTED → VERIFIED and a
+      verification record against the current issued revision), Test fail (FAULT and a "Failed test" report), Report
+      issue with the 8 spec types and a note. A name is required so every step records who; nothing is written until a
+      dry run on a copy passes. [crew W02, W04, e2e P7-crew, P7-report]
+- [x] Crew work from the latest crew revision (or the latest issued one); cards that changed since it are marked
+      CHANGED. Crew steps never touch an issued revision (checked byte for byte in the tests). [e2e P7-crew]
+- [x] Offline: the show is saved on the device as you go (the app's own local store), and the page shows
+      Online/Offline. Limit: there is no multi-device merge for crew steps; when two phones edit the same show offline,
+      the app's normal last-save-wins applies.
 
 ## Phase 8: Demo show and acceptance (spec 20)
 
 - [x] Demo show as a separate library entry (`DEMO · Engineering sample`), generic definitions with blank weight and power
       marked unverified. [e2e P1-demo]
-- [ ] 20-step acceptance workflow, scripted end to end
+- [x] Demo completed to the spec list: main LED, 2 IMAG, playback rack with 2 media servers, PPU/switching rack, LED
+      processing rack (main and backup), main and backup paths, patch panels, network trunk, reference, external runs,
+      wall XD, two looms (XD 1 data, FOH tie lines) in cable caddies, a spare trunk, rack and camera cases from the
+      Truck pack's own import, racks placed in the venue, every case packed on the truck by the Truck pack's own packer.
+      New bundle hook `api-eng3` exposes that import and re-pack. [looms D01, acceptance D0]
+- [x] 20-step acceptance run `npm run e2e:accept` (test/e2e/acceptance.e2e.mjs): every step is a click path on a NEW
+      show in a fresh browser; reads of the store only check results. Step 6 (patch panel) runs before step 5 because
+      the internal wiring lands on that panel. All 20 pass, plus: rename and length change reach trace, rack wiring,
+      signal flow, rack schedule, workbook and labels; delete lists dependents (loom, verification, crew state) and
+      Keep changes nothing; undo/redo (Ctrl+Z / Ctrl+Shift+Z); reload keeps revisions, looms, cases, truck and crew
+      state; backup (export show file) and restore (import) make a separate "(imported)" copy with the engineering data
+      intact and the original untouched; the sample show still opens and renders; no browser pop-ups. Results are
+      written to docs/screenshots/acceptance-results.json.
 
 ## Tests
 
-- `npm test`: 98 unit tests (19 engineering, 10 add-to-show, 5 rack power/network, 7 signal flow/auto-patch,
-  8 routing/looms/cases, 6 labels/PDF/exports, 43 existing).
+- `npm test`: 103 unit tests (19 engineering, 10 add-to-show, 5 rack power/network, 7 signal flow/auto-patch,
+  9 routing/looms/cases/demo, 6 labels/PDF/exports, 4 crew, 43 existing).
 - `npm run e2e`: 7 existing browser checks.
-- `npm run e2e:eng`: 28 engineering browser checks (10 phase 1, 6 phase 2, 3 phase 3, 3 phase 4, 3 phase 5, 3 phase 6).
+- `npm run e2e:eng`: 30 engineering browser checks (10 phase 1, 6 phase 2, 3 phase 3, 3 phase 4, 3 phase 5, 3 phase 6,
+  2 phase 7). It sets `genlock.eng.demo=base` so the phase checks build looms and cases themselves.
+- `npm run e2e:accept`: the 20 acceptance steps plus 8 cross-cutting checks (about 3 minutes).

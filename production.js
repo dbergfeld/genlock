@@ -3574,6 +3574,7 @@
     addto: () => addto_exports,
     autopatch: () => autopatch_exports,
     cases: () => cases_exports,
+    crew: () => crew_exports,
     demo: () => demo_exports,
     docs: () => docs_exports,
     exports: () => exports_exports2,
@@ -5580,8 +5581,125 @@
   var demo_exports = {};
   __export(demo_exports, {
     DEMO_PROFILES: () => DEMO_PROFILES,
-    buildDemo: () => buildDemo
+    buildDemo: () => buildDemo,
+    completeDemo: () => completeDemo
   });
+
+  // src/production/eng/cases.js
+  var cases_exports = {};
+  __export(cases_exports, {
+    CADDY: () => CADDY,
+    createCase: () => createCase,
+    deleteCase: () => deleteCase,
+    inventory: () => inventory,
+    packCsv: () => packCsv,
+    packSummary: () => packSummary,
+    placementOf: () => placementOf,
+    setCableCase: () => setCableCase,
+    syncLoomFields: () => syncLoomFields
+  });
+  var CADDY = { d: 44.75, w: 29.75, h: 31.25, lb: 177, label: "OMEGA CADDY", maxStack: 2 };
+  function placementOf(f, caseId) {
+    const t = f.truck ?? {};
+    const trucks = [{ name: t.name ?? "Truck 1", layout: t.layout ?? [] }, ...(t.fleet ?? []).map((x2, i) => ({ name: x2.name ?? `Truck ${i + 2}`, layout: x2.layout ?? [] }))];
+    for (const [ti, tr] of trucks.entries()) {
+      const i = tr.layout.findIndex((s) => (s.stack ?? []).includes(caseId));
+      if (i >= 0) return { truck: ti + 1, truckName: tr.name, stack: i + 1, level: tr.layout[i].stack.indexOf(caseId) + 1 };
+    }
+    return null;
+  }
+  function createCase(f, { name, code = "", dept = "video", d, w, h: h2, lb = null, useCaddy = false, note = "" } = {}) {
+    var _a;
+    const dims = useCaddy ? CADDY : { d: +d, w: +w, h: +h2, lb: lb === "" || lb == null ? null : +lb };
+    if (![dims.d, dims.w, dims.h].every((v) => Number.isFinite(v) && v > 0)) return { error: "Enter the case size (W \xD7 D \xD7 H in inches) so the truck pack can place it, or use the caddy size." };
+    if (!String(name ?? "").trim()) return { error: "A case needs a name." };
+    f.truck ?? (f.truck = { cases: [], layout: [] });
+    (_a = f.truck).cases ?? (_a.cases = []);
+    const c = String(code).trim() || nextCode(f, "case");
+    if (f.truck.cases.some((k) => (k.code ?? "").toLowerCase() === c.toLowerCase())) return { error: `${c} is already used by another case.` };
+    const id = uid2();
+    f.truck.cases.push({ id, code: c, dept, name: String(name).trim(), kind: "case", d: dims.d, w: dims.w, h: dims.h, lb: dims.lb ?? null, label: c, maxStack: useCaddy ? CADDY.maxStack : 2, contents: [], origin: "eng", ...note ? { note } : {} });
+    log2(f, "case", `New case ${c} \xB7 ${name}${useCaddy ? " (caddy size)" : ""}`);
+    return { id, code: c };
+  }
+  function setCableCase(f, cableIds, caseId) {
+    if (caseId && !(f.truck?.cases ?? []).some((k) => k.id === caseId)) return { error: "That case is no longer in the show." };
+    const changed = [];
+    const skipped = [];
+    for (const id of expandXd(f, cableIds)) {
+      const c = f.cables[id];
+      const L = loomOfCable(f, id);
+      if (L) {
+        skipped.push({ id, tag: c.cable_tag, why: `in loom ${L.code}; set the loom's case` });
+        continue;
+      }
+      if ((c.case_id ?? null) === (caseId || null)) continue;
+      if (caseId) c.case_id = caseId;
+      else delete c.case_id;
+      c.updated_at = (/* @__PURE__ */ new Date()).toISOString();
+      changed.push(id);
+    }
+    if (changed.length) log2(f, "case", `${changed.length} cable(s) ${caseId ? `into ${caseLabel(f, caseId)}` : "taken out of their case"}`);
+    return { changed, skipped };
+  }
+  function deleteCase(f, caseId) {
+    const k = (f.truck?.cases ?? []).find((x2) => x2.id === caseId);
+    if (!k) return { ok: true };
+    if (k.origin !== "eng") return { error: `${caseLabel(f, caseId)} belongs to the Truck pack; remove it there.` };
+    if (placementOf(f, caseId)) return { error: `${caseLabel(f, caseId)} is on a truck; take it off in Truck pack first.` };
+    const used = vals(f.cables).some((c) => c.case_id === caseId) || vals(f.looms).some((L) => L.caseId === caseId);
+    if (used) return { error: `${caseLabel(f, caseId)} still has cables or looms in it.` };
+    f.truck.cases = f.truck.cases.filter((x2) => x2.id !== caseId);
+    log2(f, "case", `Deleted empty case ${k.code ?? k.name}`);
+    return { ok: true };
+  }
+  function inventory(f) {
+    const cases = (f.truck?.cases ?? []).map((k) => ({ id: k.id, label: caseLabel(f, k.id), name: k.name, code: k.code ?? null, dept: k.dept ?? "", size: [k.w, k.d, k.h], lb: k.lb ?? null, eng: k.origin === "eng", caddy: k.caddy ?? null, place: placementOf(f, k.id), looms: [], cables: [] }));
+    const byId = new Map(cases.map((k) => [k.id, k]));
+    for (const L of vals(f.looms)) if (L.caseId && byId.has(L.caseId)) byId.get(L.caseId).looms.push({ id: L.id, code: L.code, name: L.name });
+    const loose = [];
+    const orphans = [];
+    for (const c of vals(f.cables)) {
+      const kind = cableKind(f, c);
+      if (c.case_id && byId.has(c.case_id)) byId.get(c.case_id).cables.push({ id: c.id, tag: c.cable_tag, loom: c.loomId ? f.looms?.[c.loomId]?.code ?? null : null });
+      else if (c.case_id) orphans.push({ id: c.id, tag: c.cable_tag });
+      else if (kind.kind === "external") loose.push({ id: c.id, tag: c.cable_tag, loom: c.loomId ? f.looms?.[c.loomId]?.code ?? null : null });
+    }
+    const racks = vals(f.racks).map((r) => ({ id: r.id, code: rackCode(r), name: r.name, place: null }));
+    const sortTag2 = (a, b) => String(a.tag).localeCompare(String(b.tag), void 0, { numeric: true });
+    for (const k of cases) k.cables.sort(sortTag2);
+    loose.sort(sortTag2);
+    return { cases, loose, orphans, racks };
+  }
+  function packSummary(f) {
+    const inv = inventory(f);
+    const ext = vals(f.cables).filter((c) => cableKind(f, c).kind === "external");
+    return {
+      cases: inv.cases.length,
+      placed: inv.cases.filter((k) => k.place).length,
+      empty: inv.cases.filter((k) => !k.looms.length && !k.cables.length && k.eng).length,
+      external: ext.length,
+      inCase: ext.filter((c) => c.case_id).length,
+      loose: inv.loose.length,
+      looms: vals(f.looms).length,
+      loomsNoCase: vals(f.looms).filter((L) => !L.caseId).length,
+      orphans: inv.orphans.length
+    };
+  }
+  function packCsv(f) {
+    const inv = inventory(f);
+    const esc = (v) => /[",\n]/.test(String(v ?? "")) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? "");
+    const lines = [["Case", "Truck", "Stack", "Level", "Loom", "Cable", "Length ft", "Type"].join(",")];
+    const pl = (k) => k.place ? [k.place.truckName, k.place.stack, k.place.level] : ["not on a truck", "", ""];
+    for (const k of inv.cases) {
+      if (!k.cables.length && !k.looms.length) lines.push([k.label, ...pl(k), "", "(empty)", "", ""].map(esc).join(","));
+      for (const c of k.cables) lines.push([k.label, ...pl(k), c.loom ?? "", c.tag, f.cables[c.id].length_feet ?? "", f.cables[c.id].cable_type_model ?? ""].map(esc).join(","));
+    }
+    for (const c of inv.loose) lines.push(["(no case)", "", "", "", c.loom ?? "", c.tag, f.cables[c.id].length_feet ?? "", f.cables[c.id].cable_type_model ?? ""].map(esc).join(","));
+    return lines.join("\n");
+  }
+
+  // src/production/eng/demo.js
   var G = (id, cat2, kind, name, ru, ports) => ({ id: `demo-${id}`, cat: cat2, kind, name: `${name} (generic demo)`, model: "generic", ru, width: 1, w: null, lb: null, est: true, rows: [["Rack units", ru ? `${ru} RU` : "Not rack-mounted"]], notes: "Generic demonstration definition. Not a real product; weight and power intentionally blank.", ports });
   var DEMO_PROFILES = [
     G("server", "Media servers", "server", "Media server", 2, { ins: ["Ref In \xB7 BNC", "LTC In \xB7 XLR 3"], outs: ["OUT 1 \xB7 BNC", "OUT 2 \xB7 BNC", "OUT 3 \xB7 BNC", "OUT 4 \xB7 BNC"], net: ["NIC 1 \xB7 RJ45", "NIC 2 \xB7 RJ45"] }),
@@ -5595,7 +5713,7 @@
     G("xd", "LED processing", "xd", "LED data distribution XD", 0, { ins: ["Fiber In \xB7 opticalCON DUO"], outs: ["Out 1 \xB7 etherCON", "Out 2 \xB7 etherCON", "Out 3 \xB7 etherCON", "Out 4 \xB7 etherCON"], net: [] }),
     G("tiles", "LED screens", "screen", "LED tile chains", 0, { ins: ["Chain 1 \xB7 etherCON", "Chain 2 \xB7 etherCON", "Chain 3 \xB7 etherCON", "Chain 4 \xB7 etherCON"], outs: [], net: [] })
   ];
-  function buildDemo(file) {
+  function buildDemo(file, { full = true } = {}) {
     eng(file);
     for (const p of DEMO_PROFILES) file.gearProfiles[p.id] = JSON.parse(JSON.stringify(p));
     const ids = {};
@@ -5655,6 +5773,23 @@
     ids.tiles = addDevice(file, { profileId: "demo-tiles", label: "MAIN LED TILES", zone: "upstage" }).id;
     ids.xdRuns = [1, 2, 3, 4].map((n) => c(P(ids.xd, `Out ${n}`), P(ids.tiles, `Chain ${n}`), "etherCON Cat6", 3, `MAIN CHAIN ${n}`));
     file.routes[P(ids.switcher, "PGM 1")] = P(ids.switcher, "Input 05");
+    if (full) completeDemo(file, ids);
+    return ids;
+  }
+  function completeDemo(file, ids) {
+    const must = (r) => {
+      if (r?.error) throw new Error(r.error);
+      return r;
+    };
+    const caddy1 = must(createCase(file, { name: "Upstage cable caddy", useCaddy: true }));
+    const caddy2 = must(createCase(file, { name: "FOH cable caddy", useCaddy: true }));
+    const spare = must(createCase(file, { name: "Spare cable trunk (demo size)", d: 30, w: 22, h: 24, note: "Generic demo size, not a real case." }));
+    ids.cases = { upstage: caddy1.id, foh: caddy2.id, spare: spare.id };
+    ids.loomXd = must(createLoom(file, { name: "XD 1 data", cableIds: ids.xdRuns, caseId: caddy1.id })).id;
+    ids.loomTie = must(createLoom(file, { name: "FOH tie lines", cableIds: [ids.x1, ids.x2, ids.x11], caseId: caddy2.id })).id;
+    must(setCableCase(file, [ids.x5, ids.x6, ids.x7, ids.x8], caddy1.id));
+    must(setCableCase(file, [ids.x9], spare.id));
+    file.engineering.demoFull = true;
     return ids;
   }
 
@@ -6757,120 +6892,6 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
     return [head.join(","), ...lines].join("\n");
   }
 
-  // src/production/eng/cases.js
-  var cases_exports = {};
-  __export(cases_exports, {
-    CADDY: () => CADDY,
-    createCase: () => createCase,
-    deleteCase: () => deleteCase,
-    inventory: () => inventory,
-    packCsv: () => packCsv,
-    packSummary: () => packSummary,
-    placementOf: () => placementOf,
-    setCableCase: () => setCableCase,
-    syncLoomFields: () => syncLoomFields
-  });
-  var CADDY = { d: 44.75, w: 29.75, h: 31.25, lb: 177, label: "OMEGA CADDY", maxStack: 2 };
-  function placementOf(f, caseId) {
-    const t = f.truck ?? {};
-    const trucks = [{ name: t.name ?? "Truck 1", layout: t.layout ?? [] }, ...(t.fleet ?? []).map((x2, i) => ({ name: x2.name ?? `Truck ${i + 2}`, layout: x2.layout ?? [] }))];
-    for (const [ti, tr] of trucks.entries()) {
-      const i = tr.layout.findIndex((s) => (s.stack ?? []).includes(caseId));
-      if (i >= 0) return { truck: ti + 1, truckName: tr.name, stack: i + 1, level: tr.layout[i].stack.indexOf(caseId) + 1 };
-    }
-    return null;
-  }
-  function createCase(f, { name, code = "", dept = "video", d, w, h: h2, lb = null, useCaddy = false, note = "" } = {}) {
-    var _a;
-    const dims = useCaddy ? CADDY : { d: +d, w: +w, h: +h2, lb: lb === "" || lb == null ? null : +lb };
-    if (![dims.d, dims.w, dims.h].every((v) => Number.isFinite(v) && v > 0)) return { error: "Enter the case size (W \xD7 D \xD7 H in inches) so the truck pack can place it, or use the caddy size." };
-    if (!String(name ?? "").trim()) return { error: "A case needs a name." };
-    f.truck ?? (f.truck = { cases: [], layout: [] });
-    (_a = f.truck).cases ?? (_a.cases = []);
-    const c = String(code).trim() || nextCode(f, "case");
-    if (f.truck.cases.some((k) => (k.code ?? "").toLowerCase() === c.toLowerCase())) return { error: `${c} is already used by another case.` };
-    const id = uid2();
-    f.truck.cases.push({ id, code: c, dept, name: String(name).trim(), kind: "case", d: dims.d, w: dims.w, h: dims.h, lb: dims.lb ?? null, label: c, maxStack: useCaddy ? CADDY.maxStack : 2, contents: [], origin: "eng", ...note ? { note } : {} });
-    log2(f, "case", `New case ${c} \xB7 ${name}${useCaddy ? " (caddy size)" : ""}`);
-    return { id, code: c };
-  }
-  function setCableCase(f, cableIds, caseId) {
-    if (caseId && !(f.truck?.cases ?? []).some((k) => k.id === caseId)) return { error: "That case is no longer in the show." };
-    const changed = [];
-    const skipped = [];
-    for (const id of expandXd(f, cableIds)) {
-      const c = f.cables[id];
-      const L = loomOfCable(f, id);
-      if (L) {
-        skipped.push({ id, tag: c.cable_tag, why: `in loom ${L.code}; set the loom's case` });
-        continue;
-      }
-      if ((c.case_id ?? null) === (caseId || null)) continue;
-      if (caseId) c.case_id = caseId;
-      else delete c.case_id;
-      c.updated_at = (/* @__PURE__ */ new Date()).toISOString();
-      changed.push(id);
-    }
-    if (changed.length) log2(f, "case", `${changed.length} cable(s) ${caseId ? `into ${caseLabel(f, caseId)}` : "taken out of their case"}`);
-    return { changed, skipped };
-  }
-  function deleteCase(f, caseId) {
-    const k = (f.truck?.cases ?? []).find((x2) => x2.id === caseId);
-    if (!k) return { ok: true };
-    if (k.origin !== "eng") return { error: `${caseLabel(f, caseId)} belongs to the Truck pack; remove it there.` };
-    if (placementOf(f, caseId)) return { error: `${caseLabel(f, caseId)} is on a truck; take it off in Truck pack first.` };
-    const used = vals(f.cables).some((c) => c.case_id === caseId) || vals(f.looms).some((L) => L.caseId === caseId);
-    if (used) return { error: `${caseLabel(f, caseId)} still has cables or looms in it.` };
-    f.truck.cases = f.truck.cases.filter((x2) => x2.id !== caseId);
-    log2(f, "case", `Deleted empty case ${k.code ?? k.name}`);
-    return { ok: true };
-  }
-  function inventory(f) {
-    const cases = (f.truck?.cases ?? []).map((k) => ({ id: k.id, label: caseLabel(f, k.id), name: k.name, code: k.code ?? null, dept: k.dept ?? "", size: [k.w, k.d, k.h], lb: k.lb ?? null, eng: k.origin === "eng", caddy: k.caddy ?? null, place: placementOf(f, k.id), looms: [], cables: [] }));
-    const byId = new Map(cases.map((k) => [k.id, k]));
-    for (const L of vals(f.looms)) if (L.caseId && byId.has(L.caseId)) byId.get(L.caseId).looms.push({ id: L.id, code: L.code, name: L.name });
-    const loose = [];
-    const orphans = [];
-    for (const c of vals(f.cables)) {
-      const kind = cableKind(f, c);
-      if (c.case_id && byId.has(c.case_id)) byId.get(c.case_id).cables.push({ id: c.id, tag: c.cable_tag, loom: c.loomId ? f.looms?.[c.loomId]?.code ?? null : null });
-      else if (c.case_id) orphans.push({ id: c.id, tag: c.cable_tag });
-      else if (kind.kind === "external") loose.push({ id: c.id, tag: c.cable_tag, loom: c.loomId ? f.looms?.[c.loomId]?.code ?? null : null });
-    }
-    const racks = vals(f.racks).map((r) => ({ id: r.id, code: rackCode(r), name: r.name, place: null }));
-    const sortTag2 = (a, b) => String(a.tag).localeCompare(String(b.tag), void 0, { numeric: true });
-    for (const k of cases) k.cables.sort(sortTag2);
-    loose.sort(sortTag2);
-    return { cases, loose, orphans, racks };
-  }
-  function packSummary(f) {
-    const inv = inventory(f);
-    const ext = vals(f.cables).filter((c) => cableKind(f, c).kind === "external");
-    return {
-      cases: inv.cases.length,
-      placed: inv.cases.filter((k) => k.place).length,
-      empty: inv.cases.filter((k) => !k.looms.length && !k.cables.length && k.eng).length,
-      external: ext.length,
-      inCase: ext.filter((c) => c.case_id).length,
-      loose: inv.loose.length,
-      looms: vals(f.looms).length,
-      loomsNoCase: vals(f.looms).filter((L) => !L.caseId).length,
-      orphans: inv.orphans.length
-    };
-  }
-  function packCsv(f) {
-    const inv = inventory(f);
-    const esc = (v) => /[",\n]/.test(String(v ?? "")) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? "");
-    const lines = [["Case", "Truck", "Stack", "Level", "Loom", "Cable", "Length ft", "Type"].join(",")];
-    const pl = (k) => k.place ? [k.place.truckName, k.place.stack, k.place.level] : ["not on a truck", "", ""];
-    for (const k of inv.cases) {
-      if (!k.cables.length && !k.looms.length) lines.push([k.label, ...pl(k), "", "(empty)", "", ""].map(esc).join(","));
-      for (const c of k.cables) lines.push([k.label, ...pl(k), c.loom ?? "", c.tag, f.cables[c.id].length_feet ?? "", f.cables[c.id].cable_type_model ?? ""].map(esc).join(","));
-    }
-    for (const c of inv.loose) lines.push(["(no case)", "", "", "", c.loom ?? "", c.tag, f.cables[c.id].length_feet ?? "", f.cables[c.id].cable_type_model ?? ""].map(esc).join(","));
-    return lines.join("\n");
-  }
-
   // src/production/eng/qr.js
   var qr_exports = {};
   __export(qr_exports, {
@@ -7419,6 +7440,155 @@ ${xref}
     return { name: `${b}.zip`, data: zip(files, at), files: files.map((z) => z.name) };
   }
 
+  // src/production/eng/crew.js
+  var crew_exports = {};
+  __export(crew_exports, {
+    STEP_VERB: () => STEP_VERB,
+    advance: () => advance,
+    assign: () => assign,
+    changedSince: () => changedSince,
+    crewRevision: () => crewRevision,
+    filterOptions: () => filterOptions,
+    nextState: () => nextState,
+    progress: () => progress,
+    report: () => report2,
+    tasks: () => tasks,
+    testResult: () => testResult
+  });
+  var STEP_VERB = { ASSIGNED: "Assign", PACKED: "Packed", PULLED: "Pulled", PATCHED: "Patched", TESTED: "Tested", VERIFIED: "Verify", STRUCK: "Struck", RETURNED: "Returned" };
+  function crewRevision(f) {
+    const revs = f.engineering?.revisions ?? [];
+    return [...revs].reverse().find((r) => r.kind === "crew") ?? revs.at(-1) ?? null;
+  }
+  function changedSince(f, rev) {
+    if (!rev) return /* @__PURE__ */ new Set();
+    const d = compare(f, rev.no);
+    return new Set([...d?.cables?.added ?? [], ...d?.cables?.changed ?? []].map((x2) => x2.id));
+  }
+  function nextState(c) {
+    const i = WORKFLOW.indexOf(workflowState(c));
+    return i < 0 || i >= WORKFLOW.length - 1 ? null : WORKFLOW[i + 1];
+  }
+  var zoneOf = (f, pid) => {
+    const d = deviceOfPort(f, pid);
+    const r = d?.rack?.rackId ? f.racks?.[d.rack.rackId] : null;
+    return r?.zone ?? d?.zone ?? "";
+  };
+  function tasks(f, flt = {}) {
+    const rev = crewRevision(f);
+    const changed = changedSince(f, rev);
+    const out = [];
+    for (const c of vals(f.cables)) {
+      const d = describe(f, c);
+      const k = cableKind(f, c);
+      const racks = [deviceOfPort(f, c.source_port_id)?.rack?.rackId, deviceOfPort(f, c.destination_port_id)?.rack?.rackId].filter(Boolean);
+      const L = c.loomId ? f.looms?.[c.loomId] : null;
+      const pl = c.case_id ? placementOf(f, c.case_id) : null;
+      const caseText = c.case_id ? `${caseLabel(f, c.case_id)}${pl ? ` \xB7 ${pl.truckName} stack ${pl.stack}` : ""}` : k.kind === "internal" ? `travels in rack ${rackCode(f.racks[k.rackId])}` : "no case";
+      const t = {
+        id: c.id,
+        tag: c.cable_tag,
+        kind: k.kind,
+        type: c.cable_type_model || "(type not recorded)",
+        ft: lengthFt(c),
+        signal: d.signal,
+        signalName: d.signalName,
+        from: { loc: portLocation(f, c.source_port_id), conn: d.connA, zone: zoneOf(f, c.source_port_id) },
+        to: { loc: portLocation(f, c.destination_port_id), conn: d.connB, zone: zoneOf(f, c.destination_port_id) },
+        route: [c.route_src ? SOURCE_NAME[c.route_src] : "", L ? `loom ${L.code}` : ""].filter(Boolean).join(" \xB7 ") || "no route recorded",
+        caseId: c.case_id ?? null,
+        caseText,
+        loomId: L?.id ?? null,
+        loom: L?.code ?? null,
+        racks,
+        crew: c.crew ?? "",
+        notes: c.notes ?? "",
+        state: workflowState(c),
+        fault: isFault(c),
+        verification: c.verification?.status ?? "unverified",
+        next: nextState(c),
+        changed: changed.has(c.id),
+        last: (c.workflow?.history ?? []).at(-1) ?? null
+      };
+      if (flt.crew && t.crew !== flt.crew) continue;
+      if (flt.unassigned && t.crew) continue;
+      if (flt.location && t.from.zone !== flt.location && t.to.zone !== flt.location) continue;
+      if (flt.rack && !racks.includes(flt.rack)) continue;
+      if (flt.signal && t.signal !== flt.signal) continue;
+      if (flt.loom && t.loomId !== flt.loom) continue;
+      if (flt.case && t.caseId !== flt.case) continue;
+      if (flt.status && (flt.status === "FAULT" ? !t.fault : t.state !== flt.status)) continue;
+      if (flt.kind && t.kind !== flt.kind) continue;
+      if (flt.q && !`${t.tag} ${t.signalName} ${t.from.loc} ${t.to.loc}`.toLowerCase().includes(String(flt.q).toLowerCase())) continue;
+      out.push(t);
+    }
+    return out.sort((a, b) => String(a.tag).localeCompare(String(b.tag), void 0, { numeric: true }));
+  }
+  function filterOptions(f) {
+    const cs = vals(f.cables);
+    const zones = /* @__PURE__ */ new Set();
+    for (const c of cs) for (const p of [c.source_port_id, c.destination_port_id]) {
+      const z = zoneOf(f, p);
+      if (z) zones.add(z);
+    }
+    return {
+      crew: [...new Set(cs.map((c) => c.crew).filter(Boolean))].sort(),
+      locations: [...zones].sort(),
+      racks: vals(f.racks).map((r) => [r.id, rackCode(r)]),
+      signals: [...new Set(cs.map((c) => describe(f, c).signal))].map((s) => [s, SIGNAL_BY_ID[s]?.name ?? s]),
+      looms: vals(f.looms).map((L) => [L.id, L.code]),
+      cases: (f.truck?.cases ?? []).filter((k) => cs.some((c) => c.case_id === k.id)).map((k) => [k.id, caseLabel(f, k.id)])
+    };
+  }
+  var needName = (by) => !String(by ?? "").trim() ? { error: "Enter your name first, so the record says who did it." } : null;
+  function advance(f, id, { by = "", note = "" } = {}) {
+    const e = needName(by);
+    if (e) return e;
+    const c = f.cables?.[id];
+    if (!c) return { error: "That cable is no longer in the show." };
+    const n = nextState(c);
+    if (!n) return { error: `${c.cable_tag} is already ${workflowState(c)}.` };
+    if (n === "VERIFIED") return { error: "Record the test result (pass or fail) to verify." };
+    return { ...setWorkflow(f, id, n, { by, note }), state: n };
+  }
+  function testResult(f, id, pass, { by = "", note = "" } = {}) {
+    const e = needName(by);
+    if (e) return e;
+    const c = f.cables?.[id];
+    if (!c) return { error: "That cable is no longer in the show." };
+    const st = WORKFLOW.indexOf(workflowState(c));
+    if (st < WORKFLOW.indexOf("PATCHED")) return { error: `Patch ${c.cable_tag} before testing it.` };
+    if (pass && workflowState(c) === "PATCHED") setWorkflow(f, id, "TESTED", { by, note: "test passed" });
+    const r = verify(f, { kind: "cable", id }, pass ? "pass" : "fail", { by, note });
+    if (!pass) reportField(f, { cableId: id, type: "Failed test", note, by });
+    return r;
+  }
+  function assign(f, ids, crew, { by = "" } = {}) {
+    const name = String(crew ?? "").trim();
+    let n = 0;
+    for (const id of ids) {
+      const c = f.cables?.[id];
+      if (!c) continue;
+      if (name) c.crew = name;
+      else delete c.crew;
+      if (name && workflowState(c) === "PLANNED") setWorkflow(f, id, "ASSIGNED", { by: by || name, note: `assigned to ${name}` });
+      n++;
+    }
+    if (n) log2(f, "crew", `${n} cable(s) ${name ? `assigned to ${name}` : "unassigned"}${by ? ` by ${by}` : ""}`);
+    return { n };
+  }
+  function report2(f, id, type, { by = "", note = "" } = {}) {
+    const e = needName(by);
+    if (e) return e;
+    return reportField(f, { cableId: id, type, note, by });
+  }
+  function progress(f) {
+    const cs = vals(f.cables);
+    const by = Object.fromEntries(WORKFLOW.map((s) => [s, 0]));
+    for (const c of cs) by[workflowState(c)]++;
+    return { total: cs.length, by, faults: cs.filter(isFault).length };
+  }
+
   // src/production/version.js
   var version_exports = {};
   __export(version_exports, {
@@ -7428,9 +7598,11 @@ ${xref}
     LAYER: () => LAYER
   });
   var BUNDLE = "v372";
-  var LAYER = "2.0.0-alpha.6";
+  var LAYER = "2.0.0-rc.1";
   var LABEL = `GENLOCK ${BUNDLE} \xB7 production/engineering ${LAYER}`;
   var CHANGELOG = [
+    { v: "2.0.0-rc.1", date: "2026-12-14", notes: ["Spec section 20 acceptance: all 20 steps pass on a new show in a real browser, plus rename/length propagation, delete impact, undo/redo, reload, backup/restore and existing-show checks (npm run e2e:accept)", "Demo show completed: two looms in cable caddies, cable and equipment cases from the Truck pack import, racks placed in the venue and the truck packed by the Truck pack"] },
+    { v: "2.0.0-alpha.7", date: "2026-12-14", notes: ["Crew patch page for phones: one card per cable with ends, connectors, route, case, crew and verification; large buttons; filters by status, crew, location, rack, signal, loom and case", "Crew move cables PLANNED \u2192 ASSIGNED \u2192 PACKED \u2192 PULLED \u2192 PATCHED, test pass verifies, test fail marks FAULT and files a report; every step records who and when", "Field issues (missing, wrong length, damaged, wrong connector, wrong patch, failed test, moved equipment, replacement) go to the PM workspace for review; issued revisions never change; cards changed since the crew revision are marked"] },
     { v: "2.0.0-alpha.6", date: "2026-12-14", notes: ["Exports & labels page: show engineering package as a real PDF (and HTML), 11-sheet workbook, CSV schedules, engineering data JSON, one ZIP with everything", "Every file and page stamped Rev N, or DRAFT with the number of unissued changes; issued revisions export their cable schedule from the frozen snapshot", "Labels for cable ends, loom ends and legs, cases and racks on Letter sheets of 30 or 2\xD71 / 4\xD72 rolls, with an optional QR code", "Scanning a label QR opens the record in GENLOCK; a code can also be typed in"] },
     { v: "2.0.0-alpha.5", date: "2026-12-14", notes: ["Routing, looms & cases page: cable lengths from where each end sits in the venue and the route drawn between them (slack, 5 ft loops, stock lengths); proposals only, Apply writes ticked rows, never shortens, locked lengths kept", "Loom builder on the app's own looms: new loom from cables, member codes given once, case per loom, opens on the loom worksheet", "Wall-mounted XD rule: all etherCON data cables of one XD are one loom and one case; split looms are flagged and fixable", "Cable cases in the Truck pack case list (size typed in or the caddy size), cables and looms into cases, truck/stack/level shown, pack list CSV"] },
     { v: "2.0.0-alpha.4", date: "2026-12-14", notes: ["Signal flow canvas: equipment left to right by signal, runs pass through patch panels, parallel runs bundled, power hidden unless asked, filters by signal and rack, drag to arrange (saved per show), click or Enter on a line to trace it, SVG export", "Open runs (a panel position with nothing behind it) are drawn dotted to the panel", 'Export file names no longer fall back to "download" when the show name has characters like \xB7'] },
@@ -7743,6 +7915,20 @@ tr[data-skip]{opacity:.45}
 .gle-lbl{background:#fff;color:#111;border-radius:6px;padding:8px;display:flex;justify-content:space-between;gap:6px;min-height:90px;font-size:11px}
 .gle-lbl b{font-size:18px}.gle-lm{font:9px ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 .gle-lqr svg{width:78px;height:78px}
+.gle-crew{max-width:760px;margin:0 auto}
+.gle-crew-top{display:grid;gap:6px;margin-bottom:10px}.gle-crew-top label{display:grid;gap:4px;font-size:12px;color:#9aa3ad}
+.glp .gle-crew input,.glp .gle-crew select{font-size:16px;padding:10px 12px;width:100%;box-sizing:border-box}
+.gle-crew-filters{background:#14181d;border:1px solid #2a323a;border-radius:10px;padding:8px 12px;margin-bottom:10px}.gle-crew-filters summary{cursor:pointer;font-weight:600;padding:6px 0}
+.gle-task{background:#14181d;border:1px solid #2a323a;border-radius:12px;padding:14px;margin:10px 0;display:grid;gap:10px}
+.gle-task[data-fault]{border-color:#b45454}
+.gle-task header{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gle-task-id{font-size:22px;letter-spacing:.02em}
+.gle-task-ends{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gle-task-ends div{display:grid;gap:2px;background:#0f1215;border-radius:8px;padding:8px}
+.gle-task-ends small{color:#2dd4bf;font-weight:700;letter-spacing:.08em}.gle-task-ends b{font-size:15px}
+.gle-task-meta{display:grid;gap:2px;font-size:13px;color:#cfd6dc}
+.gle-task-actions{display:flex;flex-wrap:wrap;gap:8px}
+.glp .gle-task-actions .glp-btn{min-height:48px;min-width:96px;font-size:15px;padding:10px 14px;justify-content:center;display:inline-flex;align-items:center}
+.gle-task-report{display:grid;gap:8px}.gle-task-note{display:grid;gap:4px;font-size:12px;color:#9aa3ad}
+@media (max-width:520px){.gle-task-ends{grid-template-columns:1fr}.glp .gle-task-actions .glp-btn{flex:1 1 40%}}
 `;
   function injectCss() {
     if (typeof document === "undefined" || document.getElementById("glp-css")) return;
@@ -8501,7 +8687,7 @@ tr[data-skip]{opacity:.45}
   function GearTable({ rows, dept, showOwner }) {
     const f = useFile();
     if (!rows.length) return h("p", { className: "glp-faint", style: { margin: "10px 0" } }, "Nothing here yet.");
-    const act = (label2, fn) => commit(label2, fn);
+    const act2 = (label2, fn) => commit(label2, fn);
     const sysName = (id) => f.production.systems[id]?.name ?? "";
     return h(
       "table",
@@ -8524,18 +8710,18 @@ tr[data-skip]{opacity:.45}
           h(
             "td",
             { className: "glp-num" },
-            foreign ? qtyOf(e) : h(Input, { type: "number", min: 0, value: qtyOf(e), onCommit: (v) => act(`Quantity of ${e.name}`, (x2) => updateEquipment(x2, e.id, { qty: v })), "aria-label": `Quantity of ${e.name}` }),
-            e.calcKey && h("div", { className: "glp-faint", title: "Calculated requirement" }, e.override ? h("span", { className: e.override.calcChanged ? "glp-warn" : void 0 }, `calc ${e.calcQty}${e.override.calcChanged ? " (changed)" : ""} \xB7 `, h("button", { type: "button", className: "glp-link", onClick: () => act("Use calculated quantity", (x2) => setOverride(x2, e.id, null)) }, "reset")) : "calculated")
+            foreign ? qtyOf(e) : h(Input, { type: "number", min: 0, value: qtyOf(e), onCommit: (v) => act2(`Quantity of ${e.name}`, (x2) => updateEquipment(x2, e.id, { qty: v })), "aria-label": `Quantity of ${e.name}` }),
+            e.calcKey && h("div", { className: "glp-faint", title: "Calculated requirement" }, e.override ? h("span", { className: e.override.calcChanged ? "glp-warn" : void 0 }, `calc ${e.calcQty}${e.override.calcChanged ? " (changed)" : ""} \xB7 `, h("button", { type: "button", className: "glp-link", onClick: () => act2("Use calculated quantity", (x2) => setOverride(x2, e.id, null)) }, "reset")) : "calculated")
           ),
-          h("td", null, foreign ? h("span", { className: "glp-faint" }, SUPPLY_SOURCES.find((s) => s.id === e.supply)?.name) : h(Select, { value: e.supply, onChange: (v) => act(`Supply of ${e.name}`, (x2) => updateEquipment(x2, e.id, { supply: v })), options: SUP2, "aria-label": "Supply source" })),
-          h("td", null, h(Select, { value: e.status, onChange: (v) => act(`Mark ${e.name} ${v}`, (x2) => updateEquipment(x2, e.id, { status: v })), options: [["unconfirmed", "Unconfirmed"], ["confirmed", "Confirmed"]], "aria-label": "Confirmation" })),
+          h("td", null, foreign ? h("span", { className: "glp-faint" }, SUPPLY_SOURCES.find((s) => s.id === e.supply)?.name) : h(Select, { value: e.supply, onChange: (v) => act2(`Supply of ${e.name}`, (x2) => updateEquipment(x2, e.id, { supply: v })), options: SUP2, "aria-label": "Supply source" })),
+          h("td", null, h(Select, { value: e.status, onChange: (v) => act2(`Mark ${e.name} ${v}`, (x2) => updateEquipment(x2, e.id, { status: v })), options: [["unconfirmed", "Unconfirmed"], ["confirmed", "Confirmed"]], "aria-label": "Confirmation" })),
           h("td", null, h(Badge, { k: e.origin }, ORIGINS[e.origin] ?? e.origin)),
           h(
             "td",
             { style: { whiteSpace: "nowrap" } },
             !foreign && h(Btn, { small: true, onClick: () => openModal({ component: ShareModal, props: { id: e.id } }) }, "Share"),
-            foreign ? h(Btn, { small: true, onClick: () => act(`Stop using ${e.name} in ${OWNER_NAME(dept)}`, (x2) => unshareEquipment(x2, e.id, dept)) }, "Unlink") : h(Btn, { small: true, danger: true, onClick: () => {
-              const r = act(`Remove ${e.name}`, (x2) => removeEquipment(x2, e.id));
+            foreign ? h(Btn, { small: true, onClick: () => act2(`Stop using ${e.name} in ${OWNER_NAME(dept)}`, (x2) => unshareEquipment(x2, e.id, dept)) }, "Unlink") : h(Btn, { small: true, danger: true, onClick: () => {
+              const r = act2(`Remove ${e.name}`, (x2) => removeEquipment(x2, e.id));
               r.ok && r.result === "marked-removed" && toast(`${e.name} is confirmed, linked or cased, so it was marked removed and kept for the record.`);
             } }, "\xD7")
           )
@@ -8745,14 +8931,29 @@ tr[data-skip]{opacity:.45}
   }
   async function openDemoShow() {
     const api2 = A();
+    let full = true;
+    try {
+      full = localStorage.getItem("genlock.eng.demo") !== "base";
+    } catch {
+    }
     if (!api2.createShow) {
       alert("This build of GENLOCK cannot create shows from here.");
       return;
     }
     const id = await api2.createShow({ name: "DEMO \xB7 Engineering sample", venue: "Demo venue", city: "", date: "" }, (f) => {
-      demo_exports.buildDemo(f);
+      demo_exports.buildDemo(f, { full });
       f.engineering.demo = true;
     }, "Open engineering demo show");
+    if (full) {
+      try {
+        const todo = (api2.venueTodo?.() ?? []).filter((t) => /rack/i.test(t.kind ?? t.key ?? ""));
+        if (todo.length) api2.venuePlace(todo);
+        api2.truckImport?.();
+        api2.repackTruck?.("heavy", false);
+      } catch (e) {
+        console.warn("demo venue/truck step", e);
+      }
+    }
     location.hash = q("rack");
     return id;
   }
@@ -8877,6 +9078,7 @@ tr[data-skip]{opacity:.45}
         h("span", { className: "glp-sp" }),
         h(LinkBtn, { to: prodHref("validation") }, `Validation (${hard.length} blocking)`),
         h(LinkBtn, { to: prodHref("revisions") }, "Revisions"),
+        h(LinkBtn, { to: prodHref("crew") }, "Crew patch"),
         h("a", { className: "glp-btn", href: "#/crew" }, "Crew View"),
         h(DemoButton)
       ),
@@ -9916,7 +10118,7 @@ tr[data-skip]{opacity:.45}
     const idx = eng_exports.model.cableIndex(f);
     const others = Object.values(f.gearProfiles).filter((x2) => x2.id !== d.profileId && (x2.ru ?? 0) > 0 && x2.cat === p?.cat);
     const [rep, setRep] = useState(others[0]?.id ?? "");
-    const act = (label2, fn) => {
+    const act2 = (label2, fn) => {
       const r = commit(label2, fn, ["racks", "signal", "binder"]);
       if (r.ok && r.result?.error) toast(r.result.error, true);
       return r;
@@ -9925,23 +10127,23 @@ tr[data-skip]{opacity:.45}
       "div",
       { className: "gle-insp-dev" },
       h("div", { className: "glp-cap" }, "Selected"),
-      h("input", { defaultValue: d.label, key: d.id + d.label, onBlur: (e) => e.target.value.trim() && e.target.value !== d.label && act("Rename device", (x2) => {
+      h("input", { defaultValue: d.label, key: d.id + d.label, onBlur: (e) => e.target.value.trim() && e.target.value !== d.label && act2("Rename device", (x2) => {
         x2.devices[d.id].label = e.target.value.trim();
       }), "aria-label": "Device name" }),
       h("div", { className: "glp-faint" }, `${p?.name ?? "No definition"} \xB7 U${d.rack.ru} ${d.rack.side ?? "front"} \xB7 ${eng_exports.racks.span(f, d)} RU${p?.lb ? ` \xB7 ${p.lb} lb` : ""}${p?.w ? ` \xB7 ${p.w} W` : ""}${p?.est ? " \xB7 spec estimated" : ""}`),
       h(
         "div",
         { className: "glp-row" },
-        h(Btn, { small: true, onClick: () => act("Flip side", (x2) => eng_exports.racks.moveInRack(x2, d.id, { ru: d.rack.ru, side: (d.rack.side ?? "front") === "front" ? "rear" : "front" })) }, "Flip front/rear"),
+        h(Btn, { small: true, onClick: () => act2("Flip side", (x2) => eng_exports.racks.moveInRack(x2, d.id, { ru: d.rack.ru, side: (d.rack.side ?? "front") === "front" ? "rear" : "front" })) }, "Flip front/rear"),
         h(Btn, { small: true, onClick: () => {
-          const r = act(`Duplicate ${d.label}`, (x2) => eng_exports.racks.duplicateDevice(x2, d.id));
+          const r = act2(`Duplicate ${d.label}`, (x2) => eng_exports.racks.duplicateDevice(x2, d.id));
           r.ok && r.result?.id && setSel(r.result.id);
         } }, "Duplicate"),
-        h(Btn, { small: true, onClick: () => act(`Take ${d.label} out of the rack`, (x2) => eng_exports.racks.unrack(x2, d.id)) }, "Unrack"),
+        h(Btn, { small: true, onClick: () => act2(`Take ${d.label} out of the rack`, (x2) => eng_exports.racks.unrack(x2, d.id)) }, "Unrack"),
         h(Btn, { small: true, onClick: () => openTrace({ deviceId: d.id }) }, "Trace signal")
       ),
-      others.length > 0 && h("div", { className: "glp-row" }, h(Select, { value: rep, onChange: setRep, options: others.map((x2) => [x2.id, x2.name]), "aria-label": "Replace with" }), h(Btn, { small: true, onClick: () => act(`Replace ${d.label}`, (x2) => eng_exports.racks.replaceDevice(x2, d.id, rep)) }, "Replace")),
-      !ports.length && p?.ports && h(Btn, { small: true, primary: true, onClick: () => act(`Create ports for ${d.label}`, (x2) => {
+      others.length > 0 && h("div", { className: "glp-row" }, h(Select, { value: rep, onChange: setRep, options: others.map((x2) => [x2.id, x2.name]), "aria-label": "Replace with" }), h(Btn, { small: true, onClick: () => act2(`Replace ${d.label}`, (x2) => eng_exports.racks.replaceDevice(x2, d.id, rep)) }, "Replace")),
+      !ports.length && p?.ports && h(Btn, { small: true, primary: true, onClick: () => act2(`Create ports for ${d.label}`, (x2) => {
         eng_exports.ports.ensureDevicePorts(x2, d.id);
       }) }, "Create ports from definition"),
       h("div", { className: "glp-cap" }, `Ports (${ports.length})`),
@@ -10106,7 +10308,7 @@ tr[data-skip]{opacity:.45}
     const mine = devs.filter((d) => P.isDistro(f, d));
     const loads2 = P.loads(f);
     const total = eng_exports.racks.rackPower(f, rack.id);
-    const act = (label2, fn) => {
+    const act2 = (label2, fn) => {
       const r = commit(label2, fn, ["racks", "binder"]);
       if (r.ok && r.result?.error) toast(r.result.error, true);
     };
@@ -10119,14 +10321,14 @@ tr[data-skip]{opacity:.45}
         h(Select, {
           value: val,
           "aria-label": `${d.label} feed ${"AB"[idx]}`,
-          onChange: (v) => act(`Feed ${d.label}`, (x2) => P.setFeed(x2, d.id, idx, v === "__c" ? { circuit: fd.circuit || "Circuit" } : { from: v || null })),
+          onChange: (v) => act2(`Feed ${d.label}`, (x2) => P.setFeed(x2, d.id, idx, v === "__c" ? { circuit: fd.circuit || "Circuit" } : { from: v || null })),
           options: [["", "\u2014"], ...dist.filter((x2) => x2.id !== d.id).map((x2) => [x2.id, `${x2.label}${x2.rack?.rackId && x2.rack.rackId !== rack.id ? ` (${eng_exports.model.rackCode(f.racks[x2.rack.rackId])})` : ""}`]), ["__c", "Venue circuit\u2026"]]
         }),
-        fd.from ? h("input", { key: `o${fd.outlet}`, defaultValue: fd.outlet ?? "", placeholder: "outlet", "aria-label": `${d.label} feed ${"AB"[idx]} outlet`, style: { width: 56 }, onBlur: (e) => e.target.value !== String(fd.outlet ?? "") && act(`Outlet for ${d.label}`, (x2) => P.setFeed(x2, d.id, idx, { from: fd.from, outlet: e.target.value })) }) : null,
-        !fd.from && val === "__c" ? h("input", { key: `c${fd.circuit}`, defaultValue: fd.circuit, placeholder: "circuit", "aria-label": `${d.label} feed ${"AB"[idx]} circuit`, style: { width: 110 }, onBlur: (e) => e.target.value !== fd.circuit && act(`Circuit for ${d.label}`, (x2) => P.setFeed(x2, d.id, idx, { circuit: e.target.value })) }) : null
+        fd.from ? h("input", { key: `o${fd.outlet}`, defaultValue: fd.outlet ?? "", placeholder: "outlet", "aria-label": `${d.label} feed ${"AB"[idx]} outlet`, style: { width: 56 }, onBlur: (e) => e.target.value !== String(fd.outlet ?? "") && act2(`Outlet for ${d.label}`, (x2) => P.setFeed(x2, d.id, idx, { from: fd.from, outlet: e.target.value })) }) : null,
+        !fd.from && val === "__c" ? h("input", { key: `c${fd.circuit}`, defaultValue: fd.circuit, placeholder: "circuit", "aria-label": `${d.label} feed ${"AB"[idx]} circuit`, style: { width: 110 }, onBlur: (e) => e.target.value !== fd.circuit && act2(`Circuit for ${d.label}`, (x2) => P.setFeed(x2, d.id, idx, { circuit: e.target.value })) }) : null
       );
     };
-    const num = (d, k, label2, w = 56) => h("input", { key: `${k}${d.power?.[k]}`, defaultValue: d.power?.[k] ?? "", placeholder: label2, "aria-label": `${d.label} ${label2}`, style: { width: w }, onBlur: (e) => e.target.value !== String(d.power?.[k] ?? "") && act(`${d.label} ${label2}`, (x2) => P.setDistro(x2, d.id, { [k]: e.target.value })) });
+    const num = (d, k, label2, w = 56) => h("input", { key: `${k}${d.power?.[k]}`, defaultValue: d.power?.[k] ?? "", placeholder: label2, "aria-label": `${d.label} ${label2}`, style: { width: w }, onBlur: (e) => e.target.value !== String(d.power?.[k] ?? "") && act2(`${d.label} ${label2}`, (x2) => P.setDistro(x2, d.id, { [k]: e.target.value })) });
     return F2(
       h("p", null, h("b", null, `${total.w} W`), " known draw in this rack", total.unknown ? h("span", { className: "glp-warn" }, ` \xB7 ${total.unknown} device(s) have no wattage in their definition (shown as unknown, not guessed)`) : null),
       h("h3", { className: "gle-h" }, "Feeds"),
@@ -10147,14 +10349,14 @@ tr[data-skip]{opacity:.45}
             h("td", null, h(Select, {
               value: String(d.power?.psu ?? ""),
               "aria-label": `${d.label} power supplies`,
-              onChange: (v) => act(`Supplies for ${d.label}`, (x2) => {
+              onChange: (v) => act2(`Supplies for ${d.label}`, (x2) => {
                 x2.devices[d.id].power = { ...x2.devices[d.id].power ?? {}, psu: v ? +v : void 0 };
               }),
               options: [["", n ? `${n} (definition)` : "unknown"], ["1", "1"], ["2", "2"]]
             })),
             h("td", null, P.isPassive(f, d) && !d.power?.feeds?.length ? h("span", { className: "glp-faint" }, "passive") : feedCell(d, 0)),
             h("td", null, !P.isPassive(f, d) && (n === 2 || d.power?.feeds?.[1]) ? feedCell(d, 1) : h("span", { className: "glp-faint" }, "\u2014")),
-            h("td", null, h("label", { className: "glp-faint", title: "Treat this device as power distribution (PDU/UPS) so other gear can be fed from it" }, h("input", { type: "checkbox", checked: isD, onChange: (e) => act(`${d.label} distribution`, (x2) => {
+            h("td", null, h("label", { className: "glp-faint", title: "Treat this device as power distribution (PDU/UPS) so other gear can be fed from it" }, h("input", { type: "checkbox", checked: isD, onChange: (e) => act2(`${d.label} distribution`, (x2) => {
               x2.devices[d.id].power = { ...x2.devices[d.id].power ?? {}, distro: e.target.checked };
             }) }), " PDU"))
           );
@@ -11515,6 +11717,156 @@ tr[data-skip]{opacity:.45}
     );
   }
 
+  // src/production/ui/eng/crew.js
+  var TONE = { PLANNED: "info", ASSIGNED: "info", PACKED: "info", PULLED: "warn", PATCHED: "warn", TESTED: "warn", VERIFIED: "ok", STRUCK: "info", RETURNED: "ok" };
+  function act(label2, fn) {
+    let probe;
+    try {
+      probe = fn(structuredClone(getFile()));
+    } catch (e) {
+      probe = { error: e.message };
+    }
+    if (probe?.error) {
+      toast(probe.error, true);
+      return probe;
+    }
+    return commit(label2, fn, ["signal", "crew", "binder"]).result;
+  }
+  function CrewView() {
+    const f = useFile();
+    const Q = useQuery();
+    const [me, setMeState] = useState(whoAmI());
+    const [flt, setFlt] = useState(() => ({ q: Q.get("c") ? "" : "", status: "", crew: "", location: "", rack: "", signal: "", loom: "", case: "", kind: Q.get("kind") || "" }));
+    const [focus, setFocus] = useState(Q.get("c") || null);
+    const [online, setOnline] = useState(typeof navigator === "undefined" ? true : navigator.onLine);
+    useEffect(() => {
+      const on = () => setOnline(true), off = () => setOnline(false);
+      addEventListener("online", on);
+      addEventListener("offline", off);
+      return () => {
+        removeEventListener("online", on);
+        removeEventListener("offline", off);
+      };
+    }, []);
+    const qc = Q.get("c");
+    useEffect(() => {
+      if (qc) setFocus(qc);
+    }, [qc]);
+    const list = useMemo(() => eng_exports.crew.tasks(f, focus ? {} : flt), [f, flt, focus]);
+    const shown = focus ? list.filter((t) => t.id === focus) : list;
+    const opts = useMemo(() => eng_exports.crew.filterOptions(f), [f]);
+    const prog = eng_exports.crew.progress(f);
+    const rev = eng_exports.crew.crewRevision(f);
+    const set = (k) => (v) => setFlt({ ...flt, [k]: v });
+    const saveMe = (v) => {
+      setMeState(v);
+      setMe(v);
+    };
+    return h(
+      "div",
+      { className: "gle-crew" },
+      h(
+        "div",
+        { className: "glp-head" },
+        h("div", null, h("span", { className: "glp-cap" }, "Crew"), h("h2", null, "Patch & deployment")),
+        h("span", { className: "glp-sp" }),
+        h(Pill, { tone: online ? "ok" : "warn", title: online ? "Changes are saved on this device as you go and sync with the show when connected." : "Offline: changes are saved on this device and sync when the connection returns." }, online ? "Online" : "Offline \xB7 saved on this device")
+      ),
+      h(
+        "div",
+        { className: "gle-crew-top" },
+        h("label", null, "Your name", h("input", { value: me, placeholder: "Needed to record who did what", onChange: (e) => saveMe(e.target.value), "aria-label": "Your name" })),
+        h("div", { className: "glp-faint" }, rev ? `Working from ${rev.label} (${rev.kind}), issued ${new Date(rev.issuedAt).toLocaleString()}. Cards marked CHANGED differ from it; check with engineering.` : "No revision has been published to crew yet: these are working-copy instructions."),
+        h("div", { className: "glp-faint" }, `${prog.total} cables \xB7 ` + eng_exports.wiring.WORKFLOW.filter((s) => prog.by[s]).map((s) => `${prog.by[s]} ${s.toLowerCase()}`).join(" \xB7 ") + (prog.faults ? ` \xB7 ${prog.faults} fault` : ""))
+      ),
+      focus ? h("div", { className: "glp-row" }, h(Btn, { onClick: () => {
+        setFocus(null);
+        location.hash = q("crew");
+      } }, "\u2039 All tasks")) : h(
+        "details",
+        { className: "gle-crew-filters", open: !!Object.values(flt).some(Boolean) || void 0 },
+        h("summary", null, "Filters"),
+        h(
+          "div",
+          { className: "gle-form" },
+          h("label", null, "Search", h("input", { value: flt.q, placeholder: "C-101, signal, place", onChange: (e) => set("q")(e.target.value) })),
+          h("label", null, "Status", h(Select, { value: flt.status, onChange: set("status"), options: [["", "Any"], ...eng_exports.wiring.WORKFLOW.map((s) => [s, s]), ["FAULT", "FAULT"]] })),
+          h("label", null, "Crew member", h(Select, { value: flt.crew, onChange: set("crew"), options: [["", "Anyone"], ...me ? [[me, `Me (${me})`]] : [], ...opts.crew.filter((c) => c !== me).map((c) => [c, c])] })),
+          h("label", null, "Location", h(Select, { value: flt.location, onChange: set("location"), options: [["", "Anywhere"], ...opts.locations.map((z) => [z, z])] })),
+          h("label", null, "Rack", h(Select, { value: flt.rack, onChange: set("rack"), options: [["", "Any"], ...opts.racks] })),
+          h("label", null, "Signal", h(Select, { value: flt.signal, onChange: set("signal"), options: [["", "Any"], ...opts.signals] })),
+          h("label", null, "Loom", h(Select, { value: flt.loom, onChange: set("loom"), options: [["", "Any"], ...opts.looms] })),
+          h("label", null, "Case", h(Select, { value: flt.case, onChange: set("case"), options: [["", "Any"], ...opts.cases] })),
+          h("label", null, "Cables", h(Select, { value: flt.kind, onChange: set("kind"), options: [["", "Internal and external"], ["external", "External only"], ["internal", "Internal only"]] }))
+        )
+      ),
+      shown.length ? shown.map((t) => h(Task, { key: t.id, t, me, open: !!focus })) : h(Empty, { title: "No tasks match" }, "Clear a filter to see more.")
+    );
+  }
+  function Task({ t, me, open }) {
+    const [rep, setRep] = useState(null);
+    const [note, setNote] = useState("");
+    const run = (label2, fn, ok) => {
+      const r = act(label2, fn);
+      if (r && !r.error && ok) toast(ok);
+      return r;
+    };
+    return h(
+      "article",
+      { className: "gle-task", "data-fault": t.fault || void 0, "aria-label": `Cable ${t.tag}` },
+      h(
+        "header",
+        null,
+        h("strong", { className: "gle-task-id" }, t.tag),
+        h(Pill, { tone: t.fault ? "bad" : TONE[t.state] }, t.fault ? `${t.state} \xB7 FAULT` : t.state),
+        t.changed ? h(Pill, { tone: "warn", title: "Different from the published crew revision" }, "CHANGED") : null,
+        h("span", { className: "glp-sp" }),
+        h("span", { className: "glp-dim" }, t.signalName || "")
+      ),
+      h(
+        "div",
+        { className: "gle-task-ends" },
+        h("div", null, h("small", null, "FROM"), h("b", null, t.from.loc), h("span", null, t.from.conn || "")),
+        h("div", null, h("small", null, "TO"), h("b", null, t.to.loc), h("span", null, t.to.conn || ""))
+      ),
+      h(
+        "div",
+        { className: "gle-task-meta" },
+        h("span", null, `${t.type} \xB7 ${t.ft != null ? `${t.ft} ft (${eng_exports.model.ftToM(t.ft)} m)` : "length not set"}`),
+        h("span", null, `Route: ${t.route}`),
+        h("span", null, `Case: ${t.caseText}`),
+        h("span", null, `Crew: ${t.crew || "not assigned"}`),
+        h("span", null, `Verification: ${t.verification}`),
+        t.notes ? h("span", null, `Notes: ${t.notes}`) : null,
+        t.last ? h("span", { className: "glp-faint" }, `Last: ${t.last.to} by ${t.last.by || "?"} ${new Date(t.last.at).toLocaleString()}`) : null
+      ),
+      h(
+        "div",
+        { className: "gle-task-actions" },
+        t.next && t.next !== "VERIFIED" ? h(Btn, { primary: true, onClick: () => run(`${t.tag}: ${t.next}`, (x2) => eng_exports.crew.advance(x2, t.id, { by: me }), `${t.tag} ${t.next.toLowerCase()}`) }, `Mark ${t.next}`) : null,
+        ["PATCHED", "TESTED"].includes(t.state) ? F2(
+          h(Btn, { primary: true, onClick: () => run(`${t.tag}: test passed`, (x2) => eng_exports.crew.testResult(x2, t.id, true, { by: me, note }), `${t.tag} verified`) }, "Test pass"),
+          h(Btn, { danger: true, onClick: () => run(`${t.tag}: test failed`, (x2) => eng_exports.crew.testResult(x2, t.id, false, { by: me, note: note || "failed test" }), `${t.tag} marked faulty and reported`) }, "Test fail")
+        ) : null,
+        !t.crew && me ? h(Btn, { onClick: () => run(`Assign ${t.tag} to ${me}`, (x2) => eng_exports.crew.assign(x2, [t.id], me, { by: me })) }, "Take this") : null,
+        h(Link, { to: q("trace", { c: t.id }), className: "glp-btn" }, "Trace"),
+        h(Btn, { onClick: () => setRep(rep ? null : { type: eng_exports.wiring.ISSUE_TYPES[0], note: "" }) }, "Report issue"),
+        !open ? h(Link, { to: q("crew", { c: t.id }), className: "glp-btn" }, "Open") : null
+      ),
+      open || rep ? h("label", { className: "gle-task-note" }, "Note for this step", h("input", { value: note, onChange: (e) => setNote(e.target.value), placeholder: "optional" })) : null,
+      rep && h(
+        "div",
+        { className: "gle-task-report" },
+        h(Select, { value: rep.type, onChange: (v) => setRep({ ...rep, type: v }), "aria-label": "What is wrong", options: eng_exports.wiring.ISSUE_TYPES.map((x2) => [x2, x2]) }),
+        h("input", { value: rep.note, placeholder: "What you found", onChange: (e) => setRep({ ...rep, note: e.target.value }), "aria-label": "Issue note" }),
+        h(Btn, { primary: true, onClick: () => {
+          const r = run(`${t.tag}: ${rep.type}`, (x2) => eng_exports.crew.report(x2, t.id, rep.type, { by: me, note: rep.note }), "Reported to engineering");
+          if (r && !r.error) setRep(null);
+        } }, "Report to engineering")
+      )
+    );
+  }
+
   // src/production/ui/views.js
   var SUPN = Object.fromEntries(SUPPLY_SOURCES.map((s) => [s.id, s.name]));
   var fname = (f, s) => `${(f.show?.name || "show").replace(/[^\w-]+/g, "_")}_${s}`;
@@ -11539,6 +11891,7 @@ tr[data-skip]{opacity:.45}
     ["flow", "Signal flow"],
     ["looms", "Routing, looms & cases"],
     ["exports", "Exports & labels"],
+    ["crew", "Crew patch"],
     ["scan", "Find a label"],
     ["trace", "Signal trace"],
     ["validation", "Validation"],
@@ -11546,7 +11899,7 @@ tr[data-skip]{opacity:.45}
   ].map(([slug, name]) => ({ id: `glp-${slug}`, slug, name, board: "", summary: "" }));
   function View({ slug }) {
     if (getDept(slug)) return h(DeptWorkspace, { dept: slug });
-    const P = { overview: Overview2, scope: ScopeView, info: InfoView, shared: SharedView, equipment: EquipmentView, connections: ConnectionsView, power: PowerView, rentalworks: RentalWorksView, readiness: ReadinessView, templates: TemplatesView, pm: PMView, rack: RackView, patch: PatchView, cabling: CablingView, trace: TraceView, validation: ValidationView, revisions: RevisionsView, add: AddView, flow: FlowView, looms: LoomsView, exports: ExportsView, scan: ScanView }[slug] ?? Overview2;
+    const P = { overview: Overview2, scope: ScopeView, info: InfoView, shared: SharedView, equipment: EquipmentView, connections: ConnectionsView, power: PowerView, rentalworks: RentalWorksView, readiness: ReadinessView, templates: TemplatesView, pm: PMView, rack: RackView, patch: PatchView, cabling: CablingView, trace: TraceView, validation: ValidationView, revisions: RevisionsView, add: AddView, flow: FlowView, looms: LoomsView, exports: ExportsView, scan: ScanView, crew: CrewView }[slug] ?? Overview2;
     return h("div", { className: "glp glp-page" }, h(ModalHost), h(P));
   }
   function Dashboard() {
@@ -11987,7 +12340,7 @@ tr[data-skip]{opacity:.45}
       ["", [base("home"), base("planning")].filter(Boolean)],
       ["Show overview", [it("glp-info", "Show information", P("info")), it("glp-scope", "Production scope", P("scope"))]],
       ["Production", [...prodItems, { key: "glp-add", label: "+ Add department", href: P("scope") + "?add=1", color: "#7FD6CF" }]],
-      ["Engineering", [it("glp-pm", "PM workspace", P("pm")), it("glp-add", "+ Add to show", P("add")), it("glp-rack", "Rack builder", P("rack")), it("glp-cabling", "Show cabling", P("cabling")), it("glp-flow", "Signal flow", P("flow")), it("glp-looms", "Routing, looms & cases", P("looms")), it("glp-exports", "Exports & labels", P("exports")), it("glp-trace", "Signal trace", P("trace")), it("glp-validation", "Validation", P("validation")), it("glp-revisions", "Revisions", P("revisions"))]],
+      ["Engineering", [it("glp-pm", "PM workspace", P("pm")), it("glp-add", "+ Add to show", P("add")), it("glp-rack", "Rack builder", P("rack")), it("glp-cabling", "Show cabling", P("cabling")), it("glp-flow", "Signal flow", P("flow")), it("glp-looms", "Routing, looms & cases", P("looms")), it("glp-exports", "Exports & labels", P("exports")), it("glp-crew", "Crew patch", P("crew")), it("glp-trace", "Signal trace", P("trace")), it("glp-validation", "Validation", P("validation")), it("glp-revisions", "Revisions", P("revisions"))]],
       ["Show operations", [
         it("glp-eq", "Equipment summary", P("equipment")),
         { ...base("signal") ?? it("signal", "Cables", A().Ku("signal", "cables")), label: "Signal flow & patch" },
@@ -12014,7 +12367,7 @@ tr[data-skip]{opacity:.45}
       row: pick2(["overview", ...rowDepts, "equipment"]),
       more: [
         ["Departments", pick2(depts.slice(rowDepts.length))],
-        ["Engineering", pick2(["pm", "add", "rack", "patch", "cabling", "flow", "looms", "exports", "trace", "validation", "revisions"])],
+        ["Engineering", pick2(["pm", "add", "rack", "patch", "cabling", "flow", "looms", "exports", "crew", "trace", "validation", "revisions"])],
         ["Show operations", pick2(["shared", "connections", "power", "rentalworks", "readiness"])],
         ["Show overview & library", pick2(["scope", "info", "templates"])]
       ].filter((g) => g[1].length)

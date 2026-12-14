@@ -5,7 +5,7 @@ import GLProd from '../src/production/index.js';
 import { blankShow } from './helpers.js';
 
 const G = GLProd.eng;
-const demo = () => { const f = blankShow('DEMO'); const ids = G.demo.buildDemo(f); return { f, ids }; };
+const demo = () => { const f = blankShow('DEMO'); const ids = G.demo.buildDemo(f, { full: false }); return { f, ids }; };
 const byLabel = (f, l) => Object.values(f.devices).find((d) => d.label === l).id;
 
 test('F01 flow: patch panels pass through; one edge per run listing every cable and panel', () => {

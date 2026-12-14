@@ -6,6 +6,8 @@ import { addDevice, createRack } from './racks.js';
 import { createPanel, mapRear } from './patch.js';
 import { connect } from './wiring.js';
 import { eng } from './model.js';
+import { createLoom } from './looms.js';
+import { createCase, setCableCase } from './cases.js';
 
 const G = (id, cat, kind, name, ru, ports) => ({ id: `demo-${id}`, cat, kind, name: `${name} (generic demo)`, model: 'generic', ru, width: 1, w: null, lb: null, est: true, rows: [['Rack units', ru ? `${ru} RU` : 'Not rack-mounted']], notes: 'Generic demonstration definition. Not a real product; weight and power intentionally blank.', ports });
 
@@ -23,7 +25,7 @@ export const DEMO_PROFILES = [
 ];
 
 /** Build the demo engineering content into a (new, empty) show file. Returns ids for tests. */
-export function buildDemo(file) {
+export function buildDemo(file, { full = true } = {}) {
   eng(file);
   for (const p of DEMO_PROFILES) file.gearProfiles[p.id] = JSON.parse(JSON.stringify(p));
   const ids = {};
@@ -91,5 +93,26 @@ export function buildDemo(file) {
   // configured routing on the switcher: PGM 1 takes Input 05 (as the trace example shows)
   file.routes[P(ids.switcher, 'PGM 1')] = P(ids.switcher, 'Input 05');
   void mapRear;
+  if (full) completeDemo(file, ids);
+  return ids;
+}
+
+/**
+ * The rest of the spec 20 demo: two looms, cable cases and equipment cases. Cases use the
+ * app's caddy size or are marked as generic demo sizes (not real products). Racks and the
+ * camera get their cases from the Truck pack's own import, and the truck is packed by the
+ * Truck pack's own packer, both after the show opens (see openDemoShow).
+ */
+export function completeDemo(file, ids) {
+  const must = (r) => { if (r?.error) throw new Error(r.error); return r; };
+  const caddy1 = must(createCase(file, { name: 'Upstage cable caddy', useCaddy: true }));
+  const caddy2 = must(createCase(file, { name: 'FOH cable caddy', useCaddy: true }));
+  const spare = must(createCase(file, { name: 'Spare cable trunk (demo size)', d: 30, w: 22, h: 24, note: 'Generic demo size, not a real case.' }));
+  ids.cases = { upstage: caddy1.id, foh: caddy2.id, spare: spare.id };
+  ids.loomXd = must(createLoom(file, { name: 'XD 1 data', cableIds: ids.xdRuns, caseId: caddy1.id })).id;
+  ids.loomTie = must(createLoom(file, { name: 'FOH tie lines', cableIds: [ids.x1, ids.x2, ids.x11], caseId: caddy2.id })).id;
+  must(setCableCase(file, [ids.x5, ids.x6, ids.x7, ids.x8], caddy1.id));
+  must(setCableCase(file, [ids.x9], spare.id));
+  file.engineering.demoFull = true;
   return ids;
 }

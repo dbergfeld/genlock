@@ -76,6 +76,7 @@ await check('P1-header', 'Header separates the plan checklist from engineering v
 
 await check('P1-demo', 'Demo show opens as a separate show; the current show is untouched', async () => {
   await go('#/production/pm');
+  await page.evaluate(() => localStorage.setItem('genlock.eng.demo', 'base')); // the phase checks build looms and cases themselves
   await page.click('button:has-text("Open demo show")');
   await page.waitForTimeout(2000);
   await dismiss();
@@ -550,6 +551,58 @@ await check('P6-scan', 'A label QR link opens the record; another show\'s label 
   await page.waitForTimeout(600);
   assert(/PLAYBACK/.test(await text()), 'typed code not found');
   await shot('scan');
+});
+
+await check('P7-crew', 'On a phone: take a task, move it through the workflow, test pass verifies it, who and when recorded', async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // publish a crew test revision first, through the Revisions page
+  await go('#/production/revisions');
+  await page.selectOption('select:near(button:has-text("Issue revision"))', 'crew');
+  await page.click('button:has-text("Issue revision")');
+  await page.waitForTimeout(600);
+  const before = await file();
+  const rev = before.engineering.revisions.at(-1);
+  assert(rev.kind === 'crew', 'crew revision not issued');
+  const frozen = JSON.stringify(rev.snapshot);
+  await go('#/production/crew');
+  assert(/Working from .*crew/.test(await text()), 'crew revision banner missing');
+  await page.fill('input[aria-label="Your name"]', 'Sam');
+  const card = 'article[aria-label="Cable C-101"]';
+  const tap = async (label) => { await page.click(`${card} button:has-text("${label}")`); await page.waitForTimeout(350); };
+  const big = await page.$eval(`${card} button`, (b) => b.getBoundingClientRect().height);
+  assert(big >= 44, 'touch target only ' + big + ' px');
+  await tap('Take this');
+  for (const s of ['PACKED', 'PULLED', 'PATCHED']) await tap('Mark ' + s);
+  await tap('Test pass');
+  const f = await file();
+  const c = Object.values(f.cables).find((x) => x.cable_tag === 'C-101');
+  assert(c.crew === 'Sam', 'not assigned to Sam');
+  assert(c.workflow?.state === 'VERIFIED', 'state ' + c.workflow?.state);
+  const hist = c.workflow.history.map((x) => x.to);
+  for (const s of ['ASSIGNED', 'PACKED', 'PULLED', 'PATCHED', 'TESTED', 'VERIFIED']) assert(hist.includes(s), 'history missing ' + s);
+  assert(c.workflow.history.every((x) => x.by === 'Sam' && x.at), 'who/when not recorded');
+  assert(JSON.stringify(f.engineering.revisions.find((r) => r.id === rev.id).snapshot) === frozen, 'issued revision changed');
+  await shot('crew-phone');
+});
+
+await check('P7-report', 'A field issue goes to engineering for review and does not change the issued revision', async () => {
+  const card = 'article[aria-label="Cable C-102"]';
+  await page.click(`${card} button:has-text("Report issue")`);
+  await page.selectOption(`${card} select[aria-label="What is wrong"]`, 'Incorrect length');
+  await page.fill(`${card} input[aria-label="Issue note"]`, 'needs 75 ft, 50 ft supplied');
+  await page.click(`${card} button:has-text("Report to engineering")`);
+  await page.waitForTimeout(500);
+  const f = await file();
+  const r = f.engineering.fieldChanges.at(-1);
+  assert(r.type === 'Incorrect length' && r.by === 'Sam' && r.status === 'open', 'report ' + JSON.stringify(r));
+  const c = Object.values(f.cables).find((x) => x.cable_tag === 'C-102');
+  assert(r.cableId === c.id, 'report not linked to the cable');
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await go('#/production/pm');
+  assert(/Incorrect length/.test(await text()) && /needs 75 ft/.test(await text()), 'PM workspace does not list the report');
+  await page.click('button:has-text("Reject")');
+  await page.waitForTimeout(400);
+  assert((await file()).engineering.fieldChanges.at(-1).status === 'rejected', 'review not recorded');
 });
 
 await check('P1-repair', 'A damaged saved show is repaired on load instead of crashing every page', async () => {

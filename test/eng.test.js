@@ -11,7 +11,7 @@ const G = GLProd.eng;
 const legacy = () => JSON.parse(readFileSync(new URL('./fixtures/legacy-goosemas.json', import.meta.url)));
 const demo = () => {
   const f = blankShow('DEMO');
-  const ids = G.demo.buildDemo(f);
+  const ids = G.demo.buildDemo(f, { full: false });
   return { f, ids };
 };
 const tag = (f, id) => f.cables[id].cable_tag;
@@ -120,7 +120,7 @@ test('E09 trace: upstream, unmapped panel position stops, loops do not hang', ()
   assert.match(t.paths[0].endName, /Rear 01/);
   // build a loop: PP02 front 03 <-> PP01 front 03 and rear 03s cabled together
   const g = blankShow('loop');
-  const d = G.demo.buildDemo(g);
+  const d = G.demo.buildDemo(g, { full: false });
   const x = (k, side, p) => g.patchPanels[p].connectors.find((c) => c.key === k)[side];
   assert.ok(!G.wiring.connect(g, { from: x('03', 'front', d.pp1), to: x('03', 'front', d.pp2), spec: 'coax', lengthM: 1 }).error);
   assert.ok(!G.wiring.connect(g, { from: x('03', 'rear', d.pp1), to: x('03', 'rear', d.pp2), spec: 'coax', lengthM: 1 }).error);

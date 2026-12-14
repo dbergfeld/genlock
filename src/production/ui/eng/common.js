@@ -88,11 +88,23 @@ export function setMe(name) {
  */
 export async function openDemoShow() {
   const api = A();
+  let full = true;
+  try { full = localStorage.getItem('genlock.eng.demo') !== 'base'; } catch {}
   if (!api.createShow) { alert('This build of GENLOCK cannot create shows from here.'); return; }
   const id = await api.createShow({ name: 'DEMO · Engineering sample', venue: 'Demo venue', city: '', date: '' }, (f) => {
-    G.demo.buildDemo(f);
+    G.demo.buildDemo(f, { full });
     f.engineering.demo = true;
   }, 'Open engineering demo show');
+  if (full) {
+    // venue locations and truck through the app's own tools: place the racks in the room,
+    // import the rack and camera cases the Truck pack plans, then pack the truck.
+    try {
+      const todo = (api.venueTodo?.() ?? []).filter((t) => /rack/i.test(t.kind ?? t.key ?? ''));
+      if (todo.length) api.venuePlace(todo);
+      api.truckImport?.();
+      api.repackTruck?.('heavy', false);
+    } catch (e) { console.warn('demo venue/truck step', e); }
+  }
   location.hash = q('rack');
   return id;
 }

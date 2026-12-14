@@ -8,7 +8,7 @@ import { blankShow } from './helpers.js';
 const G = GLProd.eng;
 const A = G.addto;
 const legacy = () => JSON.parse(readFileSync(new URL('./fixtures/legacy-goosemas.json', import.meta.url)));
-const demo = () => { const f = blankShow('DEMO'); const ids = G.demo.buildDemo(f); return { f, ids }; };
+const demo = () => { const f = blankShow('DEMO'); const ids = G.demo.buildDemo(f, { full: false }); return { f, ids }; };
 // A small library in the app's own definition shape (ru 0 = not rack-mounted)
 const LIB = [
   { id: 'tpl-ccu', cat: 'Cameras', kind: 'ccu', name: 'Test CCU', model: 'CCU-1', ru: 2, w: 90, lb: 12, est: false, ports: { ins: ['Camera in · LEMO 3K.93C', 'Ref in · BNC'], outs: ['SDI 1 · BNC', 'SDI 2 · BNC'], net: [] } },

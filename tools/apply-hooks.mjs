@@ -135,6 +135,12 @@ const HOOKS = [
     find: 'saveCurrent:()=>jS()};',
     replace: 'saveCurrent:()=>jS(),/*glp:api-eng2*/listShows:async()=>{let o=await g_();return Object.entries(o.shows??{}).map(([id,v])=>({id,name:v.file?.show?.name??id,updatedAt:v.updatedAt,file:v.file}))},gearLibrary:()=>{try{return Array.isArray(fl)?fl:[]}catch{return[]}},venueTodo:()=>{try{return OcVenueTodo(O.getState().file)}catch{return[]}},venuePlace:items=>OcVenuePlace(items)};',
   },
+  {
+    // the Truck pack's own "Import planned cases" (ocTruckPlan) and re-pack, for the demo show
+    name: 'api-eng3',
+    find: 'venuePlace:items=>OcVenuePlace(items)};',
+    replace: 'venuePlace:items=>OcVenuePlace(items),/*glp:api-eng3*/truckImport:()=>{let{adds}=ocTruckPlan(O.getState().file);if(!adds.length)return 0;O.getState().commit(`Import ${adds.length} piece(s) into the truck`,[`truck`,`binder`],e=>{for(let a of adds){let{imported,...c}=a;e.truck.cases.push({id:ws(),...c})}});return adds.length},repackTruck:(s,m)=>O.getState().repackTruck(s,m)};',
+  },
 ];
 
 const LOADER = {

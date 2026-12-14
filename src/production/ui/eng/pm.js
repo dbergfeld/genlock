@@ -95,6 +95,7 @@ export function PMView() {
       h('span', { className: 'glp-sp' }),
       h(LinkBtn, { to: prodHref('validation') }, `Validation (${hard.length} blocking)`),
       h(LinkBtn, { to: prodHref('revisions') }, 'Revisions'),
+      h(LinkBtn, { to: prodHref('crew') }, 'Crew patch'),
       h('a', { className: 'glp-btn', href: '#/crew' }, 'Crew View'),
       h(DemoButton),
     ),

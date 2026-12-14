@@ -8,7 +8,8 @@
     "build": "node tools/build.mjs",
     "hooks": "node tools/apply-hooks.mjs",
     "e2e": "node test/e2e/app.e2e.mjs",
-    "e2e:eng": "node test/e2e/eng.e2e.mjs"
+    "e2e:eng": "node test/e2e/eng.e2e.mjs",
+    "e2e:accept": "node test/e2e/acceptance.e2e.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.24.0",

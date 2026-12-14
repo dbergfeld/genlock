@@ -16,6 +16,7 @@ import { AddView } from './eng/addto.js';
 import { FlowView } from './eng/flow.js';
 import { LoomsView } from './eng/looms.js';
 import { ExportsView, ScanView } from './eng/exports.js';
+import { CrewView } from './eng/crew.js';
 import { RackView } from './eng/rack.js';
 import { PatchView } from './eng/patch.js';
 import { CablingView, TraceView } from './eng/cables.js';
@@ -50,6 +51,7 @@ export const VIEWS = [
   ['flow', 'Signal flow'],
   ['looms', 'Routing, looms & cases'],
   ['exports', 'Exports & labels'],
+  ['crew', 'Crew patch'],
   ['scan', 'Find a label'],
   ['trace', 'Signal trace'],
   ['validation', 'Validation'],
@@ -58,7 +60,7 @@ export const VIEWS = [
 
 export function View({ slug }) {
   if (getDept(slug)) return h(DeptWorkspace, { dept: slug });
-  const P = { overview: Overview, scope: ScopeView, info: InfoView, shared: SharedView, equipment: EquipmentView, connections: ConnectionsView, power: PowerView, rentalworks: RentalWorksView, readiness: ReadinessView, templates: TemplatesView, pm: PMView, rack: RackView, patch: PatchView, cabling: CablingView, trace: TraceView, validation: ValidationView, revisions: RevisionsView, add: AddView, flow: FlowView, looms: LoomsView, exports: ExportsView, scan: ScanView }[slug] ?? Overview;
+  const P = { overview: Overview, scope: ScopeView, info: InfoView, shared: SharedView, equipment: EquipmentView, connections: ConnectionsView, power: PowerView, rentalworks: RentalWorksView, readiness: ReadinessView, templates: TemplatesView, pm: PMView, rack: RackView, patch: PatchView, cabling: CablingView, trace: TraceView, validation: ValidationView, revisions: RevisionsView, add: AddView, flow: FlowView, looms: LoomsView, exports: ExportsView, scan: ScanView, crew: CrewView }[slug] ?? Overview;
   return h('div', { className: 'glp glp-page' }, h(ModalHost), h(P));
 }
 
@@ -360,7 +362,7 @@ export function menuGroups(file, ctx, dflt) {
     ['', [base('home'), base('planning')].filter(Boolean)],
     ['Show overview', [it('glp-info', 'Show information', P('info')), it('glp-scope', 'Production scope', P('scope'))]],
     ['Production', [...prodItems, { key: 'glp-add', label: '+ Add department', href: P('scope') + '?add=1', color: '#7FD6CF' }]],
-    ['Engineering', [it('glp-pm', 'PM workspace', P('pm')), it('glp-add', '+ Add to show', P('add')), it('glp-rack', 'Rack builder', P('rack')), it('glp-cabling', 'Show cabling', P('cabling')), it('glp-flow', 'Signal flow', P('flow')), it('glp-looms', 'Routing, looms & cases', P('looms')), it('glp-exports', 'Exports & labels', P('exports')), it('glp-trace', 'Signal trace', P('trace')), it('glp-validation', 'Validation', P('validation')), it('glp-revisions', 'Revisions', P('revisions'))]],
+    ['Engineering', [it('glp-pm', 'PM workspace', P('pm')), it('glp-add', '+ Add to show', P('add')), it('glp-rack', 'Rack builder', P('rack')), it('glp-cabling', 'Show cabling', P('cabling')), it('glp-flow', 'Signal flow', P('flow')), it('glp-looms', 'Routing, looms & cases', P('looms')), it('glp-exports', 'Exports & labels', P('exports')), it('glp-crew', 'Crew patch', P('crew')), it('glp-trace', 'Signal trace', P('trace')), it('glp-validation', 'Validation', P('validation')), it('glp-revisions', 'Revisions', P('revisions'))]],
     ['Show operations', [
       it('glp-eq', 'Equipment summary', P('equipment')),
       { ...(base('signal') ?? it('signal', 'Cables', A().Ku('signal', 'cables'))), label: 'Signal flow & patch' },
@@ -390,7 +392,7 @@ export function navSplit(file, tool, items, dflt) {
     row: pick(['overview', ...rowDepts, 'equipment']),
     more: [
       ['Departments', pick(depts.slice(rowDepts.length))],
-      ['Engineering', pick(['pm', 'add', 'rack', 'patch', 'cabling', 'flow', 'looms', 'exports', 'trace', 'validation', 'revisions'])],
+      ['Engineering', pick(['pm', 'add', 'rack', 'patch', 'cabling', 'flow', 'looms', 'exports', 'crew', 'trace', 'validation', 'revisions'])],
       ['Show operations', pick(['shared', 'connections', 'power', 'rentalworks', 'readiness'])],
       ['Show overview & library', pick(['scope', 'info', 'templates'])],
     ].filter((g) => g[1].length),

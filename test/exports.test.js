@@ -10,7 +10,7 @@ import GLProd from '../src/production/index.js';
 import { blankShow } from './helpers.js';
 
 const G = GLProd.eng;
-const demo = () => { const f = blankShow('DEMO'); const ids = G.demo.buildDemo(f); return { f, ids }; };
+const demo = () => { const f = blankShow('DEMO'); const ids = G.demo.buildDemo(f, { full: false }); return { f, ids }; };
 const pdftotext = existsSync('/usr/bin/pdftotext') ? (u8) => { const d = mkdtempSync(join(tmpdir(), 'glpdf-')); const p = join(d, 'a.pdf'); writeFileSync(p, u8); return execFileSync('/usr/bin/pdftotext', ['-layout', p, '-'], { encoding: 'latin1' }); } : null;
 const pdfPages = (u8) => (Buffer.from(u8).toString('latin1').match(/\/Type \/Page\b/g) ?? []).length;
 

@@ -25,3 +25,4 @@ export * as qr from './qr.js';
 export * as pdf from './pdf.js';
 export * as labels from './labels.js';
 export * as exports from './exports.js';
+export * as crew from './crew.js';
