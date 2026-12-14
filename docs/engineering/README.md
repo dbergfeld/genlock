@@ -71,7 +71,7 @@ IDs follow `engineering.naming` (defaults R01, R01-PP01, R01-I-001, C-101, L-001
 - The trace stops at a device that has no internal links defined, and says so, instead of guessing.
 - Exports are generated in the browser. PDF is the browser's print of the HTML document.
 - Packages and rack templates live in this browser; download and import them to move between machines.
-- Not yet built: signal flow canvas, venue routing, looms, labels/QR, crew patch screen,
+- Not yet built: venue routing, looms, labels/QR, crew patch screen,
   scripted 20-step acceptance. See the checklist.
 
 ## Checking it

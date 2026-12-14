@@ -1120,7 +1120,7 @@
     scopedPlan: () => scopedPlan,
     stepApplies: () => stepApplies
   });
-  var R = (id, label, done, extra = {}) => ({ id, label, done: !!done, ...extra });
+  var R = (id, label2, done, extra = {}) => ({ id, label: label2, done: !!done, ...extra });
   function globalRequirements(file) {
     const s = file.show ?? {};
     const named = !!(s.name ?? "").trim() && !/^(untitled|new) show$/i.test((s.name ?? "").trim());
@@ -1865,6 +1865,7 @@
     demo: () => demo_exports,
     docs: () => docs_exports,
     files: () => files_exports,
+    flow: () => flow_exports,
     ids: () => ids_exports,
     migrate: () => migrate_exports2,
     model: () => model_exports2,
@@ -2207,8 +2208,8 @@
     if (!g) return null;
     return g.includes(y);
   }
-  function inferSignal(label, connector) {
-    const t = `${label ?? ""} ${connector ?? ""}`.toLowerCase();
+  function inferSignal(label2, connector) {
+    const t = `${label2 ?? ""} ${connector ?? ""}`.toLowerCase();
     if (/genlock|tri-?level|black ?burst|\bref\b|reference|sync/.test(t)) return /genlock/.test(t) ? "GENLOCK" : "REF";
     if (/timecode|\bltc\b|\btc\b/.test(t)) return "TC";
     if (/sdi|\bbnc\b/.test(t)) return "SDI";
@@ -2226,9 +2227,9 @@
   function parsePortSpec(spec) {
     const s = String(spec ?? "");
     const [labelRaw, connRaw] = s.split(/\s+·\s+/);
-    const label = (labelRaw ?? s).trim();
+    const label2 = (labelRaw ?? s).trim();
     const connector = normConnector(connRaw ?? "");
-    return { label, connector, signal: inferSignal(label, connector) };
+    return { label: label2, connector, signal: inferSignal(label2, connector) };
   }
   function profilePorts(profile) {
     const p = profile?.ports;
@@ -2251,12 +2252,12 @@
     return added;
   }
   var portSignal = (port) => port?.signal ?? inferSignal(port?.label, port?.connector);
-  function addPort(file, deviceId, { label, dir = "bidi", connector = "Custom", signal = null }) {
+  function addPort(file, deviceId, { label: label2, dir = "bidi", connector = "Custom", signal = null }) {
     if (!file.devices?.[deviceId]) return { error: "That device is no longer in the show." };
-    if (!label?.trim()) return { error: "A port needs a label." };
-    if (portsOf(file, deviceId).some((p) => p.label === label.trim())) return { error: `${label} already exists on this device.` };
+    if (!label2?.trim()) return { error: "A port needs a label." };
+    if (portsOf(file, deviceId).some((p) => p.label === label2.trim())) return { error: `${label2} already exists on this device.` };
     const id = uid2();
-    file.ports[id] = { id, deviceId, label: label.trim(), dir, connector: normConnector(connector) || "Custom", ...signal ? { signal } : {} };
+    file.ports[id] = { id, deviceId, label: label2.trim(), dir, connector: normConnector(connector) || "Custom", ...signal ? { signal } : {} };
     return { id };
   }
   function countDevicesWithoutPorts(file) {
@@ -3018,11 +3019,11 @@
     for (const k of COLS) s[k] = Object.fromEntries(vals(file[k]).map((x2) => [x2.id, slim[k](x2)]));
     return s;
   }
-  function issue(file, { label = "", kind = "engineering", by = "", note = "" } = {}) {
+  function issue(file, { label: label2 = "", kind = "engineering", by = "", note = "" } = {}) {
     const e = eng(file);
     const no = (e.revisions.at(-1)?.no ?? 0) + 1;
     const snap = snapshot(file);
-    const rev = { id: uid2(), no, label: label || `Rev ${no}`, kind, issuedAt: now2(), issuedBy: by, note, counts: Object.fromEntries(COLS.map((k) => [k, Object.keys(snap[k]).length])), snapshot: snap };
+    const rev = { id: uid2(), no, label: label2 || `Rev ${no}`, kind, issuedAt: now2(), issuedBy: by, note, counts: Object.fromEntries(COLS.map((k) => [k, Object.keys(snap[k]).length])), snapshot: snap };
     e.revisions.push(rev);
     log2(file, "issue", `${rev.label} (${kind})`);
     return rev;
@@ -3396,13 +3397,13 @@
     for (let u = r.ru - n + 1; u >= 1; u--) if (!fits(file, rackId, u, n, side)) return u;
     return null;
   }
-  function addDevice(file, { profileId, profile = null, label = "", zone = "", rackId = null, ru = null, side = "front", config = null, venue = null }) {
+  function addDevice(file, { profileId, profile = null, label: label2 = "", zone = "", rackId = null, ru = null, side = "front", config = null, venue = null }) {
     if (profile && !file.gearProfiles[profile.id]) file.gearProfiles[profile.id] = clone2(profile);
     const pid = profile?.id ?? profileId;
     const p = file.gearProfiles?.[pid];
     if (!p) return { error: "That equipment definition is not in this show\u2019s library." };
     const id = uid2();
-    const base = label?.trim() || p.name;
+    const base = label2?.trim() || p.name;
     let name = base;
     let i = 2;
     const names = new Set(vals(file.devices).map((d) => d.label));
@@ -3519,10 +3520,10 @@
     const names = new Set(vals(file.devices).map((d) => d.label));
     for (const d of tpl.devices) {
       const id = nid(d.id);
-      let label = d.label;
-      if (names.has(label)) label = `${made.code} ${label}`;
-      names.add(label);
-      file.devices[id] = { ...clone2(d), id, label, ...origin ? { origin } : {}, rack: { ...d.rack, rackId: made.id }, links: (d.links ?? []).map((l) => ({ ...l, id: uid2(), a: nid(l.a), b: nid(l.b) })) };
+      let label2 = d.label;
+      if (names.has(label2)) label2 = `${made.code} ${label2}`;
+      names.add(label2);
+      file.devices[id] = { ...clone2(d), id, label: label2, ...origin ? { origin } : {}, rack: { ...d.rack, rackId: made.id }, links: (d.links ?? []).map((l) => ({ ...l, id: uid2(), a: nid(l.a), b: nid(l.b) })) };
     }
     for (const p of tpl.ports) file.ports[nid(p.id)] = { ...clone2(p), id: nid(p.id), deviceId: nid(p.deviceId) };
     for (const pp of tpl.panels) {
@@ -3567,7 +3568,7 @@
     const r2 = createRack(file, { name: "PPU / SWITCHING", ru: 16, zone: "videoWorld" });
     const r3 = createRack(file, { name: "LED PROCESSING", ru: 8, zone: "videoWorld" });
     ids.racks = { r1: r1.id, r2: r2.id, r3: r3.id };
-    const dev = (profileId, label, rackId, ru) => addDevice(file, { profileId, label, rackId, ru }).id;
+    const dev = (profileId, label2, rackId, ru) => addDevice(file, { profileId, label: label2, rackId, ru }).id;
     ids.serverA = dev("demo-server", "Server A", r1.id, 10);
     ids.serverB = dev("demo-server", "Server B", r1.id, 8);
     ids.net1 = dev("demo-netswitch", "R01 Network", r1.id, 6);
@@ -3585,7 +3586,7 @@
     ids.main = addDevice(file, { profileId: "demo-screen", label: "MAIN LED", zone: "upstage" }).id;
     ids.imagL = addDevice(file, { profileId: "demo-screen", label: "IMAG SL", zone: "stageLeft" }).id;
     ids.imagR = addDevice(file, { profileId: "demo-screen", label: "IMAG SR", zone: "stageRight" }).id;
-    const P = (devId, label) => Object.values(file.ports).find((p) => p.deviceId === devId && p.label === label)?.id;
+    const P = (devId, label2) => Object.values(file.ports).find((p) => p.deviceId === devId && p.label === label2)?.id;
     const panelPort = (panelId, side, key2) => {
       const x2 = file.patchPanels[panelId].connectors.find((c2) => c2.key === key2);
       return side === "front" ? x2.front : x2.rear;
@@ -4031,17 +4032,17 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
     if (!nPorts) unknown.push("ports");
     return { ru: p?.ru ?? null, w: Number.isFinite(p?.w) ? p.w : null, lb: Number.isFinite(p?.lb) ? p.lb : null, ports: nPorts, est: !!p?.est, unknown };
   }
-  function addFromLibrary(file, { profile: prof0, qty = 1, rackId = null, ru = null, side = "front", zone = "", label = "", origin = "library" }) {
+  function addFromLibrary(file, { profile: prof0, qty = 1, rackId = null, ru = null, side = "front", zone = "", label: label2 = "", origin = "library" }) {
     if (!prof0?.id) return { error: "Pick an equipment definition first." };
     const { source: _src, ...profile } = prof0;
     const n = Math.max(1, Math.min(200, Math.floor(+qty) || 1));
     const added = [];
     const notes = [];
     for (let i = 0; i < n; i++) {
-      let r = addDevice(file, { profile, label, rackId, ru: i === 0 ? ru : null, side, zone });
+      let r = addDevice(file, { profile, label: label2, rackId, ru: i === 0 ? ru : null, side, zone });
       if (r.error && rackId) {
-        notes.push(`${label || profile.name}${n > 1 ? ` #${i + 1}` : ""}: ${r.error} Added without a rack.`);
-        r = addDevice(file, { profile, label, zone: zone || file.racks?.[rackId]?.zone || "" });
+        notes.push(`${label2 || profile.name}${n > 1 ? ` #${i + 1}` : ""}: ${r.error} Added without a rack.`);
+        r = addDevice(file, { profile, label: label2, zone: zone || file.racks?.[rackId]?.zone || "" });
       }
       if (r.error) return { error: r.error, added, notes };
       file.devices[r.id].origin = origin;
@@ -4109,10 +4110,10 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
     const names = new Set(vals(file.devices).map((d) => d.label));
     for (const d of pkg.devices ?? []) {
       const id = nid(d.id);
-      let label = d.label;
-      for (let i = 2; names.has(label); i++) label = `${d.label} ${i}`;
-      names.add(label);
-      const dev = { ...clone2(d), id, label, zone: zone || d.zone || "", origin: org, links: (d.links ?? []).map((l) => ({ ...l, id: uid2(), a: nid(l.a), b: nid(l.b) })) };
+      let label2 = d.label;
+      for (let i = 2; names.has(label2); i++) label2 = `${d.label} ${i}`;
+      names.add(label2);
+      const dev = { ...clone2(d), id, label: label2, zone: zone || d.zone || "", origin: org, links: (d.links ?? []).map((l) => ({ ...l, id: uid2(), a: nid(l.a), b: nid(l.b) })) };
       delete dev.rack;
       delete dev.eng;
       file.devices[id] = dev;
@@ -4120,7 +4121,7 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
         const n = span(file, dev);
         const at = firstFree(file, rackId, n, "front");
         if (at != null) dev.rack = { rackId, ru: at, side: "front" };
-        else out.notes.push(`${label}: no free ${n} RU in ${rackCode(file.racks[rackId])}; added without a rack.`);
+        else out.notes.push(`${label2}: no free ${n} RU in ${rackCode(file.racks[rackId])}; added without a rack.`);
       }
       out.devices.push(id);
     }
@@ -4268,10 +4269,10 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
       const ru = ruTxt === "" ? null : Math.floor(+ruTxt);
       if (ruTxt !== "" && !(ru >= 1)) issues.push({ sev: "warn", text: `Rack position "${ruTxt}" is not a number; first free space is used.` });
       if (rack && match && match.ru === 0) issues.push({ sev: "warn", text: `${match.name} is not rack-mounted; it will be added without a rack.` });
-      const label = pick(o, "label");
-      if (label && names.has(label)) issues.push({ sev: "info", text: `"${label}" is already used; the new one gets a number after it.` });
+      const label2 = pick(o, "label");
+      if (label2 && names.has(label2)) issues.push({ sev: "info", text: `"${label2}" is already used; the new one gets a number after it.` });
       if (match?.est) issues.push({ sev: "info", text: "The library marks this definition as estimated; verify before use." });
-      return { i, name: name || match?.name || model || def, model, def, qty, matchId: match?.id ?? null, matchName: match?.name ?? null, by, rackId: rack?.id ?? null, rackTxt, ru: ru >= 1 ? ru : null, side: low(pick(o, "side")) === "rear" ? "rear" : "front", zone: pick(o, "zone"), label, issues, skip: !name && !model && !def };
+      return { i, name: name || match?.name || model || def, model, def, qty, matchId: match?.id ?? null, matchName: match?.name ?? null, by, rackId: rack?.id ?? null, rackTxt, ru: ru >= 1 ? ru : null, side: low(pick(o, "side")) === "rear" ? "rear" : "front", zone: pick(o, "zone"), label: label2, issues, skip: !name && !model && !def };
     });
     return { format: "rows", rows, summary: `${rows.filter((r) => !r.skip).length} row(s), ${rows.filter((r) => r.matchId).length} matched to a definition, ${rows.filter((r) => !r.skip && !r.matchId).length} unmatched` };
   }
@@ -4311,6 +4312,153 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
     return z && Number.isFinite(z.x) && Number.isFinite(z.y) ? { x: Math.round(z.x), y: Math.round(z.y) } : null;
   }
 
+  // src/production/eng/flow.js
+  var flow_exports = {};
+  __export(flow_exports, {
+    buildFlow: () => buildFlow,
+    edgeText: () => edgeText,
+    flowEdges: () => flowEdges,
+    resetLayout: () => resetLayout,
+    setNodePos: () => setNodePos
+  });
+  var isPanel = (dev) => !!dev?.eng?.panelId;
+  function linked(dev, portId) {
+    return (dev?.links ?? []).filter((l) => l.a === portId || l.b === portId).map((l) => l.a === portId ? l.b : l.a);
+  }
+  function byPort(file) {
+    const m = /* @__PURE__ */ new Map();
+    for (const c of vals(file.cables)) for (const p of [c.source_port_id, c.destination_port_id]) m.set(p, [...m.get(p) ?? [], c]);
+    return m;
+  }
+  var cableSignal = (file, c) => {
+    const a = portSignal(file.ports?.[c.source_port_id]);
+    return a !== "UNASSIGNED" ? a : portSignal(file.ports?.[c.destination_port_id]);
+  };
+  function flowEdges(file, { collapsePanels = true } = {}) {
+    const idx = byPort(file);
+    const devOf = (pid) => file.devices?.[file.ports?.[pid]?.deviceId];
+    const edges = [];
+    const seen = /* @__PURE__ */ new Set();
+    const push = (e) => {
+      const k = e.cableIds.slice().sort().join("|");
+      if (seen.has(k)) return;
+      seen.add(k);
+      edges.push(e);
+    };
+    for (const c of vals(file.cables)) {
+      const a = devOf(c.source_port_id);
+      const b = devOf(c.destination_port_id);
+      if (!a || !b) continue;
+      if (!collapsePanels || !isPanel(a) && !isPanel(b)) {
+        push({ id: c.id, from: a.id, to: b.id, cableIds: [c.id], via: [], signal: cableSignal(file, c), tags: [c.cable_tag] });
+        continue;
+      }
+      if (isPanel(a) && isPanel(b)) continue;
+      const startAtSource = !isPanel(a);
+      const startPort = startAtSource ? c.source_port_id : c.destination_port_id;
+      let cur = c;
+      let farPort = startAtSource ? c.destination_port_id : c.source_port_id;
+      const chain = [c];
+      const via = [];
+      let ok = true;
+      for (let hop = 0; hop < 20; hop++) {
+        const d = devOf(farPort);
+        if (!isPanel(d)) break;
+        via.push(file.patchPanels?.[d.eng.panelId]?.code ?? d.label);
+        const other = linked(d, farPort)[0];
+        const next = other && (idx.get(other) ?? []).find((x2) => x2.id !== cur.id);
+        if (!next) {
+          ok = false;
+          break;
+        }
+        chain.push(next);
+        cur = next;
+        farPort = next.source_port_id === other ? next.destination_port_id : next.source_port_id;
+      }
+      const end = devOf(farPort);
+      const start = devOf(startPort);
+      if (!ok || isPanel(end)) {
+        const last = devOf(farPort);
+        push({ id: chain.map((x2) => x2.id).join("+"), from: startAtSource ? start.id : last.id, to: startAtSource ? last.id : start.id, cableIds: chain.map((x2) => x2.id), via: via.slice(0, -1), signal: cableSignal(file, c), tags: chain.map((x2) => x2.cable_tag), open: true });
+        continue;
+      }
+      push({ id: chain.map((x2) => x2.id).join("+"), from: startAtSource ? start.id : end.id, to: startAtSource ? end.id : start.id, cableIds: chain.map((x2) => x2.id), via, signal: cableSignal(file, c), tags: chain.map((x2) => x2.cable_tag) });
+    }
+    for (const e of edges) {
+      const cs = e.cableIds.map((id) => file.cables[id]);
+      e.status = cs.some((x2) => x2.deployment_status === "FAULT") ? "fault" : cs.every((x2) => x2.verification?.status === "verified" || workflowState(x2) === "VERIFIED") ? "verified" : "planned";
+    }
+    return edges;
+  }
+  function buildFlow(file, { collapsePanels = true, signal = "", rackId = "", excludePower = false } = {}) {
+    let edges = flowEdges(file, { collapsePanels });
+    if (signal) edges = edges.filter((e) => e.signal === signal);
+    if (excludePower) edges = edges.filter((e) => e.signal !== "POWER");
+    const inRack = (id) => file.devices[id]?.rack?.rackId === rackId;
+    if (rackId) edges = edges.filter((e) => inRack(e.from) || inRack(e.to));
+    const ids = new Set(edges.flatMap((e) => [e.from, e.to]));
+    if (rackId) {
+      for (const d of vals(file.devices)) if (inRack(d.id) && (!collapsePanels || !isPanel(d))) ids.add(d.id);
+    }
+    const out = new Map([...ids].map((id) => [id, []]));
+    const inc = new Map([...ids].map((id) => [id, []]));
+    for (const e of edges) {
+      if (e.from === e.to) continue;
+      out.get(e.from).push(e.to);
+      inc.get(e.to).push(e.from);
+    }
+    const col = /* @__PURE__ */ new Map();
+    const visiting = /* @__PURE__ */ new Set();
+    const depth = (id) => {
+      if (col.has(id)) return col.get(id);
+      if (visiting.has(id)) return 0;
+      visiting.add(id);
+      const preds = inc.get(id).filter((p) => !visiting.has(p));
+      const d = preds.length ? Math.max(...preds.map(depth)) + 1 : 0;
+      visiting.delete(id);
+      col.set(id, d);
+      return d;
+    };
+    for (const id of ids) depth(id);
+    const cols = /* @__PURE__ */ new Map();
+    for (const id of ids) cols.set(col.get(id), [...cols.get(col.get(id)) ?? [], id]);
+    const row = /* @__PURE__ */ new Map();
+    for (const c of [...cols.keys()].sort((a, b) => a - b)) {
+      const list = cols.get(c);
+      const score = (id) => {
+        const ps = inc.get(id).filter((p) => row.has(p));
+        return ps.length ? ps.reduce((s, p) => s + row.get(p), 0) / ps.length : Infinity;
+      };
+      list.sort((a, b) => score(a) - score(b) || label(file, a).localeCompare(label(file, b), void 0, { numeric: true }));
+      list.forEach((id, i) => row.set(id, i));
+    }
+    const saved = file.engineering?.layouts?.flow?.nodes ?? {};
+    const nodes = [...ids].map((id) => {
+      const d = file.devices[id];
+      const auto = { x: 40 + col.get(id) * 240, y: 30 + row.get(id) * 76 };
+      const s = saved[id];
+      return { id, label: d.label, rack: d.rack?.rackId ? rackCode(file.racks[d.rack.rackId]) : "", panel: isPanel(d), col: col.get(id), row: row.get(id), x: s?.x ?? auto.x, y: s?.y ?? auto.y, moved: !!s, ins: inc.get(id).length, outs: out.get(id).length };
+    });
+    return { nodes, edges, cols: cols.size };
+  }
+  var label = (file, id) => file.devices[id]?.label ?? "";
+  function setNodePos(file, id, x2, y) {
+    if (!file.devices?.[id]) return { error: "That device is no longer in the show." };
+    const L = eng(file).layouts;
+    L.flow ?? (L.flow = { nodes: {} });
+    L.flow.nodes[id] = { x: Math.round(x2), y: Math.round(y) };
+    return { ok: true };
+  }
+  function resetLayout(file) {
+    const L = eng(file).layouts;
+    delete L.flow;
+    log2(file, "flow", "layout reset");
+    return { ok: true };
+  }
+  function edgeText(file, e) {
+    return `${file.devices[e.from]?.label} \u2192 ${file.devices[e.to]?.label}: ${e.tags.join(" + ")}${e.via.length ? ` via ${e.via.join(", ")}` : ""}${e.open ? " (open)" : ""}`;
+  }
+
   // src/production/version.js
   var version_exports = {};
   __export(version_exports, {
@@ -4320,9 +4468,10 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
     LAYER: () => LAYER
   });
   var BUNDLE = "v372";
-  var LAYER = "2.0.0-alpha.3";
+  var LAYER = "2.0.0-alpha.4";
   var LABEL = `GENLOCK ${BUNDLE} \xB7 production/engineering ${LAYER}`;
   var CHANGELOG = [
+    { v: "2.0.0-alpha.4", date: "2026-12-14", notes: ["Signal flow canvas: equipment left to right by signal, runs pass through patch panels, parallel runs bundled, power hidden unless asked, filters by signal and rack, drag to arrange (saved per show), click or Enter on a line to trace it, SVG export", "Open runs (a panel position with nothing behind it) are drawn dotted to the panel", 'Export file names no longer fall back to "download" when the show name has characters like \xB7'] },
     { v: "2.0.0-alpha.3", date: "2026-12-14", notes: ["Rack Power tab: feeds A/B per device from a PDU/UPS outlet or venue circuit, outlet clashes refused, PDU rating/voltage/outlets, load in W/A/% (minimum when draws are unknown)", "Rack Network tab: what each port lands on, IP/VLAN checks, whole-show IP plan CSV", "Validation: power feed, dual-supply, outlet, overload and IP/VLAN rules", "Save as template and failed verification use inline forms instead of browser pop-ups", "Wiring labels avoid port chips and each other"] },
     { v: "2.0.0-alpha.2", date: "2026-12-14", notes: ["+ Add to show: equipment library (202 definitions), place in venue, saved packages, copy from another show, CSV/JSON import with preview", "Unknown equipment is imported as an unverified placeholder with no invented ports, weight or power", "Not-rack-mounted gear is refused in a rack", "Header pills no longer overlap the navigation; hidden on phone widths"] },
     { v: "2.0.0-alpha.1", date: "2026-12-14", notes: ["Load-time repair for saved shows (fixes the startup crash on unknown truck sizes and missing collections)", "Crew View route no longer lands on NOT FOUND", "PM view opens a PM workspace instead of the Roles guide", "Readiness split into planning, engineering, racks, wiring, cabling, shop, packing, crew, venue and verification", "Engineering layer: naming rules, port definitions, connection records, signal trace, validation, issued revisions", "Rack workspace (12 tabs), internal wiring editor, patch panel designer, show cabling with assisted patching, trace page", "Header shows plan checklist % and engineering validation counts separately", "Separate demo show (never changes the open show)"] },
@@ -4590,6 +4739,22 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
 tr[data-skip]{opacity:.45}
 @media (min-width:701px){.ocplan-btn:has(.gle-hdr){max-width:none!important;width:auto!important;flex-shrink:0!important}}
 @media (max-width:700px){.gle-hdr{display:none}}
+
+.gle-flow{overflow:auto;max-height:72vh;border:1px solid var(--border-subtle,#2a3036);border-radius:8px;background:var(--surface-1,#0f1215)}
+.gle-flow svg{display:block;touch-action:none}
+.gle-fn{cursor:grab}
+.gle-fn rect{fill:var(--surface-2,#1b2026);stroke:var(--border-subtle,#3a434c);stroke-width:1.2}
+.gle-fn[data-panel] rect{stroke-dasharray:4 3}
+.gle-fn[data-sel] rect{stroke:var(--accent,#2dd4bf);stroke-width:2}
+.gle-fn:focus-visible rect{stroke:var(--accent,#2dd4bf);stroke-width:2}
+.gle-fn text{fill:var(--color-text,#e8ecef);font:600 11.5px var(--font-sans,system-ui);pointer-events:none}
+.gle-fn .gle-fsub{fill:var(--text-muted,#9aa3ad);font:9.5px var(--font-mono,monospace)}
+.gle-fe{cursor:pointer}
+.gle-fe .gle-fhit{stroke:transparent;stroke-width:12;fill:none}
+.gle-fe[data-dim]{opacity:.18}
+.gle-fe:hover path:not(.gle-fhit),.gle-fe:focus-visible path:not(.gle-fhit){stroke-width:3}
+.gle-flbl{fill:var(--color-text,#cfd6dc);font:9px var(--font-mono,monospace);paint-order:stroke;stroke:#0b0e13;stroke-width:3px;pointer-events:none}
+.gle-fsel{margin-top:10px}
 `;
   function injectCss() {
     if (typeof document === "undefined" || document.getElementById("glp-css")) return;
@@ -4613,10 +4778,10 @@ tr[data-skip]{opacity:.45}
   function getFile() {
     return A().store.getState().file;
   }
-  function commit(label, fn, touched = ["home"]) {
+  function commit(label2, fn, touched = ["home"]) {
     try {
       let result;
-      A().store.getState().commit(label, touched, (f) => {
+      A().store.getState().commit(label2, touched, (f) => {
         result = fn(f);
       });
       return { ok: true, result };
@@ -4654,7 +4819,9 @@ tr[data-skip]{opacity:.45}
     }
     go(href("led", view));
   }
-  function download(name, text, type = "text/csv") {
+  var safeFileName = (name) => String(name ?? "export").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w .()+-]+/g, "-").replace(/-{2,}/g, "-").replace(/\s{2,}/g, " ").replace(/^[-. ]+|[-. ]+(?=\.[^.]+$)/g, "").trim() || "export";
+  function download(name0, text, type = "text/csv") {
+    const name = safeFileName(name0);
     const blob = new Blob([text], { type });
     if (globalThis.ocDownloadSave) return globalThis.ocDownloadSave(name, blob);
     const a = document.createElement("a");
@@ -4685,7 +4852,7 @@ tr[data-skip]{opacity:.45}
   var Pill = ({ tone, children, title }) => h("span", { className: "glp-pill", "data-tone": tone, title }, children);
   var Meter = ({ pct: pct3, color }) => h("div", { className: "glp-meter", role: "meter", "aria-valuenow": pct3, "aria-valuemin": 0, "aria-valuemax": 100, style: color ? { "--glp-c": color } : void 0 }, h("i", { style: { width: `${Math.max(0, Math.min(100, pct3))}%` } }));
   var Badge = ({ k, children }) => h("span", { className: "glp-badge", "data-k": k }, children);
-  var Field = ({ label, children, wide }) => h("label", { className: "glp-f", style: wide ? { gridColumn: "1/-1" } : void 0 }, label, children);
+  var Field = ({ label: label2, children, wide }) => h("label", { className: "glp-f", style: wide ? { gridColumn: "1/-1" } : void 0 }, label2, children);
   var Input = ({ value, onCommit, ...p }) => h("input", {
     defaultValue: value ?? "",
     key: String(value ?? ""),
@@ -4719,7 +4886,7 @@ tr[data-skip]{opacity:.45}
     return m ? h(m.component, m.props ?? {}) : null;
   }
   var Empty = ({ title, children }) => h("div", { className: "glp-empty" }, h("h3", null, title), children);
-  var Stat = ({ n, label }) => h("div", { className: "glp-stat" }, h("strong", null, n), h("small", null, label));
+  var Stat = ({ n, label: label2 }) => h("div", { className: "glp-stat" }, h("strong", null, n), h("small", null, label2));
 
   // src/production/ui/walls.js
   function makeWall(file, name) {
@@ -4812,7 +4979,7 @@ tr[data-skip]{opacity:.45}
     const others = activeDepts(f).filter((x2) => x2 !== dept);
     const [mode, setMode] = useState("move-shared");
     const [to, setTo] = useState(others[0] ?? "");
-    const L = (n, label, list) => h("li", null, h("b", null, n), " ", label, list?.length ? h("span", { className: "glp-faint" }, ` \xB7 ${list.slice(0, 6).join(", ")}${list.length > 6 ? "\u2026" : ""}`) : null);
+    const L = (n, label2, list) => h("li", null, h("b", null, n), " ", label2, list?.length ? h("span", { className: "glp-faint" }, ` \xB7 ${list.slice(0, 6).join(", ")}${list.length > 6 ? "\u2026" : ""}`) : null);
     const go2 = () => {
       const r = commit(imp.populated ? `Archive ${d.name}` : `Remove ${d.name} from the scope`, (x2) => archiveDepartment(x2, dept, { shared: mode, reassignTo: to }));
       if (r.ok) {
@@ -4943,7 +5110,7 @@ tr[data-skip]{opacity:.45}
       h(
         "div",
         { className: "glp-form" },
-        META.map(([k, label, type]) => h(Field, { key: k, label }, h("input", { type, value: meta[k] ?? "", onChange: (e) => setMeta(k, e.target.value), name: `glp-${k}` }))),
+        META.map(([k, label2, type]) => h(Field, { key: k, label: label2 }, h("input", { type, value: meta[k] ?? "", onChange: (e) => setMeta(k, e.target.value), name: `glp-${k}` }))),
         h(Field, { label: "Notes", wide: true }, h("textarea", { value: meta.notes ?? "", onChange: (e) => setMeta("notes", e.target.value) }))
       ),
       h("h4", null, "Step 2 \xB7 Production scope"),
@@ -5135,7 +5302,7 @@ tr[data-skip]{opacity:.45}
     const d = getDept(sys.dept);
     const items = equipmentForSystem(f, sys.id);
     const calc = calculatorFor(sys.dept);
-    const set = (label, fn) => commit(label, (x2) => fn(x2.production.systems[sys.id], x2));
+    const set = (label2, fn) => commit(label2, (x2) => fn(x2.production.systems[sys.id], x2));
     return h(
       "div",
       { className: "glp-panel" },
@@ -5179,8 +5346,8 @@ tr[data-skip]{opacity:.45}
       const s = x2.production.systems[sys.id];
       s.settings = { ...s.settings ?? {}, [k]: v };
     });
-    const num = (k, label) => h(Field, { key: k, label }, h(Input, { type: "number", min: 0, value: S[k] ?? "", onCommit: (v) => setS(k, v === "" ? "" : Number(v)) }));
-    const txt = (k, label, src = S, setter = setS) => h(Field, { key: k, label }, h(Input, { value: src[k] ?? "", onCommit: (v) => setter(k, v) }));
+    const num = (k, label2) => h(Field, { key: k, label: label2 }, h(Input, { type: "number", min: 0, value: S[k] ?? "", onCommit: (v) => setS(k, v === "" ? "" : Number(v)) }));
+    const txt = (k, label2, src = S, setter = setS) => h(Field, { key: k, label: label2 }, h(Input, { value: src[k] ?? "", onCommit: (v) => setter(k, v) }));
     if (sys.dept === "screens") return h(ScreenConfig, { sys });
     if (sys.dept === "cameras") {
       const ch = S.chain ?? {};
@@ -5246,7 +5413,7 @@ tr[data-skip]{opacity:.45}
     const px = tile?.px ? `${w.cols * tile.px[0]} \xD7 ${w.rows * tile.px[1]} px` : "choose a tile";
     const mm = tile?.mm ? `${(w.cols * tile.mm[0] / 1e3).toFixed(2)} \xD7 ${(w.rows * tile.mm[1] / 1e3).toFixed(2)} m` : null;
     const dep = dependencyList(f).find((x2) => x2.key === "screens:rigging");
-    const L = (label, view) => h(Btn, { key: view, small: true, onClick: () => openScreenTool(wid, view) }, label);
+    const L = (label2, view) => h(Btn, { key: view, small: true, onClick: () => openScreenTool(wid, view) }, label2);
     return h(
       "div",
       null,
@@ -5346,7 +5513,7 @@ tr[data-skip]{opacity:.45}
   function GearTable({ rows, dept, showOwner }) {
     const f = useFile();
     if (!rows.length) return h("p", { className: "glp-faint", style: { margin: "10px 0" } }, "Nothing here yet.");
-    const act = (label, fn) => commit(label, fn);
+    const act = (label2, fn) => commit(label2, fn);
     const sysName = (id) => f.production.systems[id]?.name ?? "";
     return h(
       "table",
@@ -5803,12 +5970,12 @@ tr[data-skip]{opacity:.45}
   function RevisionsView() {
     const f = useFile();
     const revs = f.engineering?.revisions ?? [];
-    const [label, setLabel] = useState("");
+    const [label2, setLabel] = useState("");
     const [kind, setKind] = useState("engineering");
     const [cmp, setCmp] = useState(revs.at(-1)?.no ?? null);
     const diff = useMemo(() => cmp ? eng_exports.revisions.compare(f, cmp) : null, [f, cmp]);
     const doIssue = () => {
-      const r = commit(`Issue ${kind} revision`, (x2) => eng_exports.revisions.issue(x2, { label, kind, by: whoAmI() }), ["home", "binder"]);
+      const r = commit(`Issue ${kind} revision`, (x2) => eng_exports.revisions.issue(x2, { label: label2, kind, by: whoAmI() }), ["home", "binder"]);
       if (r.ok) {
         setLabel("");
         setCmp(r.result.no);
@@ -5826,7 +5993,7 @@ tr[data-skip]{opacity:.45}
         h(
           "div",
           { className: "glp-row" },
-          h("input", { placeholder: `Label (default Rev ${(revs.at(-1)?.no ?? 0) + 1})`, value: label, onChange: (e) => setLabel(e.target.value) }),
+          h("input", { placeholder: `Label (default Rev ${(revs.at(-1)?.no ?? 0) + 1})`, value: label2, onChange: (e) => setLabel(e.target.value) }),
           h(Select, { value: kind, onChange: setKind, options: Object.entries(eng_exports.revisions.REV_KINDS) }),
           h(Btn, { primary: true, onClick: doIssue }, "Issue revision")
         )
@@ -6004,14 +6171,14 @@ tr[data-skip]{opacity:.45}
       onNavigate?.();
       location.hash = to;
     };
-    const label = start.cableId ? f.cables[start.cableId]?.cable_tag : start.deviceId ? f.devices[start.deviceId]?.label : eng_exports.model.portName(f, start.portId ?? start);
+    const label2 = start.cableId ? f.cables[start.cableId]?.cable_tag : start.deviceId ? f.devices[start.deviceId]?.label : eng_exports.model.portName(f, start.portId ?? start);
     return h(
       "div",
       { className: "gle-trace" },
       h(
         "div",
         { className: "glp-row" },
-        h("b", null, `From ${label}`),
+        h("b", null, `From ${label2}`),
         h("span", { className: "glp-sp" }),
         h(Btn, { small: true, "data-primary": dir === "down" || void 0, onClick: () => setDir("down") }, "Downstream \u2192"),
         h(Btn, { small: true, "data-primary": dir === "up" || void 0, onClick: () => setDir("up") }, "\u2190 Upstream")
@@ -6715,11 +6882,11 @@ tr[data-skip]{opacity:.45}
             const p = eng_exports.model.profileOf(f, d);
             const y = yOf(d.rack.ru, n);
             const ports = eng_exports.model.portsOf(f, d.id);
-            const isPanel = !!d.eng?.panelId;
+            const isPanel2 = !!d.eng?.panelId;
             return h(
               "g",
               { key: d.id, className: "gle-dev", "data-sel": sel === d.id || void 0, draggable: true, onDragStart: () => setDrag(d.id), onClick: () => setSel(d.id), tabIndex: 0, role: "button", "aria-label": `${d.label} at U${d.rack.ru}`, onKeyDown: (e) => e.key === "Enter" && setSel(d.id) },
-              h("rect", { x: 32, y: y + 1, width: W - 4, height: n * U - 2, rx: 3, className: isPanel ? "gle-devbox gle-panelbox" : "gle-devbox" }),
+              h("rect", { x: 32, y: y + 1, width: W - 4, height: n * U - 2, rx: 3, className: isPanel2 ? "gle-devbox gle-panelbox" : "gle-devbox" }),
               h("text", { x: 40, y: y + 15, className: "gle-devname" }, d.label),
               h("text", { x: W + 22, y: y + 15, className: "gle-faint", textAnchor: "end" }, `${p?.name ?? "no definition"}${n > 1 ? ` \xB7 ${n}U` : ""}`),
               detail && n * U >= 22 && ports.slice(0, 40).map((pt, i) => h("g", { key: pt.id }, h("rect", { x: 40 + i * 9.6, y: y + n * U - 10, width: 8, height: 6, rx: 1, className: "gle-chip", style: { fill: eng_exports.ports.SIGNAL_BY_ID[eng_exports.ports.portSignal(pt)]?.color } }, h("title", null, `${pt.label} \xB7 ${pt.connector}`))))
@@ -6761,8 +6928,8 @@ tr[data-skip]{opacity:.45}
     const idx = eng_exports.model.cableIndex(f);
     const others = Object.values(f.gearProfiles).filter((x2) => x2.id !== d.profileId && (x2.ru ?? 0) > 0 && x2.cat === p?.cat);
     const [rep, setRep] = useState(others[0]?.id ?? "");
-    const act = (label, fn) => {
-      const r = commit(label, fn, ["racks", "signal", "binder"]);
+    const act = (label2, fn) => {
+      const r = commit(label2, fn, ["racks", "signal", "binder"]);
       if (r.ok && r.result?.error) toast(r.result.error, true);
       return r;
     };
@@ -6951,8 +7118,8 @@ tr[data-skip]{opacity:.45}
     const mine = devs.filter((d) => P.isDistro(f, d));
     const loads2 = P.loads(f);
     const total = eng_exports.racks.rackPower(f, rack.id);
-    const act = (label, fn) => {
-      const r = commit(label, fn, ["racks", "binder"]);
+    const act = (label2, fn) => {
+      const r = commit(label2, fn, ["racks", "binder"]);
       if (r.ok && r.result?.error) toast(r.result.error, true);
     };
     const feedCell = (d, idx) => {
@@ -6971,7 +7138,7 @@ tr[data-skip]{opacity:.45}
         !fd.from && val === "__c" ? h("input", { key: `c${fd.circuit}`, defaultValue: fd.circuit, placeholder: "circuit", "aria-label": `${d.label} feed ${"AB"[idx]} circuit`, style: { width: 110 }, onBlur: (e) => e.target.value !== fd.circuit && act(`Circuit for ${d.label}`, (x2) => P.setFeed(x2, d.id, idx, { circuit: e.target.value })) }) : null
       );
     };
-    const num = (d, k, label, w = 56) => h("input", { key: `${k}${d.power?.[k]}`, defaultValue: d.power?.[k] ?? "", placeholder: label, "aria-label": `${d.label} ${label}`, style: { width: w }, onBlur: (e) => e.target.value !== String(d.power?.[k] ?? "") && act(`${d.label} ${label}`, (x2) => P.setDistro(x2, d.id, { [k]: e.target.value })) });
+    const num = (d, k, label2, w = 56) => h("input", { key: `${k}${d.power?.[k]}`, defaultValue: d.power?.[k] ?? "", placeholder: label2, "aria-label": `${d.label} ${label2}`, style: { width: w }, onBlur: (e) => e.target.value !== String(d.power?.[k] ?? "") && act(`${d.label} ${label2}`, (x2) => P.setDistro(x2, d.id, { [k]: e.target.value })) });
     return F2(
       h("p", null, h("b", null, `${total.w} W`), " known draw in this rack", total.unknown ? h("span", { className: "glp-warn" }, ` \xB7 ${total.unknown} device(s) have no wattage in their definition (shown as unknown, not guessed)`) : null),
       h("h3", { className: "gle-h" }, "Feeds"),
@@ -7246,14 +7413,14 @@ tr[data-skip]{opacity:.45}
     const [ru, setRu] = useState("");
     const [side, setSide] = useState("front");
     const [zone, setZone] = useState("");
-    const [label, setLabel] = useState("");
+    const [label2, setLabel] = useState("");
     const [place, setPlace] = useState(false);
     const [res, setRes] = useState(null);
     const hits = A2().searchLibrary(lib, { q: qs, cat: cat2, rackOnly });
     const p = sel ? lib.find((x2) => x2.id === sel) : null;
     const s = p ? A2().specSummary(p) : null;
     const add = () => {
-      const r = commit(`Add ${qty} \xD7 ${p.name}`, (x2) => A2().addFromLibrary(x2, { profile: p, qty: +qty, rackId: s.ru !== 0 && rackId || null, ru: ru ? +ru : null, side, zone, label }), ["racks", "signal", "venue", "binder"]);
+      const r = commit(`Add ${qty} \xD7 ${p.name}`, (x2) => A2().addFromLibrary(x2, { profile: p, qty: +qty, rackId: s.ru !== 0 && rackId || null, ru: ru ? +ru : null, side, zone, label: label2 }), ["racks", "signal", "venue", "binder"]);
       if (!r.ok) return;
       if (r.result.error) return toast(r.result.error, true);
       let placed = 0;
@@ -7324,7 +7491,7 @@ tr[data-skip]{opacity:.45}
             h("label", { className: "glp-f" }, "Side", h(Select, { value: side, onChange: setSide, options: [["front", "Front"], ["rear", "Rear"]] }))
           ),
           h("label", { className: "glp-f" }, "Zone", h(Select, { value: zone, onChange: setZone, options: zoneOptions(f) })),
-          h("label", { className: "glp-f" }, "Name", h("input", { value: label, placeholder: p.name, onChange: (e) => setLabel(e.target.value) })),
+          h("label", { className: "glp-f" }, "Name", h("input", { value: label2, placeholder: p.name, onChange: (e) => setLabel(e.target.value) })),
           h("label", { className: "glp-faint" }, h("input", { type: "checkbox", checked: place, onChange: (e) => setPlace(e.target.checked) }), " Also place in the venue (cameras and racks)"),
           h("div", { className: "glp-row" }, h(Btn, { primary: true, onClick: add }, `Add ${Math.max(1, +qty || 1)} to show`)),
           h(Result, { res, onClose: () => setRes(null) })
@@ -7589,6 +7756,182 @@ tr[data-skip]{opacity:.45}
     );
   }
 
+  // src/production/ui/eng/flow.js
+  var NW = 170;
+  var NH = 46;
+  function FlowView() {
+    const f = useFile();
+    const [collapse, setCollapse] = useState(true);
+    const [signal, setSignal] = useState("");
+    const [rackId, setRack] = useState("");
+    const [labels, setLabels] = useState(true);
+    const [power, setPower] = useState(false);
+    const [sel, setSel] = useState(null);
+    const [drag, setDrag] = useState(null);
+    const flow = useMemo(() => eng_exports.flow.buildFlow(f, { collapsePanels: collapse, signal, rackId, excludePower: !power && signal !== "POWER" }), [f, collapse, signal, rackId, power]);
+    const pos = new Map(flow.nodes.map((n) => [n.id, drag?.id === n.id ? { ...n, x: drag.x, y: drag.y } : n]));
+    const W = Math.max(900, ...flow.nodes.map((n) => pos.get(n.id).x + NW + 60));
+    const H = Math.max(360, ...flow.nodes.map((n) => pos.get(n.id).y + NH + 40));
+    const bundles = useMemo(() => {
+      const m = /* @__PURE__ */ new Map();
+      for (const e of flow.edges) {
+        const k = `${e.from}|${e.to}|${e.signal}|${e.open ? "o" : ""}`;
+        if (!m.has(k)) m.set(k, { key: k, from: e.from, to: e.to, edges: [] });
+        m.get(k).edges.push(e);
+      }
+      return [...m.values()].flatMap((B) => B.edges.length > 2 ? [B] : B.edges.map((e) => ({ key: e.id, from: e.from, to: e.to, edges: [e] })));
+    }, [flow]);
+    const hot = sel ? new Set(flow.edges.filter((e) => e.from === sel || e.to === sel).map((e) => e.id)) : null;
+    const svgPoint = (ev) => {
+      const svg = ev.currentTarget.ownerSVGElement ?? ev.currentTarget;
+      const r = svg.getBoundingClientRect();
+      return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+    };
+    const down = (ev, n) => {
+      ev.stopPropagation();
+      const p = svgPoint(ev);
+      const at = pos.get(n.id);
+      ev.currentTarget.setPointerCapture?.(ev.pointerId);
+      setDrag({ id: n.id, dx: p.x - at.x, dy: p.y - at.y, x: at.x, y: at.y, moved: false });
+    };
+    const move = (ev) => {
+      if (!drag) return;
+      const p = svgPoint(ev);
+      const x2 = Math.max(0, p.x - drag.dx), y = Math.max(0, p.y - drag.dy);
+      if (Math.abs(x2 - drag.x) + Math.abs(y - drag.y) > 0.5) setDrag({ ...drag, x: x2, y, moved: true });
+    };
+    const up = (n) => {
+      if (!drag) return;
+      if (drag.moved) commit(`Move ${f.devices[n.id]?.label} in signal flow`, (x2) => eng_exports.flow.setNodePos(x2, n.id, drag.x, drag.y), ["signal"]);
+      else setSel(sel === n.id ? null : n.id);
+      setDrag(null);
+    };
+    const exportSvg = () => {
+      const el = document.querySelector(".gle-flow svg");
+      if (!el) return;
+      const clone3 = el.cloneNode(true);
+      clone3.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
+      style.textContent = "text{font:11px system-ui,sans-serif;fill:#e8ecef}.gle-fn rect{fill:#1b2026;stroke:#3a434c}.gle-fn[data-panel] rect{stroke-dasharray:4 3}.gle-fsub{fill:#9aa3ad;font-size:9.5px}.gle-flbl{font:9px monospace;fill:#cfd6dc;paint-order:stroke;stroke:#0b0e13;stroke-width:3px}";
+      clone3.prepend(style);
+      const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      bg.setAttribute("width", "100%");
+      bg.setAttribute("height", "100%");
+      bg.setAttribute("fill", "#0f1215");
+      clone3.prepend(bg);
+      const title = `${f.show.name} \xB7 Signal flow${signal ? ` \xB7 ${eng_exports.ports.SIGNAL_BY_ID[signal]?.name}` : ""}${rackId ? ` \xB7 ${eng_exports.model.rackCode(f.racks[rackId])}` : ""}`;
+      download(`${f.show.name} signal flow.svg`, `<?xml version="1.0" encoding="UTF-8"?>
+<!-- ${title.replace(/--/g, "-")} -->
+` + new XMLSerializer().serializeToString(clone3), "image/svg+xml");
+    };
+    const sigs = [...new Set(eng_exports.flow.flowEdges(f, { collapsePanels: false }).map((e) => e.signal))];
+    const selNode = sel && f.devices[sel];
+    return F2(
+      h(
+        "div",
+        { className: "glp-head" },
+        h("div", null, h("span", { className: "glp-cap" }, "Engineering"), h("h2", null, "Signal flow")),
+        h("span", { className: "glp-dim" }, `${flow.nodes.length} devices \xB7 ${flow.edges.length} connections`),
+        h("span", { className: "glp-sp" }),
+        h(Btn, { small: true, onClick: exportSvg }, "Export SVG"),
+        h(Btn, { small: true, onClick: () => commit("Reset signal flow layout", (x2) => eng_exports.flow.resetLayout(x2), ["signal"]) }, "Auto-arrange")
+      ),
+      h(
+        "div",
+        { className: "glp-row gle-tools" },
+        h("label", { className: "glp-faint" }, h("input", { type: "checkbox", checked: collapse, onChange: (e) => setCollapse(e.target.checked) }), " Pass through patch panels"),
+        h("label", { className: "glp-faint" }, h("input", { type: "checkbox", checked: power, onChange: (e) => setPower(e.target.checked) }), " Power cables"),
+        h("label", { className: "glp-faint" }, h("input", { type: "checkbox", checked: labels, onChange: (e) => setLabels(e.target.checked) }), " Cable IDs"),
+        h(Select, { value: signal, onChange: setSignal, options: [["", "All signals"], ...sigs.map((s) => [s, eng_exports.ports.SIGNAL_BY_ID[s]?.name ?? s])], "aria-label": "Signal type" }),
+        h(Select, { value: rackId, onChange: setRack, options: [["", "All racks"], ...Object.values(f.racks).map((r) => [r.id, `${eng_exports.model.rackCode(r)} \xB7 ${r.name.replace(/^R\d+\s*·\s*/, "")}`])], "aria-label": "Rack" })
+      ),
+      h("p", { className: "glp-faint" }, "Sources on the left, destinations on the right. Drag a box to arrange (saved with the show). Click a line to trace it; click a box to highlight its connections."),
+      !flow.nodes.length ? h(Empty, { title: "No connections to draw." }, h("p", { className: "glp-dim" }, "Connect equipment in a rack or in Show cabling and it appears here.")) : h(
+        "div",
+        { className: "gle-flow" },
+        h(
+          "svg",
+          { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Signal flow: ${flow.edges.length} connections`, onPointerMove: move, onClick: () => setSel(null) },
+          h("defs", null, h("marker", { id: "gle-arrow", viewBox: "0 0 8 8", refX: 7, refY: 4, markerWidth: 8, markerHeight: 8, markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" }, h("path", { d: "M0,0 L8,4 L0,8 z", fill: "context-stroke" }))),
+          bundles.map((B) => {
+            const e = B.edges[0];
+            const a = pos.get(e.from), b = pos.get(e.to);
+            if (!a || !b) return null;
+            const s = eng_exports.ports.SIGNAL_BY_ID[e.signal];
+            const same = bundles.filter((x3) => x3.from === B.from && x3.to === B.to);
+            const k = same.indexOf(B) - (same.length - 1) / 2;
+            const x1 = a.x + NW, y1 = a.y + NH / 2 + k * 6, x2 = b.x, y2 = b.y + NH / 2 + k * 6;
+            const c = x2 < x1 + 20 ? Math.max(60, Math.abs(y2 - y1) / 2) : Math.max(40, (x2 - x1) / 2);
+            const d = `M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}`;
+            const n = B.edges.length;
+            const fault = B.edges.some((x3) => x3.status === "fault");
+            const open = B.edges.every((x3) => x3.open);
+            const dim = hot && !B.edges.some((x3) => hot.has(x3.id));
+            const text = n > 1 ? `${n} connections ${eng_exports.ports.SIGNAL_BY_ID[e.signal]?.name ?? ""}: ${B.edges.map((x3) => eng_exports.flow.edgeText(f, x3)).join("; ")}` : eng_exports.flow.edgeText(f, e);
+            const lbl = n > 1 ? `${n} \xD7 ${e.tags[0]}\u2026` : e.tags.length > 2 ? `${e.tags[0]} \u2026 ${e.tags.at(-1)}` : e.tags.join(" + ");
+            return h(
+              "g",
+              {
+                key: B.key,
+                className: "gle-fe",
+                "data-dim": dim || void 0,
+                "data-n": n > 1 ? n : void 0,
+                tabIndex: 0,
+                role: "button",
+                "aria-label": text,
+                onClick: (ev) => {
+                  ev.stopPropagation();
+                  openTrace({ cableId: e.cableIds[0] });
+                },
+                onKeyDown: (ev) => ev.key === "Enter" && openTrace({ cableId: e.cableIds[0] })
+              },
+              h("path", { d, className: "gle-fhit" }),
+              h("path", { d, stroke: fault ? "var(--status-fail,#e5484d)" : s?.color ?? "#888", strokeDasharray: open ? "2 4" : s?.dash || void 0, fill: "none", strokeWidth: (n > 1 ? Math.min(7, 1.6 + Math.log2(n) * 1.3) : 1.6) + (dim === false && hot ? 1 : 0), markerEnd: "url(#gle-arrow)" }),
+              labels && h("text", { x: (x1 + x2) / 2, y: (y1 + y2) / 2 - 4, textAnchor: "middle", className: "gle-flbl" }, lbl),
+              h("title", null, n > 1 ? `${n} connections, click to trace the first. ${B.edges.map((x3) => x3.tags.join("+")).join(", ")}` : text)
+            );
+          }),
+          flow.nodes.map((n) => {
+            const p = pos.get(n.id);
+            return h(
+              "g",
+              {
+                key: n.id,
+                className: "gle-fn",
+                transform: `translate(${p.x},${p.y})`,
+                "data-sel": sel === n.id || void 0,
+                "data-panel": n.panel || void 0,
+                "data-moved": n.moved || void 0,
+                tabIndex: 0,
+                role: "button",
+                "aria-label": `${n.label}${n.rack ? ` in ${n.rack}` : ""}`,
+                onPointerDown: (ev) => down(ev, n),
+                onPointerUp: () => up(n),
+                onClick: (ev) => ev.stopPropagation(),
+                onKeyDown: (ev) => ev.key === "Enter" && setSel(sel === n.id ? null : n.id)
+              },
+              h("rect", { width: NW, height: NH, rx: 6 }),
+              h("text", { x: 10, y: 19 }, n.label.length > 24 ? n.label.slice(0, 23) + "\u2026" : n.label),
+              h("text", { x: 10, y: 35, className: "gle-fsub" }, [n.rack || "no rack", `${n.ins} in \xB7 ${n.outs} out`].join(" \xB7 "))
+            );
+          })
+        )
+      ),
+      selNode && h(
+        "section",
+        { className: "glp-panel gle-fsel" },
+        h("b", null, selNode.label),
+        selNode.rack?.rackId ? h(Pill, { tone: "info" }, eng_exports.model.rackCode(f.racks[selNode.rack.rackId])) : null,
+        " ",
+        h(Btn, { small: true, onClick: () => openTrace({ deviceId: sel }) }, "Trace from here"),
+        " ",
+        selNode.rack?.rackId && h("a", { className: "glp-btn", href: q("rack", { r: selNode.rack.rackId, d: sel }) }, "Open rack"),
+        h("ul", { className: "gle-list" }, flow.edges.filter((e) => e.from === sel || e.to === sel).map((e) => h("li", { key: e.id }, eng_exports.flow.edgeText(f, e))))
+      ),
+      h(TraceModal)
+    );
+  }
+
   // src/production/ui/views.js
   var SUPN = Object.fromEntries(SUPPLY_SOURCES.map((s) => [s.id, s.name]));
   var fname = (f, s) => `${(f.show?.name || "show").replace(/[^\w-]+/g, "_")}_${s}`;
@@ -7610,13 +7953,14 @@ tr[data-skip]{opacity:.45}
     ["rack", "Rack builder"],
     ["patch", "Patch panels"],
     ["cabling", "Show cabling"],
+    ["flow", "Signal flow"],
     ["trace", "Signal trace"],
     ["validation", "Validation"],
     ["revisions", "Revisions"]
   ].map(([slug, name]) => ({ id: `glp-${slug}`, slug, name, board: "", summary: "" }));
   function View({ slug }) {
     if (getDept(slug)) return h(DeptWorkspace, { dept: slug });
-    const P = { overview: Overview2, scope: ScopeView, info: InfoView, shared: SharedView, equipment: EquipmentView, connections: ConnectionsView, power: PowerView, rentalworks: RentalWorksView, readiness: ReadinessView, templates: TemplatesView, pm: PMView, rack: RackView, patch: PatchView, cabling: CablingView, trace: TraceView, validation: ValidationView, revisions: RevisionsView, add: AddView }[slug] ?? Overview2;
+    const P = { overview: Overview2, scope: ScopeView, info: InfoView, shared: SharedView, equipment: EquipmentView, connections: ConnectionsView, power: PowerView, rentalworks: RentalWorksView, readiness: ReadinessView, templates: TemplatesView, pm: PMView, rack: RackView, patch: PatchView, cabling: CablingView, trace: TraceView, validation: ValidationView, revisions: RevisionsView, add: AddView, flow: FlowView }[slug] ?? Overview2;
     return h("div", { className: "glp glp-page" }, h(ModalHost), h(P));
   }
   function Dashboard() {
@@ -7954,7 +8298,7 @@ tr[data-skip]{opacity:.45}
   function RentalWorksView() {
     const f = useFile();
     const quotes = Object.values(f.quoteImports ?? {});
-    const linked = Object.values(f.production.equipment).filter((e) => counts(f, e) && (e.rwRef?.icode || e.rwRef?.quote));
+    const linked2 = Object.values(f.production.equipment).filter((e) => counts(f, e) && (e.rwRef?.icode || e.rwRef?.quote));
     const screenNames = new Map(systemsOf(f, "screens").map((s) => [s.name.toLowerCase(), s]));
     return F2(
       h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Show operations"), h("h2", null, "RentalWorks")), h("span", { className: "glp-sp" }), h(LinkBtn, { to: href("planning", "packages") }, "Equipment planning (quotes)")),
@@ -7979,7 +8323,7 @@ tr[data-skip]{opacity:.45}
           )
         );
       }) : h("p", { className: "glp-faint" }, "No RentalWorks quote imported for this show."),
-      h("div", { className: "glp-panel" }, h("h3", null, `Equipment with RentalWorks references \xB7 ${linked.length}`), h(GearTable, { rows: linked, showOwner: true }))
+      h("div", { className: "glp-panel" }, h("h3", null, `Equipment with RentalWorks references \xB7 ${linked2.length}`), h(GearTable, { rows: linked2, showOwner: true }))
     );
   }
   function ReadinessView() {
@@ -8046,7 +8390,7 @@ tr[data-skip]{opacity:.45}
     const hash = location.hash.replace(/^#/, "");
     const cur = (p) => hash === p || hash.startsWith(p + "/") || hash.startsWith(p + "?");
     const P = (slug) => A().Ku("production", slug);
-    const it = (key2, label, to, color) => ({ key: key2, label, href: to, current: cur(to), color });
+    const it = (key2, label2, to, color) => ({ key: key2, label: label2, href: to, current: cur(to), color });
     const base = (k) => ctx.items.find((x2) => x2.key === k);
     const showFile = dflt[dflt.length - 1];
     const prodItems = activeDepts(file).map((d) => {
@@ -8057,7 +8401,7 @@ tr[data-skip]{opacity:.45}
       ["", [base("home"), base("planning")].filter(Boolean)],
       ["Show overview", [it("glp-info", "Show information", P("info")), it("glp-scope", "Production scope", P("scope"))]],
       ["Production", [...prodItems, { key: "glp-add", label: "+ Add department", href: P("scope") + "?add=1", color: "#7FD6CF" }]],
-      ["Engineering", [it("glp-pm", "PM workspace", P("pm")), it("glp-add", "+ Add to show", P("add")), it("glp-rack", "Rack builder", P("rack")), it("glp-cabling", "Show cabling", P("cabling")), it("glp-trace", "Signal trace", P("trace")), it("glp-validation", "Validation", P("validation")), it("glp-revisions", "Revisions", P("revisions"))]],
+      ["Engineering", [it("glp-pm", "PM workspace", P("pm")), it("glp-add", "+ Add to show", P("add")), it("glp-rack", "Rack builder", P("rack")), it("glp-cabling", "Show cabling", P("cabling")), it("glp-flow", "Signal flow", P("flow")), it("glp-trace", "Signal trace", P("trace")), it("glp-validation", "Validation", P("validation")), it("glp-revisions", "Revisions", P("revisions"))]],
       ["Show operations", [
         it("glp-eq", "Equipment summary", P("equipment")),
         { ...base("signal") ?? it("signal", "Cables", A().Ku("signal", "cables")), label: "Signal flow & patch" },
@@ -8084,7 +8428,7 @@ tr[data-skip]{opacity:.45}
       row: pick2(["overview", ...rowDepts, "equipment"]),
       more: [
         ["Departments", pick2(depts.slice(rowDepts.length))],
-        ["Engineering", pick2(["pm", "add", "rack", "patch", "cabling", "trace", "validation", "revisions"])],
+        ["Engineering", pick2(["pm", "add", "rack", "patch", "cabling", "flow", "trace", "validation", "revisions"])],
         ["Show operations", pick2(["shared", "connections", "power", "rentalworks", "readiness"])],
         ["Show overview & library", pick2(["scope", "info", "templates"])]
       ].filter((g) => g[1].length)

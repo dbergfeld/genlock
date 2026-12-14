@@ -6,7 +6,7 @@ the test that covers it is named in brackets.
 
 Status key: `[x]` done and tested · `[~]` partly done (what is missing is noted) · `[ ]` not started.
 
-App version: `GENLOCK v372 · production/engineering 2.0.0-alpha.3` (see `src/production/version.js`).
+App version: `GENLOCK v372 · production/engineering 2.0.0-alpha.4` (see `src/production/version.js`).
 Branch: `claude/project-thread-97sshp`, built on `modular-production-scope`. Not merged or deployed.
 
 ## Phase 1: Audit, stability, data model (spec 01, 02, 15, 16, 19)
@@ -94,13 +94,22 @@ definition with the same id is kept and reported), and unknown specs stay unknow
 
 ## Phase 4: External cabling, signal flow, trace (spec 07, 08, 09)
 
-- [~] Show cabling board: racks as groups, click or drag between racks; external ids C-101…. Renders without errors; the
-      click-to-connect path has not yet had its own browser test.
-- [~] Assisted auto-patching: proposes free patch-panel fronts first, nothing is written until the plan is accepted.
-      Written; no automated test yet.
+- [x] Show cabling board: racks as groups (collapse/expand), click or drag a connector on one rack then one on another;
+      the connection form suggests the next external ID (C-1xx) and runs the same checks as everywhere else. [e2e P4-cabling]
+- [x] Assisted auto-patching: proposes free patch-panel fronts first (positions already wired inside the rack first), can
+      reserve spares, writes nothing until committed, and a second commit of the same plan is refused because the ports are
+      taken. [flow F06, e2e P4-autopatch]
+- [x] Signal flow canvas (`/production/flow`): devices left to right by signal order (longest path from sources, loop-safe),
+      edges from the same connection records; patch panels passed through by default so a run reads Server A → Switcher
+      "R01-I-001 + C-101 + R02-I-001 via R01-PP01, R02-PP01"; a panel position with nothing behind it is drawn as an open
+      dotted run to the panel; more than two parallel runs of one signal are drawn as one bundle; power cables hidden unless
+      ticked; filters by signal and rack; click a box to highlight its connections; click or Enter on a line opens the trace;
+      drag boxes to arrange (saved in `engineering.layouts.flow`, Auto-arrange resets); SVG export. [flow F01–F05, e2e P4-flow]
 - [x] End-to-end trace: through patch panels, device internal links and configured switcher routes; loop detection;
       upstream and downstream; length and verification summary; unknowns listed as assumptions. [eng E08, E09, e2e P1-trace]
-- [ ] Signal flow canvas (spec 08)
+- [x] Export names: characters browsers reject (for example "·") are replaced so files keep their names. [flow F07]
+- Limits: the canvas lays out by signal order, not by physical location (the Venue tool owns that); routes through a
+  switcher are shown as the device, and the trace shows the crosspoint.
 
 ## Phase 5: Venue routing, looms, cases, truck (spec 10, 11, 12)
 
@@ -134,6 +143,6 @@ definition with the same id is kept and reported), and unknown specs stay unknow
 
 ## Tests
 
-- `npm test`: 77 unit tests (19 engineering, 10 add-to-show, 5 rack power/network, 43 existing).
+- `npm test`: 84 unit tests (19 engineering, 10 add-to-show, 5 rack power/network, 7 signal flow/auto-patch, 43 existing).
 - `npm run e2e`: 7 existing browser checks.
-- `npm run e2e:eng`: 19 engineering browser checks (10 phase 1, 6 phase 2, 3 phase 3).
+- `npm run e2e:eng`: 22 engineering browser checks (10 phase 1, 6 phase 2, 3 phase 3, 3 phase 4).

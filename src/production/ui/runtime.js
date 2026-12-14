@@ -63,7 +63,11 @@ export function openScreenTool(wallId, view) {
   go(href('led', view));
 }
 
-export function download(name, text, type = 'text/csv') {
+/** Browsers drop a download name with characters like "·" (Chrome falls back to "download"), so keep it plain. */
+export const safeFileName = (name) => String(name ?? 'export').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w .()+-]+/g, '-').replace(/-{2,}/g, '-').replace(/\s{2,}/g, ' ').replace(/^[-. ]+|[-. ]+(?=\.[^.]+$)/g, '').trim() || 'export';
+
+export function download(name0, text, type = 'text/csv') {
+  const name = safeFileName(name0);
   const blob = new Blob([text], { type });
   if (globalThis.ocDownloadSave) return globalThis.ocDownloadSave(name, blob);
   const a = document.createElement('a');

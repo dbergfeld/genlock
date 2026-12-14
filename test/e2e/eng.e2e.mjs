@@ -16,7 +16,7 @@ const SHOTS = join(root, 'docs', 'screenshots');
 mkdirSync(SHOTS, { recursive: true });
 
 const browser = await pw.chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
 const page = await ctx.newPage();
 let pageErrors = [];
 page.on('pageerror', (e) => pageErrors.push(e.message));
@@ -38,6 +38,7 @@ async function check(id, name, fn) {
   }
 }
 const assert = (c, msg) => { if (!c) throw new Error(msg); };
+const G_dup = (f) => { const seen = new Set(); for (const c of Object.values(f.cables)) for (const p of [c.source_port_id, c.destination_port_id]) { if (seen.has(p)) return true; seen.add(p); } return false; };
 const go = async (hash) => { await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForTimeout(1000); };
 const shot = (name) => page.screenshot({ path: join(SHOTS, 'eng-' + name + '.png') });
 const file = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__glStore().getState().file)));
@@ -326,6 +327,80 @@ await check('P3-inline', 'Save as template and failed verification use inline fo
   assert(c.verification?.note === 'No signal at PP01 rear 02', 'note not saved');
   assert(c.deployment_status === 'FAULT', 'not marked fault');
   assert(dialogs === d0, 'a browser dialog was opened');
+});
+
+// ------------------------------------------------------------------ Phase 4: show cabling, signal flow
+await check('P4-cabling', 'Show cabling: click a connector on one rack, then one on another, save; next external ID', async () => {
+  await go('#/production/cabling');
+  const n0 = Object.keys((await file()).cables).length;
+  await page.click('.gle-block:has-text("PLAYBACK") button[title^="R01-PP01 · Front 05"]');
+  await page.click('.gle-block:has-text("PPU / SWITCHING") button[title^="R02-PP01 · Front 05"]');
+  await page.waitForTimeout(300);
+  const auto = await page.getAttribute('input[placeholder^="C-"]', 'placeholder');
+  await page.fill('input[placeholder^="e.g. 3G-SDI"]', '3G-SDI coax');
+  await page.click('button:has-text("Save connection")');
+  await page.waitForTimeout(500);
+  const f = await file();
+  assert(Object.keys(f.cables).length === n0 + 1, 'no cable');
+  const c = Object.values(f.cables).find((x) => x.cable_tag === auto);
+  assert(c && /^C-1\d\d$/.test(auto), 'external ID ' + auto);
+  assert(f.ports[c.source_port_id].label === 'Front 05' && f.ports[c.destination_port_id].label === 'Front 05', 'wrong ends');
+  await shot('cabling');
+});
+
+await check('P4-autopatch', 'Assisted patching: proposal changes nothing; commit creates exactly the proposed connections', async () => {
+  await go('#/production/cabling');
+  await page.click('button:has-text("Assisted patching")');
+  await page.selectOption('select[aria-label="Source system"]', R01.id);
+  await page.selectOption('select[aria-label="Destination system"]', R02.id);
+  await page.selectOption('select[aria-label="Signal group"]', 'SDI');
+  const n0 = Object.keys((await file()).cables).length;
+  await page.click('button:has-text("Propose")');
+  await page.waitForTimeout(300);
+  assert(Object.keys((await file()).cables).length === n0, 'propose wrote data');
+  const btn = await page.textContent('button:has-text("Commit")');
+  const n = +btn.match(/Commit (\d+)/)[1];
+  assert(n > 0, 'nothing proposed');
+  await page.fill('input[placeholder="Cable type for all"]', '3G-SDI coax');
+  await page.fill('input[placeholder="Length m"]', '15');
+  await page.click('button:has-text("Commit")');
+  await page.waitForTimeout(500);
+  const f = await file();
+  assert(Object.keys(f.cables).length === n0 + n, `expected ${n} new cables`);
+  assert(!G_dup(f), 'a port is double-booked');
+});
+
+await check('P4-flow', 'Signal flow: runs pass through panels, click a line to trace, drag to arrange (saved), export SVG', async () => {
+  await go('#/production/flow');
+  const label = await page.getAttribute('g.gle-fe[aria-label*="Server A → Switcher: R01-I-001 + C-101 + R02-I-001"]', 'aria-label');
+  assert(/R01-I-001 \+ C-101 \+ R02-I-001 via R01-PP01, R02-PP01/.test(label), 'edge label ' + label);
+  // with pass-through on, a panel box only appears as the end of an open run (nothing patched behind that position)
+  const panelEdges = await page.evaluate(() => [...document.querySelectorAll('g.gle-fe')].map((g) => g.getAttribute('aria-label')).filter((l) => /PP\d\d(:| →)/.test(l)));
+  assert(panelEdges.every((l) => l.endsWith('(open)')), 'closed run drawn to a panel: ' + panelEdges.join(' | '));
+  // keyboard path (a line's bounding-box centre can sit under a box, so do not mouse-click it)
+  await page.focus('g.gle-fe[aria-label*="Server A → Switcher: R01-I-001"]');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(400);
+  assert(/Input 05/.test(await text()), 'trace did not open');
+  await page.click('button:has-text("×")');
+  await page.waitForTimeout(200);
+  const node = page.locator('g.gle-fn[aria-label^="Switcher"]');
+  const box = await node.boundingBox();
+  await page.mouse.move(box.x + 20, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 60, box.y + 140, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(400);
+  const f = await file();
+  const sw = Object.values(f.devices).find((d) => d.label === 'Switcher').id;
+  assert(f.engineering.layouts.flow?.nodes?.[sw], 'position not saved');
+  await page.uncheck('label:has-text("Pass through patch panels") input');
+  await page.waitForTimeout(300);
+  assert(await page.$('g.gle-fn[data-panel]'), 'panels not drawn when not passing through');
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }), page.click('button:has-text("Export SVG")')]);
+  assert(/signal flow\.svg$/.test(dl.suggestedFilename()), 'svg name ' + dl.suggestedFilename());
+  await page.check('label:has-text("Pass through patch panels") input');
+  await shot('flow');
 });
 
 await check('P1-repair', 'A damaged saved show is repaired on load instead of crashing every page', async () => {

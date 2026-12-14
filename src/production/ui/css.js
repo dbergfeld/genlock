@@ -158,6 +158,22 @@ export const CSS = `
 tr[data-skip]{opacity:.45}
 @media (min-width:701px){.ocplan-btn:has(.gle-hdr){max-width:none!important;width:auto!important;flex-shrink:0!important}}
 @media (max-width:700px){.gle-hdr{display:none}}
+
+.gle-flow{overflow:auto;max-height:72vh;border:1px solid var(--border-subtle,#2a3036);border-radius:8px;background:var(--surface-1,#0f1215)}
+.gle-flow svg{display:block;touch-action:none}
+.gle-fn{cursor:grab}
+.gle-fn rect{fill:var(--surface-2,#1b2026);stroke:var(--border-subtle,#3a434c);stroke-width:1.2}
+.gle-fn[data-panel] rect{stroke-dasharray:4 3}
+.gle-fn[data-sel] rect{stroke:var(--accent,#2dd4bf);stroke-width:2}
+.gle-fn:focus-visible rect{stroke:var(--accent,#2dd4bf);stroke-width:2}
+.gle-fn text{fill:var(--color-text,#e8ecef);font:600 11.5px var(--font-sans,system-ui);pointer-events:none}
+.gle-fn .gle-fsub{fill:var(--text-muted,#9aa3ad);font:9.5px var(--font-mono,monospace)}
+.gle-fe{cursor:pointer}
+.gle-fe .gle-fhit{stroke:transparent;stroke-width:12;fill:none}
+.gle-fe[data-dim]{opacity:.18}
+.gle-fe:hover path:not(.gle-fhit),.gle-fe:focus-visible path:not(.gle-fhit){stroke-width:3}
+.gle-flbl{fill:var(--color-text,#cfd6dc);font:9px var(--font-mono,monospace);paint-order:stroke;stroke:#0b0e13;stroke-width:3px;pointer-events:none}
+.gle-fsel{margin-top:10px}
 `;
 
 export function injectCss() {
