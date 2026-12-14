@@ -99,7 +99,8 @@
 
   /* ---------------- connected app ---------------- */
   // boot the GENLOCK app itself
-  var app = document.createElement("script"); app.src = "app.js"; app.defer = true; document.body.appendChild(app);
+  /*glp:loader*/var glp = document.createElement("script"); glp.src = "production.js"; glp.async = false; document.body.appendChild(glp);
+  var app = document.createElement("script"); app.src = "app.js"; app.async = false; document.body.appendChild(app);
 
   var sb = null, S = { user: null, shows: [], show: null, role: null, rev: null, tab: "shows", open: false, lines: [], conf: [], units: [], cases: [], reports: [], changes: [], revs: [], links: [], transfers: [], rex: [], msg: null, chan: null };
   var store = function () { return window.__glStore && window.__glStore(); };
