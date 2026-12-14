@@ -214,6 +214,13 @@ tr[data-skip]{opacity:.45}
 .glp .gle-task-actions .glp-btn{min-height:48px;min-width:96px;font-size:15px;padding:10px 14px;justify-content:center;display:inline-flex;align-items:center}
 .gle-task-report{display:grid;gap:8px}.gle-task-note{display:grid;gap:4px;font-size:12px;color:#9aa3ad}
 @media (max-width:520px){.gle-task-ends{grid-template-columns:1fr}.glp .gle-task-actions .glp-btn{flex:1 1 40%}}
+.glp-fold-h{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;cursor:pointer;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-soft);padding:6px 10px 2px;border-radius:6px}
+.glp-fold-h:hover{color:var(--color-text);background:var(--color-hover)}
+.glp-fold-h:focus-visible{outline:2px solid var(--color-focus);outline-offset:-2px}
+.glp-fold-car{font-size:9px;display:inline-block;transition:transform .15s}
+.glp-fold[data-folded] .glp-fold-car{transform:rotate(-90deg)}
+.glp-fold-n{margin-left:auto;font-family:var(--font-mono);font-size:10px;color:var(--color-text-dim);letter-spacing:0}
+.glp-fold-list{display:grid;gap:1px}
 `;
 
 export function injectCss() {

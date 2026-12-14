@@ -5,8 +5,9 @@ import { VIEWS, View, Dashboard, menuGroups, navSplit } from './views.js';
 import { NewShowScope, routeGate, createLabel, afterNewShow } from './scope.js';
 import { HeaderReady } from './eng/pm.js';
 import { h } from './runtime.js';
+import { FoldGroup } from './menufold.js';
 
-GLProd.ui = { views: VIEWS, View, Dashboard, NewShowScope };
+GLProd.ui = { views: VIEWS, View, Dashboard, NewShowScope, FoldGroup };
 Object.assign(hooks, {
   routeGate,
   menuGroups,

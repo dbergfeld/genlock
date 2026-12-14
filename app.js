@@ -6262,7 +6262,7 @@ function OcNavMenu({id,label,btn,btnClass,groups,current,align}){let[open,setOpe
  let blur=e=>{open&&wrap.current&&!wrap.current.contains(e.relatedTarget)&&e.relatedTarget&&setOpen(!1)};
  return _a.createElement(`div`,{className:`ocnm`,ref:wrap,onKeyDown:key,onBlur:blur,"data-align":align},
   _a.createElement(`button`,{type:`button`,ref:b,className:btnClass??`ocnm-btn`,"aria-expanded":open,"aria-controls":id,"aria-haspopup":`true`,"data-on":current||void 0,onClick:()=>setOpen(!open),onKeyDown:e=>{e.key===`ArrowDown`&&!open&&(e.preventDefault(),setOpen(!0))}},btn,_a.createElement(`span`,{className:`ocnm-car`,"aria-hidden":`true`},`▾`)),
-  _a.createElement(`div`,{id,className:`ocnm-panel`,hidden:!open,role:`group`,"aria-label":label},groups.map(([g,L],gi)=>_a.createElement(`div`,{key:gi,className:`ocnm-grp`,role:g?`group`:void 0,"aria-label":g||void 0},g&&_a.createElement(`div`,{className:`ocnm-h`,"aria-hidden":`true`},g),
+  _a.createElement(`div`,{id,className:`ocnm-panel`,hidden:!open,role:`group`,"aria-label":label},groups.map(([g,L,o],gi)=>/*glp:menu-fold*/o?.fold&&window.GLProd?.ui?.FoldGroup?_a.createElement(window.GLProd.ui.FoldGroup,{key:gi,g,L,menuId:id,close:()=>setOpen(!1)}):_a.createElement(`div`,{key:gi,className:`ocnm-grp`,role:g?`group`:void 0,"aria-label":g||void 0},g&&_a.createElement(`div`,{className:`ocnm-h`,"aria-hidden":`true`},g),
    L.map(x=>_a.createElement(ua,{key:x.key,to:x.href,replace:x.replace,className:`ocnm-a`,style:x.color?{"--tool":x.color}:void 0,"data-col":x.color?``:void 0,"aria-current":x.current?`page`:void 0,onClick:e=>{x.act&&(e.preventDefault(),x.act());setOpen(!1)}},x.label))))))}
 
 /* Global area navigation: labeled links; a Menu disclosure at narrow widths */

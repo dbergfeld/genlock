@@ -7930,6 +7930,13 @@ tr[data-skip]{opacity:.45}
 .glp .gle-task-actions .glp-btn{min-height:48px;min-width:96px;font-size:15px;padding:10px 14px;justify-content:center;display:inline-flex;align-items:center}
 .gle-task-report{display:grid;gap:8px}.gle-task-note{display:grid;gap:4px;font-size:12px;color:#9aa3ad}
 @media (max-width:520px){.gle-task-ends{grid-template-columns:1fr}.glp .gle-task-actions .glp-btn{flex:1 1 40%}}
+.glp-fold-h{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;cursor:pointer;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-soft);padding:6px 10px 2px;border-radius:6px}
+.glp-fold-h:hover{color:var(--color-text);background:var(--color-hover)}
+.glp-fold-h:focus-visible{outline:2px solid var(--color-focus);outline-offset:-2px}
+.glp-fold-car{font-size:9px;display:inline-block;transition:transform .15s}
+.glp-fold[data-folded] .glp-fold-car{transform:rotate(-90deg)}
+.glp-fold-n{margin-left:auto;font-family:var(--font-mono);font-size:10px;color:var(--color-text-dim);letter-spacing:0}
+.glp-fold-list{display:grid;gap:1px}
 `;
   function injectCss() {
     if (typeof document === "undefined" || document.getElementById("glp-css")) return;
@@ -12325,6 +12332,7 @@ tr[data-skip]{opacity:.45}
       ))
     );
   }
+  var FOLD = { fold: true };
   function menuGroups(file, ctx, dflt) {
     if (!file?.production) return dflt;
     const hash = location.hash.replace(/^#/, "");
@@ -12340,8 +12348,8 @@ tr[data-skip]{opacity:.45}
     return [
       ["", [base("home"), base("planning")].filter(Boolean)],
       ["Show overview", [it("glp-info", "Show information", P("info")), it("glp-scope", "Production scope", P("scope"))]],
-      ["Production", [...prodItems, { key: "glp-add", label: "+ Add department", href: P("scope") + "?add=1", color: "#7FD6CF" }]],
-      ["Engineering", [it("glp-pm", "PM workspace", P("pm")), it("glp-add", "+ Add to show", P("add")), it("glp-rack", "Rack builder", P("rack")), it("glp-cabling", "Show cabling", P("cabling")), it("glp-flow", "Signal flow", P("flow")), it("glp-looms", "Routing, looms & cases", P("looms")), it("glp-exports", "Exports & labels", P("exports")), it("glp-crew", "Crew patch", P("crew")), it("glp-trace", "Signal trace", P("trace")), it("glp-validation", "Validation", P("validation")), it("glp-revisions", "Revisions", P("revisions"))]],
+      ["Production", [...prodItems, { key: "glp-add", label: "+ Add department", href: P("scope") + "?add=1", color: "#7FD6CF" }], FOLD],
+      ["Engineering", [it("glp-pm", "PM workspace", P("pm")), it("glp-add", "+ Add to show", P("add")), it("glp-rack", "Rack builder", P("rack")), it("glp-cabling", "Show cabling", P("cabling")), it("glp-flow", "Signal flow", P("flow")), it("glp-looms", "Routing, looms & cases", P("looms")), it("glp-exports", "Exports & labels", P("exports")), it("glp-crew", "Crew patch", P("crew")), it("glp-trace", "Signal trace", P("trace")), it("glp-validation", "Validation", P("validation")), it("glp-revisions", "Revisions", P("revisions"))], FOLD],
       ["Show operations", [
         it("glp-eq", "Equipment summary", P("equipment")),
         { ...base("signal") ?? it("signal", "Cables", A().Ku("signal", "cables")), label: "Signal flow & patch" },
@@ -12352,7 +12360,7 @@ tr[data-skip]{opacity:.45}
         it("glp-rw", "RentalWorks", P("rentalworks")),
         it("glp-ready", "Readiness & release", P("readiness")),
         ...base("binder") ? [base("binder")] : []
-      ]],
+      ], FOLD],
       showFile
     ];
   }
@@ -12375,8 +12383,73 @@ tr[data-skip]{opacity:.45}
     };
   }
 
+  // src/production/ui/menufold.js
+  var KEY2 = "genlock.menu.folded";
+  function readFolded() {
+    try {
+      const v = JSON.parse(localStorage.getItem(KEY2) ?? "{}");
+      return v && typeof v === "object" ? v : {};
+    } catch {
+      return {};
+    }
+  }
+  function writeFolded(v) {
+    try {
+      localStorage.setItem(KEY2, JSON.stringify(v));
+    } catch {
+    }
+  }
+  function FoldGroup({ g, L, menuId, close }) {
+    const [folded, setFolded] = useState(() => !!readFolded()[g]);
+    const listId = `${menuId}-fold-${String(g).toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+    const toggle = () => {
+      const next = !folded;
+      setFolded(next);
+      writeFolded({ ...readFolded(), [g]: next });
+    };
+    const Link2 = A().Link;
+    const shown = folded ? L.filter((x2) => x2.current) : L;
+    return h(
+      "div",
+      { className: "ocnm-grp glp-fold", role: "group", "aria-label": g, "data-folded": folded ? "" : void 0 },
+      h(
+        "button",
+        { type: "button", className: "ocnm-h glp-fold-h", "aria-expanded": !folded, "aria-controls": listId, onClick: toggle, title: folded ? `Show ${g}` : `Hide ${g}` },
+        h("span", { className: "glp-fold-car", "aria-hidden": "true" }, "\u25BE"),
+        h("span", null, g),
+        folded && h("span", { className: "glp-fold-n" }, String(L.length))
+      ),
+      h(
+        "div",
+        { id: listId, className: "glp-fold-list" },
+        shown.map(
+          (x2) => h(
+            Link2,
+            {
+              key: x2.key,
+              to: x2.href,
+              replace: x2.replace,
+              className: "ocnm-a",
+              style: x2.color ? { "--tool": x2.color } : void 0,
+              "data-col": x2.color ? "" : void 0,
+              "aria-current": x2.current ? "page" : void 0,
+              onClick: (e) => {
+                if (x2.act) {
+                  e.preventDefault();
+                  x2.act();
+                }
+                close?.();
+              }
+            },
+            x2.label
+          )
+        )
+      )
+    );
+  }
+
   // src/production/ui/index.js
-  GLProd.ui = { views: VIEWS, View, Dashboard, NewShowScope };
+  GLProd.ui = { views: VIEWS, View, Dashboard, NewShowScope, FoldGroup };
   Object.assign(hooks, {
     routeGate,
     menuGroups,
