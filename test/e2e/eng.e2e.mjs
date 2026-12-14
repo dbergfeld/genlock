@@ -150,6 +150,107 @@ await check('P1-revisions', 'Issue a revision, change a cable, compare shows the
   await shot('revisions');
 });
 
+// ------------------------------------------------------------------ Phase 2: + Add to show
+const R02 = Object.values(demo.racks).find((r) => r.code === 'R02');
+const count = (f, pred) => Object.values(f.devices).filter(pred).length;
+
+await check('P2-entry', '"+ Add" in the header and "+ Add equipment" on a rack open the Add to show page', async () => {
+  await go('#/production/pm');
+  const href = await page.getAttribute('a.gle-hdr-add', 'href');
+  assert(/production\/add/.test(href), 'header link ' + href);
+  await go(`#/production/rack?r=${R02.id}`);
+  const h2 = await page.getAttribute('a:has-text("+ Add equipment")', 'href');
+  assert(h2.includes('m=library') && h2.includes(R02.id), 'rack link ' + h2);
+});
+
+await check('P2-library', 'Library: search, pick, add 2 into a rack; ports come from the definition; unknowns are labelled', async () => {
+  await go(`#/production/add?m=library&rack=${R02.id}`);
+  await page.fill('input[aria-label="Search the equipment library"]', 'HXCU-FB80');
+  await page.waitForTimeout(300);
+  await page.click('tr[aria-label^="Select Sony HXCU-FB80"]');
+  await page.fill('.gle-addform input[type="number"]', '2');
+  const before = count(await file(), (d) => d.rack?.rackId === R02.id);
+  await page.click('button:has-text("Add 2 to show")');
+  await page.waitForTimeout(700);
+  const f = await file();
+  const added = Object.values(f.devices).filter((d) => d.profileId === 'tpl-sony-hxcu-fb80-ccu');
+  assert(added.length === 2, 'added ' + added.length);
+  assert(count(f, (d) => d.rack?.rackId === R02.id) === before + 2, 'not in R02');
+  assert(Object.values(f.ports).filter((p) => p.deviceId === added[0].id).length >= 5, 'ports missing');
+  assert(/Added 2 × Sony HXCU-FB80 CCU/.test(await text()), 'no result message');
+  await page.uncheck('label:has-text("Rack-mount only") input');
+  await page.fill('input[aria-label="Search the equipment library"]', 'HXC-FB80 Camera');
+  await page.waitForTimeout(300);
+  await page.click('tr[aria-label^="Select Sony HXC-FB80 Camera"]');
+  assert(await page.isDisabled('.gle-addform select'), 'rack picker should be disabled for gear that is not rack-mounted');
+  await shot('add-library');
+});
+
+await check('P2-venue', 'Place in venue: racks not in the room are listed and placed through the app\'s own venue placement', async () => {
+  await go('#/production/add?m=venue');
+  const n0 = (await file()).venue.pieces.length;
+  const t = await text();
+  assert(/R01 · PLAYBACK|PLAYBACK/.test(t), 'demo racks not listed');
+  await page.click('tbody tr:has-text("PLAYBACK") button:has-text("Place")');
+  await page.waitForTimeout(600);
+  const f = await file();
+  assert(f.venue.pieces.length === n0 + 1, 'no piece added');
+  assert(f.venue.pieces.some((p) => p.kind === 'rack' && f.racks[p.rackId]), 'rack piece not linked');
+  await shot('add-venue');
+});
+
+await check('P2-packages', 'Packages: save R03 as a package, add it back as a new rack with renumbered IDs', async () => {
+  await go('#/production/add?m=packages');
+  await page.click('label:has-text("R03 · LED PROCESSING") input');
+  await page.fill('input[aria-label="Package name"]', 'LED processing pkg');
+  await page.click('button:has-text("Save package")');
+  await page.waitForTimeout(400);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('genlock.eng.packages') || '[]').map((p) => p.name));
+  assert(saved.includes('LED processing pkg'), 'package not saved');
+  const r0 = Object.keys((await file()).racks).length;
+  await page.click('tr:has-text("LED processing pkg") button:has-text("Add to show")');
+  await page.waitForTimeout(600);
+  const f = await file();
+  assert(Object.keys(f.racks).length === r0 + 1, 'no new rack');
+  assert(/Added LED processing pkg: 1 rack\(s\) R04/.test(await text()), 'result text');
+  await shot('add-packages');
+});
+
+await check('P2-copy', 'Copy from another show: pick the sample show and a rack; the source show is unchanged', async () => {
+  await go('#/production/add?m=copy');
+  await page.waitForTimeout(600);
+  await page.selectOption('select[aria-label="Show to copy from"]', sample.show.id);
+  await page.waitForTimeout(300);
+  const r0 = Object.keys((await file()).racks).length;
+  await page.click('.gle-checks label >> nth=0');
+  await page.click('button:has-text("Copy into this show")');
+  await page.waitForTimeout(700);
+  const f = await file();
+  assert(Object.keys(f.racks).length === r0 + 1, 'rack not copied');
+  assert(new RegExp(`Copied from ${sample.show.name}`).test(await text()), 'no result');
+  const src = await page.evaluate(async (id) => (await window.__glApi.listShows()).find((s) => s.id === id)?.file, sample.show.id);
+  assert(src && Object.keys(src.devices).length === Object.keys(sample.devices).length, 'source show changed');
+  await shot('add-copy');
+});
+
+await check('P2-import', 'Import CSV: preview first, then import; unmatched rows become unverified placeholders', async () => {
+  await go('#/production/add?m=import');
+  const n0 = Object.keys((await file()).devices).length;
+  await page.fill('textarea[aria-label="Paste import data"]', 'name,model,qty,rack\nSony HXCU-FB80 CCU,HXCU-FB80,1,R01\nMystery converter,,2,\n');
+  await page.click('button:has-text("Preview")');
+  await page.waitForTimeout(300);
+  assert(Object.keys((await file()).devices).length === n0, 'preview changed the show');
+  const t = await text();
+  assert(/2 row\(s\), 1 matched/.test(t) && /placeholder/.test(t), 'preview summary');
+  await page.click('button:has-text("Import into this show")');
+  await page.waitForTimeout(600);
+  const f = await file();
+  assert(Object.keys(f.devices).length === n0 + 3, 'imported ' + (Object.keys(f.devices).length - n0));
+  const ph = f.gearProfiles['import-mystery-converter'];
+  assert(ph && ph.est === true && ph.w === undefined, 'placeholder definition');
+  await shot('add-import');
+});
+
 await check('P1-repair', 'A damaged saved show is repaired on load instead of crashing every page', async () => {
   await page.evaluate(() => window.__glStore().getState().commit('damage', [], (f) => { delete f.truck; delete f.racks; delete f.binder; f.plan = undefined; }));
   pageErrors = []; // the damaged in-memory file may throw before reload; the check is what happens after

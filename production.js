@@ -1860,6 +1860,7 @@
   // src/production/eng/index.js
   var eng_exports = {};
   __export(eng_exports, {
+    addto: () => addto_exports,
     autopatch: () => autopatch_exports,
     demo: () => demo_exports,
     docs: () => docs_exports,
@@ -2167,33 +2168,33 @@
   function normConnector(s) {
     const t = String(s ?? "").trim();
     if (!t) return "";
-    const low = t.toLowerCase();
-    for (const c of CONNECTORS) if (c.id.toLowerCase() === low) return c.id;
-    if (/hd-?bnc/.test(low)) return "HD-BNC";
-    if (/mini.?bnc|din 1\.0\/2\.3|1\.0\/2\.3/.test(low)) return "Mini BNC";
-    if (/\bbnc\b/.test(low)) return "BNC";
-    if (/ethercon/.test(low)) return "etherCON";
-    if (/rj-?45/.test(low)) return "RJ45";
-    if (/opticalcon.*quad/.test(low)) return "opticalCON QUAD";
-    if (/opticalcon/.test(low)) return "opticalCON DUO";
-    if (/smpte|lemo|311m/.test(low)) return "SMPTE 311";
-    if (/\bmpo\b|mtp/.test(low)) return "MPO";
-    if (/\blc\b/.test(low)) return "LC";
-    if (/\bsc\b/.test(low)) return "SC";
-    if (/\bst\b/.test(low)) return "ST";
-    if (/xlr ?5|xlr5|5-pin/.test(low)) return "XLR 5";
-    if (/xlr/.test(low)) return "XLR 3";
-    if (/hdmi/.test(low)) return "HDMI";
-    if (/displayport|\bdp\b/.test(low)) return "DisplayPort";
-    if (/usb/.test(low)) return "USB";
-    if (/d-?sub|db-?9|db-?25|de-?15/.test(low)) return "D-sub";
-    if (/true1/.test(low)) return "powerCON TRUE1";
-    if (/powercon/.test(low)) return "powerCON";
-    if (/soca/.test(low)) return "Socapex";
-    if (/c13/.test(low)) return "IEC C13";
-    if (/c14|iec/.test(low)) return "IEC C14";
-    if (/edison|nema/.test(low)) return "Edison";
-    if (/camlock/.test(low)) return "Camlock";
+    const low2 = t.toLowerCase();
+    for (const c of CONNECTORS) if (c.id.toLowerCase() === low2) return c.id;
+    if (/hd-?bnc/.test(low2)) return "HD-BNC";
+    if (/mini.?bnc|din 1\.0\/2\.3|1\.0\/2\.3/.test(low2)) return "Mini BNC";
+    if (/\bbnc\b/.test(low2)) return "BNC";
+    if (/ethercon/.test(low2)) return "etherCON";
+    if (/rj-?45/.test(low2)) return "RJ45";
+    if (/opticalcon.*quad/.test(low2)) return "opticalCON QUAD";
+    if (/opticalcon/.test(low2)) return "opticalCON DUO";
+    if (/smpte|lemo|311m/.test(low2)) return "SMPTE 311";
+    if (/\bmpo\b|mtp/.test(low2)) return "MPO";
+    if (/\blc\b/.test(low2)) return "LC";
+    if (/\bsc\b/.test(low2)) return "SC";
+    if (/\bst\b/.test(low2)) return "ST";
+    if (/xlr ?5|xlr5|5-pin/.test(low2)) return "XLR 5";
+    if (/xlr/.test(low2)) return "XLR 3";
+    if (/hdmi/.test(low2)) return "HDMI";
+    if (/displayport|\bdp\b/.test(low2)) return "DisplayPort";
+    if (/usb/.test(low2)) return "USB";
+    if (/d-?sub|db-?9|db-?25|de-?15/.test(low2)) return "D-sub";
+    if (/true1/.test(low2)) return "powerCON TRUE1";
+    if (/powercon/.test(low2)) return "powerCON";
+    if (/soca/.test(low2)) return "Socapex";
+    if (/c13/.test(low2)) return "IEC C13";
+    if (/c14|iec/.test(low2)) return "IEC C14";
+    if (/edison|nema/.test(low2)) return "Edison";
+    if (/camlock/.test(low2)) return "Camlock";
     return t;
   }
   function mates(a, b) {
@@ -2868,15 +2869,15 @@
     const out = {};
     let total = 0;
     for (const k of COLS) {
-      const A2 = a.snapshot[k] ?? {};
+      const A3 = a.snapshot[k] ?? {};
       const B = b.snapshot[k] ?? {};
-      const added = Object.keys(B).filter((id) => !A2[id]).map((id) => ({ id, now: B[id] }));
-      const removed = Object.keys(A2).filter((id) => !B[id]).map((id) => ({ id, was: A2[id] }));
+      const added = Object.keys(B).filter((id) => !A3[id]).map((id) => ({ id, now: B[id] }));
+      const removed = Object.keys(A3).filter((id) => !B[id]).map((id) => ({ id, was: A3[id] }));
       const changed = [];
       for (const id of Object.keys(B)) {
-        if (!A2[id]) continue;
-        const fields = Object.keys(B[id]).filter((f) => JSON.stringify(A2[id][f]) !== JSON.stringify(B[id][f]));
-        if (fields.length) changed.push({ id, fields, was: A2[id], now: B[id] });
+        if (!A3[id]) continue;
+        const fields = Object.keys(B[id]).filter((f) => JSON.stringify(A3[id][f]) !== JSON.stringify(B[id][f]));
+        if (fields.length) changed.push({ id, fields, was: A3[id], now: B[id] });
       }
       out[k] = { added, removed, changed };
       total += added.length + removed.length + changed.length;
@@ -3243,6 +3244,10 @@
     if (config) dev.config = config;
     if (venue) dev.venuePos = venue;
     file.devices[id] = dev;
+    if (rackId && p.ru === 0) {
+      delete file.devices[id];
+      return { error: `${p.name} is not rack-mounted; add it without a rack, or place it in the venue.` };
+    }
     if (rackId) {
       const n = span(file, dev);
       const at = ru ?? firstFree(file, rackId, n, side);
@@ -3336,10 +3341,9 @@
     const profiles = Object.fromEntries([...new Set(devs.map((d) => d.profileId))].filter((p) => file.gearProfiles[p]).map((p) => [p, clone2(file.gearProfiles[p])]));
     return { id: uid2(), kind: "rack-template", name: name || r.name, savedAt: (/* @__PURE__ */ new Date()).toISOString(), rack: { ru: r.ru, caseProfile: r.caseProfile ?? "", zone: r.zone ?? "" }, profiles, devices: clone2(devs), ports: clone2(ports), cables: clone2(cables), panels: clone2(panels) };
   }
-  function applyRackTemplate(file, tpl, { name = "" } = {}) {
-    const made = createRack(file, { name: name || tpl.name.replace(/^R\d+\s*·\s*/, ""), ru: tpl.rack.ru, zone: tpl.rack.zone, caseProfile: tpl.rack.caseProfile });
+  function applyRackTemplate(file, tpl, { name = "", zone = "", map = /* @__PURE__ */ new Map(), origin = "" } = {}) {
+    const made = createRack(file, { name: name || tpl.name.replace(/^R\d+\s*·\s*/, ""), ru: tpl.rack.ru, zone: zone || tpl.rack.zone, caseProfile: tpl.rack.caseProfile });
     if (made.error) return made;
-    const map = /* @__PURE__ */ new Map();
     const nid = (old) => {
       if (!map.has(old)) map.set(old, uid2());
       return map.get(old);
@@ -3351,7 +3355,7 @@
       let label = d.label;
       if (names.has(label)) label = `${made.code} ${label}`;
       names.add(label);
-      file.devices[id] = { ...clone2(d), id, label, rack: { ...d.rack, rackId: made.id }, links: (d.links ?? []).map((l) => ({ ...l, id: uid2(), a: nid(l.a), b: nid(l.b) })) };
+      file.devices[id] = { ...clone2(d), id, label, ...origin ? { origin } : {}, rack: { ...d.rack, rackId: made.id }, links: (d.links ?? []).map((l) => ({ ...l, id: uid2(), a: nid(l.a), b: nid(l.b) })) };
     }
     for (const p of tpl.ports) file.ports[nid(p.id)] = { ...clone2(p), id: nid(p.id), deviceId: nid(p.deviceId) };
     for (const pp of tpl.panels) {
@@ -3365,7 +3369,7 @@
     }
     for (const c of tpl.cables) {
       const code = nextCode(file, "internal", { rack: made.code });
-      file.cables[nid(c.id)] = { ...clone2(c), id: nid(c.id), cable_tag: code, source_port_id: nid(c.source_port_id), destination_port_id: nid(c.destination_port_id), deployment_status: "PLANNED", workflow: void 0, verification: void 0, case_id: void 0, loomId: void 0, loom: void 0, origin: `rack-template:${tpl.id}` };
+      file.cables[nid(c.id)] = { ...clone2(c), id: nid(c.id), cable_tag: code, source_port_id: nid(c.source_port_id), destination_port_id: nid(c.destination_port_id), deployment_status: "PLANNED", workflow: void 0, verification: void 0, case_id: void 0, loomId: void 0, loom: void 0, origin: origin || `rack-template:${tpl.id}` };
       for (const k of ["workflow", "verification", "case_id", "loomId", "loom"]) delete file.cables[nid(c.id)][k];
     }
     return { id: made.id, code: made.code };
@@ -3485,12 +3489,12 @@
   function propose(file, { srcRack, dstRack, signal = null, reserveSpares = 0 }) {
     const notes = [];
     if (!srcRack || !dstRack || srcRack === dstRack) return { pairs: [], notes: ["Pick two different systems."] };
-    const A2 = freeConnectors(file, srcRack, signal, "out");
+    const A3 = freeConnectors(file, srcRack, signal, "out");
     const B = freeConnectors(file, dstRack, signal, "in");
-    const usableA = A2.slice(0, Math.max(0, A2.length - reserveSpares));
+    const usableA = A3.slice(0, Math.max(0, A3.length - reserveSpares));
     const usableB = B.slice(0, Math.max(0, B.length - reserveSpares));
     const n = Math.min(usableA.length, usableB.length);
-    if (!A2.length) notes.push("No free connectors of that signal type on the source.");
+    if (!A3.length) notes.push("No free connectors of that signal type on the source.");
     if (!B.length) notes.push("No free connectors of that signal type on the destination.");
     if (usableA.length !== usableB.length) notes.push(`Source has ${usableA.length} usable, destination ${usableB.length}: ${Math.abs(usableA.length - usableB.length)} left unpatched.`);
     const pairs = [];
@@ -3498,7 +3502,7 @@
       const sigName = usableA[i].behind.map((c) => c.signal_name).find(Boolean) ?? "";
       pairs.push({ from: usableA[i].port.id, to: usableB[i].port.id, signalName: sigName });
     }
-    return { pairs, notes, reserved: Math.min(reserveSpares, A2.length) };
+    return { pairs, notes, reserved: Math.min(reserveSpares, A3.length) };
   }
   function commitPlan(file, plan, { spec = "", lengthM = null } = {}) {
     const made = [];
@@ -3816,6 +3820,330 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
     return htmlDoc(file, `${p.code} identification strip`, [{ heading: `${p.code} \xB7 ${p.name} (cut along the border; 482.6 mm overall for 19\u2033)`, html: `<table style="width:482.6mm;table-layout:fixed">${rows.join("")}</table>` }]);
   }
 
+  // src/production/eng/addto.js
+  var addto_exports = {};
+  __export(addto_exports, {
+    addFromLibrary: () => addFromLibrary,
+    applyImport: () => applyImport,
+    applyPackage: () => applyPackage,
+    asPackage: () => asPackage,
+    capturePackage: () => capturePackage,
+    copyCandidates: () => copyCandidates,
+    copyFromShow: () => copyFromShow,
+    libraryEntries: () => libraryEntries,
+    parseCsv: () => parseCsv,
+    placeholderProfile: () => placeholderProfile,
+    previewImport: () => previewImport,
+    searchLibrary: () => searchLibrary,
+    specSummary: () => specSummary,
+    venueKeyFor: () => venueKeyFor,
+    zonePoint: () => zonePoint
+  });
+  var low = (s) => String(s ?? "").trim().toLowerCase();
+  function libraryEntries(file, appLibrary2 = []) {
+    const out = /* @__PURE__ */ new Map();
+    for (const p of appLibrary2) if (p?.id) out.set(p.id, { ...p, source: "library" });
+    for (const p of vals(file.gearProfiles)) if (p?.id) out.set(p.id, { ...p, source: out.has(p.id) ? "library" : "show" });
+    return [...out.values()];
+  }
+  function searchLibrary(entries, { q: q2 = "", cat: cat2 = "", rackOnly = false } = {}) {
+    const words = low(q2).split(/\s+/).filter(Boolean);
+    return entries.filter((p) => {
+      if (cat2 && p.cat !== cat2) return false;
+      if (rackOnly && !(p.ru > 0)) return false;
+      const hay = low([p.name, p.model, p.cat, p.kind].join(" "));
+      return words.every((w) => hay.includes(w));
+    });
+  }
+  function specSummary(p) {
+    const unknown = [];
+    if (!Number.isFinite(p?.w)) unknown.push("power");
+    if (!Number.isFinite(p?.lb)) unknown.push("weight");
+    if (p?.ru == null) unknown.push("rack units");
+    const nPorts = ["ins", "outs", "net"].reduce((n, k) => n + (p?.ports?.[k]?.length ?? 0), 0);
+    if (!nPorts) unknown.push("ports");
+    return { ru: p?.ru ?? null, w: Number.isFinite(p?.w) ? p.w : null, lb: Number.isFinite(p?.lb) ? p.lb : null, ports: nPorts, est: !!p?.est, unknown };
+  }
+  function addFromLibrary(file, { profile: prof0, qty = 1, rackId = null, ru = null, side = "front", zone = "", label = "", origin = "library" }) {
+    if (!prof0?.id) return { error: "Pick an equipment definition first." };
+    const { source: _src, ...profile } = prof0;
+    const n = Math.max(1, Math.min(200, Math.floor(+qty) || 1));
+    const added = [];
+    const notes = [];
+    for (let i = 0; i < n; i++) {
+      let r = addDevice(file, { profile, label, rackId, ru: i === 0 ? ru : null, side, zone });
+      if (r.error && rackId) {
+        notes.push(`${label || profile.name}${n > 1 ? ` #${i + 1}` : ""}: ${r.error} Added without a rack.`);
+        r = addDevice(file, { profile, label, zone: zone || file.racks?.[rackId]?.zone || "" });
+      }
+      if (r.error) return { error: r.error, added, notes };
+      file.devices[r.id].origin = origin;
+      added.push(r.id);
+    }
+    log2(file, "add-to-show", `${n} \xD7 ${profile.name} (${origin})`);
+    return { added, notes };
+  }
+  function capturePackage(file, { name = "", notes = "", rackIds = [], deviceIds = [] } = {}) {
+    const racks = rackIds.map((id) => rackToTemplate(file, id)).filter(Boolean);
+    const inRack = new Set(racks.flatMap((t) => t.devices.map((d) => d.id)));
+    const loose = deviceIds.filter((id) => file.devices?.[id] && !inRack.has(id)).map((id) => clone2(file.devices[id]));
+    for (const d of loose) delete d.rack;
+    const looseIds = new Set(loose.map((d) => d.id));
+    const ports = vals(file.ports).filter((p) => looseIds.has(p.deviceId)).map(clone2);
+    const all = /* @__PURE__ */ new Set([...ports.map((p) => p.id), ...racks.flatMap((t) => t.ports.map((p) => p.id))]);
+    const rackCable = new Set(racks.flatMap((t) => t.cables.map((c) => c.id)));
+    const cables = vals(file.cables).filter((c) => !rackCable.has(c.id) && all.has(c.source_port_id) && all.has(c.destination_port_id)).map(clone2);
+    const profiles = {};
+    for (const d of loose) if (file.gearProfiles?.[d.profileId]) profiles[d.profileId] = clone2(file.gearProfiles[d.profileId]);
+    return {
+      id: uid2(),
+      kind: "package",
+      name: name || "Package",
+      notes,
+      savedAt: (/* @__PURE__ */ new Date()).toISOString(),
+      source: { show: file.show?.name ?? "", showId: file.show?.id ?? "" },
+      profiles,
+      racks,
+      devices: loose,
+      ports,
+      cables,
+      counts: { racks: racks.length, devices: loose.length + racks.reduce((n, t) => n + t.devices.length, 0), cables: cables.length + racks.reduce((n, t) => n + t.cables.length, 0) }
+    };
+  }
+  var asPackage = (x2) => x2?.kind === "rack-template" ? { id: x2.id, kind: "package", name: x2.name, savedAt: x2.savedAt, profiles: {}, racks: [x2], devices: [], ports: [], cables: [], counts: { racks: 1, devices: x2.devices.length, cables: x2.cables.length } } : x2;
+  function applyPackage(file, pkgIn, { zone = "", rackId = null, origin = "" } = {}) {
+    const pkg = asPackage(pkgIn);
+    if (!pkg || pkg.kind !== "package") return { error: "That is not a GENLOCK package." };
+    const org = origin || `package:${pkg.name}`;
+    const map = /* @__PURE__ */ new Map();
+    const nid = (old) => {
+      if (old == null) return old;
+      if (!map.has(old)) map.set(old, uid2());
+      return map.get(old);
+    };
+    const out = { racks: [], devices: [], cables: [], notes: [], keptProfiles: [] };
+    const allProfiles = { ...pkg.profiles ?? {} };
+    for (const t of pkg.racks ?? []) Object.assign(allProfiles, t.profiles ?? {});
+    for (const [pid, p] of Object.entries(allProfiles)) {
+      if (!file.gearProfiles[pid]) file.gearProfiles[pid] = clone2(p);
+      else if (JSON.stringify(file.gearProfiles[pid]) !== JSON.stringify(p)) out.keptProfiles.push(file.gearProfiles[pid].name ?? pid);
+    }
+    for (const t of pkg.racks ?? []) {
+      const before = new Set(Object.keys(file.cables));
+      const r = applyRackTemplate(file, t, { zone, map, origin: org });
+      if (r.error) {
+        out.notes.push(`${t.name}: ${r.error}`);
+        continue;
+      }
+      out.racks.push(r.code);
+      for (const id of Object.keys(file.cables)) if (!before.has(id)) out.cables.push(id);
+      for (const d of t.devices) out.devices.push(nid(d.id));
+    }
+    const names = new Set(vals(file.devices).map((d) => d.label));
+    for (const d of pkg.devices ?? []) {
+      const id = nid(d.id);
+      let label = d.label;
+      for (let i = 2; names.has(label); i++) label = `${d.label} ${i}`;
+      names.add(label);
+      const dev = { ...clone2(d), id, label, zone: zone || d.zone || "", origin: org, links: (d.links ?? []).map((l) => ({ ...l, id: uid2(), a: nid(l.a), b: nid(l.b) })) };
+      delete dev.rack;
+      delete dev.eng;
+      file.devices[id] = dev;
+      if (rackId && file.racks?.[rackId] && (file.gearProfiles[d.profileId]?.ru ?? 1) > 0) {
+        const n = span(file, dev);
+        const at = firstFree(file, rackId, n, "front");
+        if (at != null) dev.rack = { rackId, ru: at, side: "front" };
+        else out.notes.push(`${label}: no free ${n} RU in ${rackCode(file.racks[rackId])}; added without a rack.`);
+      }
+      out.devices.push(id);
+    }
+    for (const p of pkg.ports ?? []) file.ports[nid(p.id)] = { ...clone2(p), id: nid(p.id), deviceId: nid(p.deviceId) };
+    const rackOfPort = (pid) => file.devices[file.ports[pid]?.deviceId]?.rack?.rackId ?? null;
+    for (const c of pkg.cables ?? []) {
+      const s = nid(c.source_port_id), d = nid(c.destination_port_id);
+      if (!file.ports[s] || !file.ports[d]) {
+        out.notes.push(`${c.cable_tag ?? "A connection"}: an end is missing in the package; skipped.`);
+        continue;
+      }
+      const ra = rackOfPort(s), rb = rackOfPort(d);
+      const code = ra && ra === rb ? nextCode(file, "internal", { rack: rackCode(file.racks[ra]) }) : nextCode(file, "external");
+      const id = nid(c.id);
+      const nc = { ...clone2(c), id, cable_tag: code, source_port_id: s, destination_port_id: d, deployment_status: "PLANNED", origin: org };
+      for (const k of ["workflow", "verification", "case_id", "loomId", "loom", "rev"]) delete nc[k];
+      file.cables[id] = nc;
+      out.cables.push(id);
+    }
+    log2(file, "add-to-show", `${pkg.name}: ${out.racks.length} rack(s), ${out.devices.length} device(s), ${out.cables.length} connection(s)`);
+    return out;
+  }
+  function copyCandidates(source) {
+    const racks = vals(source?.racks).map((r) => ({ id: r.id, name: r.name, code: rackCode(r), ru: r.ru, devices: vals(source.devices).filter((d) => d.rack?.rackId === r.id).length }));
+    const loose = vals(source?.devices).filter((d) => !d.rack?.rackId).map((d) => ({ id: d.id, label: d.label, profile: source.gearProfiles?.[d.profileId]?.name ?? "" }));
+    return { racks, loose };
+  }
+  function copyFromShow(target, source, { rackIds = [], deviceIds = [], zone = "" } = {}) {
+    if (!source?.show) return { error: "That show could not be read." };
+    if (source.show.id === target.show?.id) return { error: "Pick a different show to copy from." };
+    const pkg = capturePackage(source, { name: `From ${source.show.name}`, rackIds, deviceIds });
+    return applyPackage(target, pkg, { zone, origin: `copy:${source.show.name}` });
+  }
+  function parseCsv(text) {
+    const rows = [];
+    let row = [], cell = "", q2 = false;
+    const s = String(text ?? "").replace(/^﻿/, "");
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (q2) {
+        if (ch === '"' && s[i + 1] === '"') {
+          cell += '"';
+          i++;
+        } else if (ch === '"') q2 = false;
+        else cell += ch;
+      } else if (ch === '"') q2 = true;
+      else if (ch === "," || ch === "	") {
+        row.push(cell);
+        cell = "";
+      } else if (ch === "\n" || ch === "\r") {
+        if (ch === "\r" && s[i + 1] === "\n") i++;
+        row.push(cell);
+        rows.push(row);
+        row = [];
+        cell = "";
+      } else cell += ch;
+    }
+    if (cell !== "" || row.length) {
+      row.push(cell);
+      rows.push(row);
+    }
+    return rows.filter((r) => r.some((c) => c.trim() !== ""));
+  }
+  var COLS2 = {
+    name: ["name", "item", "equipment", "description", "device"],
+    model: ["model", "part", "part number", "model number"],
+    def: ["definition", "definition id", "profile", "profile id", "library id"],
+    qty: ["qty", "quantity", "count", "qnty"],
+    rack: ["rack", "rack id", "rack code"],
+    ru: ["ru", "u", "position", "rack position", "rack u"],
+    side: ["side", "face"],
+    zone: ["zone", "location", "area"],
+    label: ["label", "tag", "asset label", "instance"]
+  };
+  function previewImport(file, text, appLibrary2 = []) {
+    const t = String(text ?? "").trim();
+    if (!t) return { error: "The file is empty." };
+    if (t[0] === "{" || t[0] === "[") {
+      let j;
+      try {
+        j = JSON.parse(t);
+      } catch (e) {
+        return { error: `Not valid JSON: ${e.message}` };
+      }
+      if (j?.kind === "package" || j?.kind === "rack-template") {
+        const pkg = asPackage(j);
+        return { format: "package", pkg, summary: `${pkg.name}: ${pkg.counts?.racks ?? pkg.racks.length} rack(s), ${pkg.counts?.devices ?? "?"} device(s), ${pkg.counts?.cables ?? "?"} connection(s)` };
+      }
+      if (j?.show && j?.devices && j?.racks) {
+        const pkg = capturePackage(j, { name: `Import from ${j.show.name ?? "show file"}`, rackIds: Object.keys(j.racks), deviceIds: vals(j.devices).filter((d) => !d.rack?.rackId).map((d) => d.id) });
+        return { format: "package", pkg, summary: `Show file "${j.show.name ?? ""}": ${pkg.counts.racks} rack(s), ${pkg.counts.devices} device(s), ${pkg.counts.cables} connection(s). The show itself is not opened or replaced; its equipment is added to this show.` };
+      }
+      if (Array.isArray(j)) return previewRows(file, j.map((o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [low(k), v]))), appLibrary2);
+      return { error: "This JSON is not a GENLOCK package, rack template or show file." };
+    }
+    const rows = parseCsv(t);
+    if (rows.length < 2) return { error: "The CSV needs a header row and at least one item." };
+    const head = rows[0].map(low);
+    const objs = rows.slice(1).map((r) => Object.fromEntries(head.map((h2, i) => [h2, (r[i] ?? "").trim()])));
+    return previewRows(file, objs, appLibrary2);
+  }
+  function pick(o, key2) {
+    for (const k of COLS2[key2]) if (o[k] != null && String(o[k]).trim() !== "") return String(o[k]).trim();
+    return "";
+  }
+  function previewRows(file, objs, appLibrary2) {
+    const entries = libraryEntries(file, appLibrary2);
+    const byId = new Map(entries.map((p) => [p.id, p]));
+    const byModel = /* @__PURE__ */ new Map();
+    const byName = /* @__PURE__ */ new Map();
+    for (const p of entries) {
+      if (p.model) byModel.set(low(p.model), p);
+      byName.set(low(p.name), p);
+    }
+    const racks = vals(file.racks);
+    const names = new Set(vals(file.devices).map((d) => d.label));
+    const known = Object.values(COLS2).flat();
+    if (!objs.some((o) => known.some((k) => k in o))) return { error: `No recognised columns. Use: name, model, qty, rack, ru, side, zone, label (or definition id).` };
+    const rows = objs.map((o, i) => {
+      const name = pick(o, "name"), model = pick(o, "model"), def = pick(o, "def");
+      const issues = [];
+      let match = null, by = null;
+      if (def && byId.has(def)) {
+        match = byId.get(def);
+        by = "definition id";
+      } else if (model && byModel.has(low(model))) {
+        match = byModel.get(low(model));
+        by = "model";
+      } else if (name && byName.has(low(name))) {
+        match = byName.get(low(name));
+        by = "name";
+      }
+      if (!name && !model && !def) issues.push({ sev: "error", text: "No name, model or definition; row skipped." });
+      else if (!match) issues.push({ sev: "warn", text: "No matching definition. It will be added as an unverified placeholder with no ports, weight or power." });
+      const qRaw = pick(o, "qty");
+      let qty = qRaw === "" ? 1 : Math.floor(+qRaw);
+      if (!(qty >= 1)) {
+        issues.push({ sev: "warn", text: `Quantity "${qRaw}" is not a number; using 1.` });
+        qty = 1;
+      }
+      const rackTxt = pick(o, "rack");
+      const rack = rackTxt ? racks.find((r) => low(rackCode(r)) === low(rackTxt) || low(r.name) === low(rackTxt) || low(`${rackCode(r)} \xB7 ${r.name}`) === low(rackTxt)) : null;
+      if (rackTxt && !rack) issues.push({ sev: "warn", text: `Rack "${rackTxt}" is not in this show; it will be added without a rack.` });
+      const ruTxt = pick(o, "ru");
+      const ru = ruTxt === "" ? null : Math.floor(+ruTxt);
+      if (ruTxt !== "" && !(ru >= 1)) issues.push({ sev: "warn", text: `Rack position "${ruTxt}" is not a number; first free space is used.` });
+      if (rack && match && match.ru === 0) issues.push({ sev: "warn", text: `${match.name} is not rack-mounted; it will be added without a rack.` });
+      const label = pick(o, "label");
+      if (label && names.has(label)) issues.push({ sev: "info", text: `"${label}" is already used; the new one gets a number after it.` });
+      if (match?.est) issues.push({ sev: "info", text: "The library marks this definition as estimated; verify before use." });
+      return { i, name: name || match?.name || model || def, model, def, qty, matchId: match?.id ?? null, matchName: match?.name ?? null, by, rackId: rack?.id ?? null, rackTxt, ru: ru >= 1 ? ru : null, side: low(pick(o, "side")) === "rear" ? "rear" : "front", zone: pick(o, "zone"), label, issues, skip: !name && !model && !def };
+    });
+    return { format: "rows", rows, summary: `${rows.filter((r) => !r.skip).length} row(s), ${rows.filter((r) => r.matchId).length} matched to a definition, ${rows.filter((r) => !r.skip && !r.matchId).length} unmatched` };
+  }
+  function placeholderProfile(row) {
+    const slug = low(row.model || row.name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
+    return { id: `import-${slug}`, cat: "Imported", kind: "imported", name: row.name || row.model, model: row.model || "", ru: null, est: true, ports: { ins: [], outs: [], net: [] }, rows: [], notes: "Added by import with no matching library definition. Ports, rack units, weight and power are unknown; fill them in or replace this device." };
+  }
+  function applyImport(file, preview2, appLibrary2 = [], { choices = {}, skip = [], zone = "" } = {}) {
+    if (!preview2 || preview2.error) return { error: preview2?.error ?? "Nothing to import." };
+    if (preview2.format === "package") return applyPackage(file, preview2.pkg, { zone, origin: `import:${preview2.pkg.name}` });
+    const entries = new Map(libraryEntries(file, appLibrary2).map((p) => [p.id, p]));
+    const out = { devices: [], notes: [], placeholders: 0 };
+    const skipSet = new Set(skip);
+    for (const r of preview2.rows) {
+      if (r.skip || skipSet.has(r.i)) continue;
+      let profile = entries.get(choices[r.i] ?? r.matchId) ?? null;
+      if (!profile) {
+        profile = placeholderProfile(r);
+        if (file.gearProfiles[profile.id]) profile = file.gearProfiles[profile.id];
+        else out.placeholders++;
+      }
+      const res = addFromLibrary(file, { profile, qty: r.qty, rackId: r.rackId && profile.ru !== 0 ? r.rackId : null, ru: r.ru, side: r.side, zone: r.zone || zone, label: r.label, origin: "import" });
+      if (res.error) out.notes.push(`Row ${r.i + 2} (${r.name}): ${res.error}`);
+      out.devices.push(...res.added ?? []);
+      out.notes.push(...(res.notes ?? []).map((n) => `Row ${r.i + 2}: ${n}`));
+    }
+    return out;
+  }
+  function venueKeyFor(file, { deviceId = null, rackId = null }) {
+    if (rackId) return `rack:${rackId}`;
+    const d = file.devices?.[deviceId];
+    if (d?.rack?.rackId) return `rack:${d.rack.rackId}`;
+    return deviceId ? `cam:${deviceId}` : null;
+  }
+  function zonePoint(file, zone) {
+    const z = file.venue?.zones?.[zone];
+    return z && Number.isFinite(z.x) && Number.isFinite(z.y) ? { x: Math.round(z.x), y: Math.round(z.y) } : null;
+  }
+
   // src/production/version.js
   var version_exports = {};
   __export(version_exports, {
@@ -3825,10 +4153,11 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
     LAYER: () => LAYER
   });
   var BUNDLE = "v372";
-  var LAYER = "2.0.0-alpha.1";
+  var LAYER = "2.0.0-alpha.2";
   var LABEL = `GENLOCK ${BUNDLE} \xB7 production/engineering ${LAYER}`;
   var CHANGELOG = [
-    { v: "2.0.0-alpha.1", date: "2026-12-14", notes: ["Load-time repair for saved shows (fixes the startup crash on unknown truck sizes and missing collections)", "Crew View route no longer lands on NOT FOUND", "PM view opens a PM workspace instead of the Roles guide", "Readiness split into planning, engineering, racks, wiring, cabling, shop, packing, crew, venue and verification", "Engineering layer: naming rules, port definitions, connection records, signal trace, validation, issued revisions"] },
+    { v: "2.0.0-alpha.2", date: "2026-12-14", notes: ["+ Add to show: equipment library (202 definitions), place in venue, saved packages, copy from another show, CSV/JSON import with preview", "Unknown equipment is imported as an unverified placeholder with no invented ports, weight or power", "Not-rack-mounted gear is refused in a rack", "Header pills no longer overlap the navigation; hidden on phone widths"] },
+    { v: "2.0.0-alpha.1", date: "2026-12-14", notes: ["Load-time repair for saved shows (fixes the startup crash on unknown truck sizes and missing collections)", "Crew View route no longer lands on NOT FOUND", "PM view opens a PM workspace instead of the Roles guide", "Readiness split into planning, engineering, racks, wiring, cabling, shop, packing, crew, venue and verification", "Engineering layer: naming rules, port definitions, connection records, signal trace, validation, issued revisions", "Rack workspace (12 tabs), internal wiring editor, patch panel designer, show cabling with assisted patching, trace page", "Header shows plan checklist % and engineering validation counts separately", "Separate demo show (never changes the open show)"] },
     { v: "1.0.0", date: "2026-12-14", notes: ["Modular, scope-driven production layer (departments, systems, equipment register, templates)"] },
     { v: "v372", date: "2026-12-13", notes: ["GENLOCK bundle baseline (exports save through the claude.ai downloads capability)"] }
   ];
@@ -4077,6 +4406,22 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
 .gle-insp2{display:grid;gap:8px}
 .glp-crew-host{padding:24px;color:var(--color-text-muted)}
 @media (width<=900px){.gle-elev-wrap{grid-template-columns:1fr}.gle-connect{grid-template-columns:1fr}}
+
+.gle-hdr-add{border-color:color-mix(in srgb,var(--accent,#2dd4bf) 60%,transparent);color:var(--accent,#2dd4bf)}
+.gle-split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:14px;align-items:start}
+@media (max-width:900px){.gle-split{grid-template-columns:1fr}}
+.gle-libwrap{max-height:62vh;overflow:auto;margin-top:8px}
+.gle-lib tbody tr{cursor:pointer}
+.gle-lib tbody tr:hover{background:color-mix(in srgb,var(--accent,#2dd4bf) 7%,transparent)}
+.gle-lib tbody tr[data-sel]{background:color-mix(in srgb,var(--accent,#2dd4bf) 16%,transparent)}
+.gle-addform{position:sticky;top:64px;display:flex;flex-direction:column;gap:8px}
+.gle-addform h3{margin:0}
+.gle-result{margin-top:10px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--status-pass,#3ecf8e) 50%,transparent);border-radius:8px;background:color-mix(in srgb,var(--status-pass,#3ecf8e) 8%,transparent)}
+.gle-checks{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 10px}
+.gle-paste{width:100%;margin:8px 0;font:12px var(--font-mono,monospace);background:var(--surface-2,#15191d);color:inherit;border:1px solid var(--border-subtle,#2a3036);border-radius:6px;padding:8px}
+tr[data-skip]{opacity:.45}
+@media (min-width:701px){.ocplan-btn:has(.gle-hdr){max-width:none!important;width:auto!important;flex-shrink:0!important}}
+@media (max-width:700px){.gle-hdr{display:none}}
 `;
   function injectCss() {
     if (typeof document === "undefined" || document.getElementById("glp-css")) return;
@@ -5089,6 +5434,21 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
     return id;
   }
   var DemoButton = () => h("button", { className: "glp-btn", type: "button", title: "Creates a separate demo show. Your current show is saved first and is not changed.", onClick: () => openDemoShow() }, "Open demo show");
+  function loadJson(key2, dflt) {
+    try {
+      return JSON.parse(localStorage.getItem(key2) || "null") ?? dflt;
+    } catch {
+      return dflt;
+    }
+  }
+  function saveJson(key2, v) {
+    try {
+      localStorage.setItem(key2, JSON.stringify(v));
+      return true;
+    } catch {
+      return false;
+    }
+  }
 
   // src/production/ui/eng/pm.js
   function HeaderReady() {
@@ -5104,15 +5464,17 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
         return null;
       }
     }, [f]);
-    if (!d || !d.objs) return null;
+    const add = h("a", { href: A().Ku ? "#" + A().Ku("production", "add").replace(/^#/, "") : "#/", className: "gle-hdr gle-hdr-add", onClick: (e) => e.stopPropagation(), title: "Add equipment: library, venue, packages, another show, import" }, "+ Add");
+    if (!d || !d.objs) return add;
     const txt = d.hard ? `Eng \xB7 ${d.hard} blocking` : d.warn ? `Eng \xB7 ${d.warn} warnings` : d.unv ? `Eng \xB7 ${d.unv} unverified` : "Eng \xB7 clear";
-    return h("a", {
+    return F2(add, h("a", {
       href: "#" + A().Ku("production", "validation").replace(/^#/, ""),
       className: "gle-hdr",
+      onClick: (e) => e.stopPropagation(),
       "data-bad": d.hard ? "1" : void 0,
       "data-warn": !d.hard && (d.unv || d.warn) ? "1" : void 0,
       title: `Engineering validation: ${d.hard} critical/blocking, ${d.warn} warnings, ${d.unv} unverified. "Plan %" counts the plan checklist only. Open Validation for the list.`
-    }, txt);
+    }, txt));
   }
   function ReadinessGrid({ compact = false }) {
     const f = useFile();
@@ -5580,13 +5942,13 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
     const idx = eng_exports.model.cableIndex(f);
     const racks = Object.values(f.racks);
     const loose = Object.values(f.devices).filter((d) => !d.rack?.rackId && eng_exports.model.portsOf(f, d.id).length);
-    const pick = (pid) => {
+    const pick2 = (pid) => {
       if (!a) return setA(pid);
       if (a === pid) return setA(null);
       onPair({ from: a, to: pid });
       setA(null);
     };
-    const chip = (p) => h("button", { key: p.id, type: "button", className: "gle-pchip", "data-pick": a === p.id || void 0, "data-used": idx.has(p.id) || void 0, style: { "--sig": eng_exports.ports.SIGNAL_BY_ID[eng_exports.ports.portSignal(p)]?.color }, onClick: () => pick(p.id), draggable: true, onDragStart: () => setDrag(p.id), onDragOver: (e) => e.preventDefault(), onDrop: () => {
+    const chip = (p) => h("button", { key: p.id, type: "button", className: "gle-pchip", "data-pick": a === p.id || void 0, "data-used": idx.has(p.id) || void 0, style: { "--sig": eng_exports.ports.SIGNAL_BY_ID[eng_exports.ports.portSignal(p)]?.color }, onClick: () => pick2(p.id), draggable: true, onDragStart: () => setDrag(p.id), onDragOver: (e) => e.preventDefault(), onDrop: () => {
       drag && drag !== p.id && onPair({ from: drag, to: p.id });
       setDrag(null);
     }, title: `${eng_exports.model.portName(f, p.id)} \xB7 ${p.connector}${idx.has(p.id) ? " \xB7 in use: " + idx.get(p.id).map((c) => c.cable_tag).join(", ") : ""}` }, p.label.replace(/^Front /, "F").replace(/^Rear /, "R"));
@@ -5770,7 +6132,7 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
   function NewPanel({ rack, onMade }) {
     const [v, setV] = useState({ preset: "bnc-16", rows: 1, cols: 16, connector: "BNC", ru: 1, at: "", name: "", side: "front", dept: "" });
     const [open, setOpen] = useState(false);
-    const pick = (id) => {
+    const pick2 = (id) => {
       const pr = eng_exports.patch.PRESETS.find((x2) => x2.id === id);
       setV({ ...v, preset: id, rows: pr.rows, cols: pr.cols, connector: pr.connector, ru: pr.ru });
     };
@@ -5794,7 +6156,7 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
     return h(
       "section",
       { className: "glp-panel glp-form" },
-      h("label", { className: "glp-f" }, "Layout", h(Select, { value: v.preset, onChange: pick, options: eng_exports.patch.PRESETS.map((x2) => [x2.id, x2.name]) })),
+      h("label", { className: "glp-f" }, "Layout", h(Select, { value: v.preset, onChange: pick2, options: eng_exports.patch.PRESETS.map((x2) => [x2.id, x2.name]) })),
       h("label", { className: "glp-f" }, "Name", h("input", { value: v.name, onChange: set("name"), placeholder: "e.g. Playback outputs" })),
       h("label", { className: "glp-f" }, "Rows", h("input", { type: "number", min: 1, max: 8, value: v.rows, onChange: set("rows") })),
       h("label", { className: "glp-f" }, "Connectors per row", h("input", { type: "number", min: 1, max: 48, value: v.cols, onChange: set("cols") })),
@@ -6059,7 +6421,7 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
       const r = commit(`Duplicate ${rack.name}`, (x2) => eng_exports.racks.applyRackTemplate(x2, t), ["racks", "signal", "binder"]);
       if (r.ok && !r.result?.error) location.hash = q("rack", { r: r.result.id });
     };
-    return F2(h(Btn, { small: true, onClick: dup }, "Duplicate rack"), h(Btn, { small: true, onClick: save2 }, "Save as template"));
+    return F2(h("a", { className: "glp-btn", "data-primary": "1", href: q("add", { m: "library", rack: rack.id }) }, "+ Add equipment"), h(Btn, { small: true, onClick: dup }, "Duplicate rack"), h(Btn, { small: true, onClick: save2 }, "Save as template"));
   }
   function Overview({ rack }) {
     const f = useFile();
@@ -6252,15 +6614,15 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
   }
   function Wiring({ rack, sel, setSel, focus }) {
     const f = useFile();
-    const [pick, setPick] = useState(null);
+    const [pick2, setPick] = useState(null);
     const [pair, setPair] = useState(null);
     const [show, setShow] = useState({ all: true, ids: true, len: true, conn: false, signal: "", onlySel: false, unresolved: false, unverified: false });
     const devs = Object.values(f.devices).filter((d) => d.rack?.rackId === rack.id).sort((a, b) => b.rack.ru - a.rack.ru);
     const cab = eng_exports.wiring.cablesForRack(f, rack.id);
     const clickPort = (pid) => {
-      if (!pick) return setPick(pid);
-      if (pick === pid) return setPick(null);
-      setPair({ from: pick, to: pid });
+      if (!pick2) return setPick(pid);
+      if (pick2 === pid) return setPick(null);
+      setPair({ from: pick2, to: pid });
       setPick(null);
     };
     const visible = cab.internal.filter((c) => {
@@ -6286,14 +6648,14 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
         T2("unverified"),
         h(Select, { value: show.signal, onChange: (v) => setShow({ ...show, signal: v }), options: [["", "All signals"], ...eng_exports.ports.SIGNALS.map((s) => [s.id, s.name])], "aria-label": "Signal type" })
       ),
-      h("p", { className: "glp-faint" }, pick ? `Source: ${eng_exports.model.portName(f, pick)}. Now click the destination port (Esc to cancel).` : "Click a port, then a second port, to create a connection. You can also drag from one port to another."),
-      h(WiringCanvas, { rack, devs, cables: visible, show, pick, clickPort, sel, setSel, onPair: setPair, focus }),
+      h("p", { className: "glp-faint" }, pick2 ? `Source: ${eng_exports.model.portName(f, pick2)}. Now click the destination port (Esc to cancel).` : "Click a port, then a second port, to create a connection. You can also drag from one port to another."),
+      h(WiringCanvas, { rack, devs, cables: visible, show, pick: pick2, clickPort, sel, setSel, onPair: setPair, focus }),
       pair && h(Modal, { title: "New internal connection", onClose: () => setPair(null) }, h(ConnectForm2, { from: pair.from, to: pair.to, onDone: () => setPair(null) })),
       h("h3", { className: "gle-h" }, `Internal wiring schedule (${cab.internal.length})`),
       h(CableTable, { cables: cab.internal, focus, cols: "internal" })
     );
   }
-  function WiringCanvas({ rack, devs, cables, show, pick, clickPort, sel, setSel, onPair, focus }) {
+  function WiringCanvas({ rack, devs, cables, show, pick: pick2, clickPort, sel, setSel, onPair, focus }) {
     const f = useFile();
     const [drag, setDrag] = useState(null);
     const ROWH = 54;
@@ -6324,7 +6686,7 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
     });
     return h(
       "div",
-      { className: "gle-canvas", onKeyDown: (e) => e.key === "Escape" && clickPort(pick) },
+      { className: "gle-canvas", onKeyDown: (e) => e.key === "Escape" && clickPort(pick2) },
       h(
         "svg",
         { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "Internal wiring" },
@@ -6342,7 +6704,7 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
               {
                 key: p.id,
                 className: "gle-port",
-                "data-pick": pick === p.id || void 0,
+                "data-pick": pick2 === p.id || void 0,
                 tabIndex: 0,
                 role: "button",
                 "aria-label": `${d.label} ${p.label}`,
@@ -6527,6 +6889,425 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
     );
   }
 
+  // src/production/ui/eng/addto.js
+  var A2 = () => eng_exports.addto;
+  var MODES2 = [
+    ["library", "Equipment library"],
+    ["venue", "Place in venue"],
+    ["packages", "Saved packages"],
+    ["copy", "Copy from another show"],
+    ["import", "Import"]
+  ];
+  var PKG_KEY = "genlock.eng.packages";
+  var loadPackages = () => loadJson(PKG_KEY, []);
+  var savePackages = (list) => saveJson(PKG_KEY, list);
+  var appLibrary = () => {
+    try {
+      return A().gearLibrary?.() ?? [];
+    } catch {
+      return [];
+    }
+  };
+  var zoneOptions = (f) => [["", "No zone"], ...Object.keys(f.venue?.zones ?? {}).map((z) => [z, z])];
+  var rackOptions = (f, none = "No rack") => [["", none], ...Object.values(f.racks).map((r) => [r.id, `${eng_exports.model.rackCode(r)} \xB7 ${r.name.replace(/^R\d+\s*·\s*/, "")} (${r.ru} RU)`])];
+  function Result({ res, onClose }) {
+    if (!res) return null;
+    const f = getFile();
+    const rackIds = [...new Set((res.devices ?? res.added ?? []).map((id) => f.devices[id]?.rack?.rackId).filter(Boolean))];
+    return h(
+      "div",
+      { className: "gle-result", role: "status" },
+      h("b", null, res.summary),
+      res.notes?.length ? h("ul", { className: "gle-list" }, res.notes.map((n, i) => h("li", { key: i, className: "glp-warn" }, n))) : null,
+      res.keptProfiles?.length ? h("p", { className: "glp-faint" }, `Kept this show's own definition for: ${res.keptProfiles.join(", ")}.`) : null,
+      h(
+        "div",
+        { className: "glp-row" },
+        rackIds.map((id) => h("a", { key: id, className: "glp-btn", href: q("rack", { r: id }) }, `Open ${eng_exports.model.rackCode(f.racks[id])}`)),
+        h("a", { className: "glp-btn", href: q("add", { m: "venue" }) }, "Place in venue"),
+        h("a", { className: "glp-btn", href: prodHref("validation") }, "Check validation"),
+        onClose && h(Btn, { onClick: onClose }, "Done")
+      )
+    );
+  }
+  function AddView() {
+    const Q = new URLSearchParams(location.hash.split("?")[1] ?? "");
+    const [mode, setMode] = useState(Q.get("m") || "library");
+    const qm = Q.get("m");
+    useEffect(() => {
+      if (qm) setMode(qm);
+    }, [qm]);
+    const Tab = { library: LibraryTab, venue: VenueTab, packages: PackagesTab, copy: CopyTab, import: ImportTab }[mode] ?? LibraryTab;
+    return F2(
+      h(
+        "div",
+        { className: "glp-head" },
+        h("div", null, h("span", { className: "glp-cap" }, "Engineering"), h("h2", null, "+ Add to show")),
+        h("span", { className: "glp-dim" }, "Everything added gets new IDs. Nothing already in the show is overwritten.")
+      ),
+      h("div", { className: "glp-tabs", role: "tablist" }, MODES2.map(([k, n]) => h("button", { key: k, role: "tab", type: "button", "aria-selected": mode === k, className: "glp-tab", onClick: () => {
+        setMode(k);
+        history.replaceState(null, "", q("add", { m: k, ...Q.get("rack") ? { rack: Q.get("rack") } : {} }));
+      } }, n))),
+      h(Tab, { rackId: Q.get("rack") || "" })
+    );
+  }
+  function LibraryTab({ rackId: rack0 }) {
+    const f = useFile();
+    const lib = useMemo(() => A2().libraryEntries(f, appLibrary()), [f.gearProfiles]);
+    const cats = useMemo(() => [...new Set(lib.map((p2) => p2.cat).filter(Boolean))].sort(), [lib]);
+    const [qs, setQ] = useState("");
+    const [cat2, setCat] = useState("");
+    const [rackOnly, setRackOnly] = useState(!!rack0);
+    const [sel, setSel] = useState(null);
+    const [qty, setQty] = useState("1");
+    const [rackId, setRack] = useState(rack0);
+    const [ru, setRu] = useState("");
+    const [side, setSide] = useState("front");
+    const [zone, setZone] = useState("");
+    const [label, setLabel] = useState("");
+    const [place, setPlace] = useState(false);
+    const [res, setRes] = useState(null);
+    const hits = A2().searchLibrary(lib, { q: qs, cat: cat2, rackOnly });
+    const p = sel ? lib.find((x2) => x2.id === sel) : null;
+    const s = p ? A2().specSummary(p) : null;
+    const add = () => {
+      const r = commit(`Add ${qty} \xD7 ${p.name}`, (x2) => A2().addFromLibrary(x2, { profile: p, qty: +qty, rackId: s.ru !== 0 && rackId || null, ru: ru ? +ru : null, side, zone, label }), ["racks", "signal", "venue", "binder"]);
+      if (!r.ok) return;
+      if (r.result.error) return toast(r.result.error, true);
+      let placed = 0;
+      if (place) {
+        const keys = new Set(r.result.added.map((id) => A2().venueKeyFor(getFile(), { deviceId: id })));
+        const todo = (A().venueTodo?.() ?? []).filter((t) => keys.has(t.key)).map((t) => ({ ...t, ...zone && A2().zonePoint(getFile(), zone) ? { at: A2().zonePoint(getFile(), zone) } : {} }));
+        if (todo.length) placed = A().venuePlace(todo).length;
+      }
+      setRes({ ...r.result, summary: `Added ${r.result.added.length} \xD7 ${p.name}.${place ? ` ${placed} placed in the venue.` : ""}` });
+    };
+    return h(
+      "div",
+      { className: "gle-split" },
+      h(
+        "section",
+        { className: "glp-panel" },
+        h(
+          "div",
+          { className: "glp-row" },
+          h("input", { type: "search", placeholder: `Search ${lib.length} definitions`, value: qs, onChange: (e) => setQ(e.target.value), "aria-label": "Search the equipment library", style: { flex: 1 } }),
+          h(Select, { value: cat2, onChange: setCat, options: [["", "All categories"], ...cats.map((c) => [c, c])], "aria-label": "Category" }),
+          h("label", { className: "glp-faint" }, h("input", { type: "checkbox", checked: rackOnly, onChange: (e) => setRackOnly(e.target.checked) }), " Rack-mount only")
+        ),
+        h(
+          "div",
+          { className: "gle-libwrap" },
+          h(
+            "table",
+            { className: "glp-table gle-lib" },
+            h("thead", null, h("tr", null, ["Equipment", "Category", "RU", "Power", "Weight", "Ports", ""].map((x2) => h("th", { key: x2 }, x2)))),
+            h("tbody", null, hits.slice(0, 80).map((x2) => {
+              const ss = A2().specSummary(x2);
+              return h(
+                "tr",
+                { key: x2.id, "data-sel": sel === x2.id || void 0, onClick: () => {
+                  setSel(x2.id);
+                  setRes(null);
+                }, tabIndex: 0, onKeyDown: (e) => e.key === "Enter" && setSel(x2.id), "aria-label": `Select ${x2.name}` },
+                h("td", null, h("b", null, x2.name), x2.model ? h("div", { className: "glp-faint" }, x2.model) : null),
+                h("td", null, x2.cat ?? "\u2014"),
+                h("td", null, ss.ru == null ? h("span", { className: "glp-warn" }, "?") : ss.ru === 0 ? "not racked" : ss.ru),
+                h("td", null, ss.w == null ? h("span", { className: "glp-warn" }, "unknown") : `${ss.w} W`),
+                h("td", null, ss.lb == null ? h("span", { className: "glp-warn" }, "unknown") : `${ss.lb} lb`),
+                h("td", null, ss.ports || h("span", { className: "glp-warn" }, "none")),
+                h("td", null, x2.est ? h(Pill, { tone: "warn", title: "The library marks these figures as estimated" }, "estimated") : x2.source === "show" ? h(Pill, { tone: "info" }, "this show") : null)
+              );
+            }))
+          ),
+          hits.length > 80 && h("p", { className: "glp-faint" }, `${hits.length - 80} more; narrow the search.`),
+          !hits.length && h("p", { className: "glp-dim" }, "Nothing matches. If the equipment is not in the library, use Import: it is added as an unverified placeholder you can fill in.")
+        )
+      ),
+      h(
+        "section",
+        { className: "glp-panel gle-addform" },
+        !p ? h("p", { className: "glp-dim" }, "Pick equipment on the left.") : F2(
+          h("div", { className: "glp-cap" }, "Add"),
+          h("h3", null, p.name),
+          h("p", { className: "glp-faint" }, [p.model, p.cat, s.ru ? `${s.ru} RU` : s.ru === 0 ? "not rack-mounted" : null, `${s.ports} ports`].filter(Boolean).join(" \xB7 ")),
+          s.unknown.length ? h("p", { className: "glp-warn" }, `Not in the definition: ${s.unknown.join(", ")}. Shown as unknown, never guessed.`) : null,
+          p.est ? h("p", { className: "glp-warn" }, "Estimated figures: verify against the manufacturer before use.") : null,
+          h("label", { className: "glp-f" }, "Quantity", h("input", { type: "number", min: 1, max: 200, value: qty, onChange: (e) => setQty(e.target.value) })),
+          h("label", { className: "glp-f" }, "Rack", h(Select, { value: s.ru === 0 ? "" : rackId, onChange: setRack, options: rackOptions(f, s.ru === 0 ? "Not rack-mounted" : "No rack"), disabled: s.ru === 0 })),
+          rackId && s.ru !== 0 && h(
+            "div",
+            { className: "glp-row" },
+            h("label", { className: "glp-f" }, "At U (first one)", h("input", { type: "number", min: 1, value: ru, placeholder: "first free", onChange: (e) => setRu(e.target.value), style: { width: 90 } })),
+            h("label", { className: "glp-f" }, "Side", h(Select, { value: side, onChange: setSide, options: [["front", "Front"], ["rear", "Rear"]] }))
+          ),
+          h("label", { className: "glp-f" }, "Zone", h(Select, { value: zone, onChange: setZone, options: zoneOptions(f) })),
+          h("label", { className: "glp-f" }, "Name", h("input", { value: label, placeholder: p.name, onChange: (e) => setLabel(e.target.value) })),
+          h("label", { className: "glp-faint" }, h("input", { type: "checkbox", checked: place, onChange: (e) => setPlace(e.target.checked) }), " Also place in the venue (cameras and racks)"),
+          h("div", { className: "glp-row" }, h(Btn, { primary: true, onClick: add }, `Add ${Math.max(1, +qty || 1)} to show`)),
+          h(Result, { res, onClose: () => setRes(null) })
+        )
+      )
+    );
+  }
+  function VenueTab() {
+    const f = useFile();
+    const todo = useMemo(() => A().venueTodo?.() ?? [], [f]);
+    const [zones, setZones] = useState({});
+    const at = (t) => zones[t.key] && A2().zonePoint(f, zones[t.key]) ? { at: A2().zonePoint(f, zones[t.key]) } : {};
+    const place = (items) => {
+      const ids = A().venuePlace(items.map((t) => ({ ...t, ...at(t) })));
+      toast(`Placed ${ids.length} item(s). Drag them into position in the Venue tool.`);
+    };
+    const loose = Object.values(f.devices).filter((d) => !d.rack?.rackId && !todo.some((t) => t.deviceId === d.id) && !f.venue.pieces.some((p) => p.deviceId === d.id));
+    return F2(
+      h("p", { className: "glp-dim" }, "Racks, cameras and screens that are in the show but not yet in the room. Placing one puts it at a starting spot (or the zone you pick); fine-tune it in the ", h("a", { className: "glp-link", href: "#/venue/" }, "Venue tool"), ". Gear inside a rack moves with its rack."),
+      todo.length ? F2(
+        h(
+          "table",
+          { className: "glp-table" },
+          h("thead", null, h("tr", null, ["Item", "From", "Zone", ""].map((x2) => h("th", { key: x2 }, x2)))),
+          h("tbody", null, todo.map((t) => h(
+            "tr",
+            { key: t.key },
+            h("td", null, h("b", null, t.name), h("div", { className: "glp-faint" }, t.sub)),
+            h("td", null, t.from),
+            h("td", null, h(Select, { value: zones[t.key] ?? "", onChange: (v) => setZones({ ...zones, [t.key]: v }), options: [["", "Starting spot"], ...zoneOptions(f).slice(1)], "aria-label": `Zone for ${t.name}` })),
+            h("td", null, h(Btn, { small: true, onClick: () => place([t]) }, "Place"))
+          )))
+        ),
+        h("div", { className: "glp-row" }, h(Btn, { primary: true, onClick: () => place(todo) }, `Place all ${todo.length}`))
+      ) : h(Empty, { title: "Everything is in the room." }, h("p", { className: "glp-dim" }, "New racks, cameras and screens appear here as they are added.")),
+      loose.length ? h(
+        "section",
+        { className: "glp-panel" },
+        h("div", { className: "glp-cap" }, `Not in a rack and not placed (${loose.length})`),
+        h("p", { className: "glp-faint" }, "The venue places racks, cameras and screens. Put other gear in a rack, or set its zone so cable lengths can be estimated."),
+        h("ul", { className: "gle-list" }, loose.slice(0, 40).map((d) => h(
+          "li",
+          { key: d.id },
+          d.label,
+          h("span", { className: "glp-faint" }, ` \xB7 ${d.zone || "no zone"}`),
+          " ",
+          h(Select, { value: d.zone || "", onChange: (v) => commit(`Set zone for ${d.label}`, (x2) => {
+            x2.devices[d.id].zone = v;
+          }, ["venue", "signal"]), options: zoneOptions(f), "aria-label": `Zone for ${d.label}` })
+        )))
+      ) : null
+    );
+  }
+  function PackagesTab() {
+    const f = useFile();
+    const [list, setList] = useState(loadPackages());
+    const tpls = loadTemplates().map((t) => A2().asPackage(t));
+    const [zone, setZone] = useState("");
+    const [res, setRes] = useState(null);
+    const [name, setName] = useState("");
+    const [selR, setSelR] = useState({});
+    const [selD, setSelD] = useState({});
+    const apply = (pkg) => {
+      const r = commit(`Add package ${pkg.name}`, (x2) => A2().applyPackage(x2, pkg, { zone }), ["racks", "signal", "venue", "binder"]);
+      if (r.ok && r.result.error) return toast(r.result.error, true);
+      if (r.ok) setRes({ ...r.result, summary: `Added ${pkg.name}: ${r.result.racks.length} rack(s) ${r.result.racks.join(", ")}, ${r.result.devices.length} device(s), ${r.result.cables.length} connection(s).` });
+    };
+    const save2 = () => {
+      const rackIds = Object.keys(selR).filter((k) => selR[k]);
+      const deviceIds = Object.keys(selD).filter((k) => selD[k]);
+      if (!rackIds.length && !deviceIds.length) return toast("Tick at least one rack or device.", true);
+      const pkg = A2().capturePackage(getFile(), { name: name.trim() || "Package", rackIds, deviceIds });
+      const next = [...loadPackages(), pkg];
+      if (!savePackages(next)) return toast("Could not save in this browser (storage full?). Download it instead.", true);
+      setList(next);
+      setSelR({});
+      setSelD({});
+      setName("");
+      toast(`Saved "${pkg.name}" to your package library.`);
+    };
+    const remove = (id) => {
+      const next = loadPackages().filter((p) => p.id !== id);
+      savePackages(next);
+      setList(next);
+    };
+    const all = [...list, ...tpls.map((t) => ({ ...t, fromTemplate: true }))];
+    const loose = Object.values(f.devices).filter((d) => !d.rack?.rackId);
+    return F2(
+      h("div", { className: "glp-row" }, h("span", { className: "glp-faint" }, "Add into zone"), h(Select, { value: zone, onChange: setZone, options: [["", "Keep saved zones"], ...zoneOptions(f).slice(1)], "aria-label": "Zone for added package" })),
+      h(Result, { res, onClose: () => setRes(null) }),
+      all.length ? h(
+        "table",
+        { className: "glp-table" },
+        h("thead", null, h("tr", null, ["Package", "Contents", "From", "Saved", ""].map((x2) => h("th", { key: x2 }, x2)))),
+        h("tbody", null, all.map((p) => h(
+          "tr",
+          { key: p.id },
+          h("td", null, h("b", null, p.name), p.fromTemplate ? h(Pill, { tone: "info" }, "rack template") : null),
+          h("td", null, `${p.counts?.racks ?? p.racks.length} rack(s) \xB7 ${p.counts?.devices ?? 0} device(s) \xB7 ${p.counts?.cables ?? 0} connection(s)`),
+          h("td", null, p.source?.show || "\u2014"),
+          h("td", null, p.savedAt ? new Date(p.savedAt).toLocaleDateString() : "\u2014"),
+          h(
+            "td",
+            null,
+            h(Btn, { small: true, primary: true, onClick: () => apply(p) }, "Add to show"),
+            " ",
+            h(Btn, { small: true, onClick: () => download(`${p.name.replace(/[^\w-]+/g, "_")}.genlock-package.json`, JSON.stringify(p, null, 1), "application/json") }, "Download"),
+            " ",
+            !p.fromTemplate && h(Btn, { small: true, onClick: () => remove(p.id) }, "Delete")
+          )
+        )))
+      ) : h(Empty, { title: "No saved packages yet." }, h("p", { className: "glp-dim" }, "Save racks and gear from this show below; they can then be added to any show.")),
+      h(
+        "section",
+        { className: "glp-panel" },
+        h("div", { className: "glp-cap" }, "Save a package from this show"),
+        h("p", { className: "glp-faint" }, "Racks come with everything in them, their patch panels and internal wiring. Connections between items in the package are kept. Verification and packing state are not carried over."),
+        h(
+          "div",
+          { className: "gle-checks" },
+          Object.values(f.racks).map((r) => h("label", { key: r.id }, h("input", { type: "checkbox", checked: !!selR[r.id], onChange: (e) => setSelR({ ...selR, [r.id]: e.target.checked }) }), ` ${eng_exports.model.rackCode(r)} \xB7 ${r.name.replace(/^R\d+\s*·\s*/, "")}`)),
+          loose.map((d) => h("label", { key: d.id }, h("input", { type: "checkbox", checked: !!selD[d.id], onChange: (e) => setSelD({ ...selD, [d.id]: e.target.checked }) }), ` ${d.label}`))
+        ),
+        h("div", { className: "glp-row" }, h("input", { placeholder: "Package name", value: name, onChange: (e) => setName(e.target.value), "aria-label": "Package name" }), h(Btn, { primary: true, onClick: save2 }, "Save package"))
+      )
+    );
+  }
+  function CopyTab() {
+    const f = useFile();
+    const [shows, setShows] = useState(null);
+    const [sid, setSid] = useState("");
+    const [selR, setSelR] = useState({});
+    const [selD, setSelD] = useState({});
+    const [zone, setZone] = useState("");
+    const [res, setRes] = useState(null);
+    useEffect(() => {
+      let live = true;
+      (A().listShows?.() ?? Promise.resolve([])).then((s) => live && setShows(s.filter((x2) => x2.id !== f.show.id && x2.file))).catch(() => live && setShows([]));
+      return () => {
+        live = false;
+      };
+    }, [f.show.id]);
+    if (!shows) return h("p", { className: "glp-dim" }, "Reading your shows\u2026");
+    if (!shows.length) return h(Empty, { title: "No other shows on this device." }, h("p", { className: "glp-dim" }, "Shows saved in this browser appear here."));
+    const src = shows.find((s) => s.id === sid)?.file ?? null;
+    const cand = src ? A2().copyCandidates(src) : null;
+    const go2 = () => {
+      const rackIds = Object.keys(selR).filter((k) => selR[k]);
+      const deviceIds = Object.keys(selD).filter((k) => selD[k]);
+      if (!rackIds.length && !deviceIds.length) return toast("Tick at least one rack or device.", true);
+      const r = commit(`Copy from ${src.show.name}`, (x2) => A2().copyFromShow(x2, src, { rackIds, deviceIds, zone }), ["racks", "signal", "venue", "binder"]);
+      if (r.ok && r.result.error) return toast(r.result.error, true);
+      if (r.ok) {
+        setRes({ ...r.result, summary: `Copied from ${src.show.name}: ${r.result.racks.length} rack(s), ${r.result.devices.length} device(s), ${r.result.cables.length} connection(s).` });
+        setSelR({});
+        setSelD({});
+      }
+    };
+    return F2(
+      h("p", { className: "glp-dim" }, "Copies get new IDs in this show. The other show is not changed and nothing stays linked to it."),
+      h(
+        "div",
+        { className: "glp-row" },
+        h(Select, { value: sid, onChange: (v) => {
+          setSid(v);
+          setSelR({});
+          setSelD({});
+          setRes(null);
+        }, options: [["", "Pick a show"], ...shows.map((s) => [s.id, `${s.name}${s.updatedAt ? ` \xB7 saved ${new Date(s.updatedAt).toLocaleDateString()}` : ""}`])], "aria-label": "Show to copy from" }),
+        h(Select, { value: zone, onChange: setZone, options: [["", "Keep zones"], ...zoneOptions(f).slice(1)], "aria-label": "Zone for copies" })
+      ),
+      h(Result, { res, onClose: () => setRes(null) }),
+      cand && h(
+        "section",
+        { className: "glp-panel" },
+        h("div", { className: "glp-cap" }, `Racks (${cand.racks.length})`),
+        cand.racks.length ? h("div", { className: "gle-checks" }, cand.racks.map((r) => h("label", { key: r.id }, h("input", { type: "checkbox", checked: !!selR[r.id], onChange: (e) => setSelR({ ...selR, [r.id]: e.target.checked }) }), ` ${r.code} \xB7 ${String(r.name).replace(/^R\d+\s*·\s*/, "")} \xB7 ${r.ru} RU \xB7 ${r.devices} devices`))) : h("p", { className: "glp-faint" }, "None."),
+        h("div", { className: "glp-cap" }, `Equipment not in a rack (${cand.loose.length})`),
+        cand.loose.length ? h("div", { className: "gle-checks" }, cand.loose.map((d) => h("label", { key: d.id }, h("input", { type: "checkbox", checked: !!selD[d.id], onChange: (e) => setSelD({ ...selD, [d.id]: e.target.checked }) }), ` ${d.label}`, d.profile ? h("span", { className: "glp-faint" }, ` \xB7 ${d.profile}`) : null))) : h("p", { className: "glp-faint" }, "None."),
+        h("p", { className: "glp-faint" }, "LED walls, venue pieces and binder pages are not copied here; use the Screens and Venue tools for those."),
+        h("div", { className: "glp-row" }, h(Btn, { primary: true, onClick: go2 }, "Copy into this show"))
+      )
+    );
+  }
+  var SAMPLE = "name,model,qty,rack,ru,side,zone,label\r\nSony HXCU-FB80 CCU,HXCU-FB80,2,R02,,front,videoWorld,\r\nMystery converter,,1,,,,,\r\n";
+  function ImportTab() {
+    const f = useFile();
+    const [text, setText] = useState("");
+    const [pv, setPv] = useState(null);
+    const [skip, setSkip] = useState({});
+    const [choices, setChoices] = useState({});
+    const [res, setRes] = useState(null);
+    const lib = useMemo(() => A2().libraryEntries(f, appLibrary()), [f.gearProfiles]);
+    const preview2 = (t = text) => {
+      setPv(A2().previewImport(getFile(), t, appLibrary()));
+      setSkip({});
+      setChoices({});
+      setRes(null);
+    };
+    const onFile = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > 2e7) return toast("That file is over 20 MB.", true);
+      file.text().then((t) => {
+        setText(t);
+        preview2(t);
+      });
+    };
+    const apply = () => {
+      const r = commit("Import equipment", (x2) => A2().applyImport(x2, pv, appLibrary(), { choices, skip: Object.keys(skip).filter((k) => skip[k]).map(Number) }), ["racks", "signal", "venue", "binder"]);
+      if (r.ok && r.result.error) return toast(r.result.error, true);
+      if (r.ok) {
+        const n = r.result.devices?.length ?? 0;
+        setRes({ ...r.result, summary: pv.format === "package" ? `Imported: ${r.result.racks.length} rack(s), ${n} device(s), ${r.result.cables.length} connection(s).` : `Imported ${n} device(s)${r.result.placeholders ? `, ${r.result.placeholders} as unverified placeholder definitions` : ""}.` });
+        setPv(null);
+      }
+    };
+    const near = (row) => {
+      const w = String(row.model || row.name).toLowerCase().split(/\s+/).filter((x2) => x2.length > 2)[0];
+      return w ? lib.filter((p) => `${p.name} ${p.model ?? ""}`.toLowerCase().includes(w)).slice(0, 25) : [];
+    };
+    return F2(
+      h("p", { className: "glp-dim" }, "CSV (columns: name, model, qty, rack, ru, side, zone, label) or JSON (a GENLOCK package, rack template or show file). You see exactly what will happen before anything changes."),
+      h(
+        "div",
+        { className: "glp-row" },
+        h("input", { type: "file", accept: ".csv,.tsv,.txt,.json", onChange: onFile, "aria-label": "Import file" }),
+        h(Btn, { small: true, onClick: () => download("genlock-import-template.csv", SAMPLE) }, "Download CSV template")
+      ),
+      h("textarea", { className: "gle-paste", rows: 5, value: text, onChange: (e) => setText(e.target.value), placeholder: "\u2026or paste CSV / JSON here", "aria-label": "Paste import data" }),
+      h("div", { className: "glp-row" }, h(Btn, { onClick: () => preview2() }, "Preview")),
+      h(Result, { res, onClose: () => setRes(null) }),
+      pv?.error && h("p", { className: "glp-warn", role: "alert" }, pv.error),
+      pv && !pv.error && h(
+        "section",
+        { className: "glp-panel" },
+        h("div", { className: "glp-cap" }, "Preview"),
+        h("p", null, pv.summary),
+        pv.format === "rows" && h(
+          "table",
+          { className: "glp-table" },
+          h("thead", null, h("tr", null, ["Row", "Item", "Qty", "Definition", "Rack", "Notes", "Skip"].map((x2) => h("th", { key: x2 }, x2)))),
+          h("tbody", null, pv.rows.map((r) => h(
+            "tr",
+            { key: r.i, "data-skip": r.skip || skip[r.i] || void 0 },
+            h("td", null, r.i + 2),
+            h("td", null, h("b", null, r.name || "\u2014"), r.label ? h("div", { className: "glp-faint" }, r.label) : null),
+            h("td", null, r.qty),
+            h("td", null, r.skip ? "\u2014" : h(Select, {
+              value: choices[r.i] ?? r.matchId ?? "",
+              onChange: (v) => setChoices({ ...choices, [r.i]: v }),
+              "aria-label": `Definition for row ${r.i + 2}`,
+              options: [["", "Placeholder (unverified)"], ...[...new Map([...r.matchId ? [lib.find((p) => p.id === r.matchId)] : [], ...near(r)].filter(Boolean).map((p) => [p.id, p])).values()].map((p) => [p.id, `${p.name}${p.id === r.matchId ? ` (matched by ${r.by})` : ""}`])]
+            })),
+            h("td", null, r.rackId ? eng_exports.model.rackCode(f.racks[r.rackId]) : r.rackTxt ? h("span", { className: "glp-warn" }, `${r.rackTxt}?`) : "\u2014", r.ru ? ` U${r.ru}` : ""),
+            h("td", null, r.issues.map((x2, k) => h("div", { key: k, className: x2.sev === "info" ? "glp-faint" : "glp-warn" }, x2.text))),
+            h("td", null, r.skip ? "skipped" : h("input", { type: "checkbox", checked: !!skip[r.i], onChange: (e) => setSkip({ ...skip, [r.i]: e.target.checked }), "aria-label": `Skip row ${r.i + 2}` }))
+          )))
+        ),
+        h("div", { className: "glp-row" }, h(Btn, { primary: true, onClick: apply }, "Import into this show"), h(Btn, { onClick: () => setPv(null) }, "Cancel"))
+      )
+    );
+  }
+
   // src/production/ui/views.js
   var SUPN = Object.fromEntries(SUPPLY_SOURCES.map((s) => [s.id, s.name]));
   var fname = (f, s) => `${(f.show?.name || "show").replace(/[^\w-]+/g, "_")}_${s}`;
@@ -6544,6 +7325,7 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
     ["readiness", "Readiness & release"],
     ["templates", "Templates"],
     ["pm", "PM workspace"],
+    ["add", "+ Add to show"],
     ["rack", "Rack builder"],
     ["patch", "Patch panels"],
     ["cabling", "Show cabling"],
@@ -6553,7 +7335,7 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
   ].map(([slug, name]) => ({ id: `glp-${slug}`, slug, name, board: "", summary: "" }));
   function View({ slug }) {
     if (getDept(slug)) return h(DeptWorkspace, { dept: slug });
-    const P = { overview: Overview2, scope: ScopeView, info: InfoView, shared: SharedView, equipment: EquipmentView, connections: ConnectionsView, power: PowerView, rentalworks: RentalWorksView, readiness: ReadinessView, templates: TemplatesView, pm: PMView, rack: RackView, patch: PatchView, cabling: CablingView, trace: TraceView, validation: ValidationView, revisions: RevisionsView }[slug] ?? Overview2;
+    const P = { overview: Overview2, scope: ScopeView, info: InfoView, shared: SharedView, equipment: EquipmentView, connections: ConnectionsView, power: PowerView, rentalworks: RentalWorksView, readiness: ReadinessView, templates: TemplatesView, pm: PMView, rack: RackView, patch: PatchView, cabling: CablingView, trace: TraceView, validation: ValidationView, revisions: RevisionsView, add: AddView }[slug] ?? Overview2;
     return h("div", { className: "glp glp-page" }, h(ModalHost), h(P));
   }
   function Dashboard() {
@@ -6994,7 +7776,7 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
       ["", [base("home"), base("planning")].filter(Boolean)],
       ["Show overview", [it("glp-info", "Show information", P("info")), it("glp-scope", "Production scope", P("scope"))]],
       ["Production", [...prodItems, { key: "glp-add", label: "+ Add department", href: P("scope") + "?add=1", color: "#7FD6CF" }]],
-      ["Engineering", [it("glp-pm", "PM workspace", P("pm")), it("glp-rack", "Rack builder", P("rack")), it("glp-cabling", "Show cabling", P("cabling")), it("glp-trace", "Signal trace", P("trace")), it("glp-validation", "Validation", P("validation")), it("glp-revisions", "Revisions", P("revisions"))]],
+      ["Engineering", [it("glp-pm", "PM workspace", P("pm")), it("glp-add", "+ Add to show", P("add")), it("glp-rack", "Rack builder", P("rack")), it("glp-cabling", "Show cabling", P("cabling")), it("glp-trace", "Signal trace", P("trace")), it("glp-validation", "Validation", P("validation")), it("glp-revisions", "Revisions", P("revisions"))]],
       ["Show operations", [
         it("glp-eq", "Equipment summary", P("equipment")),
         { ...base("signal") ?? it("signal", "Cables", A().Ku("signal", "cables")), label: "Signal flow & patch" },
@@ -7014,16 +7796,16 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
     const active = new Set(activeDepts(file));
     const keep = items.filter((x2) => !getDept(x2.key) || active.has(x2.key));
     const by = new Map(keep.map((x2) => [x2.key, x2]));
-    const pick = (ks) => ks.map((k) => by.get(k)).filter(Boolean);
+    const pick2 = (ks) => ks.map((k) => by.get(k)).filter(Boolean);
     const depts = DEPARTMENTS.filter((d) => active.has(d.id)).map((d) => d.id);
     const rowDepts = depts.length <= 2 ? depts : depts.slice(0, 2);
     return {
-      row: pick(["overview", ...rowDepts, "equipment"]),
+      row: pick2(["overview", ...rowDepts, "equipment"]),
       more: [
-        ["Departments", pick(depts.slice(rowDepts.length))],
-        ["Engineering", pick(["pm", "rack", "patch", "cabling", "trace", "validation", "revisions"])],
-        ["Show operations", pick(["shared", "connections", "power", "rentalworks", "readiness"])],
-        ["Show overview & library", pick(["scope", "info", "templates"])]
+        ["Departments", pick2(depts.slice(rowDepts.length))],
+        ["Engineering", pick2(["pm", "add", "rack", "patch", "cabling", "trace", "validation", "revisions"])],
+        ["Show operations", pick2(["shared", "connections", "power", "rentalworks", "readiness"])],
+        ["Show overview & library", pick2(["scope", "info", "templates"])]
       ].filter((g) => g[1].length)
     };
   }

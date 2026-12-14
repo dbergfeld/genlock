@@ -19,11 +19,12 @@ export function HeaderReady() {
       return null;
     }
   }, [f]);
-  if (!d || !d.objs) return null;
+  const add = h('a', { href: A().Ku ? '#' + A().Ku('production', 'add').replace(/^#/, '') : '#/', className: 'gle-hdr gle-hdr-add', onClick: (e) => e.stopPropagation(), title: 'Add equipment: library, venue, packages, another show, import' }, '+ Add');
+  if (!d || !d.objs) return add;
   // Counts, not a percentage: "100%" would hide warnings and unverified data.
   const txt = d.hard ? `Eng · ${d.hard} blocking` : d.warn ? `Eng · ${d.warn} warnings` : d.unv ? `Eng · ${d.unv} unverified` : 'Eng · clear';
-  return h('a', { href: '#' + A().Ku('production', 'validation').replace(/^#/, ''), className: 'gle-hdr', 'data-bad': d.hard ? '1' : undefined, 'data-warn': !d.hard && (d.unv || d.warn) ? '1' : undefined,
-    title: `Engineering validation: ${d.hard} critical/blocking, ${d.warn} warnings, ${d.unv} unverified. "Plan %" counts the plan checklist only. Open Validation for the list.` }, txt);
+  return F(add, h('a', { href: '#' + A().Ku('production', 'validation').replace(/^#/, ''), className: 'gle-hdr', onClick: (e) => e.stopPropagation(), 'data-bad': d.hard ? '1' : undefined, 'data-warn': !d.hard && (d.unv || d.warn) ? '1' : undefined,
+    title: `Engineering validation: ${d.hard} critical/blocking, ${d.warn} warnings, ${d.unv} unverified. "Plan %" counts the plan checklist only. Open Validation for the list.` }, txt));
 }
 
 // ---------------------------------------------------------------- readiness grid

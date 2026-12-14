@@ -130,6 +130,11 @@ const HOOKS = [
     find: 'toolName:k=>dd[k]?.name??k};',
     replace: 'toolName:k=>dd[k]?.name??k,/*glp:api-eng*/createShow:async(info,build,label)=>{await jS();let f=TS(info,ws());if(build){let r=build(f);r&&(f=r)}f=iv(f);O.getState().openShow(f,label||`Create ${info.name}`);let o=await g_();o.shows[f.show.id]={file:O.getState().file,updatedAt:new Date().toISOString()};await __(o);return f.show.id},saveCurrent:()=>jS()};',
   },
+  {
+    name: 'api-eng2',
+    find: 'saveCurrent:()=>jS()};',
+    replace: 'saveCurrent:()=>jS(),/*glp:api-eng2*/listShows:async()=>{let o=await g_();return Object.entries(o.shows??{}).map(([id,v])=>({id,name:v.file?.show?.name??id,updatedAt:v.updatedAt,file:v.file}))},gearLibrary:()=>{try{return Array.isArray(fl)?fl:[]}catch{return[]}},venueTodo:()=>{try{return OcVenueTodo(O.getState().file)}catch{return[]}},venuePlace:items=>OcVenuePlace(items)};',
+  },
 ];
 
 const LOADER = {

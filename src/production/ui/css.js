@@ -142,6 +142,22 @@ export const CSS = `
 .gle-insp2{display:grid;gap:8px}
 .glp-crew-host{padding:24px;color:var(--color-text-muted)}
 @media (width<=900px){.gle-elev-wrap{grid-template-columns:1fr}.gle-connect{grid-template-columns:1fr}}
+
+.gle-hdr-add{border-color:color-mix(in srgb,var(--accent,#2dd4bf) 60%,transparent);color:var(--accent,#2dd4bf)}
+.gle-split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:14px;align-items:start}
+@media (max-width:900px){.gle-split{grid-template-columns:1fr}}
+.gle-libwrap{max-height:62vh;overflow:auto;margin-top:8px}
+.gle-lib tbody tr{cursor:pointer}
+.gle-lib tbody tr:hover{background:color-mix(in srgb,var(--accent,#2dd4bf) 7%,transparent)}
+.gle-lib tbody tr[data-sel]{background:color-mix(in srgb,var(--accent,#2dd4bf) 16%,transparent)}
+.gle-addform{position:sticky;top:64px;display:flex;flex-direction:column;gap:8px}
+.gle-addform h3{margin:0}
+.gle-result{margin-top:10px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--status-pass,#3ecf8e) 50%,transparent);border-radius:8px;background:color-mix(in srgb,var(--status-pass,#3ecf8e) 8%,transparent)}
+.gle-checks{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 10px}
+.gle-paste{width:100%;margin:8px 0;font:12px var(--font-mono,monospace);background:var(--surface-2,#15191d);color:inherit;border:1px solid var(--border-subtle,#2a3036);border-radius:6px;padding:8px}
+tr[data-skip]{opacity:.45}
+@media (min-width:701px){.ocplan-btn:has(.gle-hdr){max-width:none!important;width:auto!important;flex-shrink:0!important}}
+@media (max-width:700px){.gle-hdr{display:none}}
 `;
 
 export function injectCss() {

@@ -112,7 +112,7 @@ function RackActions({ rack }) {
     const r = commit(`Duplicate ${rack.name}`, (x) => G.racks.applyRackTemplate(x, t), ['racks', 'signal', 'binder']);
     if (r.ok && !r.result?.error) location.hash = q('rack', { r: r.result.id });
   };
-  return F(h(Btn, { small: true, onClick: dup }, 'Duplicate rack'), h(Btn, { small: true, onClick: save }, 'Save as template'));
+  return F(h('a', { className: 'glp-btn', 'data-primary': '1', href: q('add', { m: 'library', rack: rack.id }) }, '+ Add equipment'), h(Btn, { small: true, onClick: dup }, 'Duplicate rack'), h(Btn, { small: true, onClick: save }, 'Save as template'));
 }
 
 function Overview({ rack }) {

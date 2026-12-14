@@ -72,6 +72,10 @@ export function addDevice(file, { profileId, profile = null, label = '', zone = 
   if (config) dev.config = config;
   if (venue) dev.venuePos = venue;
   file.devices[id] = dev;
+  if (rackId && p.ru === 0) {
+    delete file.devices[id];
+    return { error: `${p.name} is not rack-mounted; add it without a rack, or place it in the venue.` };
+  }
   if (rackId) {
     const n = span(file, dev);
     const at = ru ?? firstFree(file, rackId, n, side);
@@ -178,10 +182,9 @@ export function rackToTemplate(file, rackId, name) {
 }
 
 /** Instantiate a rack template with new ids everywhere; relationships are preserved. */
-export function applyRackTemplate(file, tpl, { name = '' } = {}) {
-  const made = createRack(file, { name: name || tpl.name.replace(/^R\d+\s*·\s*/, ''), ru: tpl.rack.ru, zone: tpl.rack.zone, caseProfile: tpl.rack.caseProfile });
+export function applyRackTemplate(file, tpl, { name = '', zone = '', map = new Map(), origin = '' } = {}) {
+  const made = createRack(file, { name: name || tpl.name.replace(/^R\d+\s*·\s*/, ''), ru: tpl.rack.ru, zone: zone || tpl.rack.zone, caseProfile: tpl.rack.caseProfile });
   if (made.error) return made;
-  const map = new Map();
   const nid = (old) => {
     if (!map.has(old)) map.set(old, uid());
     return map.get(old);
@@ -193,7 +196,7 @@ export function applyRackTemplate(file, tpl, { name = '' } = {}) {
     let label = d.label;
     if (names.has(label)) label = `${made.code} ${label}`;
     names.add(label);
-    file.devices[id] = { ...clone(d), id, label, rack: { ...d.rack, rackId: made.id }, links: (d.links ?? []).map((l) => ({ ...l, id: uid(), a: nid(l.a), b: nid(l.b) })) };
+    file.devices[id] = { ...clone(d), id, label, ...(origin ? { origin } : {}), rack: { ...d.rack, rackId: made.id }, links: (d.links ?? []).map((l) => ({ ...l, id: uid(), a: nid(l.a), b: nid(l.b) })) };
   }
   for (const p of tpl.ports) file.ports[nid(p.id)] = { ...clone(p), id: nid(p.id), deviceId: nid(p.deviceId) };
   for (const pp of tpl.panels) {
@@ -207,7 +210,7 @@ export function applyRackTemplate(file, tpl, { name = '' } = {}) {
   }
   for (const c of tpl.cables) {
     const code = nextCode(file, 'internal', { rack: made.code });
-    file.cables[nid(c.id)] = { ...clone(c), id: nid(c.id), cable_tag: code, source_port_id: nid(c.source_port_id), destination_port_id: nid(c.destination_port_id), deployment_status: 'PLANNED', workflow: undefined, verification: undefined, case_id: undefined, loomId: undefined, loom: undefined, origin: `rack-template:${tpl.id}` };
+    file.cables[nid(c.id)] = { ...clone(c), id: nid(c.id), cable_tag: code, source_port_id: nid(c.source_port_id), destination_port_id: nid(c.destination_port_id), deployment_status: 'PLANNED', workflow: undefined, verification: undefined, case_id: undefined, loomId: undefined, loom: undefined, origin: origin || `rack-template:${tpl.id}` };
     for (const k of ['workflow', 'verification', 'case_id', 'loomId', 'loom']) delete file.cables[nid(c.id)][k];
   }
   return { id: made.id, code: made.code };

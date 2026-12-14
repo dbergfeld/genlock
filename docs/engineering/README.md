@@ -8,7 +8,7 @@ Progress against the spec is in [IMPLEMENTATION-CHECKLIST.md](IMPLEMENTATION-CHE
 
 | Path | What |
 | --- | --- |
-| `src/production/eng/` | Domain logic, no UI. Pure functions on the show file. Unit-tested in `test/eng.test.js`. |
+| `src/production/eng/` | Domain logic, no UI. Pure functions on the show file. Unit-tested in `test/eng.test.js` and `test/addto.test.js`. |
 | `src/production/ui/eng/` | Screens: PM workspace, validation, revisions, rack workspace, wiring, patch panels, cabling, trace, exports. |
 | `src/production/version.js` | App version and change history shown in the app. |
 | `tools/apply-hooks.mjs` | Anchored hooks into the `app.js` bundle (`/*glp:name*/`). |
@@ -35,6 +35,9 @@ Everything lives in the existing show file. The engineering layer reuses the app
 - `engineering`: `{ schema, naming, signals, revisions[], verifications[], fieldChanges[], layouts, log[], migration }`.
 - `appMeta.repairs`: what the load-time repair changed, with the original value.
 
+Added equipment records `origin` (`library`, `import`, `package:<name>`, `copy:<show>`). Saved packages are kept in
+this browser under `genlock.eng.packages` (rack templates under `genlock.eng.rackTemplates`), never inside a show.
+
 IDs follow `engineering.naming` (defaults R01, R01-PP01, R01-I-001, C-101, L-001, CASE-001, SIG-001).
 
 ## Hooks added to the bundle
@@ -47,6 +50,7 @@ IDs follow `engineering.naming` (defaults R01, R01-PP01, R01-I-001, C-101, L-001
 | `pm-href`, `pm-kind` | The PM view link opens the PM workspace. |
 | `header-ready` | Adds the engineering indicator next to the plan checklist %. |
 | `api-eng` | `__glApi.createShow` (used by the demo) and `saveCurrent`. |
+| `api-eng2` | `__glApi.listShows`, `gearLibrary` (the app's 202-definition library), `venueTodo` / `venuePlace` (the app's own venue placement). |
 
 ## Audit findings (Phase 1)
 
@@ -66,7 +70,8 @@ IDs follow `engineering.naming` (defaults R01, R01-PP01, R01-I-001, C-101, L-001
 - Exports are generated in the browser. PDF is the browser's print of the HTML document.
 - Some prompts (save rack as template, verification notes) use the browser's `prompt()` for now.
 - Wiring-canvas labels can overlap on dense racks; turn off IDs or lengths to read them.
-- Not yet built: Add to Show (phase 2), signal flow canvas, venue routing, looms, labels/QR, crew patch screen,
+- Packages and rack templates live in this browser; download and import them to move between machines.
+- Not yet built: signal flow canvas, venue routing, looms, labels/QR, crew patch screen,
   scripted 20-step acceptance. See the checklist.
 
 ## Checking it

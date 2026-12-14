@@ -98,3 +98,11 @@ export async function openDemoShow() {
 }
 
 export const DemoButton = () => h('button', { className: 'glp-btn', type: 'button', title: 'Creates a separate demo show. Your current show is saved first and is not changed.', onClick: () => openDemoShow() }, 'Open demo show');
+
+/** The user's own library in this browser (packages, templates). Never part of a show. */
+export function loadJson(key, dflt) {
+  try { return JSON.parse(localStorage.getItem(key) || 'null') ?? dflt; } catch { return dflt; }
+}
+export function saveJson(key, v) {
+  try { localStorage.setItem(key, JSON.stringify(v)); return true; } catch { return false; }
+}

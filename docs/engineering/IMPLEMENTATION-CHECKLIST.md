@@ -6,7 +6,7 @@ the test that covers it is named in brackets.
 
 Status key: `[x]` done and tested · `[~]` partly done (what is missing is noted) · `[ ]` not started.
 
-App version: `GENLOCK v372 · production/engineering 2.0.0-alpha.1` (see `src/production/version.js`).
+App version: `GENLOCK v372 · production/engineering 2.0.0-alpha.2` (see `src/production/version.js`).
 Branch: `claude/project-thread-97sshp`, built on `modular-production-scope`. Not merged or deployed.
 
 ## Phase 1: Audit, stability, data model (spec 01, 02, 15, 16, 19)
@@ -40,12 +40,29 @@ Branch: `claude/project-thread-97sshp`, built on `modular-production-scope`. Not
 
 ## Phase 2: Universal "+ Add to show" (spec 03)
 
-- [ ] Equipment library picker (definitions with ports, weight and power where known; unknown stays blank and flagged)
-- [ ] Place in venue
-- [ ] Saved packages
-- [ ] Copy from another show (new ids, nothing linked back)
-- [ ] Import (CSV / JSON) with a preview and no silent overwrite
-- [~] Rack templates: save a rack as a template and add it to any show with new ids and renumbered internal cables. [eng E17]
+One page, `/production/add`, reached from "+ Add" in the header, "+ Add equipment" on every rack and the
+Engineering menu. All five ways run through one engine (`src/production/eng/addto.js`), so the rules are the same:
+new ids for everything, nothing already in the show is overwritten (a name in use gets a number; an existing
+definition with the same id is kept and reported), and unknown specs stay unknown.
+
+- [x] Equipment library: the app's own gear library (202 definitions) plus this show's definitions; search, category,
+      rack-mount filter; power, weight, RU and port count shown, with "unknown" and "estimated" called out; quantity,
+      rack, U, side, zone and name; overflow goes in unracked with a note; gear that is not rack-mounted is refused in
+      a rack. [addto A01–A03, e2e P2-library]
+- [x] Place in venue: lists the racks, cameras and screens not yet in the room, from the app's own venue list, and places
+      them with the app's own placement (starting spot or a chosen zone). Loose gear gets a zone. The library tab can place
+      on add. [addto A10, e2e P2-venue]
+- [x] Saved packages: save racks (with panels and internal wiring) and loose gear as a package in this browser's library;
+      connections between items in the package are kept; add to any show with new ids and renumbered cable IDs
+      (R0x-I-…, C-1xx); download as JSON. Old rack templates appear as one-rack packages. [addto A04–A06, e2e P2-packages]
+- [x] Copy from another show: pick a saved show, tick racks and loose gear, copy with new ids; the other show is not
+      changed and nothing stays linked. [addto A07, e2e P2-copy]
+- [x] Import: CSV (name, model, qty, rack, ru, side, zone, label, definition id) or JSON (package, rack template, show
+      file). Preview first; per row the matched definition (by id, model, then exact name, never fuzzy), the rack, and
+      what will happen; pick another definition or skip a row. Unmatched rows become unverified placeholder definitions
+      with no ports, RU, weight or power. A show file is never opened or replaced; its equipment is added. [addto A08–A09, e2e P2-import]
+- Limits: packages live in this browser (download/import to move them); LED walls, venue pieces and binder pages are
+  not part of packages or copies (Screens and Venue tools own those); the app's older RGO rack templates are separate.
 
 ## Phase 3: Rack builder, internal wiring, patch panels (spec 04, 05, 06)
 
@@ -105,6 +122,6 @@ Branch: `claude/project-thread-97sshp`, built on `modular-production-scope`. Not
 
 ## Tests
 
-- `npm test`: 62 unit tests (19 engineering, 43 existing).
+- `npm test`: 72 unit tests (19 engineering, 10 add-to-show, 43 existing).
 - `npm run e2e`: 7 existing browser checks.
-- `npm run e2e:eng`: 10 engineering browser checks.
+- `npm run e2e:eng`: 16 engineering browser checks (10 phase 1, 6 phase 2).
