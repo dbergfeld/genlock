@@ -206,7 +206,7 @@ await check('menu-fold', 'GENLOCK menu: Production, Engineering and Show operati
   const close = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(200); };
   const links = (g) => page.evaluate((g) => { const grp = document.querySelector(`#ocgn-menu [role=group][aria-label="${g}"]`); return grp ? [...grp.querySelectorAll('a')].filter((a) => a.offsetParent).length : -1; }, g);
   await open();
-  for (const g of ['Production', 'Engineering', 'Show operations']) {
+  for (const g of ['Show overview', 'Production', 'Engineering', 'Show operations']) {
     const btn = page.locator(`#ocgn-menu button.glp-fold-h:has-text("${g}")`);
     assert((await btn.count()) === 1, `${g} heading is not a button`);
     assert((await btn.getAttribute('aria-expanded')) === 'true', `${g} should start open`);
