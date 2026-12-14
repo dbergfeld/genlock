@@ -4,6 +4,7 @@
 import { vals, cableIndex, deviceOfPort, cableKind, portName, profileOf, rackCode, eng } from './model.js';
 import { mates, portSignal, SIGNAL_BY_ID } from './ports.js';
 import { lengthFt, workflowState, currentRevisionNo } from './wiring.js';
+import { findings as powerNetFindings } from './rackpower.js';
 
 export const SEVERITIES = ['critical', 'blocking', 'warning', 'info', 'unverified'];
 export const SEV_NAME = { critical: 'Critical', blocking: 'Blocking', warning: 'Warning', info: 'Information', unverified: 'Unverified' };
@@ -107,6 +108,9 @@ export function validate(file) {
   // --- field reports awaiting review
   const open = (file.engineering?.fieldChanges ?? []).filter((r) => r.status === 'open');
   for (const r of open) out.push(F('field', 'blocking', `Field report: ${r.type}`, `${r.cableId ? file.cables?.[r.cableId]?.cable_tag ?? '' : ''} ${r.note ?? ''}`.trim(), 'Review in PM workspace and accept or reject.', { key: r.id, cable: r.cableId }));
+
+  // --- rack power and network
+  out.push(...powerNetFindings(file, F));
 
   const order = Object.fromEntries(SEVERITIES.map((s, i) => [s, i]));
   return out.sort((a, b) => order[a.severity] - order[b.severity]);

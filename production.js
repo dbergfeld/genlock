@@ -1870,6 +1870,7 @@
     model: () => model_exports2,
     patch: () => patch_exports,
     ports: () => ports_exports,
+    rackpower: () => rackpower_exports,
     racks: () => racks_exports,
     ready: () => ready_exports,
     repair: () => repair_exports,
@@ -2673,6 +2674,171 @@
     counts: () => counts2,
     validate: () => validate
   });
+
+  // src/production/eng/rackpower.js
+  var rackpower_exports = {};
+  __export(rackpower_exports, {
+    LOAD_ASSUMPTION: () => LOAD_ASSUMPTION,
+    distros: () => distros,
+    feedSet: () => feedSet,
+    feedsOf: () => feedsOf,
+    findings: () => findings,
+    ipValid: () => ipValid,
+    isDistro: () => isDistro,
+    isPassive: () => isPassive,
+    loads: () => loads,
+    networkPlan: () => networkPlan,
+    psuCount: () => psuCount,
+    setDistro: () => setDistro,
+    setFeed: () => setFeed,
+    vlanValid: () => vlanValid,
+    wattsOf: () => wattsOf
+  });
+  var DISTRO_KINDS = ["pdu", "ups"];
+  function isDistro(file, dev) {
+    if (!dev) return false;
+    if (dev.power?.distro != null) return !!dev.power.distro;
+    return DISTRO_KINDS.includes(profileOf(file, dev)?.kind);
+  }
+  function psuCount(file, dev) {
+    if (dev?.power?.psu) return dev.power.psu;
+    const row = (profileOf(file, dev)?.rows ?? []).find((r) => /^psu$/i.test(r[0]));
+    if (!row) return null;
+    if (/dual|redundant|2\s*×|\b2\b/i.test(row[1])) return 2;
+    if (/single|\b1\b/i.test(row[1])) return 1;
+    return null;
+  }
+  var PASSIVE = ["patch", "blank", "shelf", "vent", "cablemgr", "lacing", "drawer"];
+  var isPassive = (file, dev) => !!dev?.eng?.panelId || PASSIVE.includes(profileOf(file, dev)?.kind);
+  var wattsOf = (file, dev) => {
+    const w = profileOf(file, dev)?.w;
+    return Number.isFinite(w) ? w : null;
+  };
+  function distros(file) {
+    return vals(file.devices).filter((d) => isDistro(file, d));
+  }
+  function setDistro(file, devId, patch) {
+    const d = file.devices?.[devId];
+    if (!d) return { error: "That device is no longer in the show." };
+    const num = (v) => v === "" || v == null ? null : Number.isFinite(+v) && +v > 0 ? +v : NaN;
+    const next = { ...d.power ?? {}, distro: true };
+    for (const k of ["ratingA", "volts", "outlets"]) if (k in patch) {
+      const n = num(patch[k]);
+      if (Number.isNaN(n)) return { error: `${k === "ratingA" ? "Rating" : k === "volts" ? "Voltage" : "Outlets"} must be a positive number.` };
+      next[k] = n;
+    }
+    d.power = next;
+    log2(file, "power", `${d.label} distribution ${JSON.stringify(patch)}`);
+    return { ok: true };
+  }
+  function setFeed(file, devId, idx, { from = null, outlet = null, circuit = "" }) {
+    const d = file.devices?.[devId];
+    if (!d) return { error: "That device is no longer in the show." };
+    if (from && !isDistro(file, file.devices[from])) return { error: "Pick a PDU or UPS (or mark the feeding device as power distribution first)." };
+    if (from === devId) return { error: "A device cannot feed itself." };
+    const o = outlet === "" || outlet == null ? null : Math.floor(+outlet);
+    if (o != null && !(o >= 1)) return { error: "Outlet must be a whole number from 1." };
+    const cap3 = file.devices[from]?.power?.outlets;
+    if (from && o != null && cap3 && o > cap3) return { error: `${file.devices[from].label} has ${cap3} outlets.` };
+    if (from && o != null) {
+      const taken = feedsOf(file).find((x2) => x2.from === from && x2.outlet === o && !(x2.deviceId === devId && x2.idx === idx));
+      if (taken) return { error: `Outlet ${o} on ${file.devices[from].label} already feeds ${file.devices[taken.deviceId].label}.` };
+    }
+    const feeds = [...d.power?.feeds ?? []];
+    while (feeds.length <= idx) feeds.push({ from: null, outlet: null, circuit: "" });
+    feeds[idx] = { from: from || null, outlet: o, circuit: from ? "" : String(circuit ?? "").trim() };
+    d.power = { ...d.power ?? {}, feeds };
+    log2(file, "power", `${d.label} feed ${"AB"[idx] ?? idx + 1}: ${from ? `${file.devices[from].label}${o ? ` outlet ${o}` : ""}` : circuit || "cleared"}`);
+    return { ok: true };
+  }
+  var feedSet = (f) => !!(f && (f.from || f.circuit));
+  function feedsOf(file) {
+    const out = [];
+    for (const d of vals(file.devices)) (d.power?.feeds ?? []).forEach((f, idx) => feedSet(f) && out.push({ deviceId: d.id, idx, ...f }));
+    return out;
+  }
+  function loads(file) {
+    const by = /* @__PURE__ */ new Map();
+    const key2 = (f) => f.from ? `d:${f.from}` : `c:${f.circuit}`;
+    for (const f of feedsOf(file)) {
+      const k = key2(f);
+      if (!by.has(k)) by.set(k, { key: k, from: f.from, circuit: f.circuit, devices: [], watts: 0, unknown: 0 });
+      const e = by.get(k);
+      const dev = file.devices[f.deviceId];
+      const w = wattsOf(file, dev);
+      e.devices.push({ id: dev.id, label: dev.label, feed: "AB"[f.idx] ?? String(f.idx + 1), outlet: f.outlet, w });
+      if (w == null) e.unknown++;
+      else e.watts += w;
+    }
+    return [...by.values()].map((e) => {
+      const dist = e.from ? file.devices[e.from] : null;
+      const volts = dist?.power?.volts ?? null;
+      const ratingA = dist?.power?.ratingA ?? null;
+      const amps = volts ? Math.round(e.watts / volts * 10) / 10 : null;
+      const pct3 = amps != null && ratingA ? Math.round(amps / ratingA * 100) : null;
+      return { ...e, name: dist ? dist.label : `Circuit ${e.circuit}`, rack: dist?.rack?.rackId ?? null, volts, ratingA, amps, pct: pct3, atLeast: e.unknown > 0 };
+    });
+  }
+  var LOAD_ASSUMPTION = "Each power supply is counted at the device\u2019s full wattage (a dual-supply device must survive losing one feed). Wattage comes from the equipment definitions only.";
+  function ipValid(ip) {
+    const m = String(ip ?? "").trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    return !!m && m.slice(1).every((x2) => +x2 <= 255 && String(+x2) === x2);
+  }
+  var vlanValid = (v) => v === "" || v == null || /^\d+$/.test(String(v)) && +v >= 1 && +v <= 4094;
+  function networkPlan(file, rackId = null) {
+    const idx = cableIndex(file);
+    const rows = [];
+    for (const p of vals(file.ports)) {
+      const d = file.devices?.[p.deviceId];
+      if (!d || rackId && d.rack?.rackId !== rackId) continue;
+      const isNet = p.net || portSignal(p) === "NETWORK";
+      if (!isNet) continue;
+      const c = (idx.get(p.id) ?? [])[0];
+      const far = c ? c.source_port_id === p.id ? c.destination_port_id : c.source_port_id : null;
+      rows.push({ portId: p.id, device: d.label, rack: d.rack?.rackId ? rackCode(file.racks[d.rack.rackId]) : "", port: p.label, ip: p.net?.ip ?? "", vlan: p.net?.vlan ?? "", host: p.net?.host ?? "", cable: c?.cable_tag ?? "", far: far ? portName(file, far) : "" });
+    }
+    return rows.sort((a, b) => (a.rack + a.device + a.port).localeCompare(b.rack + b.device + b.port, void 0, { numeric: true }));
+  }
+  function findings(file, F3) {
+    const out = [];
+    const planned = new Set(feedsOf(file).map((f) => file.devices[f.deviceId]?.rack?.rackId).filter(Boolean));
+    for (const d of vals(file.devices)) {
+      const rid = d.rack?.rackId;
+      if (!rid || !planned.has(rid) || isDistro(file, d)) continue;
+      if (isPassive(file, d)) continue;
+      const feeds = (d.power?.feeds ?? []).filter(feedSet);
+      const n = psuCount(file, d);
+      if (!feeds.length) out.push(F3("power-feed", "warning", `${d.label}: no power feed`, `Other gear in ${rackCode(file.racks[rid])} has feeds assigned; this one does not.`, "Assign a PDU outlet or circuit in the rack\u2019s Power tab (or mark it as needing no power).", { device: d.id, rack: rid, key: "pf" + d.id }));
+      else if (n === 2 && feeds.length < 2) out.push(F3("power-b", "warning", `${d.label}: second power supply not fed`, "The definition lists dual power supplies; only one feed is assigned.", "Assign feed B, ideally from a different PDU.", { device: d.id, rack: rid, key: "pb" + d.id }));
+      if (feeds.length >= 2 && feeds[0].from && feeds[0].from === feeds[1].from) out.push(F3("power-same", "warning", `${d.label}: both supplies on ${file.devices[feeds[0].from]?.label}`, "Losing that PDU drops the device.", "Feed A and B from different PDUs.", { device: d.id, key: "ps" + d.id }));
+      if (wattsOf(file, d) == null) out.push(F3("power-w", "unverified", `${d.label}: power draw unknown`, "The definition has no wattage, so PDU loads are incomplete.", "Enter the wattage in the definition from the manufacturer sheet.", { device: d.id, key: "pw" + d.id }));
+    }
+    const seen = /* @__PURE__ */ new Map();
+    for (const f of feedsOf(file)) {
+      if (!f.from || f.outlet == null) continue;
+      const k = `${f.from}|${f.outlet}`;
+      if (seen.has(k)) out.push(F3("power-outlet", "critical", `${file.devices[f.from]?.label} outlet ${f.outlet} used twice`, `${file.devices[seen.get(k)]?.label} and ${file.devices[f.deviceId]?.label}.`, "Move one to a free outlet.", { device: f.deviceId, key: k }));
+      else seen.set(k, f.deviceId);
+    }
+    for (const L of loads(file)) {
+      if (!L.from) continue;
+      if (L.pct != null && L.pct > 100) out.push(F3("power-over", "blocking", `${L.name}: ${L.amps} A on a ${L.ratingA} A rating (${L.pct}%)`, LOAD_ASSUMPTION, "Move loads to another PDU or circuit.", { device: L.from, key: "po" + L.from }));
+      else if (L.pct != null && L.pct > 80) out.push(F3("power-80", "warning", `${L.name}: ${L.pct}% of its rating`, `${L.amps} A of ${L.ratingA} A. ${LOAD_ASSUMPTION}`, "Keep continuous load at or under 80%.", { device: L.from, key: "p8" + L.from }));
+      if (L.ratingA == null || L.volts == null) out.push(F3("power-rating", "unverified", `${L.name}: rating or voltage not entered`, `${L.watts} W assigned${L.unknown ? ` plus ${L.unknown} device(s) of unknown draw` : ""}; percentage cannot be checked.`, "Enter the PDU\u2019s rating (A) and supply voltage in the Power tab.", { device: L.from, key: "pr" + L.from }));
+    }
+    const ips = /* @__PURE__ */ new Map();
+    for (const p of vals(file.ports)) {
+      const ip = p.net?.ip?.trim();
+      if (!ip) continue;
+      if (!ipValid(ip)) out.push(F3("ip-bad", "warning", `${portName(file, p.id)}: "${ip}" is not an IPv4 address`, "Use dotted form, e.g. 10.0.0.21.", "Correct the address in the Network tab.", { key: "ib" + p.id, device: p.deviceId }));
+      ips.set(ip, [...ips.get(ip) ?? [], p]);
+      if (!vlanValid(p.net?.vlan)) out.push(F3("vlan-bad", "warning", `${portName(file, p.id)}: VLAN "${p.net.vlan}" is out of range`, "VLAN IDs run 1\u20134094.", "Correct the VLAN.", { key: "vb" + p.id, device: p.deviceId }));
+    }
+    for (const [ip, ps] of ips) if (ps.length > 1) out.push(F3("ip-dup", "critical", `IP ${ip} is used ${ps.length} times`, ps.map((p) => portName(file, p.id)).join(", "), "Give each interface its own address.", { key: "id" + ip, device: ps[1].deviceId }));
+    return out;
+  }
+
+  // src/production/eng/validate.js
   var SEVERITIES = ["critical", "blocking", "warning", "info", "unverified"];
   var SEV_NAME = { critical: "Critical", blocking: "Blocking", warning: "Warning", info: "Information", unverified: "Unverified" };
   var F = (rule, severity, title, detail, fix, links) => ({ id: `${rule}:${links.cable ?? links.device ?? links.rack ?? links.panel ?? links.loom ?? links.key ?? ""}`, rule, severity, title, detail, fix, links });
@@ -2753,12 +2919,13 @@
     }
     const open = (file.engineering?.fieldChanges ?? []).filter((r) => r.status === "open");
     for (const r of open) out.push(F("field", "blocking", `Field report: ${r.type}`, `${r.cableId ? file.cables?.[r.cableId]?.cable_tag ?? "" : ""} ${r.note ?? ""}`.trim(), "Review in PM workspace and accept or reject.", { key: r.id, cable: r.cableId }));
+    out.push(...findings(file, F));
     const order = Object.fromEntries(SEVERITIES.map((s, i) => [s, i]));
     return out.sort((a, b) => order[a.severity] - order[b.severity]);
   }
-  function counts2(findings) {
+  function counts2(findings2) {
     const c = Object.fromEntries(SEVERITIES.map((s) => [s, 0]));
-    for (const f of findings) c[f.severity]++;
+    for (const f of findings2) c[f.severity]++;
     return c;
   }
 
@@ -2778,8 +2945,8 @@
     const layouts = [t.layout ?? [], ...(t.fleet ?? []).map((x2) => x2.layout ?? [])];
     return new Set(layouts.flat().flatMap((l) => l.stack ?? []));
   }
-  function categories(file, { planReadiness: planReadiness2 = null, findings = null } = {}) {
-    const F3 = findings ?? validate(file);
+  function categories(file, { planReadiness: planReadiness2 = null, findings: findings2 = null } = {}) {
+    const F3 = findings2 ?? validate(file);
     const cables = vals(file.cables);
     const internal = cables.filter((c) => cableKind(file, c).kind === "internal");
     const external = cables.filter((c) => cableKind(file, c).kind === "external");
@@ -4153,9 +4320,10 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
     LAYER: () => LAYER
   });
   var BUNDLE = "v372";
-  var LAYER = "2.0.0-alpha.2";
+  var LAYER = "2.0.0-alpha.3";
   var LABEL = `GENLOCK ${BUNDLE} \xB7 production/engineering ${LAYER}`;
   var CHANGELOG = [
+    { v: "2.0.0-alpha.3", date: "2026-12-14", notes: ["Rack Power tab: feeds A/B per device from a PDU/UPS outlet or venue circuit, outlet clashes refused, PDU rating/voltage/outlets, load in W/A/% (minimum when draws are unknown)", "Rack Network tab: what each port lands on, IP/VLAN checks, whole-show IP plan CSV", "Validation: power feed, dual-supply, outlet, overload and IP/VLAN rules", "Save as template and failed verification use inline forms instead of browser pop-ups", "Wiring labels avoid port chips and each other"] },
     { v: "2.0.0-alpha.2", date: "2026-12-14", notes: ["+ Add to show: equipment library (202 definitions), place in venue, saved packages, copy from another show, CSV/JSON import with preview", "Unknown equipment is imported as an unverified placeholder with no invented ports, weight or power", "Not-rack-mounted gear is refused in a rack", "Header pills no longer overlap the navigation; hidden on phone widths"] },
     { v: "2.0.0-alpha.1", date: "2026-12-14", notes: ["Load-time repair for saved shows (fixes the startup crash on unknown truck sizes and missing collections)", "Crew View route no longer lands on NOT FOUND", "PM view opens a PM workspace instead of the Roles guide", "Readiness split into planning, engineering, racks, wiring, cabling, shop, packing, crew, venue and verification", "Engineering layer: naming rules, port definitions, connection records, signal trace, validation, issued revisions", "Rack workspace (12 tabs), internal wiring editor, patch panel designer, show cabling with assisted patching, trace page", "Header shows plan checklist % and engineering validation counts separately", "Separate demo show (never changes the open show)"] },
     { v: "1.0.0", date: "2026-12-14", notes: ["Modular, scope-driven production layer (departments, systems, equipment register, templates)"] },
@@ -6361,6 +6529,7 @@ tr[data-skip]{opacity:.45}
   function saveTemplates(list) {
     try {
       localStorage.setItem(TPL_KEY, JSON.stringify(list));
+      return true;
     } catch (e) {
       toast("Could not save the template in this browser: " + e.message, true);
     }
@@ -6409,11 +6578,13 @@ tr[data-skip]{opacity:.45}
     );
   }
   function RackActions({ rack }) {
+    const [naming, setNaming2] = useState(null);
     const save2 = () => {
-      const name = prompt("Template name", rack.name);
-      if (!name) return;
+      const name = (naming ?? "").trim();
+      if (!name) return toast("Give the template a name.", true);
       const t = eng_exports.racks.rackToTemplate(getFile(), rack.id, name);
-      saveTemplates([...loadTemplates(), t]);
+      if (!saveTemplates([...loadTemplates(), t])) return toast("Could not save in this browser (storage full?).", true);
+      setNaming2(null);
       toast(`Saved "${name}" to your rack templates (devices, panels and internal wiring). The show is unchanged.`);
     };
     const dup = () => {
@@ -6421,7 +6592,17 @@ tr[data-skip]{opacity:.45}
       const r = commit(`Duplicate ${rack.name}`, (x2) => eng_exports.racks.applyRackTemplate(x2, t), ["racks", "signal", "binder"]);
       if (r.ok && !r.result?.error) location.hash = q("rack", { r: r.result.id });
     };
-    return F2(h("a", { className: "glp-btn", "data-primary": "1", href: q("add", { m: "library", rack: rack.id }) }, "+ Add equipment"), h(Btn, { small: true, onClick: dup }, "Duplicate rack"), h(Btn, { small: true, onClick: save2 }, "Save as template"));
+    if (naming != null) return h(
+      "form",
+      { className: "glp-row", onSubmit: (e) => {
+        e.preventDefault();
+        save2();
+      } },
+      h("input", { autoFocus: true, value: naming, onChange: (e) => setNaming2(e.target.value), "aria-label": "Template name", placeholder: "Template name" }),
+      h(Btn, { small: true, primary: true, type: "submit" }, "Save template"),
+      h(Btn, { small: true, type: "button", onClick: () => setNaming2(null) }, "Cancel")
+    );
+    return F2(h("a", { className: "glp-btn", "data-primary": "1", href: q("add", { m: "library", rack: rack.id }) }, "+ Add equipment"), h(Btn, { small: true, onClick: dup }, "Duplicate rack"), h(Btn, { small: true, onClick: () => setNaming2(rack.name.replace(/^R\d+\s*·\s*/, "")) }, "Save as template"));
   }
   function Overview({ rack }) {
     const f = useFile();
@@ -6666,6 +6847,14 @@ tr[data-skip]{opacity:.45}
       eng_exports.model.portsOf(f, d.id).forEach((p, j) => pos.set(p.id, { x: 180 + j * CHIP + CHIP / 2, y: i * ROWH + 38 }));
     });
     const H = devs.length * ROWH + 20;
+    const placed = [...pos.values()].map((P) => ({ x: P.x, cy: P.y - 2, w: CHIP - 6, h: 20 }));
+    const spot = (x2, y, w) => {
+      const hit = (yy2) => placed.some((b) => Math.abs(b.x - x2) < (b.w + w) / 2 && Math.abs(b.cy - (yy2 - 3)) < (b.h + 10) / 2);
+      let yy = y;
+      for (let k = 1; k <= 16 && hit(yy); k++) yy = y + (k % 2 ? 1 : -1) * 6 * Math.ceil(k / 2);
+      placed.push({ x: x2, cy: yy - 3, w, h: 10 });
+      return yy;
+    };
     const paths = cables.map((c, i) => {
       const a = pos.get(c.source_port_id);
       const b = pos.get(c.destination_port_id);
@@ -6680,7 +6869,7 @@ tr[data-skip]{opacity:.45}
         "g",
         { key: c.id, className: "gle-cable", "data-focus": focus === c.id || void 0, onClick: () => openTrace({ cableId: c.id }), tabIndex: 0, role: "button", "aria-label": `${c.cable_tag} ${d.from} to ${d.to}` },
         h("path", { d: path, stroke: s.color, strokeDasharray: s.dash || void 0, fill: "none", strokeWidth: 2 }),
-        lbl && h("text", { x: (a.x + b.x) / 2, y: (a.y === b.y ? midY : (a.y + b.y) / 2) - 3, className: "gle-clbl", textAnchor: "middle" }, lbl),
+        lbl && h("text", { x: (a.x + b.x) / 2, y: spot((a.x + b.x) / 2, (a.y === b.y ? midY : (a.y + b.y) / 2) - 3, lbl.length * 6.2), className: "gle-clbl", textAnchor: "middle" }, lbl),
         h("title", null, `${c.cable_tag} \xB7 ${d.from} \u2192 ${d.to} \xB7 ${d.spec || "no type"} \xB7 ${d.ft != null ? d.m + " m" : "no length"}`)
       );
     });
@@ -6756,52 +6945,129 @@ tr[data-skip]{opacity:.45}
   }
   function PowerTab({ rack }) {
     const f = useFile();
-    const devs = Object.values(f.devices).filter((d) => d.rack?.rackId === rack.id);
-    const rows = devs.map((d) => ({ d, p: eng_exports.model.profileOf(f, d), ports: eng_exports.model.portsOf(f, d.id).filter((p) => eng_exports.ports.portSignal(p) === "POWER") }));
+    const P = eng_exports.rackpower;
+    const devs = Object.values(f.devices).filter((d) => d.rack?.rackId === rack.id).sort((a, b) => b.rack.ru - a.rack.ru);
+    const dist = P.distros(f);
+    const mine = devs.filter((d) => P.isDistro(f, d));
+    const loads2 = P.loads(f);
     const total = eng_exports.racks.rackPower(f, rack.id);
+    const act = (label, fn) => {
+      const r = commit(label, fn, ["racks", "binder"]);
+      if (r.ok && r.result?.error) toast(r.result.error, true);
+    };
+    const feedCell = (d, idx) => {
+      const fd = d.power?.feeds?.[idx] ?? {};
+      const val = fd.from ?? (fd.circuit ? "__c" : "");
+      return h(
+        "div",
+        { className: "gle-feed" },
+        h(Select, {
+          value: val,
+          "aria-label": `${d.label} feed ${"AB"[idx]}`,
+          onChange: (v) => act(`Feed ${d.label}`, (x2) => P.setFeed(x2, d.id, idx, v === "__c" ? { circuit: fd.circuit || "Circuit" } : { from: v || null })),
+          options: [["", "\u2014"], ...dist.filter((x2) => x2.id !== d.id).map((x2) => [x2.id, `${x2.label}${x2.rack?.rackId && x2.rack.rackId !== rack.id ? ` (${eng_exports.model.rackCode(f.racks[x2.rack.rackId])})` : ""}`]), ["__c", "Venue circuit\u2026"]]
+        }),
+        fd.from ? h("input", { key: `o${fd.outlet}`, defaultValue: fd.outlet ?? "", placeholder: "outlet", "aria-label": `${d.label} feed ${"AB"[idx]} outlet`, style: { width: 56 }, onBlur: (e) => e.target.value !== String(fd.outlet ?? "") && act(`Outlet for ${d.label}`, (x2) => P.setFeed(x2, d.id, idx, { from: fd.from, outlet: e.target.value })) }) : null,
+        !fd.from && val === "__c" ? h("input", { key: `c${fd.circuit}`, defaultValue: fd.circuit, placeholder: "circuit", "aria-label": `${d.label} feed ${"AB"[idx]} circuit`, style: { width: 110 }, onBlur: (e) => e.target.value !== fd.circuit && act(`Circuit for ${d.label}`, (x2) => P.setFeed(x2, d.id, idx, { circuit: e.target.value })) }) : null
+      );
+    };
+    const num = (d, k, label, w = 56) => h("input", { key: `${k}${d.power?.[k]}`, defaultValue: d.power?.[k] ?? "", placeholder: label, "aria-label": `${d.label} ${label}`, style: { width: w }, onBlur: (e) => e.target.value !== String(d.power?.[k] ?? "") && act(`${d.label} ${label}`, (x2) => P.setDistro(x2, d.id, { [k]: e.target.value })) });
     return F2(
-      h("p", null, h("b", null, `${total.w} W`), " from definitions", total.unknown ? h("span", { className: "glp-warn" }, ` \xB7 ${total.unknown} device(s) have no power figure (unverified)`) : null),
+      h("p", null, h("b", null, `${total.w} W`), " known draw in this rack", total.unknown ? h("span", { className: "glp-warn" }, ` \xB7 ${total.unknown} device(s) have no wattage in their definition (shown as unknown, not guessed)`) : null),
+      h("h3", { className: "gle-h" }, "Feeds"),
       h(
         "table",
         { className: "glp-table" },
-        h("thead", null, h("tr", null, ["Device", "U", "Definition W", "Power ports", "Fed from"].map((x2) => h("th", { key: x2 }, x2)))),
-        h("tbody", null, rows.map(({ d, p, ports }) => h(
-          "tr",
-          { key: d.id },
-          h("td", null, d.label),
-          h("td", null, d.rack.ru),
-          h("td", null, Number.isFinite(p?.w) ? p.w : h("span", { className: "glp-warn" }, "unknown")),
-          h("td", null, ports.map((x2) => x2.label).join(", ") || "\u2014"),
-          h("td", null, ports.flatMap((x2) => (eng_exports.model.cableIndex(f).get(x2.id) ?? []).map((c) => c.cable_tag)).join(", ") || "\u2014")
-        )))
+        h("thead", null, h("tr", null, ["U", "Device", "Draw", "Supplies", "Feed A", "Feed B", ""].map((x2) => h("th", { key: x2 }, x2)))),
+        h("tbody", null, devs.map((d) => {
+          const w = P.wattsOf(f, d);
+          const n = P.psuCount(f, d);
+          const isD = P.isDistro(f, d);
+          return h(
+            "tr",
+            { key: d.id },
+            h("td", null, d.rack.ru),
+            h("td", null, d.label, isD ? h(Pill, { tone: "info" }, "distribution") : null),
+            h("td", null, w == null ? h("span", { className: "glp-warn" }, "unknown") : `${w} W`),
+            h("td", null, h(Select, {
+              value: String(d.power?.psu ?? ""),
+              "aria-label": `${d.label} power supplies`,
+              onChange: (v) => act(`Supplies for ${d.label}`, (x2) => {
+                x2.devices[d.id].power = { ...x2.devices[d.id].power ?? {}, psu: v ? +v : void 0 };
+              }),
+              options: [["", n ? `${n} (definition)` : "unknown"], ["1", "1"], ["2", "2"]]
+            })),
+            h("td", null, P.isPassive(f, d) && !d.power?.feeds?.length ? h("span", { className: "glp-faint" }, "passive") : feedCell(d, 0)),
+            h("td", null, !P.isPassive(f, d) && (n === 2 || d.power?.feeds?.[1]) ? feedCell(d, 1) : h("span", { className: "glp-faint" }, "\u2014")),
+            h("td", null, h("label", { className: "glp-faint", title: "Treat this device as power distribution (PDU/UPS) so other gear can be fed from it" }, h("input", { type: "checkbox", checked: isD, onChange: (e) => act(`${d.label} distribution`, (x2) => {
+              x2.devices[d.id].power = { ...x2.devices[d.id].power ?? {}, distro: e.target.checked };
+            }) }), " PDU"))
+          );
+        }))
       ),
-      h("p", { className: "glp-faint" }, "Circuits and distro stay in the LED power plan and Distro tools.")
+      h("h3", { className: "gle-h" }, "Distribution in this rack"),
+      mine.length ? h(
+        "table",
+        { className: "glp-table" },
+        h("thead", null, h("tr", null, ["PDU / UPS", "Rating A", "Volts", "Outlets", "Load", ""].map((x2) => h("th", { key: x2 }, x2)))),
+        h("tbody", null, mine.map((d) => {
+          const L = loads2.find((x2) => x2.from === d.id);
+          return h(
+            "tr",
+            { key: d.id },
+            h("td", null, d.label),
+            h("td", null, num(d, "ratingA", "A")),
+            h("td", null, num(d, "volts", "V")),
+            h("td", null, num(d, "outlets", "n")),
+            h("td", null, L ? `${L.watts} W${L.unknown ? ` + ${L.unknown} unknown` : ""}${L.amps != null ? ` \xB7 ${L.amps} A` : ""}` : "nothing assigned"),
+            h("td", null, L?.pct != null ? h(Pill, { tone: L.pct > 100 ? "bad" : L.pct > 80 || L.atLeast ? "warn" : "ok", title: L.atLeast ? `At least ${L.pct}%: ${L.unknown} device(s) have no wattage in their definition` : void 0 }, `${L.atLeast ? "\u2265 " : ""}${L.pct}%`) : h("span", { className: "glp-faint" }, L ? "enter A and V" : ""))
+          );
+        }))
+      ) : h("p", { className: "glp-dim" }, 'No PDU or UPS in this rack. Add one from the library, or tick "PDU" on a device that distributes power.'),
+      loads2.some((L) => !L.from && L.devices.some((x2) => f.devices[x2.id]?.rack?.rackId === rack.id)) && h("p", { className: "glp-faint" }, "Venue circuits: ", loads2.filter((L) => !L.from).map((L) => `${L.circuit} (${L.watts} W${L.unknown ? ` + ${L.unknown} unknown` : ""})`).join(", ")),
+      h("p", { className: "glp-faint" }, P.LOAD_ASSUMPTION, " Show power, distro and LED circuits stay in the Distro and LED power tools.")
     );
   }
   function NetworkTab({ rack }) {
     const f = useFile();
-    const devs = Object.values(f.devices).filter((d) => d.rack?.rackId === rack.id);
-    const idx = eng_exports.model.cableIndex(f);
-    const rows = devs.flatMap((d) => eng_exports.model.portsOf(f, d.id).filter((p) => eng_exports.ports.portSignal(p) === "NETWORK").map((p) => ({ d, p })));
+    const P = eng_exports.rackpower;
+    const rows = P.networkPlan(f, rack.id);
     const setNet = (pid, k, v) => commit("Network assignment", (x2) => {
       x2.ports[pid].net = { ...x2.ports[pid].net ?? {}, [k]: v };
     }, ["signal", "binder"]);
     const ips = /* @__PURE__ */ new Map();
-    for (const p of Object.values(f.ports)) if (p.net?.ip) ips.set(p.net.ip, [...ips.get(p.net.ip) ?? [], p.id]);
-    return h(
-      "table",
-      { className: "glp-table" },
-      h("thead", null, h("tr", null, ["Device", "Port", "IP", "VLAN", "Hostname", "Cable"].map((x2) => h("th", { key: x2 }, x2)))),
-      h("tbody", null, rows.map(({ d, p }) => h(
-        "tr",
-        { key: p.id },
-        h("td", null, d.label),
-        h("td", null, p.label),
-        h("td", null, h("input", { defaultValue: p.net?.ip ?? "", onBlur: (e) => e.target.value !== (p.net?.ip ?? "") && setNet(p.id, "ip", e.target.value.trim()), style: { width: 120 }, "aria-invalid": (ips.get(p.net?.ip) ?? []).length > 1 || void 0 }), (ips.get(p.net?.ip) ?? []).length > 1 && h("span", { className: "glp-bad" }, " duplicate")),
-        h("td", null, h("input", { defaultValue: p.net?.vlan ?? "", onBlur: (e) => setNet(p.id, "vlan", e.target.value.trim()), style: { width: 60 } })),
-        h("td", null, h("input", { defaultValue: p.net?.host ?? "", onBlur: (e) => setNet(p.id, "host", e.target.value.trim()), style: { width: 140 } })),
-        h("td", null, (idx.get(p.id) ?? []).map((c) => c.cable_tag).join(", ") || "\u2014")
-      )))
+    for (const p of Object.values(f.ports)) if (p.net?.ip) ips.set(p.net.ip, (ips.get(p.net.ip) ?? 0) + 1);
+    const cell = (r, k, w, bad) => h("td", null, h("input", { key: `${k}${r[k]}`, defaultValue: r[k], "aria-label": `${r.device} ${r.port} ${k}`, "aria-invalid": bad || void 0, style: { width: w }, onBlur: (e) => e.target.value.trim() !== r[k] && setNet(r.portId, k, e.target.value.trim()) }));
+    const csvRows = [["Rack", "Device", "Port", "IP", "VLAN", "Hostname", "Cable", "Far end"], ...P.networkPlan(f).map((r) => [r.rack, r.device, r.port, r.ip, r.vlan, r.host, r.cable, r.far])];
+    if (!rows.length) return h("p", { className: "glp-dim" }, "No network ports on the gear in this rack.");
+    return F2(
+      h(
+        "div",
+        { className: "glp-row" },
+        h("span", { className: "glp-faint" }, `${rows.length} network ports \xB7 ${rows.filter((r) => r.ip).length} addressed`),
+        h("span", { className: "glp-sp" }),
+        h(Btn, { small: true, onClick: () => download(`${f.show.name} IP plan.csv`, eng_exports.files.csv(csvRows)) }, "IP plan (CSV, whole show)")
+      ),
+      h(
+        "table",
+        { className: "glp-table" },
+        h("thead", null, h("tr", null, ["Device", "Port", "IP", "VLAN", "Hostname", "Cable", "Lands on"].map((x2) => h("th", { key: x2 }, x2)))),
+        h("tbody", null, rows.map((r) => {
+          const badIp = r.ip && (!P.ipValid(r.ip) || ips.get(r.ip) > 1);
+          return h(
+            "tr",
+            { key: r.portId },
+            h("td", null, r.device),
+            h("td", null, r.port),
+            cell(r, "ip", 120, badIp),
+            cell(r, "vlan", 60, !P.vlanValid(r.vlan)),
+            cell(r, "host", 140),
+            h("td", null, r.cable || "\u2014"),
+            h("td", null, r.far || h("span", { className: "glp-faint" }, "not patched")),
+            badIp ? h("td", { className: "glp-bad" }, ips.get(r.ip) > 1 ? "duplicate" : "not IPv4") : null
+          );
+        }))
+      )
     );
   }
   function Inventory({ rack }) {
@@ -6844,9 +7110,12 @@ tr[data-skip]{opacity:.45}
     const f = useFile();
     const cab = eng_exports.wiring.cablesForRack(f, rack.id);
     const me = whoAmI();
-    const rec = (c, res) => {
-      const note = res === "fail" ? prompt("What failed?") ?? "" : "";
-      commit(`${res === "pass" ? "Verify" : "Fail"} ${c.cable_tag}`, (x2) => eng_exports.wiring.verify(x2, { kind: "cable", id: c.id }, res, { by: me, note }), ["signal", "binder"]);
+    const [failing, setFailing] = useState(null);
+    const [note, setNote] = useState("");
+    const rec = (c, res, n = "") => {
+      commit(`${res === "pass" ? "Verify" : "Fail"} ${c.cable_tag}`, (x2) => eng_exports.wiring.verify(x2, { kind: "cable", id: c.id }, res, { by: me, note: n }), ["signal", "binder"]);
+      setFailing(null);
+      setNote("");
     };
     const all = [...cab.internal, ...cab.external];
     return F2(
@@ -6864,8 +7133,20 @@ tr[data-skip]{opacity:.45}
             h("td", null, d.from),
             h("td", null, d.to),
             h("td", null, d.state),
-            h("td", null, d.verify, c.verification?.by ? ` \xB7 ${c.verification.by}` : ""),
-            h("td", null, h(Btn, { small: true, onClick: () => rec(c, "pass") }, "Pass"), " ", h(Btn, { small: true, onClick: () => rec(c, "fail") }, "Fail"))
+            h("td", null, d.verify, c.verification?.by ? ` \xB7 ${c.verification.by}` : "", c.verification?.note ? h("div", { className: "glp-faint" }, c.verification.note) : null),
+            h("td", null, failing === c.id ? h(
+              "form",
+              { className: "glp-row", onSubmit: (e) => {
+                e.preventDefault();
+                rec(c, "fail", note.trim());
+              } },
+              h("input", { autoFocus: true, value: note, onChange: (e) => setNote(e.target.value), placeholder: "What failed?", "aria-label": `What failed on ${c.cable_tag}` }),
+              h(Btn, { small: true, danger: true, type: "submit" }, "Record fail"),
+              h(Btn, { small: true, type: "button", onClick: () => setFailing(null) }, "Cancel")
+            ) : F2(h(Btn, { small: true, onClick: () => rec(c, "pass") }, "Pass"), " ", h(Btn, { small: true, onClick: () => {
+              setFailing(c.id);
+              setNote("");
+            } }, "Fail")))
           );
         }))
       )

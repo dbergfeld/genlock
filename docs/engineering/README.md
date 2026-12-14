@@ -32,6 +32,8 @@ Everything lives in the existing show file. The engineering layer reuses the app
 - `patchPanels`: designer panels add `kind: 'designer'`, `deviceId`, `connectors[]` with explicit `front`/`rear`/`mode`,
   and still write the legacy `rows`/`cols`/`ports` so the old Racks › Patch panels page keeps working.
 - `routes`: switcher crosspoints `{ outPortId: inPortId }`, used by the trace.
+- `devices[].power`: `{ psu?, feeds: [{ from: pduDeviceId|null, outlet, circuit }] }`; on a PDU/UPS `{ distro: true, ratingA, volts, outlets }`.
+- `ports[].net`: `{ ip, vlan, host }`.
 - `engineering`: `{ schema, naming, signals, revisions[], verifications[], fieldChanges[], layouts, log[], migration }`.
 - `appMeta.repairs`: what the load-time repair changed, with the original value.
 
@@ -65,11 +67,9 @@ IDs follow `engineering.naming` (defaults R01, R01-PP01, R01-I-001, C-101, L-001
 ## Limitations (honest list)
 
 - Equipment definitions in the demo are generic and have no weight or power; those show as unknown, not as zero.
-- Power and network tabs read definitions only; circuits stay in the existing LED power and distro tools.
+- Rack power covers PDU/UPS feeds inside racks; show distro and LED circuits stay in the existing Distro and LED power tools. Loads use definition wattage only.
 - The trace stops at a device that has no internal links defined, and says so, instead of guessing.
 - Exports are generated in the browser. PDF is the browser's print of the HTML document.
-- Some prompts (save rack as template, verification notes) use the browser's `prompt()` for now.
-- Wiring-canvas labels can overlap on dense racks; turn off IDs or lengths to read them.
 - Packages and rack templates live in this browser; download and import them to move between machines.
 - Not yet built: signal flow canvas, venue routing, looms, labels/QR, crew patch screen,
   scripted 20-step acceptance. See the checklist.

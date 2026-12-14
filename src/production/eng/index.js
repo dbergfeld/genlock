@@ -16,3 +16,4 @@ export * as autopatch from './autopatch.js';
 export * as files from './files.js';
 export * as docs from './docs.js';
 export * as addto from './addto.js';
+export * as rackpower from './rackpower.js';

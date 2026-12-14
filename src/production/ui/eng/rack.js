@@ -2,7 +2,7 @@
 // patch panels, external connections, power, network, inventory, documentation,
 // verification and revision history for one rack. Everything reads and writes the show's
 // own devices / ports / cables / racks / patchPanels.
-import { h, F, useState, useEffect, useFile, useMemo, commit, toast, Link, prodHref, getFile } from '../runtime.js';
+import { h, F, useState, useEffect, useFile, useMemo, commit, toast, Link, prodHref, getFile, download } from '../runtime.js';
 import { Btn, Pill, Empty, Select, Modal } from '../widgets.js';
 import { G, DemoButton, useQuery, q, hrefFor, SignalTag, fmtLen, whoAmI } from './common.js';
 import { ConnectForm, CableTable, TraceModal, openTrace } from './cables.js';
@@ -59,6 +59,7 @@ export function loadTemplates() {
 function saveTemplates(list) {
   try {
     localStorage.setItem(TPL_KEY, JSON.stringify(list));
+    return true;
   } catch (e) {
     toast('Could not save the template in this browser: ' + e.message, true);
   }
@@ -100,11 +101,13 @@ export function RackView() {
 }
 
 function RackActions({ rack }) {
+  const [naming, setNaming] = useState(null); // template name while the inline form is open
   const save = () => {
-    const name = prompt('Template name', rack.name);
-    if (!name) return;
+    const name = (naming ?? '').trim();
+    if (!name) return toast('Give the template a name.', true);
     const t = G.racks.rackToTemplate(getFile(), rack.id, name);
-    saveTemplates([...loadTemplates(), t]);
+    if (!saveTemplates([...loadTemplates(), t])) return toast('Could not save in this browser (storage full?).', true);
+    setNaming(null);
     toast(`Saved "${name}" to your rack templates (devices, panels and internal wiring). The show is unchanged.`);
   };
   const dup = () => {
@@ -112,7 +115,10 @@ function RackActions({ rack }) {
     const r = commit(`Duplicate ${rack.name}`, (x) => G.racks.applyRackTemplate(x, t), ['racks', 'signal', 'binder']);
     if (r.ok && !r.result?.error) location.hash = q('rack', { r: r.result.id });
   };
-  return F(h('a', { className: 'glp-btn', 'data-primary': '1', href: q('add', { m: 'library', rack: rack.id }) }, '+ Add equipment'), h(Btn, { small: true, onClick: dup }, 'Duplicate rack'), h(Btn, { small: true, onClick: save }, 'Save as template'));
+  if (naming != null) return h('form', { className: 'glp-row', onSubmit: (e) => { e.preventDefault(); save(); } },
+    h('input', { autoFocus: true, value: naming, onChange: (e) => setNaming(e.target.value), 'aria-label': 'Template name', placeholder: 'Template name' }),
+    h(Btn, { small: true, primary: true, type: 'submit' }, 'Save template'), h(Btn, { small: true, type: 'button', onClick: () => setNaming(null) }, 'Cancel'));
+  return F(h('a', { className: 'glp-btn', 'data-primary': '1', href: q('add', { m: 'library', rack: rack.id }) }, '+ Add equipment'), h(Btn, { small: true, onClick: dup }, 'Duplicate rack'), h(Btn, { small: true, onClick: () => setNaming(rack.name.replace(/^R\d+\s*·\s*/, '')) }, 'Save as template'));
 }
 
 function Overview({ rack }) {
@@ -293,6 +299,15 @@ function WiringCanvas({ rack, devs, cables, show, pick, clickPort, sel, setSel, 
     G.model.portsOf(f, d.id).forEach((p, j) => pos.set(p.id, { x: 180 + j * CHIP + CHIP / 2, y: i * ROWH + 38 }));
   });
   const H = devs.length * ROWH + 20;
+  // label boxes already drawn plus the port chips, so labels land in the gaps between rows
+  const placed = [...pos.values()].map((P) => ({ x: P.x, cy: P.y - 2, w: CHIP - 6, h: 20 }));
+  const spot = (x, y, w) => {
+    const hit = (yy) => placed.some((b) => Math.abs(b.x - x) < (b.w + w) / 2 && Math.abs(b.cy - (yy - 3)) < (b.h + 10) / 2);
+    let yy = y;
+    for (let k = 1; k <= 16 && hit(yy); k++) yy = y + (k % 2 ? 1 : -1) * 6 * Math.ceil(k / 2);
+    placed.push({ x, cy: yy - 3, w, h: 10 });
+    return yy;
+  };
   const paths = cables.map((c, i) => {
     const a = pos.get(c.source_port_id);
     const b = pos.get(c.destination_port_id);
@@ -305,7 +320,7 @@ function WiringCanvas({ rack, devs, cables, show, pick, clickPort, sel, setSel, 
     const lbl = [show.ids && c.cable_tag, show.len && d.ft != null && `${d.m} m`, show.conn && `${d.connA}→${d.connB}`].filter(Boolean).join(' · ');
     return h('g', { key: c.id, className: 'gle-cable', 'data-focus': focus === c.id || undefined, onClick: () => openTrace({ cableId: c.id }), tabIndex: 0, role: 'button', 'aria-label': `${c.cable_tag} ${d.from} to ${d.to}` },
       h('path', { d: path, stroke: s.color, strokeDasharray: s.dash || undefined, fill: 'none', strokeWidth: 2 }),
-      lbl && h('text', { x: (a.x + b.x) / 2, y: (a.y === b.y ? midY : (a.y + b.y) / 2) - 3, className: 'gle-clbl', textAnchor: 'middle' }, lbl),
+      lbl && h('text', { x: (a.x + b.x) / 2, y: spot((a.x + b.x) / 2, (a.y === b.y ? midY : (a.y + b.y) / 2) - 3, lbl.length * 6.2), className: 'gle-clbl', textAnchor: 'middle' }, lbl),
       h('title', null, `${c.cable_tag} · ${d.from} → ${d.to} · ${d.spec || 'no type'} · ${d.ft != null ? d.m + ' m' : 'no length'}`));
   });
   return h('div', { className: 'gle-canvas', onKeyDown: (e) => e.key === 'Escape' && clickPort(pick) },
@@ -355,32 +370,75 @@ function External({ rack }) {
 
 function PowerTab({ rack }) {
   const f = useFile();
-  const devs = Object.values(f.devices).filter((d) => d.rack?.rackId === rack.id);
-  const rows = devs.map((d) => ({ d, p: G.model.profileOf(f, d), ports: G.model.portsOf(f, d.id).filter((p) => G.ports.portSignal(p) === 'POWER') }));
+  const P = G.rackpower;
+  const devs = Object.values(f.devices).filter((d) => d.rack?.rackId === rack.id).sort((a, b) => b.rack.ru - a.rack.ru);
+  const dist = P.distros(f);
+  const mine = devs.filter((d) => P.isDistro(f, d));
+  const loads = P.loads(f);
   const total = G.racks.rackPower(f, rack.id);
+  const act = (label, fn) => { const r = commit(label, fn, ['racks', 'binder']); if (r.ok && r.result?.error) toast(r.result.error, true); };
+  const feedCell = (d, idx) => {
+    const fd = d.power?.feeds?.[idx] ?? {};
+    const val = fd.from ?? (fd.circuit ? '__c' : '');
+    return h('div', { className: 'gle-feed' },
+      h(Select, { value: val, 'aria-label': `${d.label} feed ${'AB'[idx]}`, onChange: (v) => act(`Feed ${d.label}`, (x) => P.setFeed(x, d.id, idx, v === '__c' ? { circuit: fd.circuit || 'Circuit' } : { from: v || null })),
+        options: [['', '—'], ...dist.filter((x) => x.id !== d.id).map((x) => [x.id, `${x.label}${x.rack?.rackId && x.rack.rackId !== rack.id ? ` (${G.model.rackCode(f.racks[x.rack.rackId])})` : ''}`]), ['__c', 'Venue circuit…']] }),
+      fd.from ? h('input', { key: `o${fd.outlet}`, defaultValue: fd.outlet ?? '', placeholder: 'outlet', 'aria-label': `${d.label} feed ${'AB'[idx]} outlet`, style: { width: 56 }, onBlur: (e) => e.target.value !== String(fd.outlet ?? '') && act(`Outlet for ${d.label}`, (x) => P.setFeed(x, d.id, idx, { from: fd.from, outlet: e.target.value })) }) : null,
+      !fd.from && val === '__c' ? h('input', { key: `c${fd.circuit}`, defaultValue: fd.circuit, placeholder: 'circuit', 'aria-label': `${d.label} feed ${'AB'[idx]} circuit`, style: { width: 110 }, onBlur: (e) => e.target.value !== fd.circuit && act(`Circuit for ${d.label}`, (x) => P.setFeed(x, d.id, idx, { circuit: e.target.value })) }) : null);
+  };
+  const num = (d, k, label, w = 56) => h('input', { key: `${k}${d.power?.[k]}`, defaultValue: d.power?.[k] ?? '', placeholder: label, 'aria-label': `${d.label} ${label}`, style: { width: w }, onBlur: (e) => e.target.value !== String(d.power?.[k] ?? '') && act(`${d.label} ${label}`, (x) => P.setDistro(x, d.id, { [k]: e.target.value })) });
   return F(
-    h('p', null, h('b', null, `${total.w} W`), ' from definitions', total.unknown ? h('span', { className: 'glp-warn' }, ` · ${total.unknown} device(s) have no power figure (unverified)`) : null),
-    h('table', { className: 'glp-table' }, h('thead', null, h('tr', null, ['Device', 'U', 'Definition W', 'Power ports', 'Fed from'].map((x) => h('th', { key: x }, x)))),
-      h('tbody', null, rows.map(({ d, p, ports }) => h('tr', { key: d.id }, h('td', null, d.label), h('td', null, d.rack.ru), h('td', null, Number.isFinite(p?.w) ? p.w : h('span', { className: 'glp-warn' }, 'unknown')), h('td', null, ports.map((x) => x.label).join(', ') || '—'),
-        h('td', null, ports.flatMap((x) => (G.model.cableIndex(f).get(x.id) ?? []).map((c) => c.cable_tag)).join(', ') || '—'))))),
-    h('p', { className: 'glp-faint' }, 'Circuits and distro stay in the LED power plan and Distro tools.'),
+    h('p', null, h('b', null, `${total.w} W`), ' known draw in this rack', total.unknown ? h('span', { className: 'glp-warn' }, ` · ${total.unknown} device(s) have no wattage in their definition (shown as unknown, not guessed)`) : null),
+    h('h3', { className: 'gle-h' }, 'Feeds'),
+    h('table', { className: 'glp-table' }, h('thead', null, h('tr', null, ['U', 'Device', 'Draw', 'Supplies', 'Feed A', 'Feed B', ''].map((x) => h('th', { key: x }, x)))),
+      h('tbody', null, devs.map((d) => {
+        const w = P.wattsOf(f, d);
+        const n = P.psuCount(f, d);
+        const isD = P.isDistro(f, d);
+        return h('tr', { key: d.id },
+          h('td', null, d.rack.ru), h('td', null, d.label, isD ? h(Pill, { tone: 'info' }, 'distribution') : null),
+          h('td', null, w == null ? h('span', { className: 'glp-warn' }, 'unknown') : `${w} W`),
+          h('td', null, h(Select, { value: String(d.power?.psu ?? ''), 'aria-label': `${d.label} power supplies`, onChange: (v) => act(`Supplies for ${d.label}`, (x) => { x.devices[d.id].power = { ...(x.devices[d.id].power ?? {}), psu: v ? +v : undefined }; }),
+            options: [['', n ? `${n} (definition)` : 'unknown'], ['1', '1'], ['2', '2']] })),
+          h('td', null, P.isPassive(f, d) && !d.power?.feeds?.length ? h('span', { className: 'glp-faint' }, 'passive') : feedCell(d, 0)),
+          h('td', null, !P.isPassive(f, d) && (n === 2 || d.power?.feeds?.[1]) ? feedCell(d, 1) : h('span', { className: 'glp-faint' }, '—')),
+          h('td', null, h('label', { className: 'glp-faint', title: 'Treat this device as power distribution (PDU/UPS) so other gear can be fed from it' }, h('input', { type: 'checkbox', checked: isD, onChange: (e) => act(`${d.label} distribution`, (x) => { x.devices[d.id].power = { ...(x.devices[d.id].power ?? {}), distro: e.target.checked }; }) }), ' PDU')));
+      }))),
+    h('h3', { className: 'gle-h' }, 'Distribution in this rack'),
+    mine.length ? h('table', { className: 'glp-table' }, h('thead', null, h('tr', null, ['PDU / UPS', 'Rating A', 'Volts', 'Outlets', 'Load', ''].map((x) => h('th', { key: x }, x)))),
+      h('tbody', null, mine.map((d) => {
+        const L = loads.find((x) => x.from === d.id);
+        return h('tr', { key: d.id }, h('td', null, d.label), h('td', null, num(d, 'ratingA', 'A')), h('td', null, num(d, 'volts', 'V')), h('td', null, num(d, 'outlets', 'n')),
+          h('td', null, L ? `${L.watts} W${L.unknown ? ` + ${L.unknown} unknown` : ''}${L.amps != null ? ` · ${L.amps} A` : ''}` : 'nothing assigned'),
+          h('td', null, L?.pct != null ? h(Pill, { tone: L.pct > 100 ? 'bad' : L.pct > 80 || L.atLeast ? 'warn' : 'ok', title: L.atLeast ? `At least ${L.pct}%: ${L.unknown} device(s) have no wattage in their definition` : undefined }, `${L.atLeast ? '≥ ' : ''}${L.pct}%`) : h('span', { className: 'glp-faint' }, L ? 'enter A and V' : '')));
+      }))) : h('p', { className: 'glp-dim' }, 'No PDU or UPS in this rack. Add one from the library, or tick "PDU" on a device that distributes power.'),
+    loads.some((L) => !L.from && L.devices.some((x) => f.devices[x.id]?.rack?.rackId === rack.id)) && h('p', { className: 'glp-faint' }, 'Venue circuits: ', loads.filter((L) => !L.from).map((L) => `${L.circuit} (${L.watts} W${L.unknown ? ` + ${L.unknown} unknown` : ''})`).join(', ')),
+    h('p', { className: 'glp-faint' }, P.LOAD_ASSUMPTION, ' Show power, distro and LED circuits stay in the Distro and LED power tools.'),
   );
 }
 
 function NetworkTab({ rack }) {
   const f = useFile();
-  const devs = Object.values(f.devices).filter((d) => d.rack?.rackId === rack.id);
-  const idx = G.model.cableIndex(f);
-  const rows = devs.flatMap((d) => G.model.portsOf(f, d.id).filter((p) => G.ports.portSignal(p) === 'NETWORK').map((p) => ({ d, p })));
+  const P = G.rackpower;
+  const rows = P.networkPlan(f, rack.id);
   const setNet = (pid, k, v) => commit('Network assignment', (x) => { x.ports[pid].net = { ...(x.ports[pid].net ?? {}), [k]: v }; }, ['signal', 'binder']);
   const ips = new Map();
-  for (const p of Object.values(f.ports)) if (p.net?.ip) ips.set(p.net.ip, [...(ips.get(p.net.ip) ?? []), p.id]);
-  return h('table', { className: 'glp-table' }, h('thead', null, h('tr', null, ['Device', 'Port', 'IP', 'VLAN', 'Hostname', 'Cable'].map((x) => h('th', { key: x }, x)))),
-    h('tbody', null, rows.map(({ d, p }) => h('tr', { key: p.id }, h('td', null, d.label), h('td', null, p.label),
-      h('td', null, h('input', { defaultValue: p.net?.ip ?? '', onBlur: (e) => e.target.value !== (p.net?.ip ?? '') && setNet(p.id, 'ip', e.target.value.trim()), style: { width: 120 }, 'aria-invalid': (ips.get(p.net?.ip) ?? []).length > 1 || undefined }), (ips.get(p.net?.ip) ?? []).length > 1 && h('span', { className: 'glp-bad' }, ' duplicate')),
-      h('td', null, h('input', { defaultValue: p.net?.vlan ?? '', onBlur: (e) => setNet(p.id, 'vlan', e.target.value.trim()), style: { width: 60 } })),
-      h('td', null, h('input', { defaultValue: p.net?.host ?? '', onBlur: (e) => setNet(p.id, 'host', e.target.value.trim()), style: { width: 140 } })),
-      h('td', null, (idx.get(p.id) ?? []).map((c) => c.cable_tag).join(', ') || '—')))));
+  for (const p of Object.values(f.ports)) if (p.net?.ip) ips.set(p.net.ip, (ips.get(p.net.ip) ?? 0) + 1);
+  const cell = (r, k, w, bad) => h('td', null, h('input', { key: `${k}${r[k]}`, defaultValue: r[k], 'aria-label': `${r.device} ${r.port} ${k}`, 'aria-invalid': bad || undefined, style: { width: w }, onBlur: (e) => e.target.value.trim() !== r[k] && setNet(r.portId, k, e.target.value.trim()) }));
+  const csvRows = [['Rack', 'Device', 'Port', 'IP', 'VLAN', 'Hostname', 'Cable', 'Far end'], ...P.networkPlan(f).map((r) => [r.rack, r.device, r.port, r.ip, r.vlan, r.host, r.cable, r.far])];
+  if (!rows.length) return h('p', { className: 'glp-dim' }, 'No network ports on the gear in this rack.');
+  return F(
+    h('div', { className: 'glp-row' }, h('span', { className: 'glp-faint' }, `${rows.length} network ports · ${rows.filter((r) => r.ip).length} addressed`), h('span', { className: 'glp-sp' }),
+      h(Btn, { small: true, onClick: () => download(`${f.show.name} IP plan.csv`, G.files.csv(csvRows)) }, 'IP plan (CSV, whole show)')),
+    h('table', { className: 'glp-table' }, h('thead', null, h('tr', null, ['Device', 'Port', 'IP', 'VLAN', 'Hostname', 'Cable', 'Lands on'].map((x) => h('th', { key: x }, x)))),
+      h('tbody', null, rows.map((r) => {
+        const badIp = r.ip && (!P.ipValid(r.ip) || ips.get(r.ip) > 1);
+        return h('tr', { key: r.portId }, h('td', null, r.device), h('td', null, r.port),
+          cell(r, 'ip', 120, badIp), cell(r, 'vlan', 60, !P.vlanValid(r.vlan)), cell(r, 'host', 140),
+          h('td', null, r.cable || '—'), h('td', null, r.far || h('span', { className: 'glp-faint' }, 'not patched')),
+          badIp ? h('td', { className: 'glp-bad' }, ips.get(r.ip) > 1 ? 'duplicate' : 'not IPv4') : null);
+      }))),
+  );
 }
 
 function Inventory({ rack }) {
@@ -412,16 +470,22 @@ function Verify({ rack }) {
   const f = useFile();
   const cab = G.wiring.cablesForRack(f, rack.id);
   const me = whoAmI();
-  const rec = (c, res) => {
-    const note = res === 'fail' ? prompt('What failed?') ?? '' : '';
-    commit(`${res === 'pass' ? 'Verify' : 'Fail'} ${c.cable_tag}`, (x) => G.wiring.verify(x, { kind: 'cable', id: c.id }, res, { by: me, note }), ['signal', 'binder']);
+  const [failing, setFailing] = useState(null); // cable id whose failure note is open
+  const [note, setNote] = useState('');
+  const rec = (c, res, n = '') => {
+    commit(`${res === 'pass' ? 'Verify' : 'Fail'} ${c.cable_tag}`, (x) => G.wiring.verify(x, { kind: 'cable', id: c.id }, res, { by: me, note: n }), ['signal', 'binder']);
+    setFailing(null); setNote('');
   };
   const all = [...cab.internal, ...cab.external];
   return F(
     !me && h('p', { className: 'glp-warn' }, 'Set your name in the PM workspace so verification records who tested.'),
     h('table', { className: 'glp-table' }, h('thead', null, h('tr', null, ['Cable', 'From', 'To', 'Status', 'Verification', ''].map((x) => h('th', { key: x }, x)))),
-      h('tbody', null, all.map((c) => { const d = G.wiring.describe(f, c); return h('tr', { key: c.id }, h('td', null, c.cable_tag), h('td', null, d.from), h('td', null, d.to), h('td', null, d.state), h('td', null, d.verify, c.verification?.by ? ` · ${c.verification.by}` : ''),
-        h('td', null, h(Btn, { small: true, onClick: () => rec(c, 'pass') }, 'Pass'), ' ', h(Btn, { small: true, onClick: () => rec(c, 'fail') }, 'Fail'))); }))),
+      h('tbody', null, all.map((c) => { const d = G.wiring.describe(f, c); return h('tr', { key: c.id }, h('td', null, c.cable_tag), h('td', null, d.from), h('td', null, d.to), h('td', null, d.state), h('td', null, d.verify, c.verification?.by ? ` · ${c.verification.by}` : '', c.verification?.note ? h('div', { className: 'glp-faint' }, c.verification.note) : null),
+        h('td', null, failing === c.id
+          ? h('form', { className: 'glp-row', onSubmit: (e) => { e.preventDefault(); rec(c, 'fail', note.trim()); } },
+            h('input', { autoFocus: true, value: note, onChange: (e) => setNote(e.target.value), placeholder: 'What failed?', 'aria-label': `What failed on ${c.cable_tag}` }),
+            h(Btn, { small: true, danger: true, type: 'submit' }, 'Record fail'), h(Btn, { small: true, type: 'button', onClick: () => setFailing(null) }, 'Cancel'))
+          : F(h(Btn, { small: true, onClick: () => rec(c, 'pass') }, 'Pass'), ' ', h(Btn, { small: true, onClick: () => { setFailing(c.id); setNote(''); } }, 'Fail')))); }))),
   );
 }
 

@@ -6,7 +6,7 @@ the test that covers it is named in brackets.
 
 Status key: `[x]` done and tested · `[~]` partly done (what is missing is noted) · `[ ]` not started.
 
-App version: `GENLOCK v372 · production/engineering 2.0.0-alpha.2` (see `src/production/version.js`).
+App version: `GENLOCK v372 · production/engineering 2.0.0-alpha.3` (see `src/production/version.js`).
 Branch: `claude/project-thread-97sshp`, built on `modular-production-scope`. Not merged or deployed.
 
 ## Phase 1: Audit, stability, data model (spec 01, 02, 15, 16, 19)
@@ -77,8 +77,20 @@ definition with the same id is kept and reported), and unknown specs stay unknow
 - [x] Patch panel designer: positions, connector, explicit front→rear mapping per connector (thru, crossed, breakout,
       front-only, blank), swap, termination schedule, SVG drawing, CSV and ID strip. [eng E10, e2e P1-patch]
 - [x] Legacy Racks › Patch panels still renders; designer panels appear there too.
-- [~] Power and network tabs read definitions; unknown figures are marked, not invented. Circuit assignment stays in the
-      existing LED power / distro tools.
+- [x] Power tab: each device's supplies (from the definition's PSU row, or set) fed A/B from a PDU/UPS outlet or a named
+      venue circuit; outlet clashes and self-feeds refused; PDU rating, voltage and outlet count entered by the user;
+      load in W, A and % with each supply counted at full wattage (stated); unknown wattage is counted and makes the %
+      a minimum ("≥"), never guessed; passive gear (patch panels, blanks) is not asked for a feed. Show distro and LED
+      circuits stay in the existing Distro and LED power tools. [rackpower R01–R04, e2e P3-power]
+- [x] Network tab: every network port in the rack with IP, VLAN, hostname, its cable and what it lands on; invalid IPv4,
+      VLAN outside 1–4094 and duplicate IPs flagged in the tab and in Validation; whole-show IP plan CSV. [rackpower R05, e2e P3-network]
+- [x] Validation rules added: power-feed, power-b (dual supply single-fed), power-same (A and B on one PDU), power-outlet
+      (critical), power-over (blocking), power-80, power-rating and power-w (unverified), ip-dup (critical), ip-bad, vlan-bad.
+      Power rules only start once feeds are being planned in that rack, so untouched shows are not flooded.
+- [x] No browser pop-ups: save-as-template and failed-verification notes are inline forms. [e2e P3-inline]
+- [x] Wiring canvas labels avoid port chips and each other on busy racks.
+- Found, not changed (bundle data): the app library's "Power Distribution Unit (PDU)" definition lists a SMPTE port and no
+  outlets; the PDU's outlet count is entered in the Power tab instead.
 
 ## Phase 4: External cabling, signal flow, trace (spec 07, 08, 09)
 
@@ -122,6 +134,6 @@ definition with the same id is kept and reported), and unknown specs stay unknow
 
 ## Tests
 
-- `npm test`: 72 unit tests (19 engineering, 10 add-to-show, 43 existing).
+- `npm test`: 77 unit tests (19 engineering, 10 add-to-show, 5 rack power/network, 43 existing).
 - `npm run e2e`: 7 existing browser checks.
-- `npm run e2e:eng`: 16 engineering browser checks (10 phase 1, 6 phase 2).
+- `npm run e2e:eng`: 19 engineering browser checks (10 phase 1, 6 phase 2, 3 phase 3).

@@ -21,7 +21,8 @@ const page = await ctx.newPage();
 let pageErrors = [];
 page.on('pageerror', (e) => pageErrors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|ERR_TUNNEL|net::/.test(m.text())) pageErrors.push(m.text().slice(0, 300)); });
-page.on('dialog', (d) => d.dismiss());
+let dialogs = 0;
+page.on('dialog', (d) => { dialogs++; d.dismiss(); });
 
 const results = [];
 async function check(id, name, fn) {
@@ -249,6 +250,82 @@ await check('P2-import', 'Import CSV: preview first, then import; unmatched rows
   const ph = f.gearProfiles['import-mystery-converter'];
   assert(ph && ph.est === true && ph.w === undefined, 'placeholder definition');
   await shot('add-import');
+});
+
+// ------------------------------------------------------------------ Phase 3: rack power, network, inline forms
+const devId = async (label) => Object.values((await file()).devices).find((d) => d.label === label)?.id;
+
+await check('P3-power', 'Power tab: PDU from the library, feeds by outlet, clash refused, load and % once rating and voltage are set', async () => {
+  await go(`#/production/add?m=library&rack=${R01.id}`);
+  await page.fill('input[aria-label="Search the equipment library"]', 'Power Distribution Unit');
+  await page.waitForTimeout(300);
+  await page.click('tr[aria-label^="Select Power Distribution Unit"]');
+  await page.fill('.gle-addform input[placeholder="Power Distribution Unit (PDU)"]', 'PDU A');
+  await page.click('button:has-text("Add 1 to show")');
+  await page.waitForTimeout(600);
+  const pdu = await devId('PDU A');
+  assert(pdu, 'PDU not added');
+  await go(`#/production/rack?r=${R01.id}&tab=power`);
+  await page.selectOption('select[aria-label="Server A feed A"]', pdu);
+  await page.waitForTimeout(300);
+  await page.fill('input[aria-label="Server A feed A outlet"]', '1');
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(300);
+  await page.selectOption('select[aria-label="Server B feed A"]', pdu);
+  await page.waitForTimeout(300);
+  await page.fill('input[aria-label="Server B feed A outlet"]', '1');
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(400);
+  assert(/already feeds Server A/.test(await text()), 'outlet clash not refused');
+  let f = await file();
+  assert(f.devices[await devId('Server A')].power.feeds[0].outlet === 1, 'feed A outlet not saved');
+  assert(f.devices[await devId('Server B')].power.feeds[0].outlet == null, 'clash was saved');
+  await page.fill('input[aria-label="PDU A A"]', '15');
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(300);
+  await page.fill('input[aria-label="PDU A V"]', '120');
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(400);
+  f = await file();
+  assert(f.devices[pdu].power.ratingA === 15 && f.devices[pdu].power.volts === 120, 'rating not saved');
+  const t = await text();
+  assert(/unknown/.test(t), 'unknown draw should be shown');
+  assert(/\d+%/.test(t), 'load % not shown');
+  await shot('rack-power');
+});
+
+await check('P3-network', 'Network tab: duplicate IP flagged in the tab and as Critical in Validation', async () => {
+  await go(`#/production/rack?r=${R01.id}&tab=network`);
+  await page.fill('input[aria-label="Server A NIC 1 ip"]', '10.0.0.5');
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(300);
+  await page.fill('input[aria-label="Server B NIC 1 ip"]', '10.0.0.5');
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(400);
+  assert(/duplicate/.test(await text()), 'duplicate not shown');
+  await shot('rack-network');
+  await go('#/production/validation');
+  assert(/IP 10\.0\.0\.5 is used 2 times/.test(await text()), 'validation missing duplicate IP');
+});
+
+await check('P3-inline', 'Save as template and failed verification use inline forms, not browser pop-ups', async () => {
+  const d0 = dialogs;
+  await go(`#/production/rack?r=${R01.id}`);
+  await page.click('button:has-text("Save as template")');
+  await page.fill('input[aria-label="Template name"]', 'Playback rack v1');
+  await page.click('button:has-text("Save template")');
+  await page.waitForTimeout(300);
+  const tpl = await page.evaluate(() => JSON.parse(localStorage.getItem('genlock.eng.rackTemplates') || '[]').map((t) => t.name));
+  assert(tpl.includes('Playback rack v1'), 'template not saved');
+  await go(`#/production/rack?r=${R01.id}&tab=verify`);
+  await page.click('tr:has-text("R01-I-002") button:has-text("Fail")');
+  await page.fill('input[aria-label="What failed on R01-I-002"]', 'No signal at PP01 rear 02');
+  await page.click('button:has-text("Record fail")');
+  await page.waitForTimeout(400);
+  const c = Object.values((await file()).cables).find((x) => x.cable_tag === 'R01-I-002');
+  assert(c.verification?.note === 'No signal at PP01 rear 02', 'note not saved');
+  assert(c.deployment_status === 'FAULT', 'not marked fault');
+  assert(dialogs === d0, 'a browser dialog was opened');
 });
 
 await check('P1-repair', 'A damaged saved show is repaired on load instead of crashing every page', async () => {
