@@ -5,6 +5,7 @@ import { vals, cableIndex, deviceOfPort, cableKind, portName, profileOf, rackCod
 import { mates, portSignal, SIGNAL_BY_ID } from './ports.js';
 import { lengthFt, workflowState, currentRevisionNo } from './wiring.js';
 import { findings as powerNetFindings } from './rackpower.js';
+import { xdFindings } from './looms.js';
 
 export const SEVERITIES = ['critical', 'blocking', 'warning', 'info', 'unverified'];
 export const SEV_NAME = { critical: 'Critical', blocking: 'Blocking', warning: 'Warning', info: 'Information', unverified: 'Unverified' };
@@ -111,6 +112,9 @@ export function validate(file) {
 
   // --- rack power and network
   out.push(...powerNetFindings(file, F));
+
+  // --- looms: one loom (and one case) per wall-mounted XD
+  for (const x of xdFindings(file)) out.push(F(x.rule, x.sev, x.title, x.detail, x.fix, x.links));
 
   const order = Object.fromEntries(SEVERITIES.map((s, i) => [s, i]));
   return out.sort((a, b) => order[a.severity] - order[b.severity]);

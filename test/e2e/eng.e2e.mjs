@@ -403,6 +403,93 @@ await check('P4-flow', 'Signal flow: runs pass through panels, click a line to t
   await shot('flow');
 });
 
+await check('P5-routing', 'Venue routing: proposal changes nothing; apply writes only ticked rows and never shortens; waypoints drawn on the plan are saved', async () => {
+  // both playback racks in the room (PLAYBACK was placed in P2-venue)
+  await go('#/production/add?m=venue');
+  const ppu = await page.$('tbody tr:has-text("PPU / SWITCHING") button:has-text("Place")');
+  if (ppu) { await ppu.click(); await page.waitForTimeout(600); }
+  const f0 = await file();
+  const c1 = Object.values(f0.cables).find((c) => c.cable_tag === 'C-101');
+  await go('#/production/looms?tab=routing');
+  const f1 = await file();
+  assert(JSON.stringify(f1.cables) === JSON.stringify(f0.cables), 'opening the page changed cables');
+  await page.click('tr:has-text("C-101") td:nth-child(2)');
+  await page.waitForTimeout(300);
+  assert(await page.$('svg.gle-venue polyline.gle-route'), 'route not drawn on the plan');
+  await page.check('tr:has-text("C-101") input[type=checkbox]');
+  await page.click('button:has-text("Apply 1 ticked")');
+  await page.waitForTimeout(500);
+  let f = await file();
+  const c = f.cables[c1.id];
+  assert(Number.isFinite(c.route_need_ft), 'route need not recorded');
+  assert(c.length_feet === Math.max(c1.length_feet, c.length_feet) && (c1.length_feet < c.route_need_ft || c.length_feet === c1.length_feet), 'length changed although long enough');
+  const others = Object.values(f.cables).filter((x) => x.id !== c1.id && x.route_need_ft != null);
+  assert(!others.length, 'unticked rows changed: ' + others.map((x) => x.cable_tag).join(','));
+  await page.click('button:has-text("Add waypoints on the plan")');
+  const box = await (await page.$('svg.gle-venue')).boundingBox();
+  await page.mouse.click(box.x + box.width * 0.2, box.y + box.height * 0.5);
+  await page.waitForTimeout(300);
+  await page.mouse.click(box.x + box.width * 0.8, box.y + box.height * 0.5);
+  await page.waitForTimeout(400);
+  f = await file();
+  const vk = Object.keys(f.engineering.routes ?? {})[0];
+  assert(f.engineering.routes?.[vk]?.[c1.id]?.pts?.length === 2, 'waypoints not saved');
+  assert(/Drawn route/.test(await page.innerText('tr:has-text("C-101")')), 'row does not use the drawn route');
+  await page.click('button:has-text("Done adding points")');
+  await shot('routing');
+});
+
+await check('P5-looms', 'Looms: ticking one XD cable ticks all four; one loom per XD with member codes; same loom in the loom worksheet', async () => {
+  await go('#/production/looms?tab=looms');
+  await page.check('label:has-text("C-113") input');
+  const n = await page.$$eval('.gle-cand input:checked', (xs) => xs.length);
+  assert(n === 4, `${n} ticked, expected the 4 XD cables`);
+  await page.fill('input[placeholder="e.g. Upstage data"]', 'XD 1 data');
+  await page.click('button:has-text("New loom from 4 cable(s)")');
+  await page.waitForTimeout(500);
+  const f = await file();
+  const L = Object.values(f.looms).find((l) => l.name === 'XD 1 data');
+  assert(L, 'loom not created');
+  const xd = Object.values(f.cables).filter((c) => /^MAIN CHAIN/.test(c.signal_name ?? ''));
+  assert(xd.length === 4 && xd.every((c) => c.loomId === L.id && c.loom === L.code), 'XD cables not all in the loom');
+  assert(Object.values(L.members).map((m) => m.code).sort().join(',') === `${L.code}-01,${L.code}-02,${L.code}-03,${L.code}-04`, 'member codes');
+  await shot('looms');
+  await go('#/signal/cables?tab=looms&loom=' + L.id);
+  assert(!(await errScreen()), 'loom worksheet crashed on an engineering loom');
+  assert((await text()).includes(L.code), 'loom worksheet does not show the loom');
+});
+
+await check('P5-cases', 'Cases: new caddy case, cables and the XD loom go in it, pack list exports; nothing packed on the truck by itself', async () => {
+  await go('#/production/looms?tab=cases');
+  const t0 = (await file()).truck;
+  await page.fill('input[placeholder="e.g. Upstage cable"]', 'Upstage cable');
+  await page.check('label:has-text("App caddy size") input');
+  await page.click('button:has-text("Add case")');
+  await page.waitForTimeout(500);
+  let f = await file();
+  const k = f.truck.cases.find((x) => x.name === 'Upstage cable');
+  assert(k && k.origin === 'eng' && k.d === 44.75, 'case not added with the caddy size');
+  assert(JSON.stringify(f.truck.layout) === JSON.stringify(t0.layout), 'truck layout changed');
+  await page.check('.gle-cand label:has-text("C-102") input');
+  await page.selectOption('select[aria-label="Case"]', k.id);
+  await page.click('button:has-text("Put 1 in case")');
+  await page.waitForTimeout(400);
+  await go('#/production/looms?tab=looms');
+  const L = Object.values((await file()).looms).find((l) => l.name === 'XD 1 data');
+  await page.selectOption(`select[aria-label="Case for ${L.code}"]`, k.id);
+  await page.waitForTimeout(400);
+  f = await file();
+  assert(Object.values(f.cables).find((c) => c.cable_tag === 'C-102').case_id === k.id, 'C-102 not in the case');
+  assert(Object.values(f.cables).filter((c) => c.loomId === L.id).every((c) => c.case_id === k.id), 'loom cables did not take the case');
+  await go('#/production/looms?tab=cases');
+  assert(/XD 1 data|L-0/.test(await text()) && /not on a truck/.test(await text()), 'case card');
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }), page.click('button:has-text("Export pack list CSV")')]);
+  assert(/pack list\.csv$/.test(dl.suggestedFilename()), 'csv name ' + dl.suggestedFilename());
+  await shot('cases');
+  await go('#/production/validation');
+  assert(!(await errScreen()), 'validation crashed');
+});
+
 await check('P1-repair', 'A damaged saved show is repaired on load instead of crashing every page', async () => {
   await page.evaluate(() => window.__glStore().getState().commit('damage', [], (f) => { delete f.truck; delete f.racks; delete f.binder; f.plan = undefined; }));
   pageErrors = []; // the damaged in-memory file may throw before reload; the check is what happens after

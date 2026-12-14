@@ -18,6 +18,8 @@ export const DEMO_PROFILES = [
   G('ccu', 'PPU systems', 'ccu', 'Camera CCU', 2, { ins: ['Camera · SMPTE 311', 'Ref In · BNC', 'Return · BNC'], outs: ['SDI 1 · BNC', 'SDI 2 · BNC'], net: ['Control · RJ45'] }),
   G('camera', 'Cameras', 'camera', 'Camera head', 0, { ins: [], outs: [], net: ['SMPTE · SMPTE 311'] }),
   G('screen', 'LED screens', 'screen', 'LED screen input', 0, { ins: ['Data A · etherCON', 'Data B · etherCON', 'Data C · etherCON', 'Data D · etherCON'], outs: [], net: [] }),
+  G('xd', 'LED processing', 'xd', 'LED data distribution XD', 0, { ins: ['Fiber In · opticalCON DUO'], outs: ['Out 1 · etherCON', 'Out 2 · etherCON', 'Out 3 · etherCON', 'Out 4 · etherCON'], net: [] }),
+  G('tiles', 'LED screens', 'screen', 'LED tile chains', 0, { ins: ['Chain 1 · etherCON', 'Chain 2 · etherCON', 'Chain 3 · etherCON', 'Chain 4 · etherCON'], outs: [], net: [] }),
 ];
 
 /** Build the demo engineering content into a (new, empty) show file. Returns ids for tests. */
@@ -82,6 +84,10 @@ export function buildDemo(file) {
   ids.x9 = c(P(ids.cam1, 'SMPTE'), P(ids.ccu, 'Camera'), 'SMPTE 311 hybrid fiber', 100, 'CAM 1');
   ids.x10 = c(P(ids.sync, 'Tri 2'), P(ids.proc, 'Ref In'), '3G-SDI coax', 10, 'REF TRI 2');
   ids.x11 = c(P(ids.net1, 'Port 24'), P(ids.net2, 'Port 24'), 'Cat6', 30, 'NETWORK TRUNK');
+  // wall-mounted XD behind the main screen: its four etherCON runs are one loom (Dave's XD rule)
+  ids.xd = addDevice(file, { profileId: 'demo-xd', label: 'XD 1', zone: 'upstage' }).id;
+  ids.tiles = addDevice(file, { profileId: 'demo-tiles', label: 'MAIN LED TILES', zone: 'upstage' }).id;
+  ids.xdRuns = [1, 2, 3, 4].map((n) => c(P(ids.xd, `Out ${n}`), P(ids.tiles, `Chain ${n}`), 'etherCON Cat6', 3, `MAIN CHAIN ${n}`));
   // configured routing on the switcher: PGM 1 takes Input 05 (as the trace example shows)
   file.routes[P(ids.switcher, 'PGM 1')] = P(ids.switcher, 'Input 05');
   void mapRear;

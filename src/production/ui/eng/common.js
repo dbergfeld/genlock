@@ -32,7 +32,7 @@ export function hrefFor(file, links = {}) {
     return q('equipment-eng', { d: links.device });
   }
   if (links.rack) return q('rack', { r: links.rack });
-  if (links.case) return '#' + A().Ku('truck', 'pack');
+  if (links.case) return q('looms', { tab: 'cases' });
   if (links.equipment) return prodHref('equipment');
   return null;
 }

@@ -1862,11 +1862,13 @@
   __export(eng_exports, {
     addto: () => addto_exports,
     autopatch: () => autopatch_exports,
+    cases: () => cases_exports,
     demo: () => demo_exports,
     docs: () => docs_exports,
     files: () => files_exports,
     flow: () => flow_exports,
     ids: () => ids_exports,
+    looms: () => looms_exports,
     migrate: () => migrate_exports2,
     model: () => model_exports2,
     patch: () => patch_exports,
@@ -1878,6 +1880,7 @@
     revisions: () => revisions_exports,
     trace: () => trace_exports,
     validate: () => validate_exports,
+    venueroute: () => venueroute_exports,
     wiring: () => wiring_exports
   });
 
@@ -2839,6 +2842,320 @@
     return out;
   }
 
+  // src/production/eng/looms.js
+  var looms_exports = {};
+  __export(looms_exports, {
+    XD_PROFILE: () => XD_PROFILE,
+    addToLoom: () => addToLoom,
+    applyXdRule: () => applyXdRule,
+    cableMembers: () => cableMembers,
+    caseLabel: () => caseLabel,
+    createLoom: () => createLoom,
+    deleteLoom: () => deleteLoom,
+    editLoom: () => editLoom,
+    expandXd: () => expandXd,
+    isXd: () => isXd,
+    loomCandidates: () => loomCandidates,
+    loomList: () => loomList,
+    loomOfCable: () => loomOfCable,
+    loomSummary: () => loomSummary,
+    rackOfDevice: () => rackOfDevice,
+    removeFromLoom: () => removeFromLoom,
+    setLoomCase: () => setLoomCase,
+    syncLoomFields: () => syncLoomFields,
+    wallMounted: () => wallMounted,
+    xdFindings: () => xdFindings,
+    xdGroupOf: () => xdGroupOf,
+    xdGroups: () => xdGroups,
+    xdOf: () => xdOf
+  });
+  var XD_PROFILE = "cus-brompton-tessera-xd";
+  function isXd(f, dev) {
+    if (!dev) return false;
+    if (dev.profileId === XD_PROFILE || dev.eng?.xd === true) return true;
+    const p = f.gearProfiles?.[dev.profileId];
+    return /\bXD\b/.test(`${p?.model ?? ""} ${p?.name ?? ""}`) || /\bXD\b/.test(dev.label ?? "");
+  }
+  var wallMounted = (dev) => !!dev && !dev.rack?.rackId && (dev.mount ?? "wall") === "wall";
+  function isDataEthercon(f, c, portId) {
+    const p = f.ports?.[portId];
+    if (!p) return false;
+    if (portSignal(p) === "POWER" || c.signal_layer === "POWER") return false;
+    const k = normConnector(p.connector);
+    return k === "etherCON" || k === "RJ45" || /ethercon/i.test(c.cable_type_model ?? "");
+  }
+  function xdOf(f, c) {
+    for (const pid of [c.source_port_id, c.destination_port_id]) {
+      const d = deviceOfPort(f, pid);
+      if (!isXd(f, d) || !wallMounted(d)) continue;
+      if (f.ports[pid]?.dir === "in") continue;
+      if (isDataEthercon(f, c, pid)) return d.id;
+    }
+    return null;
+  }
+  function xdGroups(f) {
+    const m = /* @__PURE__ */ new Map();
+    for (const c of vals(f.cables)) {
+      const x2 = xdOf(f, c);
+      if (!x2) continue;
+      if (!m.has(x2)) m.set(x2, []);
+      m.get(x2).push(c.id);
+    }
+    const tag = (id) => String(f.cables[id]?.cable_tag ?? "");
+    for (const ids of m.values()) ids.sort((a, b) => tag(a).localeCompare(tag(b), void 0, { numeric: true }));
+    return m;
+  }
+  function xdGroupOf(f, cid) {
+    const c = f.cables?.[cid];
+    const x2 = c ? xdOf(f, c) : null;
+    return x2 ? xdGroups(f).get(x2) : null;
+  }
+  function expandXd(f, ids) {
+    const out = [];
+    const seen = /* @__PURE__ */ new Set();
+    for (const id of ids) for (const x2 of xdGroupOf(f, id) ?? [id]) if (!seen.has(x2) && f.cables?.[x2]) seen.add(x2), out.push(x2);
+    return out;
+  }
+  var loomList = (f) => vals(f.looms).sort((a, b) => String(a.code).localeCompare(String(b.code), void 0, { numeric: true }));
+  var cableMembers = (L) => vals(L?.members).filter((m) => m.ref?.kind === "cable");
+  function loomOfCable(f, cid) {
+    for (const L of loomList(f)) if (cableMembers(L).some((m) => m.ref.id === cid)) return L;
+    return null;
+  }
+  function snapOf(f, cid) {
+    const c = f.cables[cid];
+    const pn = (pid) => {
+      const p = f.ports?.[pid];
+      const d = p ? f.devices?.[p.deviceId] : null;
+      return p ? `${d?.label ?? "?"} \xB7 ${p.label}` : "";
+    };
+    return { src: c.source_port_id, dst: c.destination_port_id, tag: c.cable_tag, layer: c.signal_layer ?? "", fromTxt: pn(c.source_port_id), toTxt: pn(c.destination_port_id) };
+  }
+  function addMembers(f, L, ids) {
+    L.members ?? (L.members = {});
+    const rule = eng(f).naming.loomMember;
+    const used = new Set(vals(L.members).map((m) => m.code).filter(Boolean));
+    let n = rule.start;
+    const added = [];
+    for (const id of ids) {
+      if (cableMembers(L).some((m) => m.ref.id === id)) continue;
+      let code = format(rule.pattern, n, { loom: L.code });
+      while (used.has(code)) code = format(rule.pattern, ++n, { loom: L.code });
+      used.add(code);
+      const mid = uid2();
+      L.members[mid] = { id: mid, ref: { kind: "cable", id, origin: f.cables[id].origin }, snap: snapOf(f, id), code, role: "", drop: null, entry: null, allow: null, notes: "", added: now2() };
+      if (L.dismissed) delete L.dismissed[`c:${id}`];
+      added.push(id);
+    }
+    return added;
+  }
+  function scopeFor(f, ids) {
+    const xs = new Set(ids.map((id) => xdOf(f, f.cables[id])).filter(Boolean));
+    if (xs.size === 1) return { kind: "device", deviceId: [...xs][0] };
+    const racks = /* @__PURE__ */ new Set();
+    for (const id of ids) {
+      const c = f.cables[id];
+      const ra = deviceOfPort(f, c.source_port_id)?.rack?.rackId;
+      const rb = deviceOfPort(f, c.destination_port_id)?.rack?.rackId;
+      racks.add(ra ?? rb ?? "-");
+    }
+    return racks.size === 1 && !racks.has("-") ? { kind: "rack", rackId: [...racks][0] } : { kind: "show" };
+  }
+  function conflicts(f, ids, exceptLoomId) {
+    const out = [];
+    for (const id of ids) {
+      const L = loomOfCable(f, id);
+      if (L && L.id !== exceptLoomId) out.push({ id, tag: f.cables[id].cable_tag, loom: L });
+    }
+    return out;
+  }
+  var conflictText = (cs) => cs.slice(0, 3).map((x2) => `${x2.tag} is already in loom ${x2.loom.code}`).join("; ") + (cs.length > 3 ? ` and ${cs.length - 3} more` : "") + ".";
+  function createLoom(f, { code = "", name = "", cableIds = [], caseId = null } = {}) {
+    const ids = expandXd(f, cableIds);
+    if (!ids.length) return { error: "Pick at least one cable for the loom." };
+    const cs = conflicts(f, ids, null);
+    if (cs.length) return { error: conflictText(cs), conflicts: cs };
+    const c = String(code).trim() || nextCode(f, "loom");
+    if (vals(f.looms).some((l) => String(l.code).toLowerCase() === c.toLowerCase())) return { error: `${c} is already used by another loom.` };
+    if (caseId && !(f.truck?.cases ?? []).some((k) => k.id === caseId)) return { error: "That case is no longer in the show." };
+    f.looms ?? (f.looms = {});
+    const id = uid2();
+    const L = f.looms[id] = { id, code: c, name: String(name).trim(), scope: scopeFor(f, ids), dept: "cab", members: {}, dismissed: {}, stock: {}, spares: [], extras: [], caseId: caseId || null, issued: [], seed: [], created: now2() };
+    addMembers(f, L, ids);
+    syncLoomFields(f);
+    const extra = ids.length - new Set(cableIds).size;
+    log2(f, "loom", `New loom ${c} with ${ids.length} cable(s)${extra > 0 ? ` (${extra} added by the XD rule)` : ""}`);
+    return { id, added: ids, byXdRule: Math.max(0, extra) };
+  }
+  function addToLoom(f, loomId, cableIds, { move = false } = {}) {
+    const L = f.looms?.[loomId];
+    if (!L) return { error: "That loom is no longer in the show." };
+    const ids = expandXd(f, cableIds);
+    const cs = conflicts(f, ids, loomId);
+    if (cs.length && !move) return { error: conflictText(cs), conflicts: cs };
+    for (const x2 of cs) for (const [mid, m] of Object.entries(x2.loom.members ?? {})) if (m.ref?.kind === "cable" && m.ref.id === x2.id) delete x2.loom.members[mid], x2.loom.stock && delete x2.loom.stock[mid];
+    const added = addMembers(f, L, ids);
+    syncLoomFields(f);
+    if (added.length) log2(f, "loom", `${L.code}: added ${added.map((id) => f.cables[id].cable_tag).join(", ")}${cs.length ? ` (moved from ${[...new Set(cs.map((x2) => x2.loom.code))].join(", ")})` : ""}`);
+    return { added, moved: cs.length };
+  }
+  function removeFromLoom(f, loomId, cid) {
+    const L = f.looms?.[loomId];
+    if (!L) return { removed: [] };
+    const ids = new Set(expandXd(f, [cid]));
+    const removed = [];
+    for (const [mid, m] of Object.entries(L.members ?? {})) {
+      if (m.ref?.kind === "cable" && ids.has(m.ref.id)) {
+        delete L.members[mid];
+        if (L.stock) delete L.stock[mid];
+        removed.push(m.ref.id);
+      }
+    }
+    syncLoomFields(f);
+    if (removed.length) log2(f, "loom", `${L.code}: removed ${removed.map((id) => f.cables[id]?.cable_tag ?? id).join(", ")}`);
+    return { removed };
+  }
+  function editLoom(f, loomId, { code, name } = {}) {
+    const L = f.looms?.[loomId];
+    if (!L) return { error: "That loom is no longer in the show." };
+    if (code != null) {
+      const c = String(code).trim();
+      if (!c) return { error: "A loom needs a code." };
+      if (vals(f.looms).some((l) => l.id !== loomId && String(l.code).toLowerCase() === c.toLowerCase())) return { error: `${c} is already used by another loom.` };
+      if (c !== L.code && (L.issued ?? []).length) return { error: `${L.code} has issued sheets; its code is printed on them, so it stays.` };
+      L.code = c;
+    }
+    if (name != null) L.name = String(name).trim();
+    syncLoomFields(f);
+    return { ok: true };
+  }
+  function setLoomCase(f, loomId, caseId) {
+    const L = f.looms?.[loomId];
+    if (!L) return { error: "That loom is no longer in the show." };
+    if (caseId && !(f.truck?.cases ?? []).some((k) => k.id === caseId)) return { error: "That case is no longer in the show." };
+    L.caseId = caseId || null;
+    syncLoomFields(f);
+    log2(f, "loom", `${L.code}: case ${caseId ? caseLabel(f, caseId) : "cleared"}`);
+    return { ok: true };
+  }
+  function deleteLoom(f, loomId) {
+    const L = f.looms?.[loomId];
+    if (!L) return { ok: true };
+    if ((L.issued ?? []).length) return { error: `${L.code} has issued loom sheets and is kept. Remove its cables instead.` };
+    delete f.looms[loomId];
+    syncLoomFields(f);
+    log2(f, "loom", `Deleted loom ${L.code}`);
+    return { ok: true };
+  }
+  function syncLoomFields(f) {
+    let n = 0;
+    for (const L of loomList(f)) {
+      const have = cableMembers(L).map((m) => m.ref.id).filter((id) => f.cables?.[id]);
+      const want = expandXd(f, have).filter((id) => !loomOfCable(f, id) || loomOfCable(f, id).id === L.id);
+      if (want.length > have.length) n += addMembers(f, L, want).length;
+    }
+    const owner = /* @__PURE__ */ new Map();
+    for (const L of loomList(f)) for (const m of cableMembers(L)) if (f.cables?.[m.ref.id] && !owner.has(m.ref.id)) owner.set(m.ref.id, L);
+    for (const c of vals(f.cables)) {
+      const back = (k, b) => {
+        c[b] != null ? c[k] = c[b] : delete c[k];
+        delete c[b];
+      };
+      const L = owner.get(c.id);
+      if (L) {
+        if (!c.loomId) {
+          c.loomBefore = c.loom ?? null;
+          n++;
+        }
+        if (c.loom !== L.code) c.loom = L.code, n++;
+        if (c.loomId !== L.id) c.loomId = L.id, n++;
+        if (L.caseId) {
+          if (!c.caseFromLoom) c.caseBefore = c.case_id ?? null;
+          if (c.case_id !== L.caseId) c.case_id = L.caseId, n++;
+          if (c.caseFromLoom !== L.id) c.caseFromLoom = L.id, n++;
+        } else if (c.caseFromLoom) {
+          back("case_id", "caseBefore");
+          delete c.caseFromLoom;
+          n++;
+        }
+      } else if (c.loomId) {
+        const old = f.looms?.[c.loomId];
+        if (!old || c.loom === old.code) back("loom", "loomBefore");
+        else delete c.loomBefore;
+        delete c.loomId;
+        if (c.caseFromLoom) back("case_id", "caseBefore"), delete c.caseFromLoom;
+        n++;
+      }
+    }
+    return n;
+  }
+  function caseLabel(f, caseId) {
+    const cs = f.truck?.cases ?? [];
+    const k = cs.find((x2) => x2.id === caseId);
+    if (!k) return "(missing case)";
+    const same = cs.filter((x2) => x2.name === k.name);
+    const base = k.code ? `${k.code} \xB7 ${k.name}` : k.name;
+    return same.length > 1 && !k.code ? `${k.name} #${same.indexOf(k) + 1}` : base;
+  }
+  function loomSummary(f) {
+    return loomList(f).map((L) => {
+      const ms = cableMembers(L).map((m) => ({ m, c: f.cables?.[m.ref.id] ?? null })).sort((a, b) => String(a.m.code ?? a.c?.cable_tag ?? "").localeCompare(String(b.m.code ?? b.c?.cable_tag ?? ""), void 0, { numeric: true }));
+      const live = ms.filter((x2) => x2.c);
+      const lens = live.map((x2) => lengthFt(x2.c)).filter((v) => v != null);
+      const xds = [...new Set(live.map((x2) => xdOf(f, x2.c)).filter(Boolean))];
+      const sigs = [...new Set(live.map((x2) => x2.c.signal_layer).filter(Boolean))];
+      const scope = L.scope?.kind === "rack" ? rackCode(f.racks?.[L.scope.rackId]) : L.scope?.kind === "device" ? f.devices?.[L.scope.deviceId]?.label ?? "?" : L.scope?.kind === "led" ? f.ledWalls?.[L.scope.wallId]?.name ?? "Screen" : "Show-wide";
+      return {
+        id: L.id,
+        code: L.code,
+        name: L.name,
+        scope,
+        members: ms,
+        count: live.length,
+        missing: ms.length - live.length,
+        other: vals(L.members).length - ms.length,
+        // breakouts / motors / spares the worksheet manages
+        longest: lens.length ? Math.max(...lens) : null,
+        noLength: live.length - lens.length,
+        signals: sigs,
+        caseId: L.caseId ?? null,
+        caseLabel: L.caseId ? caseLabel(f, L.caseId) : null,
+        xds: xds.map((id) => f.devices[id]?.label ?? id),
+        issued: (L.issued ?? []).length,
+        external: live.filter((x2) => cableKind(f, x2.c).kind === "external").length
+      };
+    });
+  }
+  function loomCandidates(f) {
+    return vals(f.cables).filter((c) => cableKind(f, c).kind === "external" && !loomOfCable(f, c.id)).sort((a, b) => String(a.cable_tag).localeCompare(String(b.cable_tag), void 0, { numeric: true }));
+  }
+  function xdFindings(f) {
+    const out = [];
+    for (const [xd, ids] of xdGroups(f)) {
+      const dev = f.devices[xd];
+      const looms = new Set(ids.map((id) => loomOfCable(f, id)?.id ?? null));
+      const tags = (xs) => xs.map((id) => f.cables[id].cable_tag).join(", ");
+      const real = [...looms].filter(Boolean);
+      if (real.length > 1) out.push({ rule: "xd-split", sev: "blocking", title: `${dev.label}: data cables split across looms`, detail: `Wall-mounted XD cables are one loom per XD. ${tags(ids)} are in ${real.map((id) => f.looms[id].code).join(" and ")}.`, fix: "Move them into one loom.", links: { cable: ids[0], device: xd } });
+      if (real.length && looms.has(null)) out.push({ rule: "xd-partial", sev: "warning", title: `${dev.label}: only part of the XD is loomed`, detail: `${tags(ids.filter((id) => !loomOfCable(f, id)))} are not in the XD's loom.`, fix: "Add them to the loom (Looms \u203A Apply XD rule).", links: { cable: ids[0], device: xd } });
+      const cases = new Set(ids.map((id) => f.cables[id].case_id ?? null));
+      if (real.length === 1 && !looms.has(null) && cases.size > 1) out.push({ rule: "xd-case", sev: "warning", title: `${dev.label}: XD cables in different cases`, detail: `Cables of one XD loom travel in one case.`, fix: "Set the case on the loom.", links: { cable: ids[0], device: xd } });
+    }
+    return out;
+  }
+  function applyXdRule(f) {
+    let added = 0;
+    for (const [, ids] of xdGroups(f)) {
+      const L = ids.map((id) => loomOfCable(f, id)).find(Boolean);
+      if (!L) continue;
+      const free = ids.filter((id) => !loomOfCable(f, id));
+      if (free.length) added += addMembers(f, L, free).length;
+    }
+    syncLoomFields(f);
+    if (added) log2(f, "loom", `XD rule: ${added} cable(s) joined their XD loom`);
+    return added;
+  }
+
   // src/production/eng/validate.js
   var SEVERITIES = ["critical", "blocking", "warning", "info", "unverified"];
   var SEV_NAME = { critical: "Critical", blocking: "Blocking", warning: "Warning", info: "Information", unverified: "Unverified" };
@@ -2921,6 +3238,7 @@
     const open = (file.engineering?.fieldChanges ?? []).filter((r) => r.status === "open");
     for (const r of open) out.push(F("field", "blocking", `Field report: ${r.type}`, `${r.cableId ? file.cables?.[r.cableId]?.cable_tag ?? "" : ""} ${r.note ?? ""}`.trim(), "Review in PM workspace and accept or reject.", { key: r.id, cable: r.cableId }));
     out.push(...findings(file, F));
+    for (const x2 of xdFindings(file)) out.push(F(x2.rule, x2.sev, x2.title, x2.detail, x2.fix, x2.links));
     const order = Object.fromEntries(SEVERITIES.map((s, i) => [s, i]));
     return out.sort((a, b) => order[a.severity] - order[b.severity]);
   }
@@ -3558,7 +3876,9 @@
     G("ledproc", "LED processing", "ledproc", "LED processor", 2, { ins: ["SDI In 1 \xB7 BNC", "SDI In 2 \xB7 BNC", "Ref In \xB7 BNC"], outs: ["Data A \xB7 etherCON", "Data B \xB7 etherCON", "Data C \xB7 etherCON", "Data D \xB7 etherCON"], net: ["MGMT \xB7 RJ45"] }),
     G("ccu", "PPU systems", "ccu", "Camera CCU", 2, { ins: ["Camera \xB7 SMPTE 311", "Ref In \xB7 BNC", "Return \xB7 BNC"], outs: ["SDI 1 \xB7 BNC", "SDI 2 \xB7 BNC"], net: ["Control \xB7 RJ45"] }),
     G("camera", "Cameras", "camera", "Camera head", 0, { ins: [], outs: [], net: ["SMPTE \xB7 SMPTE 311"] }),
-    G("screen", "LED screens", "screen", "LED screen input", 0, { ins: ["Data A \xB7 etherCON", "Data B \xB7 etherCON", "Data C \xB7 etherCON", "Data D \xB7 etherCON"], outs: [], net: [] })
+    G("screen", "LED screens", "screen", "LED screen input", 0, { ins: ["Data A \xB7 etherCON", "Data B \xB7 etherCON", "Data C \xB7 etherCON", "Data D \xB7 etherCON"], outs: [], net: [] }),
+    G("xd", "LED processing", "xd", "LED data distribution XD", 0, { ins: ["Fiber In \xB7 opticalCON DUO"], outs: ["Out 1 \xB7 etherCON", "Out 2 \xB7 etherCON", "Out 3 \xB7 etherCON", "Out 4 \xB7 etherCON"], net: [] }),
+    G("tiles", "LED screens", "screen", "LED tile chains", 0, { ins: ["Chain 1 \xB7 etherCON", "Chain 2 \xB7 etherCON", "Chain 3 \xB7 etherCON", "Chain 4 \xB7 etherCON"], outs: [], net: [] })
   ];
   function buildDemo(file) {
     eng(file);
@@ -3616,6 +3936,9 @@
     ids.x9 = c(P(ids.cam1, "SMPTE"), P(ids.ccu, "Camera"), "SMPTE 311 hybrid fiber", 100, "CAM 1");
     ids.x10 = c(P(ids.sync, "Tri 2"), P(ids.proc, "Ref In"), "3G-SDI coax", 10, "REF TRI 2");
     ids.x11 = c(P(ids.net1, "Port 24"), P(ids.net2, "Port 24"), "Cat6", 30, "NETWORK TRUNK");
+    ids.xd = addDevice(file, { profileId: "demo-xd", label: "XD 1", zone: "upstage" }).id;
+    ids.tiles = addDevice(file, { profileId: "demo-tiles", label: "MAIN LED TILES", zone: "upstage" }).id;
+    ids.xdRuns = [1, 2, 3, 4].map((n) => c(P(ids.xd, `Out ${n}`), P(ids.tiles, `Chain ${n}`), "etherCON Cat6", 3, `MAIN CHAIN ${n}`));
     file.routes[P(ids.switcher, "PGM 1")] = P(ids.switcher, "Input 05");
     return ids;
   }
@@ -4459,6 +4782,379 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
     return `${file.devices[e.from]?.label} \u2192 ${file.devices[e.to]?.label}: ${e.tags.join(" + ")}${e.via.length ? ` via ${e.via.join(", ")}` : ""}${e.open ? " (open)" : ""}`;
   }
 
+  // src/production/eng/venueroute.js
+  var venueroute_exports = {};
+  __export(venueroute_exports, {
+    LOOP_FT: () => LOOP_FT,
+    OVERHEAD_FT: () => OVERHEAD_FT,
+    SOURCE_NAME: () => SOURCE_NAME,
+    STOCK: () => STOCK,
+    STOCK_NAME: () => STOCK_NAME,
+    applyLengths: () => applyLengths,
+    cableRoute: () => cableRoute,
+    clearCableRoute: () => clearCableRoute,
+    connText: () => connText,
+    endPoint: () => endPoint,
+    isLedPlanRun: () => isLedPlanRun,
+    lengthCsv: () => lengthCsv,
+    lengthPlan: () => lengthPlan,
+    measure: () => measure,
+    placeOf: () => placeOf,
+    requirement: () => requirement,
+    routesFor: () => routesFor,
+    setCableRoute: () => setCableRoute,
+    setLengthLock: () => setLengthLock,
+    stockClass: () => stockClass,
+    suggestStock: () => suggestStock,
+    venueKey: () => venueKey
+  });
+  var LOOP_FT = 5;
+  var OVERHEAD_FT = 40;
+  var STOCK = {
+    soca: [25, 50, 75, 100, 125, 150, 175, 200, 250],
+    fibre: [50, 75, 100, 125, 150, 200, 250, 300, 500],
+    ether: [3, 5, 10, 15, 25, 50, 75, 100, 150, 200, 250, 300],
+    smpte: [100, 150, 200, 250, 300, 500, 750, 1e3],
+    motor: [10, 25, 50, 75, 100, 125, 150, 200],
+    gen: [3, 6, 10, 15, 25, 50, 75, 100, 150, 200, 250, 300]
+  };
+  var STOCK_NAME = { soca: "Socapex", fibre: "Fiber", ether: "Ethernet / etherCON", smpte: "SMPTE hybrid", motor: "Motor", gen: "General" };
+  var venueKey = (f) => `${String(f.show?.venueName ?? "").trim().toLowerCase()}|${f.venue?.template ?? ""}`;
+  function stockClass(f, c) {
+    const A3 = f.ports?.[c.source_port_id];
+    const B = f.ports?.[c.destination_port_id];
+    const t = `${c.cable_type_model ?? ""} ${A3?.connector ?? ""} ${B?.connector ?? ""}`;
+    if (c.signal_layer === "POWER" || /soca/i.test(t)) return "soca";
+    if (/smpte|hybrid/i.test(t)) return "smpte";
+    if (/fib|optic|tac\b|\bLC\b/i.test(t)) return "fibre";
+    if (/ether|cat ?\d|rj-?45/i.test(t)) return "ether";
+    return "gen";
+  }
+  function suggestStock(cls, need) {
+    if (need == null) return null;
+    const ft = (STOCK[cls] ?? STOCK.gen).find((x2) => x2 >= need);
+    return ft != null ? { ft, standard: true } : { ft: Math.ceil(need / 25) * 25, standard: false };
+  }
+  function requirement(routeFt, { loopFt = LOOP_FT, slackPct = 0 } = {}) {
+    if (routeFt == null || !Number.isFinite(routeFt)) return null;
+    const exact = Math.round((routeFt * (1 + (slackPct || 0) / 100) + 2 * loopFt) * 100) / 100;
+    return { exact, need: Math.ceil(exact - 1e-9), loopFt, slackPct: slackPct || 0 };
+  }
+  var WALLISH = /* @__PURE__ */ new Set(["led", "imag", "delay"]);
+  function placeOf(f, dev) {
+    if (!dev) return null;
+    const P = f.venue?.pieces ?? [];
+    const rack = dev.rack?.rackId ? f.racks?.[dev.rack.rackId] : null;
+    if (rack) {
+      const p = P.find((x2) => x2.rackId === rack.id);
+      if (p) return { piece: p, how: "rack", estimate: false, name: p.name ?? rack.name };
+    }
+    const own = P.find((x2) => x2.deviceId === dev.id);
+    if (own) return { piece: own, how: "device", estimate: false, name: own.name ?? dev.label };
+    const wall = vals(f.ledWalls).find((w) => w.name === dev.label);
+    const wp = wall ? P.find((x2) => x2.wallId === wall.id) : null;
+    if (wp) return { piece: wp, how: "wall", estimate: false, name: wp.name ?? wall.name };
+    const zone = dev.zone ?? rack?.zone ?? null;
+    if (zone) {
+      const zp = P.find((x2) => x2.zone === zone);
+      if (zp) return { piece: zp, how: "zone", estimate: true, name: `${zp.name ?? zone} (zone)` };
+      const z = f.venue?.zones?.[zone];
+      if (z && Number.isFinite(z.x) && Number.isFinite(z.y)) return { piece: { id: `zone:${zone}`, kind: "zone", x: z.x, y: z.y, z: 0, h: 4 }, how: "zone", estimate: true, name: `${zone} (zone)` };
+    }
+    return null;
+  }
+  function endPoint(p, isDst = false) {
+    if (!p) return null;
+    if (isDst && WALLISH.has(p.kind)) return { x: p.x, y: p.y + (p.d ?? 1.5) / 2 + 0.5, zIn: (p.z ?? 0) + (p.h ?? 0), zFoot: 0 };
+    return { x: p.x, y: p.y, zIn: (p.z ?? 0) + Math.min(p.h ?? 4, 4) / 2, zFoot: p.z && p.kind !== "rack" ? p.z : 0 };
+  }
+  function routesFor(f) {
+    return f.engineering?.routes?.[venueKey(f)] ?? {};
+  }
+  function cableRoute(f, cid) {
+    return routesFor(f)[cid] ?? null;
+  }
+  function setCableRoute(f, cid, patch) {
+    var _a;
+    const c = f.cables?.[cid];
+    if (!c) return { error: "That cable is no longer in the show." };
+    if (isLedPlanRun(c)) return { error: `${c.cable_tag} is an LED run; route it in the venue cable plan.` };
+    const e = eng(f);
+    e.routes ?? (e.routes = {});
+    const k = venueKey(f);
+    (_a = e.routes)[k] ?? (_a[k] = {});
+    const cur = e.routes[k][cid] ?? { pts: [], mode: "floor" };
+    const next = { ...cur, ...patch, at: now2() };
+    if (next.pts) next.pts = next.pts.filter((p) => Number.isFinite(+p.x) && Number.isFinite(+p.y)).map((p) => ({ x: Math.round(+p.x * 10) / 10, y: Math.round(+p.y * 10) / 10, ...p.z != null && p.z !== "" ? { z: +p.z } : {} }));
+    if (next.measured === "" || next.measured == null || !Number.isFinite(+next.measured)) delete next.measured;
+    else next.measured = Math.round(+next.measured * 10) / 10;
+    if (next.slackPct != null) next.slackPct = Math.max(0, Math.min(50, +next.slackPct || 0));
+    e.routes[k][cid] = next;
+    log2(f, "route", `${c.cable_tag}: route ${next.mode}${next.pts?.length ? `, ${next.pts.length} waypoint(s)` : ""}${next.measured != null ? `, measured ${next.measured} ft` : ""}`);
+    return { ok: true };
+  }
+  function clearCableRoute(f, cid) {
+    const k = venueKey(f);
+    const r = f.engineering?.routes?.[k];
+    if (r?.[cid]) {
+      delete r[cid];
+      log2(f, "route", `${f.cables?.[cid]?.cable_tag ?? cid}: route cleared`);
+    }
+  }
+  var isLedPlanRun = (c) => /^led:/.test(String(c?.origin ?? ""));
+  function loomOf(f, cid) {
+    for (const L of vals(f.looms)) for (const m of vals(L.members)) if (m.ref?.kind === "cable" && m.ref.id === cid) return L;
+    return null;
+  }
+  function polyline(A3, Z, pts, mode, h2) {
+    const H = mode === "overhead" ? Math.max(h2 ?? OVERHEAD_FT, Z.zIn ?? 0) : 0;
+    const pp = [[A3.x, A3.y, A3.zIn], [A3.x, A3.y, mode === "overhead" ? H : A3.zFoot]];
+    for (const q2 of pts) pp.push([q2.x, q2.y, q2.z != null ? +q2.z : H]);
+    pp.push([Z.x, Z.y, mode === "overhead" ? H : 0], [Z.x, Z.y, Z.zIn]);
+    let d = 0;
+    for (let i = 1; i < pp.length; i++) d += Math.hypot(pp[i][0] - pp[i - 1][0], pp[i][1] - pp[i - 1][1], pp[i][2] - pp[i - 1][2]);
+    return { len: Math.round(d * 10) / 10, pts3: pp };
+  }
+  function measure(f, c) {
+    const da = deviceOfPort(f, c.source_port_id);
+    const db = deviceOfPort(f, c.destination_port_id);
+    const a = placeOf(f, da);
+    const b = placeOf(f, db);
+    const out = { a, b, missing: [], source: null, routeFt: null, estimate: false, pts: [], mode: "floor", h: null, slackPct: 0 };
+    if (isLedPlanRun(c)) return { ...out, source: "led-plan" };
+    const r = cableRoute(f, c.id);
+    if (r) Object.assign(out, { pts: r.pts ?? [], mode: r.mode ?? "floor", h: r.h ?? null, slackPct: r.slackPct ?? 0 });
+    if (r?.measured != null) return { ...out, source: "measured", routeFt: r.measured };
+    if (!a) out.missing.push(da?.label ?? "From end");
+    if (!b) out.missing.push(db?.label ?? "To end");
+    const L = loomOf(f, c.id);
+    const lr = L ? f.venue?.loomRoutes?.[`${L.id}|${venueKey(f)}`] : null;
+    if (lr) {
+      const P = f.venue?.pieces ?? [];
+      const pa = lr.start ? P.find((p) => p.id === lr.start) : a?.piece;
+      const pz = lr.end ? P.find((p) => p.id === lr.end) : b?.piece;
+      if (Number.isFinite(lr.measured?.end)) return { ...out, source: "loom", loom: L.code, routeFt: lr.measured.end, estimate: false };
+      if (pa && pz) {
+        const g2 = polyline(endPoint(pa), endPoint(pz, true), (lr.pts ?? []).filter((q2) => q2.x != null && q2.y != null), lr.mode ?? "floor", lr.h);
+        return { ...out, source: "loom", loom: L.code, routeFt: g2.len, pts3: g2.pts3, mode: lr.mode ?? "floor", estimate: !!(a?.estimate || b?.estimate) && !lr.start };
+      }
+    }
+    if (!a || !b) return out;
+    const A3 = endPoint(a.piece);
+    const Z = endPoint(b.piece, true);
+    if (r && (r.pts?.length || r.mode === "overhead")) {
+      const g2 = polyline(A3, Z, r.pts ?? [], r.mode, r.h);
+      return { ...out, source: "route", routeFt: g2.len, pts3: g2.pts3, estimate: a.estimate || b.estimate };
+    }
+    const g = polyline(A3, Z, [{ x: Z.x, y: A3.y }], "floor");
+    return { ...out, source: "estimate", routeFt: g.len, pts3: g.pts3, estimate: true };
+  }
+  function lengthPlan(f, { includeInternal = false, loopFt = LOOP_FT } = {}) {
+    const rows = [];
+    for (const c of vals(f.cables)) {
+      const kind = cableKind(f, c).kind;
+      if (kind === "internal" && !includeInternal) continue;
+      const m = measure(f, c);
+      const cls = stockClass(f, c);
+      const req = m.routeFt == null ? null : requirement(m.routeFt, { loopFt, slackPct: m.slackPct });
+      const stock = req ? suggestStock(cls, req.need) : null;
+      const current = lengthFt(c);
+      let status;
+      if (m.source === "led-plan") status = "led-plan";
+      else if (!req) status = "unplaced";
+      else if (current == null) status = "unset";
+      else if (current < req.need) status = "short";
+      else status = "ok";
+      rows.push({
+        id: c.id,
+        tag: c.cable_tag,
+        kind,
+        cls,
+        m,
+        req,
+        stock,
+        current,
+        status,
+        from: portName(f, c.source_port_id),
+        to: portName(f, c.destination_port_id),
+        locked: !!c.length_locked,
+        recorded: c.route_need_ft ?? null,
+        changes: !!req && !c.length_locked && m.source !== "led-plan" && (c.route_need_ft !== req.need || current == null || current < req.need)
+      });
+    }
+    return rows.sort((x2, y) => String(x2.tag).localeCompare(String(y.tag), void 0, { numeric: true }));
+  }
+  function applyLengths(f, ids, { by = "" } = {}) {
+    const want = new Set(ids);
+    const changed = [];
+    const skipped = [];
+    for (const r of lengthPlan(f, { includeInternal: true })) {
+      if (!want.has(r.id)) continue;
+      const c = f.cables[r.id];
+      if (r.status === "led-plan") {
+        skipped.push({ id: r.id, tag: r.tag, why: "LED run: measured in the venue cable plan" });
+        continue;
+      }
+      if (!r.req) {
+        skipped.push({ id: r.id, tag: r.tag, why: "no position in the venue for one end" });
+        continue;
+      }
+      if (c.length_locked) {
+        skipped.push({ id: r.id, tag: r.tag, why: "length is locked" });
+        continue;
+      }
+      const before = { ft: r.current, need: c.route_need_ft ?? null };
+      c.route_need_ft = r.req.need;
+      c.route_src = r.m.source;
+      if (r.m.estimate) c.route_est = true;
+      else delete c.route_est;
+      if (r.current == null || r.current < r.req.need) {
+        c.length_feet = r.stock.ft;
+        if (r.m.estimate) c.length_est = true;
+        else delete c.length_est;
+        const L = c.loomId ? f.looms?.[c.loomId] : null;
+        const mem = L ? vals(L.members).find((m) => m.ref?.kind === "cable" && m.ref.id === c.id) : null;
+        if (mem) {
+          L.stock ?? (L.stock = {});
+          L.stock[mem.id] = { ft: r.stock.ft, type: c.cable_type_model || "(cable type not recorded)", at: now2() };
+        }
+      }
+      c.updated_at = now2();
+      changed.push({ id: r.id, tag: r.tag, before, after: { ft: lengthFt(c), need: c.route_need_ft } });
+    }
+    if (changed.length) log2(f, "lengths", `${changed.length} cable length(s) from venue routes${by ? ` by ${by}` : ""}: ${changed.map((x2) => `${x2.tag} ${x2.before.ft ?? "\u2014"}\u2192${x2.after.ft} ft`).join(", ")}`);
+    return { changed, skipped };
+  }
+  function setLengthLock(f, cid, locked) {
+    const c = f.cables?.[cid];
+    if (!c) return;
+    if (locked) c.length_locked = true;
+    else delete c.length_locked;
+    log2(f, "lengths", `${c.cable_tag}: length ${locked ? "locked" : "unlocked"}`);
+  }
+  var SOURCE_NAME = { measured: "Measured on site", loom: "Loom route", route: "Drawn route", estimate: "Estimate (no route drawn)", "led-plan": "LED cable plan" };
+  var connText = (f, pid) => normConnector(f.ports?.[pid]?.connector) || "";
+  function lengthCsv(f, rows = lengthPlan(f)) {
+    const esc = (v) => /[",\n]/.test(String(v ?? "")) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? "");
+    const head = ["Cable", "From", "To", "Class", "Route source", "Route ft", "Slack %", "Loops ft", "Need ft", "Suggested stock ft", "Current ft", "Status", "Estimate"];
+    const lines = rows.map((r) => [r.tag, r.from, r.to, STOCK_NAME[r.cls], SOURCE_NAME[r.m.source] ?? "No position", r.m.routeFt ?? "", r.req?.slackPct ?? "", r.req ? 2 * r.req.loopFt : "", r.req?.need ?? "", r.stock?.ft ?? "", r.current ?? "", r.status, r.m.estimate ? "yes" : ""].map(esc).join(","));
+    return [head.join(","), ...lines].join("\n");
+  }
+
+  // src/production/eng/cases.js
+  var cases_exports = {};
+  __export(cases_exports, {
+    CADDY: () => CADDY,
+    createCase: () => createCase,
+    deleteCase: () => deleteCase,
+    inventory: () => inventory,
+    packCsv: () => packCsv,
+    packSummary: () => packSummary,
+    placementOf: () => placementOf,
+    setCableCase: () => setCableCase,
+    syncLoomFields: () => syncLoomFields
+  });
+  var CADDY = { d: 44.75, w: 29.75, h: 31.25, lb: 177, label: "OMEGA CADDY", maxStack: 2 };
+  function placementOf(f, caseId) {
+    const t = f.truck ?? {};
+    const trucks = [{ name: t.name ?? "Truck 1", layout: t.layout ?? [] }, ...(t.fleet ?? []).map((x2, i) => ({ name: x2.name ?? `Truck ${i + 2}`, layout: x2.layout ?? [] }))];
+    for (const [ti, tr] of trucks.entries()) {
+      const i = tr.layout.findIndex((s) => (s.stack ?? []).includes(caseId));
+      if (i >= 0) return { truck: ti + 1, truckName: tr.name, stack: i + 1, level: tr.layout[i].stack.indexOf(caseId) + 1 };
+    }
+    return null;
+  }
+  function createCase(f, { name, code = "", dept = "video", d, w, h: h2, lb = null, useCaddy = false, note = "" } = {}) {
+    var _a;
+    const dims = useCaddy ? CADDY : { d: +d, w: +w, h: +h2, lb: lb === "" || lb == null ? null : +lb };
+    if (![dims.d, dims.w, dims.h].every((v) => Number.isFinite(v) && v > 0)) return { error: "Enter the case size (W \xD7 D \xD7 H in inches) so the truck pack can place it, or use the caddy size." };
+    if (!String(name ?? "").trim()) return { error: "A case needs a name." };
+    f.truck ?? (f.truck = { cases: [], layout: [] });
+    (_a = f.truck).cases ?? (_a.cases = []);
+    const c = String(code).trim() || nextCode(f, "case");
+    if (f.truck.cases.some((k) => (k.code ?? "").toLowerCase() === c.toLowerCase())) return { error: `${c} is already used by another case.` };
+    const id = uid2();
+    f.truck.cases.push({ id, code: c, dept, name: String(name).trim(), kind: "case", d: dims.d, w: dims.w, h: dims.h, lb: dims.lb ?? null, label: c, maxStack: useCaddy ? CADDY.maxStack : 2, contents: [], origin: "eng", ...note ? { note } : {} });
+    log2(f, "case", `New case ${c} \xB7 ${name}${useCaddy ? " (caddy size)" : ""}`);
+    return { id, code: c };
+  }
+  function setCableCase(f, cableIds, caseId) {
+    if (caseId && !(f.truck?.cases ?? []).some((k) => k.id === caseId)) return { error: "That case is no longer in the show." };
+    const changed = [];
+    const skipped = [];
+    for (const id of expandXd(f, cableIds)) {
+      const c = f.cables[id];
+      const L = loomOfCable(f, id);
+      if (L) {
+        skipped.push({ id, tag: c.cable_tag, why: `in loom ${L.code}; set the loom's case` });
+        continue;
+      }
+      if ((c.case_id ?? null) === (caseId || null)) continue;
+      if (caseId) c.case_id = caseId;
+      else delete c.case_id;
+      c.updated_at = (/* @__PURE__ */ new Date()).toISOString();
+      changed.push(id);
+    }
+    if (changed.length) log2(f, "case", `${changed.length} cable(s) ${caseId ? `into ${caseLabel(f, caseId)}` : "taken out of their case"}`);
+    return { changed, skipped };
+  }
+  function deleteCase(f, caseId) {
+    const k = (f.truck?.cases ?? []).find((x2) => x2.id === caseId);
+    if (!k) return { ok: true };
+    if (k.origin !== "eng") return { error: `${caseLabel(f, caseId)} belongs to the Truck pack; remove it there.` };
+    if (placementOf(f, caseId)) return { error: `${caseLabel(f, caseId)} is on a truck; take it off in Truck pack first.` };
+    const used = vals(f.cables).some((c) => c.case_id === caseId) || vals(f.looms).some((L) => L.caseId === caseId);
+    if (used) return { error: `${caseLabel(f, caseId)} still has cables or looms in it.` };
+    f.truck.cases = f.truck.cases.filter((x2) => x2.id !== caseId);
+    log2(f, "case", `Deleted empty case ${k.code ?? k.name}`);
+    return { ok: true };
+  }
+  function inventory(f) {
+    const cases = (f.truck?.cases ?? []).map((k) => ({ id: k.id, label: caseLabel(f, k.id), name: k.name, code: k.code ?? null, dept: k.dept ?? "", size: [k.w, k.d, k.h], lb: k.lb ?? null, eng: k.origin === "eng", caddy: k.caddy ?? null, place: placementOf(f, k.id), looms: [], cables: [] }));
+    const byId = new Map(cases.map((k) => [k.id, k]));
+    for (const L of vals(f.looms)) if (L.caseId && byId.has(L.caseId)) byId.get(L.caseId).looms.push({ id: L.id, code: L.code, name: L.name });
+    const loose = [];
+    const orphans = [];
+    for (const c of vals(f.cables)) {
+      const kind = cableKind(f, c);
+      if (c.case_id && byId.has(c.case_id)) byId.get(c.case_id).cables.push({ id: c.id, tag: c.cable_tag, loom: c.loomId ? f.looms?.[c.loomId]?.code ?? null : null });
+      else if (c.case_id) orphans.push({ id: c.id, tag: c.cable_tag });
+      else if (kind.kind === "external") loose.push({ id: c.id, tag: c.cable_tag, loom: c.loomId ? f.looms?.[c.loomId]?.code ?? null : null });
+    }
+    const racks = vals(f.racks).map((r) => ({ id: r.id, code: rackCode(r), name: r.name, place: null }));
+    const sortTag = (a, b) => String(a.tag).localeCompare(String(b.tag), void 0, { numeric: true });
+    for (const k of cases) k.cables.sort(sortTag);
+    loose.sort(sortTag);
+    return { cases, loose, orphans, racks };
+  }
+  function packSummary(f) {
+    const inv = inventory(f);
+    const ext = vals(f.cables).filter((c) => cableKind(f, c).kind === "external");
+    return {
+      cases: inv.cases.length,
+      placed: inv.cases.filter((k) => k.place).length,
+      empty: inv.cases.filter((k) => !k.looms.length && !k.cables.length && k.eng).length,
+      external: ext.length,
+      inCase: ext.filter((c) => c.case_id).length,
+      loose: inv.loose.length,
+      looms: vals(f.looms).length,
+      loomsNoCase: vals(f.looms).filter((L) => !L.caseId).length,
+      orphans: inv.orphans.length
+    };
+  }
+  function packCsv(f) {
+    const inv = inventory(f);
+    const esc = (v) => /[",\n]/.test(String(v ?? "")) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? "");
+    const lines = [["Case", "Truck", "Stack", "Level", "Loom", "Cable", "Length ft", "Type"].join(",")];
+    const pl = (k) => k.place ? [k.place.truckName, k.place.stack, k.place.level] : ["not on a truck", "", ""];
+    for (const k of inv.cases) {
+      if (!k.cables.length && !k.looms.length) lines.push([k.label, ...pl(k), "", "(empty)", "", ""].map(esc).join(","));
+      for (const c of k.cables) lines.push([k.label, ...pl(k), c.loom ?? "", c.tag, f.cables[c.id].length_feet ?? "", f.cables[c.id].cable_type_model ?? ""].map(esc).join(","));
+    }
+    for (const c of inv.loose) lines.push(["(no case)", "", "", "", c.loom ?? "", c.tag, f.cables[c.id].length_feet ?? "", f.cables[c.id].cable_type_model ?? ""].map(esc).join(","));
+    return lines.join("\n");
+  }
+
   // src/production/version.js
   var version_exports = {};
   __export(version_exports, {
@@ -4468,9 +5164,10 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
     LAYER: () => LAYER
   });
   var BUNDLE = "v372";
-  var LAYER = "2.0.0-alpha.4";
+  var LAYER = "2.0.0-alpha.5";
   var LABEL = `GENLOCK ${BUNDLE} \xB7 production/engineering ${LAYER}`;
   var CHANGELOG = [
+    { v: "2.0.0-alpha.5", date: "2026-12-14", notes: ["Routing, looms & cases page: cable lengths from where each end sits in the venue and the route drawn between them (slack, 5 ft loops, stock lengths); proposals only, Apply writes ticked rows, never shortens, locked lengths kept", "Loom builder on the app's own looms: new loom from cables, member codes given once, case per loom, opens on the loom worksheet", "Wall-mounted XD rule: all etherCON data cables of one XD are one loom and one case; split looms are flagged and fixable", "Cable cases in the Truck pack case list (size typed in or the caddy size), cables and looms into cases, truck/stack/level shown, pack list CSV"] },
     { v: "2.0.0-alpha.4", date: "2026-12-14", notes: ["Signal flow canvas: equipment left to right by signal, runs pass through patch panels, parallel runs bundled, power hidden unless asked, filters by signal and rack, drag to arrange (saved per show), click or Enter on a line to trace it, SVG export", "Open runs (a panel position with nothing behind it) are drawn dotted to the panel", 'Export file names no longer fall back to "download" when the show name has characters like \xB7'] },
     { v: "2.0.0-alpha.3", date: "2026-12-14", notes: ["Rack Power tab: feeds A/B per device from a PDU/UPS outlet or venue circuit, outlet clashes refused, PDU rating/voltage/outlets, load in W/A/% (minimum when draws are unknown)", "Rack Network tab: what each port lands on, IP/VLAN checks, whole-show IP plan CSV", "Validation: power feed, dual-supply, outlet, overload and IP/VLAN rules", "Save as template and failed verification use inline forms instead of browser pop-ups", "Wiring labels avoid port chips and each other"] },
     { v: "2.0.0-alpha.2", date: "2026-12-14", notes: ["+ Add to show: equipment library (202 definitions), place in venue, saved packages, copy from another show, CSV/JSON import with preview", "Unknown equipment is imported as an unverified placeholder with no invented ports, weight or power", "Not-rack-mounted gear is refused in a rack", "Header pills no longer overlap the navigation; hidden on phone widths"] },
@@ -4755,6 +5452,26 @@ tr[data-skip]{opacity:.45}
 .gle-fe:hover path:not(.gle-fhit),.gle-fe:focus-visible path:not(.gle-fhit){stroke-width:3}
 .gle-flbl{fill:var(--color-text,#cfd6dc);font:9px var(--font-mono,monospace);paint-order:stroke;stroke:#0b0e13;stroke-width:3px;pointer-events:none}
 .gle-fsel{margin-top:10px}
+.gle-side{background:#14181d;border:1px solid #2a323a;border-radius:10px;padding:12px;display:grid;gap:10px;align-content:start}
+.gle-side h3,.gle-card h3{margin:0;font-size:14px}
+.gle-card{background:#14181d;border:1px solid #2a323a;border-radius:10px;padding:10px 12px;margin:8px 0;display:grid;gap:6px}
+.gle-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.gle-form label{display:grid;gap:3px;font-size:12px;color:#9aa3ad}
+.gle-form label.glp-row{display:flex;grid-column:1/-1;color:inherit}
+.glp .gle-form input,.glp .gle-form select{min-width:0;width:100%;box-sizing:border-box}
+.glp .gle-form label.glp-row input{width:auto}
+.gle-cand{max-height:300px;display:grid;gap:4px;font-size:12.5px}
+.gle-cand label{gap:6px;align-items:center}
+.gle-warn{background:#3a2a12;border:1px solid #6b4a1a;color:#f5d9a6;border-radius:8px;padding:8px 10px}
+.gle-route-table tr[data-sel] td,.glp-table tr[data-sel] td{background:#1d3b36}
+.gle-venue{background:#0f1215;border:1px solid #2a323a;border-radius:8px;max-width:100%;height:auto}
+.gle-venue[data-adding]{cursor:crosshair;outline:2px solid #2dd4bf}
+.gle-venue rect{fill:#1b2026;stroke:#3a434c}
+.gle-venue g[data-end] rect{fill:#134e4a;stroke:#2dd4bf}
+.gle-venue text{font:9.5px system-ui,sans-serif;fill:#cfd6dc;paint-order:stroke;stroke:#0b0e13;stroke-width:3px}
+.gle-route{fill:none;stroke:#2dd4bf;stroke-width:2.5}
+.gle-route[data-est]{stroke-dasharray:6 4;stroke:#fbbf24}
+.gle-wp{fill:#2dd4bf;stroke:#0b0e13;stroke-width:1.5}
 `;
   function injectCss() {
     if (typeof document === "undefined" || document.getElementById("glp-css")) return;
@@ -5716,7 +6433,7 @@ tr[data-skip]{opacity:.45}
       return q("equipment-eng", { d: links.device });
     }
     if (links.rack) return q("rack", { r: links.rack });
-    if (links.case) return "#" + A().Ku("truck", "pack");
+    if (links.case) return q("looms", { tab: "cases" });
     if (links.equipment) return prodHref("equipment");
     return null;
   }
@@ -7932,6 +8649,412 @@ tr[data-skip]{opacity:.45}
     );
   }
 
+  // src/production/ui/eng/looms.js
+  var TABS2 = [["routing", "Venue routing"], ["looms", "Looms"], ["cases", "Cases & truck"]];
+  var STATUS = { ok: ["ok", "Long enough"], short: ["bad", "Too short"], unset: ["warn", "No length"], unplaced: ["info", "End not in venue"], "led-plan": ["info", "LED cable plan"] };
+  function tryCommit(label2, fn, tags) {
+    let probe;
+    try {
+      probe = fn(structuredClone(getFile()));
+    } catch (e) {
+      probe = { error: e.message || String(e) };
+    }
+    if (probe?.error) {
+      toast(probe.error, true);
+      return probe;
+    }
+    return commit(label2, fn, tags).result;
+  }
+  var loomSheetHref = (id) => "#" + A().Ku("signal", "cables") + `?tab=looms${id ? `&loom=${encodeURIComponent(id)}` : ""}`;
+  function LoomsView() {
+    const Q = useQuery();
+    const [tab, setTab] = useState(Q.get("tab") || "routing");
+    const qTab = Q.get("tab");
+    useEffect(() => {
+      if (qTab) setTab(qTab);
+    }, [qTab]);
+    return F2(
+      h(
+        "div",
+        { className: "glp-head" },
+        h("div", null, h("span", { className: "glp-cap" }, "Engineering"), h("h2", null, "Routing, looms & cases")),
+        h("span", { className: "glp-sp" }),
+        h(Link, { to: href("venue", ""), className: "glp-btn", "data-small": true }, "Venue plan"),
+        h(Link, { to: loomSheetHref(), className: "glp-btn", "data-small": true }, "Loom worksheets"),
+        h(Link, { to: href("truck", "pack"), className: "glp-btn", "data-small": true }, "Truck pack")
+      ),
+      h("div", { className: "glp-tabs", role: "tablist" }, TABS2.map(([k, n]) => h("button", { key: k, role: "tab", className: "glp-tab", "aria-selected": tab === k, onClick: () => setTab(k) }, n))),
+      h(
+        "div",
+        { className: "gle-tab" },
+        tab === "routing" && h(Routing, { focus: Q.get("c") }),
+        tab === "looms" && h(Looms, { focus: Q.get("loom") }),
+        tab === "cases" && h(Cases)
+      )
+    );
+  }
+  function Routing({ focus }) {
+    const f = useFile();
+    const rows = useMemo(() => eng_exports.venueroute.lengthPlan(f), [f]);
+    const [sel, setSel] = useState(focus || null);
+    const [tick, setTick] = useState(() => /* @__PURE__ */ new Set());
+    const [adding, setAdding] = useState(false);
+    const [show, setShow] = useState("all");
+    const row = rows.find((r) => r.id === sel) ?? null;
+    const counts3 = rows.reduce((m, r) => (m[r.status] = (m[r.status] ?? 0) + 1, m), {});
+    const changing = rows.filter((r) => r.changes);
+    const shown = rows.filter((r) => show === "all" || (show === "changes" ? r.changes : r.status === show));
+    const toggle = (id) => setTick((s) => {
+      const n = new Set(s);
+      n.has(id) ? n.delete(id) : n.add(id);
+      return n;
+    });
+    const apply = () => {
+      const ids = [...tick];
+      const r = commit(`Set ${ids.length} cable length(s) from venue routes`, (x2) => eng_exports.venueroute.applyLengths(x2, ids), ["signal", "venue"]);
+      const out = r.result;
+      if (out) toast(`${out.changed.length} cable(s) updated${out.skipped.length ? `; ${out.skipped.length} skipped (${out.skipped.map((s) => `${s.tag}: ${s.why}`).join("; ")})` : ""}.`, !!out.skipped.length && !out.changed.length);
+      setTick(/* @__PURE__ */ new Set());
+    };
+    const setRoute = (patch, label2) => row && tryCommit(label2 ?? `Route ${row.tag}`, (x2) => eng_exports.venueroute.setCableRoute(x2, row.id, patch), ["venue", "signal"]);
+    const route = row ? eng_exports.venueroute.cableRoute(f, row.id) : null;
+    return F2(
+      h("p", { className: "glp-faint" }, "Lengths come from where each end sits in the venue plan and the route between them, plus a 5 ft service loop at each end and any slack, rounded up to a stock length. Nothing changes until you tick rows and press Apply; a cable is never shortened and locked lengths are left alone."),
+      h(
+        "div",
+        { className: "glp-row gle-tools" },
+        h(Stat, { n: rows.length, label: "external cables" }),
+        h(Stat, { n: counts3.short ?? 0, label: "too short" }),
+        h(Stat, { n: counts3.unset ?? 0, label: "no length" }),
+        h(Stat, { n: counts3.unplaced ?? 0, label: "end not placed" }),
+        h("span", { className: "glp-sp" }),
+        h(Select, { value: show, onChange: setShow, "aria-label": "Show rows", options: [["all", "All rows"], ["changes", "Would change"], ["short", "Too short"], ["unset", "No length"], ["unplaced", "End not placed"], ["ok", "Long enough"]] }),
+        h(Btn, { small: true, onClick: () => setTick(new Set(changing.map((r) => r.id))), disabled: !changing.length }, `Tick ${changing.length} that change`),
+        h(Btn, { small: true, primary: true, disabled: !tick.size, onClick: apply }, `Apply ${tick.size || ""} ticked`.replace("  ", " ")),
+        h(Btn, { small: true, onClick: () => download(`${f.show.name} cable lengths.csv`, eng_exports.venueroute.lengthCsv(f, rows)) }, "Export CSV")
+      ),
+      h(
+        "div",
+        { className: "gle-split" },
+        h(
+          "div",
+          { className: "gle-scroll" },
+          rows.length ? h(
+            "table",
+            { className: "glp-table gle-route-table" },
+            h("thead", null, h("tr", null, h("th", null, ""), h("th", null, "Cable"), h("th", null, "From \u2192 To"), h("th", null, "Route"), h("th", null, "Need"), h("th", null, "Stock"), h("th", null, "Now"), h("th", null, "Status"))),
+            h("tbody", null, shown.map((r) => h(
+              "tr",
+              { key: r.id, "data-sel": sel === r.id || void 0, onClick: () => setSel(r.id), style: { cursor: "pointer" } },
+              h("td", { onClick: (e) => e.stopPropagation() }, r.changes ? h("input", { type: "checkbox", checked: tick.has(r.id), onChange: () => toggle(r.id), "aria-label": `Tick ${r.tag}` }) : r.locked ? h("span", { title: "Length locked" }, "\u{1F512}") : null),
+              h("td", null, h("strong", null, r.tag)),
+              h("td", { className: "glp-dim" }, `${r.from} \u2192 ${r.to}`),
+              h("td", null, r.m.routeFt != null ? `${r.m.routeFt} ft` : "\u2014", " ", h("small", { className: "glp-faint" }, eng_exports.venueroute.SOURCE_NAME[r.m.source] ?? (r.m.missing.length ? `${r.m.missing.join(", ")} not placed` : "")), r.m.estimate && r.m.source !== "estimate" ? h(Pill, { tone: "warn", title: "An end is placed by zone only" }, "zone") : null),
+              h("td", null, r.req ? `${r.req.need} ft` : "\u2014"),
+              h("td", null, r.stock ? `${r.stock.ft} ft${r.stock.standard ? "" : " (custom)"}` : "\u2014"),
+              h("td", null, r.current != null ? `${r.current} ft` : "\u2014"),
+              h("td", null, h(Pill, { tone: STATUS[r.status][0] }, STATUS[r.status][1]))
+            )))
+          ) : h(Empty, { title: "No external cables yet" }, "Connect equipment in different racks or places (Show cabling) and its cables show here.")
+        ),
+        h(
+          "div",
+          { className: "gle-side" },
+          row ? F2(
+            h("h3", null, row.tag, " ", h("small", { className: "glp-dim" }, `${row.from} \u2192 ${row.to}`)),
+            row.status === "led-plan" ? h("p", null, "This run is generated by the LED plan; its route and length are set in the venue cable plan.", " ", h(Link, { to: href("venue", ""), className: "glp-link" }, "Open the venue plan")) : F2(
+              h(VenueMini, { f, row, adding, onAdd: (pt) => setRoute({ pts: [...route?.pts ?? [], pt] }, `Add a waypoint to ${row.tag}`) }),
+              !row.m.a || !row.m.b ? h("p", { className: "gle-warn" }, `Place ${row.m.missing.join(" and ")} in the venue plan (or give it a zone) to measure this cable. `, h(Link, { to: prodHref2("add", { m: "venue" }), className: "glp-link" }, "Place in venue")) : null,
+              h(
+                "div",
+                { className: "glp-row" },
+                h(Btn, { small: true, primary: adding, onClick: () => setAdding(!adding), disabled: !row.m.a || !row.m.b }, adding ? "Done adding points" : "Add waypoints on the plan"),
+                h(Btn, { small: true, onClick: () => setRoute({ pts: (route?.pts ?? []).slice(0, -1) }, `Remove a waypoint from ${row.tag}`), disabled: !route?.pts?.length }, "Undo last point"),
+                h(Btn, { small: true, onClick: () => commit(`Clear the route of ${row.tag}`, (x2) => eng_exports.venueroute.clearCableRoute(x2, row.id), ["venue", "signal"]), disabled: !route }, "Clear route")
+              ),
+              h(
+                "div",
+                { className: "gle-form" },
+                h("label", null, "Route", h(Select, { value: route?.mode ?? "floor", onChange: (v) => setRoute({ mode: v }), options: [["floor", "Along the floor"], ["overhead", "Overhead"]] })),
+                route?.mode === "overhead" && h("label", null, "Trim height ft", h("input", { type: "number", min: 0, defaultValue: route?.h ?? eng_exports.venueroute.OVERHEAD_FT, key: `h${row.id}${route?.h}`, onBlur: (e) => setRoute({ h: +e.target.value || eng_exports.venueroute.OVERHEAD_FT }) })),
+                h("label", null, "Slack %", h("input", { type: "number", min: 0, max: 50, defaultValue: route?.slackPct ?? 0, key: `s${row.id}${route?.slackPct}`, onBlur: (e) => setRoute({ slackPct: +e.target.value || 0 }) })),
+                h("label", null, "Measured on site ft", h("input", { type: "number", min: 0, step: 0.1, placeholder: "tape length", defaultValue: route?.measured ?? "", key: `m${row.id}${route?.measured}`, onBlur: (e) => setRoute({ measured: e.target.value }) }))
+              ),
+              row.m.loom && h("p", { className: "glp-faint" }, `In loom ${row.m.loom}: the loom's own route on its worksheet is used.`),
+              row.req && h("p", null, `${row.m.routeFt} ft route${row.req.slackPct ? ` + ${row.req.slackPct}% slack` : ""} + 2 \xD7 ${row.req.loopFt} ft loops = ${row.req.exact} ft \u2192 needs ${row.req.need} ft. Suggested stock ${row.stock.ft} ft (${eng_exports.venueroute.STOCK_NAME[row.cls]}).`, row.m.estimate ? h("em", { className: "glp-faint" }, " Estimate: draw the route or measure on site to firm it up.") : null),
+              h("label", { className: "glp-row" }, h("input", { type: "checkbox", checked: row.locked, onChange: (e) => commit(`${e.target.checked ? "Lock" : "Unlock"} the length of ${row.tag}`, (x2) => eng_exports.venueroute.setLengthLock(x2, row.id, e.target.checked), ["signal"]) }), "Lock this cable's length (route updates never change it)")
+            )
+          ) : h("p", { className: "glp-faint" }, "Pick a cable to see and draw its route.")
+        )
+      )
+    );
+  }
+  var prodHref2 = (slug, p) => q(slug, p);
+  function VenueMini({ f, row, adding, onAdd }) {
+    const P = f.venue?.pieces ?? [];
+    const pts3 = row.m.pts3 ?? [];
+    const xs = [...P.flatMap((p) => [p.x - (p.w ?? 2) / 2, p.x + (p.w ?? 2) / 2]), ...pts3.map((p) => p[0])];
+    const ys = [...P.flatMap((p) => [p.y - (p.d ?? 2) / 2, p.y + (p.d ?? 2) / 2]), ...pts3.map((p) => p[1])];
+    if (!xs.length) return h("p", { className: "glp-faint" }, "The venue plan has nothing in it yet.");
+    const pad2 = 10;
+    const x0 = Math.min(...xs) - pad2, x1 = Math.max(...xs) + pad2, y0 = Math.min(...ys) - pad2, y1 = Math.max(...ys) + pad2;
+    const W = 420;
+    const s = W / Math.max(1, x1 - x0);
+    const H = Math.max(160, Math.min(460, (y1 - y0) * s));
+    const sy = H / Math.max(1, y1 - y0);
+    const k = Math.min(s, sy);
+    const X = (x2) => (x2 - x0) * k, Y = (y) => (y - y0) * k;
+    const ends = /* @__PURE__ */ new Set([row.m.a?.piece?.id, row.m.b?.piece?.id]);
+    const click = (e) => {
+      if (!adding) return;
+      const r = e.currentTarget.getBoundingClientRect();
+      onAdd({ x: Math.round(((e.clientX - r.left) / k + x0) * 10) / 10, y: Math.round(((e.clientY - r.top) / k + y0) * 10) / 10 });
+    };
+    return h(
+      "svg",
+      { className: "gle-venue", width: W, height: (y1 - y0) * k, viewBox: `0 0 ${W} ${(y1 - y0) * k}`, onClick: click, "data-adding": adding || void 0, role: "img", "aria-label": `Venue plan with the route of ${row.tag}` },
+      P.map((p) => h(
+        "g",
+        { key: p.id, "data-end": ends.has(p.id) || void 0 },
+        h("rect", { x: X(p.x - (p.w ?? 2) / 2), y: Y(p.y - (p.d ?? 2) / 2), width: Math.max(3, (p.w ?? 2) * k), height: Math.max(3, (p.d ?? 2) * k), rx: 2 }),
+        (p.w ?? 2) * k > 30 || ends.has(p.id) ? h("text", { x: X(p.x), y: Y(p.y) - Math.max(3, (p.d ?? 2) * k) / 2 - 3, textAnchor: "middle" }, p.name) : null
+      )),
+      pts3.length > 1 && h("polyline", { className: "gle-route", points: pts3.map((p) => `${X(p[0])},${Y(p[1])}`).join(" "), "data-est": row.m.estimate || void 0 }),
+      (eng_exports.venueroute.cableRoute(f, row.id)?.pts ?? []).map((p, i) => h("circle", { key: i, cx: X(p.x), cy: Y(p.y), r: 4, className: "gle-wp" }))
+    );
+  }
+  function Looms({ focus }) {
+    const f = useFile();
+    const looms = useMemo(() => eng_exports.looms.loomSummary(f), [f]);
+    const cand = useMemo(() => eng_exports.looms.loomCandidates(f), [f]);
+    const xdBad = useMemo(() => eng_exports.looms.xdFindings(f), [f]);
+    const [sel, setSel] = useState(focus || looms[0]?.id || null);
+    const [pick2, setPick] = useState(() => /* @__PURE__ */ new Set());
+    const [form, setForm] = useState({ code: "", name: "", caseId: "" });
+    const L = looms.find((l) => l.id === sel) ?? null;
+    const cases = (f.truck?.cases ?? []).map((k) => [k.id, eng_exports.looms.caseLabel(f, k.id)]);
+    const groups = useMemo(() => eng_exports.looms.xdGroups(f), [f]);
+    const xdOfC = (c) => eng_exports.looms.xdOf(f, c);
+    const togglePick = (id) => setPick((s) => {
+      const n = new Set(s);
+      const grp = eng_exports.looms.xdGroupOf(f, id) ?? [id];
+      const on = !n.has(id);
+      for (const x2 of grp) on ? n.add(x2) : n.delete(x2);
+      return n;
+    });
+    const run = (label2, fn) => tryCommit(label2, fn, ["signal", "truck", "led"]);
+    const create = () => {
+      const res = run("New loom", (x2) => eng_exports.looms.createLoom(x2, { ...form, cableIds: [...pick2] }));
+      if (res && !res.error) {
+        toast(`Loom created with ${res.added.length} cable(s)${res.byXdRule ? `; ${res.byXdRule} joined by the XD rule` : ""}.`);
+        setSel(res.id);
+        setPick(/* @__PURE__ */ new Set());
+        setForm({ code: "", name: "", caseId: "" });
+      }
+    };
+    const nextCode2 = useMemo(() => eng_exports.ids.nextCode(structuredClone({ engineering: f.engineering, looms: f.looms }), "loom"), [f]);
+    return F2(
+      h("p", { className: "glp-faint" }, "Looms here are the same looms as the loom worksheets (route, stock and issued sheets live there). Member codes are given once and never renumbered. Wall-mounted XD boxes: all etherCON data cables of one XD are one loom and travel in one case."),
+      xdBad.length ? h("div", { className: "gle-warn glp-row" }, `${xdBad.length} XD loom issue(s): ${xdBad.map((x2) => x2.title).join("; ")}.`, h("span", { className: "glp-sp" }), h(Btn, { small: true, onClick: () => {
+        const r = run("Apply the XD loom rule", (x2) => eng_exports.looms.applyXdRule(x2));
+        toast(`${r ?? 0} cable(s) joined their XD loom.`);
+      } }, "Apply XD rule")) : null,
+      h(
+        "div",
+        { className: "gle-split" },
+        h(
+          "div",
+          null,
+          h("h3", null, `Looms (${looms.length})`),
+          looms.length ? h(
+            "table",
+            { className: "glp-table" },
+            h("thead", null, h("tr", null, h("th", null, "Loom"), h("th", null, "Scope"), h("th", null, "Cables"), h("th", null, "Longest"), h("th", null, "Case"))),
+            h("tbody", null, looms.map((l) => h(
+              "tr",
+              { key: l.id, "data-sel": sel === l.id || void 0, onClick: () => setSel(l.id), style: { cursor: "pointer" } },
+              h("td", null, h("strong", null, l.code), l.name ? ` \xB7 ${l.name}` : "", l.xds.length ? F2(" ", h(Pill, { tone: "info", title: "One loom per wall-mounted XD" }, l.xds.join(", "))) : null, l.issued ? h(Pill, { tone: "ok" }, `issued \xD7${l.issued}`) : null),
+              h("td", null, l.scope),
+              h("td", null, l.count, l.other ? h("small", { className: "glp-faint" }, ` +${l.other} other`) : null, l.missing ? h(Pill, { tone: "bad" }, `${l.missing} missing`) : null),
+              h("td", null, l.longest != null ? `${l.longest} ft` : "\u2014"),
+              h("td", { onClick: (e) => e.stopPropagation() }, h(Select, { value: l.caseId ?? "", "aria-label": `Case for ${l.code}`, onChange: (v) => run(`Case for loom ${l.code}`, (x2) => eng_exports.looms.setLoomCase(x2, l.id, v || null)), options: [["", "\u2014 no case \u2014"], ...cases] }))
+            )))
+          ) : h(Empty, { title: "No looms yet" }, "Tick cables on the right and create a loom."),
+          L && h(LoomDetail, { f, L, run, pick: pick2, setPick })
+        ),
+        h(
+          "div",
+          { className: "gle-side" },
+          h("h3", null, "Cables not in a loom"),
+          cand.length ? h("div", { className: "gle-scroll gle-cand" }, cand.map((c) => {
+            const xd = xdOfC(c);
+            return h(
+              "label",
+              { key: c.id, className: "glp-row" },
+              h("input", { type: "checkbox", checked: pick2.has(c.id), onChange: () => togglePick(c.id) }),
+              h("strong", null, c.cable_tag),
+              h("span", { className: "glp-dim" }, ` ${eng_exports.model.portName(f, c.source_port_id)} \u2192 ${eng_exports.model.portName(f, c.destination_port_id)}`),
+              xd ? h(Pill, { tone: "info", title: "Ticking one ticks the whole XD" }, `${f.devices[xd].label} \xD7${groups.get(xd).length}`) : null
+            );
+          })) : h("p", { className: "glp-faint" }, "Every external cable is in a loom."),
+          h(
+            "div",
+            { className: "gle-form" },
+            h("label", null, "Code", h("input", { value: form.code, placeholder: nextCode2, onChange: (e) => setForm({ ...form, code: e.target.value }) })),
+            h("label", null, "Name", h("input", { value: form.name, placeholder: "e.g. Upstage data", onChange: (e) => setForm({ ...form, name: e.target.value }) })),
+            h("label", null, "Case", h(Select, { value: form.caseId, onChange: (v) => setForm({ ...form, caseId: v }), options: [["", "\u2014 no case \u2014"], ...cases] }))
+          ),
+          h(
+            "div",
+            { className: "glp-row" },
+            h(Btn, { primary: true, small: true, disabled: !pick2.size, onClick: create }, `New loom from ${pick2.size} cable(s)`),
+            L && h(Btn, { small: true, disabled: !pick2.size, onClick: () => {
+              const r = run(`Add to loom ${L.code}`, (x2) => eng_exports.looms.addToLoom(x2, L.id, [...pick2]));
+              if (r && !r.error) setPick(/* @__PURE__ */ new Set());
+            } }, `Add to ${L.code}`)
+          )
+        )
+      )
+    );
+  }
+  function LoomDetail({ f, L, run }) {
+    const [edit, setEdit] = useState(null);
+    return h(
+      "div",
+      { className: "gle-card" },
+      h(
+        "div",
+        { className: "glp-row" },
+        h("h3", null, L.code, L.name ? ` \xB7 ${L.name}` : ""),
+        h("span", { className: "glp-sp" }),
+        h(Link, { to: loomSheetHref(L.id), className: "glp-btn", "data-small": true }, "Open worksheet (route, stock, issue)"),
+        h(Btn, { small: true, onClick: () => setEdit({ code: L.code, name: L.name }) }, "Rename"),
+        h(Btn, { small: true, danger: true, disabled: !!L.issued, title: L.issued ? "Issued looms are kept" : void 0, onClick: () => run(`Delete loom ${L.code}`, (x2) => eng_exports.looms.deleteLoom(x2, L.id)) }, "Delete")
+      ),
+      edit && h(
+        "div",
+        { className: "gle-form glp-row" },
+        h("label", null, "Code", h("input", { value: edit.code, disabled: !!L.issued, onChange: (e) => setEdit({ ...edit, code: e.target.value }) })),
+        h("label", null, "Name", h("input", { value: edit.name, onChange: (e) => setEdit({ ...edit, name: e.target.value }) })),
+        h(Btn, { small: true, primary: true, onClick: () => {
+          const r = run(`Rename loom ${L.code}`, (x2) => eng_exports.looms.editLoom(x2, L.id, edit));
+          if (r && !r.error) setEdit(null);
+        } }, "Save"),
+        h(Btn, { small: true, onClick: () => setEdit(null) }, "Cancel")
+      ),
+      h(
+        "table",
+        { className: "glp-table" },
+        h("thead", null, h("tr", null, h("th", null, "Leg"), h("th", null, "Cable"), h("th", null, "From \u2192 To"), h("th", null, "Length"), h("th", null, ""))),
+        h("tbody", null, L.members.map(({ m, c }) => h(
+          "tr",
+          { key: m.id },
+          h("td", null, m.code ?? "\u2014"),
+          h("td", null, c ? h("strong", null, c.cable_tag) : h(Pill, { tone: "bad" }, `${m.snap?.tag ?? "?"} missing`)),
+          h("td", { className: "glp-dim" }, c ? `${eng_exports.model.portName(f, c.source_port_id)} \u2192 ${eng_exports.model.portName(f, c.destination_port_id)}` : m.snap?.fromTxt ?? ""),
+          h("td", null, c ? fmtLen(eng_exports.wiring.lengthFt(c)) : "\u2014"),
+          h("td", null, h(Btn, { small: true, onClick: () => run(`Remove from loom ${L.code}`, (x2) => eng_exports.looms.removeFromLoom(x2, L.id, m.ref.id)), title: eng_exports.looms.xdOf(f, c ?? {}) ? "Removes the whole XD group" : void 0 }, "Remove"))
+        )))
+      ),
+      L.other ? h("p", { className: "glp-faint" }, `${L.other} breakout, motor or spare member(s) are managed on the worksheet.`) : null
+    );
+  }
+  function Cases() {
+    const f = useFile();
+    const inv = useMemo(() => eng_exports.cases.inventory(f), [f]);
+    const sum = useMemo(() => eng_exports.cases.packSummary(f), [f]);
+    const [form, setForm] = useState({ name: "", code: "", w: "", d: "", h: "", lb: "", useCaddy: false });
+    const [pick2, setPick] = useState(() => /* @__PURE__ */ new Set());
+    const [into, setInto] = useState("");
+    const cases = inv.cases.map((k) => [k.id, k.label]);
+    const run = (label2, fn) => tryCommit(label2, fn, ["truck", "signal", "binder"]);
+    const toggle = (id) => setPick((s) => {
+      const n = new Set(s);
+      n.has(id) ? n.delete(id) : n.add(id);
+      return n;
+    });
+    const where = (k) => k.place ? `${k.place.truckName} \xB7 stack ${k.place.stack} \xB7 level ${k.place.level}` : "not on a truck";
+    return F2(
+      h(
+        "div",
+        { className: "glp-row gle-tools" },
+        h(Stat, { n: `${sum.placed}/${sum.cases}`, label: "cases on a truck" }),
+        h(Stat, { n: `${sum.inCase}/${sum.external}`, label: "external cables in a case" }),
+        h(Stat, { n: sum.loomsNoCase, label: "looms with no case" }),
+        h("span", { className: "glp-sp" }),
+        h(Btn, { small: true, onClick: () => download(`${f.show.name} pack list.csv`, eng_exports.cases.packCsv(f)) }, "Export pack list CSV"),
+        h(Link, { to: href("truck", "pack"), className: "glp-btn", "data-small": true }, "Pack the truck")
+      ),
+      h("p", { className: "glp-faint" }, "Cases are the Truck pack's own cases; packing them onto a truck stays in Truck pack. Internal rack wiring travels in its rack. A cable in a loom goes in the loom's case."),
+      h(
+        "div",
+        { className: "gle-split" },
+        h(
+          "div",
+          null,
+          h("h3", null, `Cases (${inv.cases.length})`),
+          inv.cases.length ? inv.cases.map((k) => h(
+            "div",
+            { key: k.id, className: "gle-card", "data-case": k.id },
+            h(
+              "div",
+              { className: "glp-row" },
+              h("strong", null, k.label),
+              h("span", { className: "glp-dim" }, ` ${k.size.filter(Boolean).join(" \xD7 ")} in${k.lb ? ` \xB7 ${k.lb} lb` : ""}`),
+              h("span", { className: "glp-sp" }),
+              h(Pill, { tone: k.place ? "ok" : "warn" }, where(k)),
+              k.eng && !k.place && !k.cables.length && !k.looms.length ? h(Btn, { small: true, danger: true, onClick: () => run(`Delete case ${k.label}`, (x2) => eng_exports.cases.deleteCase(x2, k.id)) }, "Delete") : null
+            ),
+            k.looms.length ? h("div", null, "Looms: ", k.looms.map((l) => h(Link, { key: l.id, to: q("looms", { tab: "looms", loom: l.id }), className: "glp-link" }, `${l.code} `))) : null,
+            k.cables.length ? h("div", { className: "glp-dim" }, `${k.cables.length} cable(s): ${k.cables.map((c) => c.tag).join(", ")}`) : !k.looms.length ? h("div", { className: "glp-faint" }, "Empty") : null
+          )) : h(Empty, { title: "No cases yet" }, "Add a cable case on the right, or in Truck pack."),
+          inv.orphans.length ? h("p", { className: "gle-warn" }, `${inv.orphans.length} cable(s) point at a case that is gone: ${inv.orphans.map((c) => c.tag).join(", ")}.`) : null
+        ),
+        h(
+          "div",
+          { className: "gle-side" },
+          h("h3", null, `External cables in no case (${inv.loose.length})`),
+          inv.loose.length ? F2(
+            h("div", { className: "gle-scroll gle-cand" }, inv.loose.map((c) => h("label", { key: c.id, className: "glp-row" }, h("input", { type: "checkbox", checked: pick2.has(c.id), onChange: () => toggle(c.id) }), h("strong", null, c.tag), c.loom ? h(Pill, { tone: "info" }, `loom ${c.loom}`) : null))),
+            h(
+              "div",
+              { className: "glp-row" },
+              h(Select, { value: into, onChange: setInto, "aria-label": "Case", options: [["", "\u2014 pick a case \u2014"], ...cases] }),
+              h(Btn, { small: true, primary: true, disabled: !pick2.size || !into, onClick: () => {
+                const r = run("Put cables in a case", (x2) => eng_exports.cases.setCableCase(x2, [...pick2], into));
+                if (r && !r.error) {
+                  toast(`${r.changed.length} cable(s) in the case${r.skipped.length ? `; ${r.skipped.length} travel with their loom (${r.skipped.map((s) => s.tag).join(", ")})` : ""}.`);
+                  setPick(/* @__PURE__ */ new Set());
+                }
+              } }, `Put ${pick2.size} in case`)
+            )
+          ) : h("p", { className: "glp-faint" }, "Every external cable is in a case."),
+          h("h3", null, "New cable case"),
+          h(
+            "div",
+            { className: "gle-form" },
+            h("label", null, "Name", h("input", { value: form.name, placeholder: "e.g. Upstage cable", onChange: (e) => setForm({ ...form, name: e.target.value }) })),
+            h("label", null, "Code", h("input", { value: form.code, placeholder: "next CASE number", onChange: (e) => setForm({ ...form, code: e.target.value }) })),
+            h("label", { className: "glp-row" }, h("input", { type: "checkbox", checked: form.useCaddy, onChange: (e) => setForm({ ...form, useCaddy: e.target.checked }) }), `App caddy size (${eng_exports.cases.CADDY.w} \xD7 ${eng_exports.cases.CADDY.d} \xD7 ${eng_exports.cases.CADDY.h} in, ${eng_exports.cases.CADDY.lb} lb)`),
+            !form.useCaddy && F2(
+              h("label", null, "W in", h("input", { type: "number", min: 1, value: form.w, onChange: (e) => setForm({ ...form, w: e.target.value }) })),
+              h("label", null, "D in", h("input", { type: "number", min: 1, value: form.d, onChange: (e) => setForm({ ...form, d: e.target.value }) })),
+              h("label", null, "H in", h("input", { type: "number", min: 1, value: form.h, onChange: (e) => setForm({ ...form, h: e.target.value }) })),
+              h("label", null, "Weight lb", h("input", { type: "number", min: 0, value: form.lb, placeholder: "optional", onChange: (e) => setForm({ ...form, lb: e.target.value }) }))
+            )
+          ),
+          h(Btn, { small: true, primary: true, onClick: () => {
+            const r = run(`New case ${form.name}`, (x2) => eng_exports.cases.createCase(x2, form));
+            if (r && !r.error) {
+              toast(`Case ${r.code} added. Pack it onto a truck in Truck pack.`);
+              setForm({ name: "", code: "", w: "", d: "", h: "", lb: "", useCaddy: false });
+            }
+          } }, "Add case")
+        )
+      )
+    );
+  }
+
   // src/production/ui/views.js
   var SUPN = Object.fromEntries(SUPPLY_SOURCES.map((s) => [s.id, s.name]));
   var fname = (f, s) => `${(f.show?.name || "show").replace(/[^\w-]+/g, "_")}_${s}`;
@@ -7954,13 +9077,14 @@ tr[data-skip]{opacity:.45}
     ["patch", "Patch panels"],
     ["cabling", "Show cabling"],
     ["flow", "Signal flow"],
+    ["looms", "Routing, looms & cases"],
     ["trace", "Signal trace"],
     ["validation", "Validation"],
     ["revisions", "Revisions"]
   ].map(([slug, name]) => ({ id: `glp-${slug}`, slug, name, board: "", summary: "" }));
   function View({ slug }) {
     if (getDept(slug)) return h(DeptWorkspace, { dept: slug });
-    const P = { overview: Overview2, scope: ScopeView, info: InfoView, shared: SharedView, equipment: EquipmentView, connections: ConnectionsView, power: PowerView, rentalworks: RentalWorksView, readiness: ReadinessView, templates: TemplatesView, pm: PMView, rack: RackView, patch: PatchView, cabling: CablingView, trace: TraceView, validation: ValidationView, revisions: RevisionsView, add: AddView, flow: FlowView }[slug] ?? Overview2;
+    const P = { overview: Overview2, scope: ScopeView, info: InfoView, shared: SharedView, equipment: EquipmentView, connections: ConnectionsView, power: PowerView, rentalworks: RentalWorksView, readiness: ReadinessView, templates: TemplatesView, pm: PMView, rack: RackView, patch: PatchView, cabling: CablingView, trace: TraceView, validation: ValidationView, revisions: RevisionsView, add: AddView, flow: FlowView, looms: LoomsView }[slug] ?? Overview2;
     return h("div", { className: "glp glp-page" }, h(ModalHost), h(P));
   }
   function Dashboard() {
@@ -8401,7 +9525,7 @@ tr[data-skip]{opacity:.45}
       ["", [base("home"), base("planning")].filter(Boolean)],
       ["Show overview", [it("glp-info", "Show information", P("info")), it("glp-scope", "Production scope", P("scope"))]],
       ["Production", [...prodItems, { key: "glp-add", label: "+ Add department", href: P("scope") + "?add=1", color: "#7FD6CF" }]],
-      ["Engineering", [it("glp-pm", "PM workspace", P("pm")), it("glp-add", "+ Add to show", P("add")), it("glp-rack", "Rack builder", P("rack")), it("glp-cabling", "Show cabling", P("cabling")), it("glp-flow", "Signal flow", P("flow")), it("glp-trace", "Signal trace", P("trace")), it("glp-validation", "Validation", P("validation")), it("glp-revisions", "Revisions", P("revisions"))]],
+      ["Engineering", [it("glp-pm", "PM workspace", P("pm")), it("glp-add", "+ Add to show", P("add")), it("glp-rack", "Rack builder", P("rack")), it("glp-cabling", "Show cabling", P("cabling")), it("glp-flow", "Signal flow", P("flow")), it("glp-looms", "Routing, looms & cases", P("looms")), it("glp-trace", "Signal trace", P("trace")), it("glp-validation", "Validation", P("validation")), it("glp-revisions", "Revisions", P("revisions"))]],
       ["Show operations", [
         it("glp-eq", "Equipment summary", P("equipment")),
         { ...base("signal") ?? it("signal", "Cables", A().Ku("signal", "cables")), label: "Signal flow & patch" },
@@ -8428,7 +9552,7 @@ tr[data-skip]{opacity:.45}
       row: pick2(["overview", ...rowDepts, "equipment"]),
       more: [
         ["Departments", pick2(depts.slice(rowDepts.length))],
-        ["Engineering", pick2(["pm", "add", "rack", "patch", "cabling", "flow", "trace", "validation", "revisions"])],
+        ["Engineering", pick2(["pm", "add", "rack", "patch", "cabling", "flow", "looms", "trace", "validation", "revisions"])],
         ["Show operations", pick2(["shared", "connections", "power", "rentalworks", "readiness"])],
         ["Show overview & library", pick2(["scope", "info", "templates"])]
       ].filter((g) => g[1].length)

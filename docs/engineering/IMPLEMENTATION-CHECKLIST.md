@@ -113,12 +113,36 @@ definition with the same id is kept and reported), and unknown specs stay unknow
 
 ## Phase 5: Venue routing, looms, cases, truck (spec 10, 11, 12)
 
-- [ ] Venue cable routing and length calculation
-- [ ] Loom / multicore builder. Rule from Dave: when XD boxes are wall-mounted, all etherCON data cables on one XD are one
-      loom; naming or casing one cable must link every cable in that XD's loom to the same loom and case.
-- [~] Cases and truck: readiness reads `case_id`, loom membership and the truck layout; no new case UI yet.
-- Rule from Dave for venue placement: a middle-of-room stage and its screens sit in the middle of the whole arena, and
-  screens face out toward the seats.
+Page: `/production/looms` (Engineering › Routing, looms & cases), three tabs. Built on the app's own records: venue pieces,
+`file.looms` (the loom worksheets), `venue.loomRoutes`, `truck.cases` and truck layouts. Nothing is duplicated.
+
+- [x] Venue routing and length: each end is found in the venue plan (its rack's piece, its own piece, its screen, or its
+      zone as a marked estimate); route = up/down at each end + floor or overhead path through drawn waypoints (3D, feet);
+      need = route + slack % + 5 ft service loop each end, rounded up; suggested stock from the same stock tables as the
+      loom worksheet. Source order: measured on site > loom route (from the worksheet) > drawn route > estimate (one
+      corner along the floor). [looms V01, V02]
+- [x] Never silently overwritten: the page proposes only; Apply writes only ticked rows, records `route_need_ft`, sets a
+      stock length only when the cable has none or is too short, never shortens, skips locked lengths, logs before → after;
+      estimates stay Unverified; a loom member's stock is written to the loom worksheet too so they agree. LED runs from
+      the LED plan are read-only here (the venue cable plan owns them). [looms V03, e2e P5-routing]
+- [x] Draw a route: click waypoints on a small top-down plan, floor/overhead with trim height, slack %, on-site measured
+      length, lock a length; CSV of the length plan. [e2e P5-routing]
+- [x] Loom builder: new loom from ticked cables (next code L-001 from the naming rules), add/move/remove, rename (code fixed
+      once sheets are issued), delete only if never issued, member codes {loom}-{n:2} assigned once and never renumbered,
+      case per loom; the same loom opens on the loom worksheet for route, stock and issued sheets. [looms L01, L02, e2e P5-looms]
+- [x] Dave's XD rule: wall-mounted XD (profile or name "XD", not in a rack, mount wall) — all its etherCON/RJ45 data
+      outputs are one group. Ticking, looming, casing or removing one cable does it for the whole XD; looms are scoped to
+      the XD; validation: XD split across looms = Blocking, partly loomed = Warning, cases differ = Warning; "Apply XD rule"
+      fixes it show-wide. The demo show has a wall XD with four runs. [looms L01, L03, e2e P5-looms]
+- [x] Cases and truck: cable cases are added to the Truck pack's own case list (size typed in, or the app's caddy size;
+      never guessed), cables go in cases (loom members follow their loom's case), each case shows its truck / stack / level
+      from the truck layouts (main and fleet), empty layer-made cases can be deleted only when not on a truck, pack list CSV.
+      Packing onto the truck stays in Truck pack; nothing is placed automatically. [looms K01, K02, e2e P5-cases]
+- Venue placement rule from Dave (centre stage and screens mid-arena, screens facing the seats) belongs to the Venue
+  tool's placement, which this phase does not change.
+- Limits: the mini plan ignores piece rotation and draws footprints only; the route is a polyline, not snapped to truss or
+  cable paths; zone positions are estimates until the piece is placed; cables in LED-plan looms keep their worksheet as
+  the single place for stock.
 
 ## Phase 6: Labels, documentation, exports, revisions (spec 13, 17)
 
@@ -143,6 +167,7 @@ definition with the same id is kept and reported), and unknown specs stay unknow
 
 ## Tests
 
-- `npm test`: 84 unit tests (19 engineering, 10 add-to-show, 5 rack power/network, 7 signal flow/auto-patch, 43 existing).
+- `npm test`: 92 unit tests (19 engineering, 10 add-to-show, 5 rack power/network, 7 signal flow/auto-patch,
+  8 routing/looms/cases, 43 existing).
 - `npm run e2e`: 7 existing browser checks.
-- `npm run e2e:eng`: 22 engineering browser checks (10 phase 1, 6 phase 2, 3 phase 3, 3 phase 4).
+- `npm run e2e:eng`: 25 engineering browser checks (10 phase 1, 6 phase 2, 3 phase 3, 3 phase 4, 3 phase 5).

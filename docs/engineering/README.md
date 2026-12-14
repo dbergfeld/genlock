@@ -1,6 +1,7 @@
 # GENLOCK engineering layer
 
-Racks, internal wiring, patch panels, show cabling, signal trace, validation and issued revisions,
+Racks, internal wiring, patch panels, show cabling, signal flow and trace, venue routing, looms, cases, validation and
+issued revisions,
 added on top of the existing GENLOCK app without changing its saved data format.
 Progress against the spec is in [IMPLEMENTATION-CHECKLIST.md](IMPLEMENTATION-CHECKLIST.md).
 
@@ -34,6 +35,13 @@ Everything lives in the existing show file. The engineering layer reuses the app
 - `routes`: switcher crosspoints `{ outPortId: inPortId }`, used by the trace.
 - `devices[].power`: `{ psu?, feeds: [{ from: pduDeviceId|null, outlet, circuit }] }`; on a PDU/UPS `{ distro: true, ratingA, volts, outlets }`.
 - `ports[].net`: `{ ip, vlan, host }`.
+- `looms`: the loom worksheet's own records (`members[].ref = { kind: 'cable', id }`, `caseId`, `stock`, `issued`).
+  Members made here also get `code` (L-001-01…). Cables keep `loom`, `loomId`, `case_id` exactly as the worksheet sets
+  them (`loomBefore` / `caseBefore` / `caseFromLoom` so a removal gives the old values back).
+- `cables[]`: `route_need_ft` (need from the venue route, set only on Apply), `route_src`, `route_est`, `length_locked`.
+- `engineering.routes[venueKey][cableId]`: `{ pts: [{x,y,z?}], mode: floor|overhead, h, slackPct, measured }` in feet,
+  per venue (same key as the loom routes). Loom routes stay in `venue.loomRoutes`.
+- `truck.cases[]`: cases added here carry `code` (CASE-001), `origin: 'eng'` and the size typed in (inches, lb).
 - `engineering`: `{ schema, naming, signals, revisions[], verifications[], fieldChanges[], layouts, log[], migration }`.
 - `appMeta.repairs`: what the load-time repair changed, with the original value.
 
@@ -71,8 +79,9 @@ IDs follow `engineering.naming` (defaults R01, R01-PP01, R01-I-001, C-101, L-001
 - The trace stops at a device that has no internal links defined, and says so, instead of guessing.
 - Exports are generated in the browser. PDF is the browser's print of the HTML document.
 - Packages and rack templates live in this browser; download and import them to move between machines.
-- Not yet built: venue routing, looms, labels/QR, crew patch screen,
-  scripted 20-step acceptance. See the checklist.
+- Venue routing draws on a simple top-down plan (no rotation, no truss snapping); zone positions are estimates until a
+  piece is placed. Packing cases onto a truck stays in Truck pack.
+- Not yet built: labels/QR, export center, crew patch screen, scripted 20-step acceptance. See the checklist.
 
 ## Checking it
 
