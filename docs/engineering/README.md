@@ -61,6 +61,7 @@ IDs follow `engineering.naming` (defaults R01, R01-PP01, R01-I-001, C-101, L-001
 | `header-ready` | Adds the engineering indicator next to the plan checklist %. |
 | `api-eng` | `__glApi.createShow` (used by the demo) and `saveCurrent`. |
 | `api-eng2` | `__glApi.listShows`, `gearLibrary` (the app's 202-definition library), `venueTodo` / `venuePlace` (the app's own venue placement). |
+| `glstore` | `window.__glStore` for gl-connect.js cloud sync (the artifact build v381 does not define it; v372 had it patched in). |
 | `api-eng3` | `__glApi.truckImport` (the Truck pack's own "Import planned cases": racks, kits, cameras, cable trunks) and `repackTruck` (its packer). Used only to finish the demo show. |
 
 ## Audit findings (Phase 1)
