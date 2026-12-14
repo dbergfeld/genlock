@@ -3730,10 +3730,10 @@
     setNaming: () => setNaming,
     usedCodes: () => usedCodes
   });
-  function format(pattern, n, ctx = {}) {
-    return pattern.replace(/\{n(?::(\d+))?\}/g, (_, w) => String(n).padStart(Number(w || 1), "0")).replace(/\{(\w+)\}/g, (_, k) => (ctx[k] ?? "").toString());
+  function format(pattern, n, ctx2 = {}) {
+    return pattern.replace(/\{n(?::(\d+))?\}/g, (_, w) => String(n).padStart(Number(w || 1), "0")).replace(/\{(\w+)\}/g, (_, k) => (ctx2[k] ?? "").toString());
   }
-  function matcher(pattern, ctx) {
+  function matcher(pattern, ctx2) {
     const esc = (s) => s.replace(/[.*+?^$()|[\]\\]/g, "\\$&");
     let rx = "";
     let i = 0;
@@ -3741,7 +3741,7 @@
     let m;
     while (m = re.exec(pattern)) {
       rx += esc(pattern.slice(i, m.index));
-      rx += m[1] === "n" ? "(\\d+)" : esc(String(ctx[m[1]] ?? ""));
+      rx += m[1] === "n" ? "(\\d+)" : esc(String(ctx2[m[1]] ?? ""));
       i = m.index + m[0].length;
     }
     rx += esc(pattern.slice(i));
@@ -3768,10 +3768,10 @@
         return [];
     }
   }
-  function nextCode(file, kind, ctx = {}) {
+  function nextCode(file, kind, ctx2 = {}) {
     const rule = eng(file).naming[kind];
     if (!rule) throw new Error(`No naming rule for ${kind}`);
-    const rx = matcher(rule.pattern, ctx);
+    const rx = matcher(rule.pattern, ctx2);
     const used = new Set(usedCodes(file, kind).filter(Boolean));
     let max = rule.start - 1;
     for (const c of used) {
@@ -3779,8 +3779,8 @@
       if (m) max = Math.max(max, Number(m[1]));
     }
     let n = max + 1;
-    let code = format(rule.pattern, n, ctx);
-    while (used.has(code)) code = format(rule.pattern, ++n, ctx);
+    let code = format(rule.pattern, n, ctx2);
+    while (used.has(code)) code = format(rule.pattern, ++n, ctx2);
     return code;
   }
   function setNaming(file, kind, pattern, start) {
@@ -4087,10 +4087,10 @@
     if (chk.errs.length) return { error: chk.errs.join(" "), warns: chk.warns };
     if (file.ports[from].dir === "in" && file.ports[to].dir !== "in") [from, to] = [to, from];
     const k = cableKind(file, { source_port_id: from, destination_port_id: to });
-    const ctx = k.kind === "internal" ? { rack: rackCode(file.racks[k.rackId]) } : {};
+    const ctx2 = k.kind === "internal" ? { rack: rackCode(file.racks[k.rackId]) } : {};
     let code = fields.code?.trim();
     if (code && vals(file.cables).some((c) => c.cable_tag === code)) return { error: `Cable ID ${code} is already used.` };
-    if (!code) code = nextCode(file, k.kind, ctx);
+    if (!code) code = nextCode(file, k.kind, ctx2);
     const ft = fields.lengthFt != null && fields.lengthFt !== "" ? +fields.lengthFt : fields.lengthM != null && fields.lengthM !== "" ? mToFt(+fields.lengthM) : null;
     const sig = fields.signalType ?? (portSignal(file.ports[from]) !== "UNASSIGNED" ? portSignal(file.ports[from]) : portSignal(file.ports[to]));
     const id = uid2();
@@ -4184,14 +4184,14 @@
     log2(file, "remove", imp.cable.cable_tag);
     return { ok: true, impact: imp };
   }
-  function setWorkflow(file, id, state, { by = "", note = "" } = {}) {
+  function setWorkflow(file, id, state2, { by = "", note = "" } = {}) {
     const c = file.cables?.[id];
     if (!c) return { error: "That cable no longer exists." };
-    if (!WORKFLOW.includes(state)) return { error: `Unknown state ${state}.` };
+    if (!WORKFLOW.includes(state2)) return { error: `Unknown state ${state2}.` };
     const prev = workflowState(c);
     const hist = c.workflow?.history ?? [];
-    c.workflow = { state, history: [...hist, { from: prev, to: state, by, at: now2(), ...note ? { note } : {} }].slice(-50) };
-    if (c.deployment_status !== "FAULT") c.deployment_status = LEGACY_STATUS[state];
+    c.workflow = { state: state2, history: [...hist, { from: prev, to: state2, by, at: now2(), ...note ? { note } : {} }].slice(-50) };
+    if (c.deployment_status !== "FAULT") c.deployment_status = LEGACY_STATUS[state2];
     return { ok: true };
   }
   function verify(file, target, result, { by = "", note = "" } = {}) {
@@ -4374,11 +4374,11 @@
     for (const s of starts) walk(s.port, s.mode, [], /* @__PURE__ */ new Set(), 0);
     return { start, dir, paths, loops, truncated };
   }
-  function pathText(file, path, startPort) {
+  function pathText(file, path2, startPort) {
     const out = [];
-    const first = path.segments[0]?.from ?? startPort;
+    const first = path2.segments[0]?.from ?? startPort;
     if (first) out.push(portLocation(file, first));
-    for (const s of path.segments) {
+    for (const s of path2.segments) {
       if (s.type === "cable") out.push(`${s.cable.cable_tag}${lengthFt(s.cable) ? ` (${lengthFt(s.cable)} ft)` : ""}`);
       else if (s.type === "route") out.push("[router crosspoint]");
       out.push(portLocation(file, s.to));
@@ -6025,8 +6025,8 @@
     })];
   }
   function networkRows(file, devices) {
-    const set = new Set(devices.map((d) => d.id));
-    return [["Device", "Port", "IP", "VLAN", "Hostname", "Cable"], ...vals(file.ports).filter((p) => set.has(p.deviceId) && (p.net || portSignal(p) === "NETWORK")).map((p) => [file.devices[p.deviceId].label, p.label, p.net?.ip ?? "", p.net?.vlan ?? "", p.net?.host ?? "", (cableIndex(file).get(p.id) ?? []).map((c) => c.cable_tag).join(" ")])];
+    const set2 = new Set(devices.map((d) => d.id));
+    return [["Device", "Port", "IP", "VLAN", "Hostname", "Cable"], ...vals(file.ports).filter((p) => set2.has(p.deviceId) && (p.net || portSignal(p) === "NETWORK")).map((p) => [file.devices[p.deviceId].label, p.label, p.net?.ip ?? "", p.net?.vlan ?? "", p.net?.host ?? "", (cableIndex(file).get(p.id) ?? []).map((c) => c.cable_tag).join(" ")])];
   }
   function panelRows(file, p) {
     const idx = cableIndex(file);
@@ -7598,9 +7598,10 @@ ${xref}
     LAYER: () => LAYER
   });
   var BUNDLE = "v381";
-  var LAYER = "2.0.0-rc.1";
+  var LAYER = "2.0.0-rc.2";
   var LABEL = `GENLOCK ${BUNDLE} \xB7 production/engineering ${LAYER}`;
   var CHANGELOG = [
+    { v: "2.0.0-rc.2", date: "2026-12-14", notes: ["Trello shortcuts for the GENLOCK Show Build board: a Trello group in the GENLOCK menu, a Trello button in each section bar and on every GENLOCK check", "Follow-up and configuration-recipe drafts (screen, rack, camera/PPU package, loom) with show, revision, discipline, status, record id and GENLOCK link; edited, then copied and pasted into Trello. No Trello connection: GENLOCK never creates cards and stores no Trello credential", "Workflow card links can be saved per device; card links a person records after creating a card warn before a duplicate", "GENLOCK menu headings Production, Engineering, Show operations and Trello fold and unfold"] },
     { v: "2.0.0-rc.1", date: "2026-12-14", notes: ["Spec section 20 acceptance: all 20 steps pass on a new show in a real browser, plus rename/length propagation, delete impact, undo/redo, reload, backup/restore and existing-show checks (npm run e2e:accept)", "Demo show completed: two looms in cable caddies, cable and equipment cases from the Truck pack import, racks placed in the venue and the truck packed by the Truck pack"] },
     { v: "2.0.0-alpha.7", date: "2026-12-14", notes: ["Crew patch page for phones: one card per cable with ends, connectors, route, case, crew and verification; large buttons; filters by status, crew, location, rack, signal, loom and case", "Crew move cables PLANNED \u2192 ASSIGNED \u2192 PACKED \u2192 PULLED \u2192 PATCHED, test pass verifies, test fail marks FAULT and files a report; every step records who and when", "Field issues (missing, wrong length, damaged, wrong connector, wrong patch, failed test, moved equipment, replacement) go to the PM workspace for review; issued revisions never change; cards changed since the crew revision are marked"] },
     { v: "2.0.0-alpha.6", date: "2026-12-14", notes: ["Exports & labels page: show engineering package as a real PDF (and HTML), 11-sheet workbook, CSV schedules, engineering data JSON, one ZIP with everything", "Every file and page stamped Rev N, or DRAFT with the number of unissued changes; issued revisions export their cable schedule from the frozen snapshot", "Labels for cable ends, loom ends and legs, cases and racks on Letter sheets of 30 or 2\xD71 / 4\xD72 rolls, with an optional QR code", "Scanning a label QR opens the record in GENLOCK; a code can also be typed in"] },
@@ -7930,6 +7931,27 @@ tr[data-skip]{opacity:.45}
 .glp .gle-task-actions .glp-btn{min-height:48px;min-width:96px;font-size:15px;padding:10px 14px;justify-content:center;display:inline-flex;align-items:center}
 .gle-task-report{display:grid;gap:8px}.gle-task-note{display:grid;gap:4px;font-size:12px;color:#9aa3ad}
 @media (max-width:520px){.gle-task-ends{grid-template-columns:1fr}.glp .gle-task-actions .glp-btn{flex:1 1 40%}}
+.glp-fold-h{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;cursor:pointer;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-soft);padding:6px 10px 2px;border-radius:6px}
+.glp-fold-h:hover{color:var(--color-text);background:var(--color-hover)}
+.glp-fold-h:focus-visible{outline:2px solid var(--color-focus);outline-offset:-2px}
+.glp-fold-car{font-size:9px;display:inline-block;transition:transform .15s}
+.glp-fold[data-folded] .glp-fold-car{transform:rotate(-90deg)}
+.glp-fold-n{margin-left:auto;font-family:var(--font-mono);font-size:10px;color:var(--color-text-dim);letter-spacing:0}
+.glp-fold-list{display:grid;gap:1px}
+.glp-trello{width:min(820px,100%)}
+.glp-trello textarea{width:100%;min-height:220px;resize:vertical;font-family:var(--font-mono);font-size:12px;line-height:1.5;padding:8px 10px;border-radius:var(--radius-control);border:1px solid var(--color-control);background:var(--color-bg-deep);color:var(--color-text)}
+.glp-trello input,.glp-trello select{height:32px;padding:0 10px;border-radius:var(--radius-control);border:1px solid var(--color-control);background:var(--color-bg-deep);color:var(--color-text);font:inherit;font-size:12.5px;min-width:0}
+.glp-trello input[aria-invalid=true]{border-color:var(--status-fail)}
+.glp-trello .glp-f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--color-text-soft)}
+.glp-trello-mode{margin:0;padding:8px 12px;border-radius:var(--radius-control);border:1px solid color-mix(in srgb,var(--status-info) 50%,transparent);background:color-mix(in srgb,var(--status-info) 8%,transparent);font-size:12.5px;color:var(--color-text-soft)}
+.glp-trello-ok{margin:0;color:var(--status-pass);font-size:12.5px}
+.glp-trello-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.glp-tabs{display:inline-flex;gap:2px;padding:3px;border-radius:10px;border:1px solid var(--color-border-strong);background:var(--color-bg-deep);align-self:flex-start}
+.glp-tabs button{height:28px;padding:0 12px;border:0;border-radius:7px;background:none;color:var(--color-text-muted);font:inherit;font-size:12px;cursor:pointer}
+.glp-tabs button[aria-selected=true]{background:var(--color-hover);color:var(--color-text);box-shadow:inset 0 0 0 1px var(--color-control)}
+.occk:has(>.glp-trello-btn){grid-template-columns:1fr auto auto!important}
+.glp-trello-btn{background:none;cursor:pointer;font:inherit;color:var(--color-text-soft);opacity:.85}
+.glp-trello-btn:hover{opacity:1}
 `;
   function injectCss() {
     if (typeof document === "undefined" || document.getElementById("glp-css")) return;
@@ -8207,7 +8229,7 @@ tr[data-skip]{opacity:.45}
   }
   var openRemoval = (dept) => openModal({ component: RemovalModal, props: { dept } });
   function DependencyControl({ dep }) {
-    const set = (status, provider) => commit(`${dep.label}: ${status}`, (x2) => setDependency(x2, dep.key, { status, provider }));
+    const set2 = (status, provider) => commit(`${dep.label}: ${status}`, (x2) => setDependency(x2, dep.key, { status, provider }));
     const tone = { internal: "ok", external: "info", na: "info", outstanding: "bad" }[dep.status];
     const dn = getDept(dep.satisfiedBy);
     return h(
@@ -8217,8 +8239,8 @@ tr[data-skip]{opacity:.45}
       h("span", { className: "glp-dim" }, dep.label),
       h("span", { className: "glp-sp" }),
       !isActive(getFile(), dep.satisfiedBy) && h(Btn, { small: true, onClick: () => openAddDepartment([dep.satisfiedBy]) }, `+ Add ${dn.name}`),
-      h(Select, { value: dep.status === "external" ? dep.provider ?? PROVIDERS[0] : "", onChange: (v) => v ? set("external", v) : set("outstanding", null), options: [["", "Supplied by\u2026"], ...PROVIDERS.map((p) => [p, p])], "aria-label": "Record external provider" }),
-      h(Btn, { small: true, onClick: () => set("na", null) }, "Not applicable")
+      h(Select, { value: dep.status === "external" ? dep.provider ?? PROVIDERS[0] : "", onChange: (v) => v ? set2("external", v) : set2("outstanding", null), options: [["", "Supplied by\u2026"], ...PROVIDERS.map((p) => [p, p])], "aria-label": "Record external provider" }),
+      h(Btn, { small: true, onClick: () => set2("na", null) }, "Not applicable")
     );
   }
   var gated = /* @__PURE__ */ new WeakMap();
@@ -8477,7 +8499,7 @@ tr[data-skip]{opacity:.45}
     const d = getDept(sys.dept);
     const items = equipmentForSystem(f, sys.id);
     const calc = calculatorFor(sys.dept);
-    const set = (label2, fn) => commit(label2, (x2) => fn(x2.production.systems[sys.id], x2));
+    const set2 = (label2, fn) => commit(label2, (x2) => fn(x2.production.systems[sys.id], x2));
     return h(
       "div",
       { className: "glp-panel" },
@@ -8489,7 +8511,7 @@ tr[data-skip]{opacity:.45}
           const w = x2.production.systems[sys.id].links?.ledWallId;
           if (w && x2.ledWalls[w]) x2.ledWalls[w].name = v;
         }), "aria-label": "System name", style: { fontSize: 15, fontWeight: 600, width: 260 } }),
-        h(Select, { value: sys.type, onChange: (v) => set("Change type", (s) => s.type = v), options: d.systemTypes.map((t) => [t.id, t.name]), "aria-label": "Type" }),
+        h(Select, { value: sys.type, onChange: (v) => set2("Change type", (s) => s.type = v), options: d.systemTypes.map((t) => [t.id, t.name]), "aria-label": "Type" }),
         sys.origin && sys.origin !== "manual" && h(Badge, { k: sys.origin === "migration" ? "migrated" : sys.origin }, sys.origin),
         h("span", { className: "glp-sp" }),
         calc && h(Btn, { onClick: () => recalc(sys.id), title: "Refresh calculated equipment from this configuration. Manual and package items are never changed." }, "Recalculate"),
@@ -8510,7 +8532,7 @@ tr[data-skip]{opacity:.45}
         } }, "Remove")
       ),
       h(ConfigPanel, { sys }),
-      h(GearTabs, { items, dept: sys.dept, systemId: sys.id, notes: sys.notes, onNotes: (v) => set("Edit notes", (s) => s.notes = v) }),
+      h(GearTabs, { items, dept: sys.dept, systemId: sys.id, notes: sys.notes, onNotes: (v) => set2("Edit notes", (s) => s.notes = v) }),
       h(SystemConnections, { sys })
     );
   }
@@ -8567,7 +8589,7 @@ tr[data-skip]{opacity:.45}
   function RiggingApproval() {
     const f = useFile();
     const ap = f.production.departments.rigging?.settings?.approval ?? {};
-    const set = (k, v) => commit("Rigging approval reference", (x2) => {
+    const set2 = (k, v) => commit("Rigging approval reference", (x2) => {
       const st = x2.production.departments.rigging;
       st.settings = { ...st.settings ?? {}, approval: { ...st.settings?.approval ?? {}, [k]: v } };
     });
@@ -8575,7 +8597,7 @@ tr[data-skip]{opacity:.45}
       "div",
       { className: "glp-panel" },
       h("div", { className: "glp-cap" }, "Qualified approval (recorded, not calculated)"),
-      h("div", { className: "glp-form" }, h(Field, { label: "Approval / calc reference" }, h(Input, { value: ap.ref ?? "", onCommit: (v) => set("ref", v) })), h(Field, { label: "Approved by (rigger / engineer)" }, h(Input, { value: ap.by ?? "", onCommit: (v) => set("by", v) })), h(Field, { label: "Date" }, h(Input, { type: "date", value: ap.date ?? "", onCommit: (v) => set("date", v) })))
+      h("div", { className: "glp-form" }, h(Field, { label: "Approval / calc reference" }, h(Input, { value: ap.ref ?? "", onCommit: (v) => set2("ref", v) })), h(Field, { label: "Approved by (rigger / engineer)" }, h(Input, { value: ap.by ?? "", onCommit: (v) => set2("by", v) })), h(Field, { label: "Date" }, h(Input, { type: "date", value: ap.date ?? "", onCommit: (v) => set2("date", v) })))
     );
   }
   function ScreenConfig({ sys }) {
@@ -8800,7 +8822,7 @@ tr[data-skip]{opacity:.45}
     const f = useFile();
     const targets = [...activeDepts(f).flatMap((d) => systemsOf(f, d).filter((s) => s.id !== sys.id).map((s) => [`${d}:${s.id}`, `${getDept(d).name} \xB7 ${s.name}`])), ["external:", "External endpoint\u2026"]];
     const [v, setV] = useState({ to: targets[0]?.[0] ?? "external:", ext: "", from: "", toLabel: "", type: "SDI", length: "", qty: 1 });
-    const save3 = () => {
+    const save4 = () => {
       const [d, s] = v.to.split(":");
       const to = d === "external" ? { external: v.ext || "External", label: v.toLabel } : { dept: d, systemId: s, label: v.toLabel };
       const r = commit("Add connection", (x2) => addConnection(x2, { from: { dept: sys.dept, systemId: sys.id, label: v.from }, to, type: v.type, length: Number(v.length) || null, qty: Number(v.qty) || 1 }));
@@ -8816,7 +8838,7 @@ tr[data-skip]{opacity:.45}
       h(Field, { label: "Type" }, h("input", { value: v.type, onChange: (e) => setV({ ...v, type: e.target.value }) })),
       h(Field, { label: "Length (ft)" }, h("input", { type: "number", value: v.length, onChange: (e) => setV({ ...v, length: e.target.value }) })),
       h(Field, { label: "Quantity" }, h("input", { type: "number", value: v.qty, onChange: (e) => setV({ ...v, qty: e.target.value }) })),
-      h("div", { className: "glp-row" }, h(Btn, { primary: true, onClick: save3 }, "Save connection"))
+      h("div", { className: "glp-row" }, h(Btn, { primary: true, onClick: save4 }, "Save connection"))
     );
   }
   function TemplateApplyModal({ dept = null, systemId = null, level = null }) {
@@ -9249,14 +9271,14 @@ tr[data-skip]{opacity:.45}
     const [v, setV] = useState({ spec: "", lengthM: "", signalName: "", signalType: sig, code: "", color: "#FFFFFF", notes: "" });
     const specs = useMemo(() => [...new Set(Object.values(f.cables).map((c) => c.cable_type_model).filter(Boolean))].sort(), [f.cables]);
     const lens = [0.3, 0.5, 1, 1.5, 2, 3, 5, 10, 15, 20, 25, 30, 50, 75, 100];
-    const save3 = () => {
+    const save4 = () => {
       const r = commit(`Connect ${v.code || auto}`, (x2) => eng_exports.wiring.connect(x2, { from, to, ...v, lengthM: v.lengthM === "" ? null : v.lengthM }), ["signal", "racks", "binder"]);
       if (!r.ok) return;
       if (r.result.error) return toast(r.result.error, true);
       toast(`${r.result.code} created.${r.result.warns?.length ? " " + r.result.warns.join(" ") : ""}`, !!r.result.warns?.length);
       onDone?.(r.result.id);
     };
-    const set = (k) => (e) => setV({ ...v, [k]: e.target.value });
+    const set2 = (k) => (e) => setV({ ...v, [k]: e.target.value });
     return h(
       "div",
       { className: "glp-form gle-connect" },
@@ -9272,14 +9294,14 @@ tr[data-skip]{opacity:.45}
       ),
       chk.errs.map((e, i) => h("p", { key: i, className: "glp-bad" }, e)),
       chk.warns.map((e, i) => h("p", { key: i, className: "glp-warn" }, e)),
-      h("label", { className: "glp-f" }, "Cable type", h("input", { list: "gle-specs", value: v.spec, onChange: set("spec"), placeholder: "e.g. 3G-SDI coax, Cat6, OM3 LC-LC" }), h("datalist", { id: "gle-specs" }, specs.map((s) => h("option", { key: s, value: s })))),
-      h("label", { className: "glp-f" }, "Length (m)", h("input", { type: "number", step: "0.1", min: 0, list: "gle-lens", value: v.lengthM, onChange: set("lengthM") }), h("datalist", { id: "gle-lens" }, lens.map((l) => h("option", { key: l, value: l })))),
-      h("label", { className: "glp-f" }, "Signal name", h("input", { value: v.signalName, onChange: set("signalName"), placeholder: "e.g. PLAYBACK MAIN" })),
+      h("label", { className: "glp-f" }, "Cable type", h("input", { list: "gle-specs", value: v.spec, onChange: set2("spec"), placeholder: "e.g. 3G-SDI coax, Cat6, OM3 LC-LC" }), h("datalist", { id: "gle-specs" }, specs.map((s) => h("option", { key: s, value: s })))),
+      h("label", { className: "glp-f" }, "Length (m)", h("input", { type: "number", step: "0.1", min: 0, list: "gle-lens", value: v.lengthM, onChange: set2("lengthM") }), h("datalist", { id: "gle-lens" }, lens.map((l) => h("option", { key: l, value: l })))),
+      h("label", { className: "glp-f" }, "Signal name", h("input", { value: v.signalName, onChange: set2("signalName"), placeholder: "e.g. PLAYBACK MAIN" })),
       h("label", { className: "glp-f" }, "Signal type", h(Select, { value: v.signalType, onChange: (x2) => setV({ ...v, signalType: x2 }), options: eng_exports.ports.SIGNALS.map((s) => [s.id, s.name]) })),
-      h("label", { className: "glp-f" }, "Cable ID", h("input", { value: v.code, onChange: set("code"), placeholder: auto })),
-      h("label", { className: "glp-f" }, "Colour", h("input", { type: "color", value: v.color, onChange: set("color") })),
-      h("label", { className: "glp-f", style: { gridColumn: "1/-1" } }, "Notes", h("input", { value: v.notes, onChange: set("notes") })),
-      h("div", { className: "glp-row", style: { gridColumn: "1/-1" } }, h(Btn, { primary: true, disabled: chk.errs.length > 0, onClick: save3 }, "Save connection"), onDone && h(Btn, { onClick: () => onDone(null) }, "Cancel"))
+      h("label", { className: "glp-f" }, "Cable ID", h("input", { value: v.code, onChange: set2("code"), placeholder: auto })),
+      h("label", { className: "glp-f" }, "Colour", h("input", { type: "color", value: v.color, onChange: set2("color") })),
+      h("label", { className: "glp-f", style: { gridColumn: "1/-1" } }, "Notes", h("input", { value: v.notes, onChange: set2("notes") })),
+      h("div", { className: "glp-row", style: { gridColumn: "1/-1" } }, h(Btn, { primary: true, disabled: chk.errs.length > 0, onClick: save4 }, "Save connection"), onDone && h(Btn, { onClick: () => onDone(null) }, "Cancel"))
     );
   }
   function CableTable({ cables, focus = null, cols = "all" }) {
@@ -9678,19 +9700,19 @@ tr[data-skip]{opacity:.45}
       }
     };
     if (!open) return h(Btn, { primary: true, small: true, onClick: () => setOpen(true) }, "+ New patch panel");
-    const set = (k) => (e) => setV({ ...v, [k]: e.target.value });
+    const set2 = (k) => (e) => setV({ ...v, [k]: e.target.value });
     return h(
       "section",
       { className: "glp-panel glp-form" },
       h("label", { className: "glp-f" }, "Layout", h(Select, { value: v.preset, onChange: pick2, options: eng_exports.patch.PRESETS.map((x2) => [x2.id, x2.name]) })),
-      h("label", { className: "glp-f" }, "Name", h("input", { value: v.name, onChange: set("name"), placeholder: "e.g. Playback outputs" })),
-      h("label", { className: "glp-f" }, "Rows", h("input", { type: "number", min: 1, max: 8, value: v.rows, onChange: set("rows") })),
-      h("label", { className: "glp-f" }, "Connectors per row", h("input", { type: "number", min: 1, max: 48, value: v.cols, onChange: set("cols") })),
+      h("label", { className: "glp-f" }, "Name", h("input", { value: v.name, onChange: set2("name"), placeholder: "e.g. Playback outputs" })),
+      h("label", { className: "glp-f" }, "Rows", h("input", { type: "number", min: 1, max: 8, value: v.rows, onChange: set2("rows") })),
+      h("label", { className: "glp-f" }, "Connectors per row", h("input", { type: "number", min: 1, max: 48, value: v.cols, onChange: set2("cols") })),
       h("label", { className: "glp-f" }, "Connector", h(Select, { value: v.connector, onChange: (c) => setV({ ...v, connector: c }), options: eng_exports.ports.CONNECTORS.map((c) => [c.id, c.name]) })),
-      h("label", { className: "glp-f" }, "Height (RU)", h("input", { type: "number", min: 1, max: 4, value: v.ru, onChange: set("ru") })),
-      h("label", { className: "glp-f" }, "Rack position (U)", h("input", { type: "number", min: 1, max: rack.ru, value: v.at, onChange: set("at"), placeholder: "first free from top" })),
+      h("label", { className: "glp-f" }, "Height (RU)", h("input", { type: "number", min: 1, max: 4, value: v.ru, onChange: set2("ru") })),
+      h("label", { className: "glp-f" }, "Rack position (U)", h("input", { type: "number", min: 1, max: rack.ru, value: v.at, onChange: set2("at"), placeholder: "first free from top" })),
       h("label", { className: "glp-f" }, "Mounted", h(Select, { value: v.side, onChange: (s) => setV({ ...v, side: s }), options: [["front", "Front"], ["rear", "Rear"]] })),
-      h("label", { className: "glp-f" }, "Department", h("input", { value: v.dept, onChange: set("dept") })),
+      h("label", { className: "glp-f" }, "Department", h("input", { value: v.dept, onChange: set2("dept") })),
       h("div", { className: "glp-row", style: { gridColumn: "1/-1" } }, h(Btn, { primary: true, onClick: make }, "Create panel"), h(Btn, { onClick: () => setOpen(false) }, "Cancel"))
     );
   }
@@ -9937,7 +9959,7 @@ tr[data-skip]{opacity:.45}
   }
   function RackActions({ rack }) {
     const [naming, setNaming2] = useState(null);
-    const save3 = () => {
+    const save4 = () => {
       const name = (naming ?? "").trim();
       if (!name) return toast("Give the template a name.", true);
       const t = eng_exports.racks.rackToTemplate(getFile(), rack.id, name);
@@ -9954,7 +9976,7 @@ tr[data-skip]{opacity:.45}
       "form",
       { className: "glp-row", onSubmit: (e) => {
         e.preventDefault();
-        save3();
+        save4();
       } },
       h("input", { autoFocus: true, value: naming, onChange: (e) => setNaming2(e.target.value), "aria-label": "Template name", placeholder: "Template name" }),
       h(Btn, { small: true, primary: true, type: "submit" }, "Save template"),
@@ -9971,7 +9993,7 @@ tr[data-skip]{opacity:.45}
     const occ = eng_exports.racks.occupancy(f, rack.id).filter((o) => !o.depth);
     const used = new Set(occ.map((o) => `${o.side}${o.u}`)).size;
     const F0 = eng_exports.validate.validate(f).filter((x2) => x2.links.rack === rack.id || devs.some((d) => d.id === x2.links.device) || [...cab.internal, ...cab.external].some((c) => c.id === x2.links.cable));
-    const set = (k, v) => commit(`Rack ${k}`, (x2) => {
+    const set2 = (k, v) => commit(`Rack ${k}`, (x2) => {
       x2.racks[rack.id][k] = v;
     }, ["racks", "binder"]);
     return h(
@@ -9987,18 +10009,18 @@ tr[data-skip]{opacity:.45}
           h("span", null, "ID"),
           h("b", null, eng_exports.model.rackCode(rack)),
           h("span", null, "Name"),
-          h("input", { defaultValue: rack.name, onBlur: (e) => e.target.value.trim() && e.target.value !== rack.name && set("name", e.target.value.trim()) }),
+          h("input", { defaultValue: rack.name, onBlur: (e) => e.target.value.trim() && e.target.value !== rack.name && set2("name", e.target.value.trim()) }),
           h("span", null, "Height"),
           h(Select, { value: String(rack.ru), onChange: (v) => {
             const over = devs.find((d) => d.rack.ru + eng_exports.racks.span(f, d) - 1 > +v);
-            over ? toast(`${over.label} sits above U${v}. Move it first.`, true) : set("ru", +v);
+            over ? toast(`${over.label} sits above U${v}. Move it first.`, true) : set2("ru", +v);
           }, options: eng_exports.racks.RACK_SIZES.map((n) => [String(n), `${n} RU`]) }),
           h("span", null, "Location"),
-          h("input", { defaultValue: rack.zone ?? "", onBlur: (e) => e.target.value !== (rack.zone ?? "") && set("zone", e.target.value) }),
+          h("input", { defaultValue: rack.zone ?? "", onBlur: (e) => e.target.value !== (rack.zone ?? "") && set2("zone", e.target.value) }),
           h("span", null, "Case"),
-          h("input", { defaultValue: rack.caseProfile ?? "", onBlur: (e) => e.target.value !== (rack.caseProfile ?? "") && set("caseProfile", e.target.value) }),
+          h("input", { defaultValue: rack.caseProfile ?? "", onBlur: (e) => e.target.value !== (rack.caseProfile ?? "") && set2("caseProfile", e.target.value) }),
           h("span", null, "Depth (in)"),
-          h("input", { type: "number", defaultValue: rack.depthIn ?? "", onBlur: (e) => set("depthIn", e.target.value ? +e.target.value : null) })
+          h("input", { type: "number", defaultValue: rack.depthIn ?? "", onBlur: (e) => set2("depthIn", e.target.value ? +e.target.value : null) })
         )
       ),
       h(
@@ -10221,12 +10243,12 @@ tr[data-skip]{opacity:.45}
       const s = eng_exports.ports.SIGNAL_BY_ID[d.signal] ?? eng_exports.ports.SIGNAL_BY_ID.UNASSIGNED;
       const bow = 18 + i % 5 * 7;
       const midY = Math.max(a.y, b.y) + bow;
-      const path = a.y === b.y ? `M${a.x},${a.y + 8} C${a.x},${midY} ${b.x},${midY} ${b.x},${b.y + 8}` : `M${a.x},${a.y + 8} C${a.x + 40},${(a.y + b.y) / 2} ${b.x - 40},${(a.y + b.y) / 2} ${b.x},${b.y + 8}`;
+      const path2 = a.y === b.y ? `M${a.x},${a.y + 8} C${a.x},${midY} ${b.x},${midY} ${b.x},${b.y + 8}` : `M${a.x},${a.y + 8} C${a.x + 40},${(a.y + b.y) / 2} ${b.x - 40},${(a.y + b.y) / 2} ${b.x},${b.y + 8}`;
       const lbl = [show.ids && c.cable_tag, show.len && d.ft != null && `${d.m} m`, show.conn && `${d.connA}\u2192${d.connB}`].filter(Boolean).join(" \xB7 ");
       return h(
         "g",
         { key: c.id, className: "gle-cable", "data-focus": focus === c.id || void 0, onClick: () => openTrace({ cableId: c.id }), tabIndex: 0, role: "button", "aria-label": `${c.cable_tag} ${d.from} to ${d.to}` },
-        h("path", { d: path, stroke: s.color, strokeDasharray: s.dash || void 0, fill: "none", strokeWidth: 2 }),
+        h("path", { d: path2, stroke: s.color, strokeDasharray: s.dash || void 0, fill: "none", strokeWidth: 2 }),
         lbl && h("text", { x: (a.x + b.x) / 2, y: spot((a.x + b.x) / 2, (a.y === b.y ? midY : (a.y + b.y) / 2) - 3, lbl.length * 6.2), className: "gle-clbl", textAnchor: "middle" }, lbl),
         h("title", null, `${c.cable_tag} \xB7 ${d.from} \u2192 ${d.to} \xB7 ${d.spec || "no type"} \xB7 ${d.ft != null ? d.m + " m" : "no length"}`)
       );
@@ -10519,7 +10541,7 @@ tr[data-skip]{opacity:.45}
     if (!revs.length) return h(Empty, { title: "No revision issued yet." }, h(Link, { to: prodHref("revisions"), className: "glp-link" }, "Issue one in Revisions \u2192"));
     const last = revs.at(-1);
     const d = eng_exports.revisions.compare(f, last.no);
-    const mine = (k, set) => [...d[k].added, ...d[k].removed, ...d[k].changed].filter((x2) => set.has(x2.id));
+    const mine = (k, set2) => [...d[k].added, ...d[k].removed, ...d[k].changed].filter((x2) => set2.has(x2.id));
     const ch = [...mine("cables", cabIds), ...mine("devices", devIds)];
     return F2(
       h("p", null, `Revision ${last.no} (${last.label}) issued ${new Date(last.issuedAt).toLocaleString()}. Changes to this rack since: `, h("b", null, ch.length)),
@@ -10750,7 +10772,7 @@ tr[data-skip]{opacity:.45}
       if (r.ok && r.result.error) return toast(r.result.error, true);
       if (r.ok) setRes({ ...r.result, summary: `Added ${pkg.name}: ${r.result.racks.length} rack(s) ${r.result.racks.join(", ")}, ${r.result.devices.length} device(s), ${r.result.cables.length} connection(s).` });
     };
-    const save3 = () => {
+    const save4 = () => {
       const rackIds = Object.keys(selR).filter((k) => selR[k]);
       const deviceIds = Object.keys(selD).filter((k) => selD[k]);
       if (!rackIds.length && !deviceIds.length) return toast("Tick at least one rack or device.", true);
@@ -10806,7 +10828,7 @@ tr[data-skip]{opacity:.45}
           Object.values(f.racks).map((r) => h("label", { key: r.id }, h("input", { type: "checkbox", checked: !!selR[r.id], onChange: (e) => setSelR({ ...selR, [r.id]: e.target.checked }) }), ` ${eng_exports.model.rackCode(r)} \xB7 ${r.name.replace(/^R\d+\s*·\s*/, "")}`)),
           loose.map((d) => h("label", { key: d.id }, h("input", { type: "checkbox", checked: !!selD[d.id], onChange: (e) => setSelD({ ...selD, [d.id]: e.target.checked }) }), ` ${d.label}`))
         ),
-        h("div", { className: "glp-row" }, h("input", { placeholder: "Package name", value: name, onChange: (e) => setName(e.target.value), "aria-label": "Package name" }), h(Btn, { primary: true, onClick: save3 }, "Save package"))
+        h("div", { className: "glp-row" }, h("input", { placeholder: "Package name", value: name, onChange: (e) => setName(e.target.value), "aria-label": "Package name" }), h(Btn, { primary: true, onClick: save4 }, "Save package"))
       )
     );
   }
@@ -11758,7 +11780,7 @@ tr[data-skip]{opacity:.45}
     const opts = useMemo(() => eng_exports.crew.filterOptions(f), [f]);
     const prog = eng_exports.crew.progress(f);
     const rev = eng_exports.crew.crewRevision(f);
-    const set = (k) => (v) => setFlt({ ...flt, [k]: v });
+    const set2 = (k) => (v) => setFlt({ ...flt, [k]: v });
     const saveMe = (v) => {
       setMeState(v);
       setMe(v);
@@ -11790,15 +11812,15 @@ tr[data-skip]{opacity:.45}
         h(
           "div",
           { className: "gle-form" },
-          h("label", null, "Search", h("input", { value: flt.q, placeholder: "C-101, signal, place", onChange: (e) => set("q")(e.target.value) })),
-          h("label", null, "Status", h(Select, { value: flt.status, onChange: set("status"), options: [["", "Any"], ...eng_exports.wiring.WORKFLOW.map((s) => [s, s]), ["FAULT", "FAULT"]] })),
-          h("label", null, "Crew member", h(Select, { value: flt.crew, onChange: set("crew"), options: [["", "Anyone"], ...me ? [[me, `Me (${me})`]] : [], ...opts.crew.filter((c) => c !== me).map((c) => [c, c])] })),
-          h("label", null, "Location", h(Select, { value: flt.location, onChange: set("location"), options: [["", "Anywhere"], ...opts.locations.map((z) => [z, z])] })),
-          h("label", null, "Rack", h(Select, { value: flt.rack, onChange: set("rack"), options: [["", "Any"], ...opts.racks] })),
-          h("label", null, "Signal", h(Select, { value: flt.signal, onChange: set("signal"), options: [["", "Any"], ...opts.signals] })),
-          h("label", null, "Loom", h(Select, { value: flt.loom, onChange: set("loom"), options: [["", "Any"], ...opts.looms] })),
-          h("label", null, "Case", h(Select, { value: flt.case, onChange: set("case"), options: [["", "Any"], ...opts.cases] })),
-          h("label", null, "Cables", h(Select, { value: flt.kind, onChange: set("kind"), options: [["", "Internal and external"], ["external", "External only"], ["internal", "Internal only"]] }))
+          h("label", null, "Search", h("input", { value: flt.q, placeholder: "C-101, signal, place", onChange: (e) => set2("q")(e.target.value) })),
+          h("label", null, "Status", h(Select, { value: flt.status, onChange: set2("status"), options: [["", "Any"], ...eng_exports.wiring.WORKFLOW.map((s) => [s, s]), ["FAULT", "FAULT"]] })),
+          h("label", null, "Crew member", h(Select, { value: flt.crew, onChange: set2("crew"), options: [["", "Anyone"], ...me ? [[me, `Me (${me})`]] : [], ...opts.crew.filter((c) => c !== me).map((c) => [c, c])] })),
+          h("label", null, "Location", h(Select, { value: flt.location, onChange: set2("location"), options: [["", "Anywhere"], ...opts.locations.map((z) => [z, z])] })),
+          h("label", null, "Rack", h(Select, { value: flt.rack, onChange: set2("rack"), options: [["", "Any"], ...opts.racks] })),
+          h("label", null, "Signal", h(Select, { value: flt.signal, onChange: set2("signal"), options: [["", "Any"], ...opts.signals] })),
+          h("label", null, "Loom", h(Select, { value: flt.loom, onChange: set2("loom"), options: [["", "Any"], ...opts.looms] })),
+          h("label", null, "Case", h(Select, { value: flt.case, onChange: set2("case"), options: [["", "Any"], ...opts.cases] })),
+          h("label", null, "Cables", h(Select, { value: flt.kind, onChange: set2("kind"), options: [["", "Internal and external"], ["external", "External only"], ["internal", "Internal only"]] }))
         )
       ),
       shown.length ? shown.map((t) => h(Task, { key: t.id, t, me, open: !!focus })) : h(Empty, { title: "No tasks match" }, "Clear a filter to see more.")
@@ -12068,7 +12090,7 @@ tr[data-skip]{opacity:.45}
   function InfoView() {
     const f = useFile();
     const s = f.show ?? {};
-    const set = (k, v) => commit(`Set ${k}`, (x2) => {
+    const set2 = (k, v) => commit(`Set ${k}`, (x2) => {
       x2.show[k] = v;
     }, ["home", "binder"]);
     return F2(
@@ -12076,8 +12098,8 @@ tr[data-skip]{opacity:.45}
       h("div", { className: "glp-panel" }, h(
         "div",
         { className: "glp-form" },
-        INFO.map(([k, l, type]) => h(Field, { key: k, label: l }, h(Input, { type: type ?? "text", value: s[k] ?? "", onCommit: (v) => set(k, v) }))),
-        h(Field, { label: "Notes", wide: true }, h("textarea", { defaultValue: s.notes ?? "", onBlur: (e) => e.target.value !== (s.notes ?? "") && set("notes", e.target.value) }))
+        INFO.map(([k, l, type]) => h(Field, { key: k, label: l }, h(Input, { type: type ?? "text", value: s[k] ?? "", onCommit: (v) => set2(k, v) }))),
+        h(Field, { label: "Notes", wide: true }, h("textarea", { defaultValue: s.notes ?? "", onBlur: (e) => e.target.value !== (s.notes ?? "") && set2("notes", e.target.value) }))
       )),
       h("p", { className: "glp-faint" }, "Load-in, doors and show times stay on Home as before.")
     );
@@ -12325,13 +12347,14 @@ tr[data-skip]{opacity:.45}
       ))
     );
   }
-  function menuGroups(file, ctx, dflt) {
+  var FOLD = { fold: true };
+  function menuGroups(file, ctx2, dflt) {
     if (!file?.production) return dflt;
     const hash = location.hash.replace(/^#/, "");
     const cur = (p) => hash === p || hash.startsWith(p + "/") || hash.startsWith(p + "?");
     const P = (slug) => A().Ku("production", slug);
     const it = (key2, label2, to, color) => ({ key: key2, label: label2, href: to, current: cur(to), color });
-    const base = (k) => ctx.items.find((x2) => x2.key === k);
+    const base = (k) => ctx2.items.find((x2) => x2.key === k);
     const showFile = dflt[dflt.length - 1];
     const prodItems = activeDepts(file).map((d) => {
       const D2 = getDept(d);
@@ -12340,8 +12363,8 @@ tr[data-skip]{opacity:.45}
     return [
       ["", [base("home"), base("planning")].filter(Boolean)],
       ["Show overview", [it("glp-info", "Show information", P("info")), it("glp-scope", "Production scope", P("scope"))]],
-      ["Production", [...prodItems, { key: "glp-add", label: "+ Add department", href: P("scope") + "?add=1", color: "#7FD6CF" }]],
-      ["Engineering", [it("glp-pm", "PM workspace", P("pm")), it("glp-add", "+ Add to show", P("add")), it("glp-rack", "Rack builder", P("rack")), it("glp-cabling", "Show cabling", P("cabling")), it("glp-flow", "Signal flow", P("flow")), it("glp-looms", "Routing, looms & cases", P("looms")), it("glp-exports", "Exports & labels", P("exports")), it("glp-crew", "Crew patch", P("crew")), it("glp-trace", "Signal trace", P("trace")), it("glp-validation", "Validation", P("validation")), it("glp-revisions", "Revisions", P("revisions"))]],
+      ["Production", [...prodItems, { key: "glp-add", label: "+ Add department", href: P("scope") + "?add=1", color: "#7FD6CF" }], FOLD],
+      ["Engineering", [it("glp-pm", "PM workspace", P("pm")), it("glp-add", "+ Add to show", P("add")), it("glp-rack", "Rack builder", P("rack")), it("glp-cabling", "Show cabling", P("cabling")), it("glp-flow", "Signal flow", P("flow")), it("glp-looms", "Routing, looms & cases", P("looms")), it("glp-exports", "Exports & labels", P("exports")), it("glp-crew", "Crew patch", P("crew")), it("glp-trace", "Signal trace", P("trace")), it("glp-validation", "Validation", P("validation")), it("glp-revisions", "Revisions", P("revisions"))], FOLD],
       ["Show operations", [
         it("glp-eq", "Equipment summary", P("equipment")),
         { ...base("signal") ?? it("signal", "Cables", A().Ku("signal", "cables")), label: "Signal flow & patch" },
@@ -12352,7 +12375,7 @@ tr[data-skip]{opacity:.45}
         it("glp-rw", "RentalWorks", P("rentalworks")),
         it("glp-ready", "Readiness & release", P("readiness")),
         ...base("binder") ? [base("binder")] : []
-      ]],
+      ], FOLD],
       showFile
     ];
   }
@@ -12375,15 +12398,727 @@ tr[data-skip]{opacity:.45}
     };
   }
 
+  // src/production/ui/menufold.js
+  var KEY2 = "genlock.menu.folded";
+  function readFolded() {
+    try {
+      const v = JSON.parse(localStorage.getItem(KEY2) ?? "{}");
+      return v && typeof v === "object" ? v : {};
+    } catch {
+      return {};
+    }
+  }
+  function writeFolded(v) {
+    try {
+      localStorage.setItem(KEY2, JSON.stringify(v));
+    } catch {
+    }
+  }
+  function FoldGroup({ g, L, menuId, close }) {
+    const [folded, setFolded] = useState(() => !!readFolded()[g]);
+    const listId = `${menuId}-fold-${String(g).toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+    const toggle = () => {
+      const next = !folded;
+      setFolded(next);
+      writeFolded({ ...readFolded(), [g]: next });
+    };
+    const Link2 = A().Link;
+    const shown = folded ? L.filter((x2) => x2.current) : L;
+    return h(
+      "div",
+      { className: "ocnm-grp glp-fold", role: "group", "aria-label": g, "data-folded": folded ? "" : void 0 },
+      h(
+        "button",
+        { type: "button", className: "ocnm-h glp-fold-h", "aria-expanded": !folded, "aria-controls": listId, onClick: toggle, title: folded ? `Show ${g}` : `Hide ${g}` },
+        h("span", { className: "glp-fold-car", "aria-hidden": "true" }, "\u25BE"),
+        h("span", null, g),
+        folded && h("span", { className: "glp-fold-n" }, String(L.length))
+      ),
+      h(
+        "div",
+        { id: listId, className: "glp-fold-list" },
+        shown.map(
+          (x2) => h(
+            Link2,
+            {
+              key: x2.key,
+              to: x2.href,
+              replace: x2.replace,
+              className: "ocnm-a",
+              style: x2.color ? { "--tool": x2.color } : void 0,
+              "data-col": x2.color ? "" : void 0,
+              "aria-current": x2.current ? "page" : void 0,
+              onClick: (e) => {
+                if (x2.act) {
+                  e.preventDefault();
+                  x2.act();
+                }
+                close?.();
+              }
+            },
+            x2.label
+          )
+        )
+      )
+    );
+  }
+
+  // src/production/trello/index.js
+  var BOARD_URL = "https://trello.com/b/c6OBa1V9/genlock-show-build";
+  var BOARD_NAME = "GENLOCK Show Build";
+  var WORKFLOW2 = [
+    { key: "intake", name: "Show intake", hint: "show information, dates, venue, production scope" },
+    { key: "systems", name: "Systems & equipment", hint: "departments, systems, equipment lists, RentalWorks, shared resources, power" },
+    { key: "screens", name: "LED screens", hint: "walls, tiles, processors, XD, pixel maps, screen review" },
+    { key: "ppu", name: "Cameras, PPU & racks", hint: "camera chains, switching, engineering, servers, racks" },
+    { key: "signal", name: "Signal & reference", hint: "signal flow, connections, sync and reference, trace" },
+    { key: "cables", name: "Cables & looms", hint: "cable schedule, worklist, lengths, looms, labels" },
+    { key: "venue", name: "Venue deployment", hint: "placement, routes, deployment checks" },
+    { key: "truck", name: "Truck pack", hint: "cases, case contents, truck pack" },
+    { key: "release", name: "Crew release", hint: "show binder, revisions, crew patch, release" }
+  ];
+  var workflow = (key2) => WORKFLOW2.find((w) => w.key === key2) ?? null;
+  function cleanCardUrl(s) {
+    const m = String(s ?? "").trim().match(/^https:\/\/trello\.com\/c\/([A-Za-z0-9]{6,12})(\/[A-Za-z0-9\-_%.]*)?\/?(?:[?#].*)?$/);
+    return m ? `https://trello.com/c/${m[1]}${m[2] ?? ""}` : null;
+  }
+  function cardTarget(key2, links = {}) {
+    const w = workflow(key2);
+    const url = w && cleanCardUrl(links[key2]);
+    if (url) return { url, exact: true, card: w.name };
+    return { url: BOARD_URL, exact: false, card: w?.name ?? null };
+  }
+  var SIGNAL_WORDS = /\b(reference|genlock|sync|tri-?level|black ?burst|signal flow|format|frame rate|timecode|routing|router|trace|sdi|hdmi|st ?2110|dante)\b/i;
+  var CABLE_WORDS = /\b(cable|loom|length|stock|homerun|fibre|fiber|etherCON|socapex|label|worklist|run[s]?)\b/i;
+  var PPU_WORDS = /\b(camera|ccu|ppu|switcher|engineering|server|rack|ru\b)/i;
+  var EQUIP_WORDS = /\b(equipment|gear|quote|supply|inventory|rentalworks|package|distro|power)\b/i;
+  function disciplineForRoute(path2) {
+    const p = String(path2 ?? "").replace(/^#/, "").split("?")[0];
+    const [, tool = "", view = ""] = p.split("/");
+    if (!tool) return null;
+    if (tool === "led") return "screens";
+    if (tool === "racks" || tool === "ppu" || tool === "servers") return "ppu";
+    if (tool === "signal" || tool === "cables") return /^(flow|plan|reference|sync|summary|overview|trace)$/.test(view) ? "signal" : "cables";
+    if (tool === "venue") return "venue";
+    if (tool === "truck") return "truck";
+    if (tool === "binder") return "release";
+    if (tool === "planning") return "systems";
+    if (tool === "production") {
+      return {
+        screens: "screens",
+        rigging: "screens",
+        cameras: "ppu",
+        switching: "ppu",
+        engineering: "ppu",
+        servers: "ppu",
+        rack: "ppu",
+        patch: "ppu",
+        cabling: "cables",
+        looms: "cables",
+        exports: "cables",
+        scan: "cables",
+        flow: "signal",
+        trace: "signal",
+        connections: "signal",
+        info: "intake",
+        scope: "intake",
+        templates: "intake",
+        equipment: "systems",
+        shared: "systems",
+        rentalworks: "systems",
+        power: "systems",
+        add: "systems",
+        pm: "systems",
+        readiness: "release",
+        crew: "release",
+        revisions: "release"
+      }[view] ?? null;
+    }
+    return null;
+  }
+  function disciplineForIssue(it) {
+    if (!it) return null;
+    const text = `${it.text ?? ""} ${it.where ?? ""}`;
+    const sec = it.section;
+    if (sec === "screens") return "screens";
+    if (sec === "venue") return "venue";
+    if (sec === "truck") return "truck";
+    if (sec === "binder") return "release";
+    if (sec === "racks") return SIGNAL_WORDS.test(text) ? "signal" : "ppu";
+    if (sec === "cables") return SIGNAL_WORDS.test(text) && !CABLE_WORDS.test(text) ? "signal" : "cables";
+    if (sec === "planning") return EQUIP_WORDS.test(text) ? "systems" : PPU_WORDS.test(text) ? "ppu" : "intake";
+    return disciplineForRoute(it.href) ?? null;
+  }
+  function showContext(f) {
+    const rev = (f?.engineering?.revisions ?? []).at(-1) ?? null;
+    const binder = f?.binder?.version ? `binder ${f.binder.version}` : null;
+    return {
+      id: f?.show?.id ?? "",
+      name: f?.show?.name ?? "Untitled show",
+      revision: rev ? `${rev.label} (${rev.kind ?? "engineering"}, issued ${String(rev.issuedAt ?? "").slice(0, 10)})` : binder ? `No engineering revision issued \xB7 ${binder}` : "No revision issued"
+    };
+  }
+  function recordLink(base, path2) {
+    const p = String(path2 ?? "/").replace(/^#/, "");
+    return `${String(base ?? "").replace(/#.*$/, "")}#${p.startsWith("/") ? p : `/${p}`}`;
+  }
+  function issueRecord(f, it) {
+    const pick2 = (kind, id, name) => ({ kind, id, key: `${kind}:${id}`, name: name ?? id });
+    if (it?.wallId && f?.ledWalls?.[it.wallId]) return pick2("screen", it.wallId, f.ledWalls[it.wallId].name);
+    if (it?.rackId && f?.racks?.[it.rackId]) return pick2("rack", it.rackId, rackCode(f.racks[it.rackId]) + " " + (f.racks[it.rackId].name ?? ""));
+    if (it?.cableId && f?.cables?.[it.cableId]) return pick2("cable", it.cableId, f.cables[it.cableId].cable_tag);
+    if (it?.deviceId && f?.devices?.[it.deviceId]) return pick2("device", it.deviceId, f.devices[it.deviceId].label);
+    return { kind: "check", id: String(it?.id ?? ""), key: `check:${it?.id ?? ""}`, name: null };
+  }
+  var SEV = (it) => it?.sev === "block" || it?.severity === "fail" ? it?.kind === "handoff" ? "Blocks crew handoff" : "Blocks planning" : it?.sev === "warn" || it?.severity === "warn" ? "Warning" : it?.sev ?? it?.severity ?? "Open";
+  var clip = (s, n) => {
+    const t = String(s ?? "").replace(/\s+/g, " ").trim();
+    return t.length > n ? `${t.slice(0, n - 1)}\u2026` : t;
+  };
+  function draftFromIssue(f, it, { base = "", why = "" } = {}) {
+    const S = showContext(f);
+    const key2 = disciplineForIssue(it);
+    const rec = issueRecord(f, it);
+    const link = recordLink(base, it?.href || "/");
+    const where = it?.where ? String(it.where) : "";
+    return {
+      kind: "followup",
+      discipline: key2,
+      recordKey: rec.key,
+      title: clip(`${rec.name ? `${rec.name} \xB7 ` : ""}${it?.text ?? "GENLOCK check"}`, 120),
+      fields: {
+        show: S.name,
+        revision: S.revision,
+        discipline: workflow(key2)?.name ?? "Not mapped (pick a card on the board)",
+        status: SEV(it),
+        record: `${rec.kind}${rec.name ? ` ${rec.name}` : ""} \xB7 ${rec.id || "no id"}`,
+        link,
+        summary: [it?.text, where].filter(Boolean).join("\n"),
+        expected: `GENLOCK no longer raises this check${why ? `. ${why}` : "."}`,
+        evidence: link
+      }
+    };
+  }
+  function draftFromPage(f, { path: path2 = "/", title = "", base = "" } = {}) {
+    const S = showContext(f);
+    const key2 = disciplineForRoute(path2);
+    const link = recordLink(base, path2);
+    return {
+      kind: "followup",
+      discipline: key2,
+      recordKey: `page:${String(path2).split("?")[0]}`,
+      title: clip(`Follow-up: ${title || String(path2).split("?")[0]}`, 120),
+      fields: {
+        show: S.name,
+        revision: S.revision,
+        discipline: workflow(key2)?.name ?? "Not mapped (pick a card on the board)",
+        status: "Open",
+        record: `page ${String(path2).split("?")[0]}`,
+        link,
+        summary: "",
+        expected: "",
+        evidence: link
+      }
+    };
+  }
+  var LABELS = { show: "Show", revision: "Revision", discipline: "Discipline", status: "Status", record: "GENLOCK record", link: "GENLOCK link", owner: "Owner", approval: "Approval" };
+  function draftText(d) {
+    const F3 = d.fields ?? {};
+    const head = Object.keys(LABELS).filter((k) => F3[k] != null && F3[k] !== "").map((k) => `**${LABELS[k]}:** ${F3[k]}`);
+    const sec = (name, body) => body ? [``, `**${name}**`, String(body)] : [];
+    return [
+      d.title,
+      "",
+      d.kind === "recipe" ? "_DRAFT configuration recipe from GENLOCK. A reference only: it is not an active GENLOCK configuration and is never applied to a show automatically._" : "_DRAFT follow-up from GENLOCK. GENLOCK stays the source of truth for the show configuration and technical records._",
+      "",
+      ...head,
+      ...sec("Summary", F3.summary),
+      ...sec("Expected result", F3.expected),
+      ...d.kind === "recipe" ? sec("Configuration", (d.lines ?? []).map((l) => `- ${l}`).join("\n")) : [],
+      ...sec("Source / evidence", F3.evidence)
+    ].join("\n");
+  }
+  var NR = "not recorded in GENLOCK";
+  var prof = (f, id) => (id ? f.gearProfiles?.[id] : null) ?? null;
+  var specRow = (p, name) => (p?.rows ?? []).find((r) => r[0] === name)?.[1] ?? null;
+  var devLabel = (f, id) => f.devices?.[id]?.label ?? null;
+  var portName2 = (f, pid) => {
+    const p = f.ports?.[pid];
+    return p ? `${devLabel(f, p.deviceId) ?? "?"} ${p.label}` : null;
+  };
+  var uniq = (a) => [...new Set(a.filter(Boolean))];
+  function recipeSources(f) {
+    const P = f.production ?? {};
+    const pk = vals(P.systems).filter((s) => !s.removed && !s.archived && ["cameras", "switching", "engineering", "servers"].includes(s.dept));
+    return [
+      ...vals(f.ledWalls).map((w) => ({ kind: "screen", id: w.id, label: `Screen \xB7 ${w.name}` })),
+      ...vals(f.racks).map((r) => ({ kind: "rack", id: r.id, label: `Rack \xB7 ${rackCode(r)} ${r.name ?? ""}`.trim() })),
+      ...pk.map((s) => ({ kind: "package", id: s.id, label: `Package \xB7 ${s.name}` })),
+      ...vals(f.looms).map((l) => ({ kind: "loom", id: l.id, label: `Loom \xB7 ${l.code}${l.name ? ` ${l.name}` : ""}` }))
+    ];
+  }
+  function openChecks(issues, match) {
+    const mine = (issues ?? []).filter(match);
+    const b = mine.filter((i) => i.sev === "block" || i.severity === "fail").length;
+    return { b, w: mine.length - b, text: mine.length ? `${b} blocking, ${mine.length - b} warning check${mine.length - b === 1 ? "" : "s"} open in GENLOCK` : "No open GENLOCK checks" };
+  }
+  function screenLines(f, w) {
+    const p = prof(f, w.tileProfileId);
+    const L = [];
+    L.push(`Cabinet model: ${p ? `${p.name}${p.est ? " (spec marked estimated in GENLOCK)" : ""}` : `${w.tileProfileId ?? "none"} (${NR})`}`);
+    const pitch = specRow(p, "Pitch");
+    if (pitch) L.push(`Pixel pitch: ${pitch}`);
+    L.push(`Grid: ${w.cols} \xD7 ${w.rows} cabinets (${w.cols * w.rows})`);
+    const px = String(specRow(p, "Pixels") ?? "").match(/(\d+)\s*[×x]\s*(\d+)/);
+    L.push(px ? `Pixel canvas: ${w.cols * Number(px[1])} \xD7 ${w.rows * Number(px[2])} px (${px[1]} \xD7 ${px[2]} per cabinet)` : `Pixel canvas: ${NR} (no cabinet pixel count)`);
+    const o = w.output ?? {};
+    L.push(o.canvasW ? `Output canvas: ${o.canvasW} \xD7 ${o.canvasH}${o.canvasX != null ? ` at ${o.canvasX},${o.canvasY}` : ""}${o.canvasName ? ` \xB7 ${o.canvasName}` : ""}` : `Output canvas: ${NR}`);
+    const D2 = w.data ?? {};
+    const strings = D2.strings ?? [];
+    const xdIds = uniq(strings.map((s) => f.ports?.[s.xdPortId]?.deviceId));
+    const procPorts = Object.entries(D2.fibre ?? {}).map(([xd, pp]) => `${devLabel(f, xd) ?? "XD"} \u2190 ${portName2(f, pp) ?? "processor port not set"}`);
+    L.push(strings.length ? `Data: ${strings.length} string${strings.length === 1 ? "" : "s"} across ${xdIds.length || D2.xdCount || "?"} XD${D2.pxPerPort ? ` \xB7 ${Number(D2.pxPerPort).toLocaleString("en-US")} px per port` : ""}${D2.confirmed ? " \xB7 data plan confirmed" : " \xB7 data plan not confirmed"}` : `Data: ${NR}`);
+    if (procPorts.length) L.push(`Processor / output allocation: ${procPorts.join("; ")}`);
+    else L.push(`Processor / output allocation: ${NR}`);
+    const xdPlace = xdIds.map((id) => {
+      const d = f.devices[id];
+      return `${d.label} (${[d.mount ? `${d.mount} mount` : null, d.zone ?? null, d.rack ? `rack ${rackCode(f.racks?.[d.rack.rackId] ?? {})} U${d.rack.ru}` : null].filter(Boolean).join(", ") || "placement not recorded"})`;
+    });
+    L.push(xdPlace.length ? `XD placement: ${xdPlace.join("; ")}` : `XD placement: ${NR}`);
+    const P = w.power ?? {};
+    const hr = (P.breakouts ?? []).map((b) => `${b.homerunTag ?? "?"}${b.distroPortId ? ` \u2192 ${portName2(f, b.distroPortId) ?? "distro port"}` : " (distro port not set)"}`);
+    L.push(P.circuits?.length || hr.length ? `Power: ${P.circuits?.length ?? "?"} circuits${P.tilesPerCircuit ? ` \xB7 ${P.tilesPerCircuit} cabinets per circuit` : ""}${P.volts ? ` \xB7 ${P.volts} V` : ""}${P.breakerAmps ? ` \xB7 ${P.breakerAmps} A breakers` : ""}${hr.length ? ` \xB7 homeruns ${hr.join(", ")}` : ""}` : `Power: ${NR}`);
+    const looms = vals(f.looms).filter((l) => l.scope?.wallId === w.id).map((l) => l.code);
+    if (looms.length) L.push(`Looms: ${looms.join(", ")}`);
+    if (p && (p.w || p.lb)) L.push(`Per cabinet (library${p.est ? ", estimated" : ""}): ${p.w ? `${p.w} W max` : ""}${p.w && p.lb ? " \xB7 " : ""}${p.lb ? `${p.lb} lb` : ""}`);
+    return L;
+  }
+  function rackLines(f, r) {
+    const devs = vals(f.devices).filter((d) => d.rack?.rackId === r.id).sort((a, b) => (b.rack.ru ?? 0) - (a.rack.ru ?? 0));
+    const L = [`Rack: ${rackCode(r)} \xB7 ${r.ru} RU${r.caseProfile ? ` \xB7 ${r.caseProfile}` : ""}${r.zone ? ` \xB7 zone ${r.zone}` : ""}`];
+    L.push(devs.length ? `Contents (${devs.length}):` : `Contents: no devices placed in GENLOCK`);
+    for (const d of devs) {
+      const p = prof(f, d.profileId);
+      L.push(`  U${d.rack.ru}${d.rack.side && d.rack.side !== "front" ? ` ${d.rack.side}` : ""} \xB7 ${d.label}${p ? ` \xB7 ${p.name}${p.est ? " (estimated spec)" : ""}` : ""}`);
+    }
+    const ids = new Set(devs.map((d) => d.id));
+    const ports = new Set(vals(f.ports).filter((p) => ids.has(p.deviceId)).map((p) => p.id));
+    const cab = vals(f.cables).filter((c) => ports.has(c.source_port_id) || ports.has(c.destination_port_id));
+    L.push(`Signal references: ${cab.length} cable${cab.length === 1 ? "" : "s"} in GENLOCK touch this rack${cab.length ? ` (${cab.slice(0, 8).map((c) => c.cable_tag).join(", ")}${cab.length > 8 ? ", \u2026" : ""})` : ""}`);
+    return L;
+  }
+  function packageLines(f, s) {
+    const items = vals(f.production?.equipment).filter((e) => !e.removed && !e.archived && (e.ownerSystem === s.id || (e.associated ?? []).some((a) => a.systemId === s.id)));
+    const L = [`System: ${s.name} \xB7 department ${s.dept} \xB7 type ${s.type ?? NR}`];
+    L.push(items.length ? `Equipment (${items.length} lines):` : "Equipment: no lines in GENLOCK");
+    for (const e of items) {
+      const q2 = e.override?.qty ?? e.qty ?? 0;
+      const model = [e.manufacturer, e.model].filter(Boolean).join(" ");
+      L.push(`  ${q2} \xD7 ${e.name}${model && model !== e.name ? ` (${model})` : ""} \xB7 role ${e.role ?? NR}${e.status && e.status !== "confirmed" ? ` \xB7 ${e.status}` : ""}${e.override ? " \xB7 quantity overridden" : ""}`);
+    }
+    const racks = uniq(items.map((e) => e.legacy?.deviceId && f.devices?.[e.legacy.deviceId]?.rack?.rackId).filter(Boolean)).map((id) => rackCode(f.racks[id] ?? {}));
+    if (racks.length) L.push(`Rack references: ${racks.join(", ")}`);
+    return L;
+  }
+  function loomLines(f, l) {
+    const members = vals(l.members).filter((m) => m.ref?.kind === "cable").map((m) => f.cables?.[m.ref.id]).filter(Boolean);
+    const L = [`Loom: ${l.code}${l.name ? ` \xB7 ${l.name}` : ""}${l.dept ? ` \xB7 ${l.dept}` : ""}`];
+    L.push(`Legs: ${members.length}`);
+    for (const c of members.slice(0, 40)) {
+      const ft = c.length_feet != null ? `${c.length_feet} ft${c.length_est || c.length_source === "estimate" ? " (estimate)" : ""}` : "length not set";
+      L.push(`  ${c.cable_tag} \xB7 ${c.cable_type_model ?? "type not set"} \xB7 ${ft} \xB7 ${portLocation(f, c.source_port_id)} \u2192 ${portLocation(f, c.destination_port_id)}`);
+    }
+    if (members.length > 40) L.push(`  \u2026 ${members.length - 40} more legs in GENLOCK`);
+    const kase = l.caseId ? (f.truck?.cases ?? []).find((k) => k.id === l.caseId) : null;
+    L.push(`Case: ${kase ? kase.code ?? kase.name ?? kase.id : "not cased in GENLOCK"}`);
+    return L;
+  }
+  function recipeDraft(f, src, { base = "", issues = [], owner = "" } = {}) {
+    const S = showContext(f);
+    let rec, lines, key2, path2, approval, name;
+    if (src.kind === "screen") {
+      rec = f.ledWalls?.[src.id];
+      if (!rec) return null;
+      name = rec.name;
+      key2 = "screens";
+      path2 = `/led/wall?screen=${rec.id}`;
+      lines = screenLines(f, rec);
+      approval = openChecks(issues, (i) => i.wallId === rec.id).text;
+    } else if (src.kind === "rack") {
+      rec = f.racks?.[src.id];
+      if (!rec) return null;
+      name = `${rackCode(rec)} ${rec.name ?? ""}`.trim();
+      key2 = "ppu";
+      path2 = `/production/rack?r=${rec.id}`;
+      lines = rackLines(f, rec);
+      approval = openChecks(issues, (i) => i.rackId === rec.id || String(i.text ?? "").includes(rec.name)).text;
+    } else if (src.kind === "package") {
+      rec = f.production?.systems?.[src.id];
+      if (!rec) return null;
+      name = rec.name;
+      key2 = "ppu";
+      path2 = `/production/${rec.dept}`;
+      lines = packageLines(f, rec);
+      approval = openChecks(issues, (i) => String(i.text ?? "").includes(rec.name)).text;
+    } else if (src.kind === "loom") {
+      rec = f.looms?.[src.id];
+      if (!rec) return null;
+      name = `${rec.code}${rec.name ? ` ${rec.name}` : ""}`;
+      key2 = "cables";
+      path2 = `/production/looms?tab=looms&loom=${rec.id}`;
+      lines = loomLines(f, rec);
+      approval = openChecks(issues, (i) => String(i.text ?? "").includes(rec.code)).text;
+    } else return null;
+    const link = recordLink(base, path2);
+    return {
+      kind: "recipe",
+      discipline: key2,
+      recordKey: `${src.kind}:${src.id}`,
+      title: clip(`Recipe: ${name} (${workflow(key2).name})`, 120),
+      lines,
+      fields: {
+        show: S.name,
+        revision: S.revision,
+        discipline: workflow(key2).name,
+        record: `${src.kind} ${name} \xB7 ${src.id}`,
+        link,
+        owner: owner || NR,
+        approval: `${approval}. Approval is not recorded in GENLOCK: confirm it on the Trello card.`,
+        summary: `Configuration as GENLOCK holds it now. Unknown values say "${NR}"; library values marked estimated are not confirmed.`,
+        evidence: link
+      }
+    };
+  }
+  function linkedCard(store, showId, recordKey) {
+    return cleanCardUrl(store?.[showId]?.[recordKey]?.url) ? store[showId][recordKey] : null;
+  }
+  function withLinkedCard(store, showId, recordKey, url, title = "") {
+    const u = cleanCardUrl(url);
+    if (!u) return null;
+    return { ...store, [showId]: { ...store?.[showId] ?? {}, [recordKey]: { url: u, title, at: (/* @__PURE__ */ new Date()).toISOString() } } };
+  }
+
+  // src/production/ui/trello.js
+  var CARDS_KEY = "genlock.trello.cards";
+  var MADE_KEY = "genlock.trello.made";
+  var PAGES_URL = "https://dbergfeld.github.io/genlock/";
+  var load = (k, d) => {
+    try {
+      return JSON.parse(localStorage.getItem(k) || "null") ?? d;
+    } catch {
+      return d;
+    }
+  };
+  var save3 = (k, v) => {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  var cardLinks = () => load(CARDS_KEY, {});
+  function appBase2() {
+    const set2 = load("genlock.eng.qrBase", null);
+    if (set2) return set2;
+    const { protocol, host } = location;
+    if (!/^https?:$/.test(protocol) || /claudeusercontent|claude\.ai|frame\.localhost/.test(host)) return PAGES_URL;
+    return location.href.split("#")[0];
+  }
+  var path = () => location.hash.replace(/^#/, "") || "/";
+  function openTrello(url) {
+    try {
+      window.open(url, "_blank", "noopener,noreferrer");
+      return true;
+    } catch {
+      toast(`The browser blocked the new tab. Trello address: ${url}`, true);
+      return false;
+    }
+  }
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+    }
+    try {
+      const t = document.createElement("textarea");
+      t.value = text;
+      t.setAttribute("readonly", "");
+      t.style.position = "fixed";
+      t.style.opacity = "0";
+      document.body.appendChild(t);
+      t.select();
+      const ok = document.execCommand("copy");
+      t.remove();
+      return !!ok;
+    } catch {
+      return false;
+    }
+  }
+  function openWorkflow(key2) {
+    const t = cardTarget(key2, cardLinks());
+    openTrello(t.url);
+    if (!t.exact) toast(t.card ? `Opened the ${BOARD_NAME} board. Pick the "${t.card}" card. Link it once under Trello \u2192 Link workflow cards to open it directly.` : `Opened the ${BOARD_NAME} board: this page spans several workflow cards, so pick the one you need.`);
+  }
+  var state = null;
+  var subs3 = /* @__PURE__ */ new Set();
+  var set = (s) => {
+    state = s;
+    subs3.forEach((f) => f());
+  };
+  var openDialog = (s) => set({ mode: "followup", path: path(), ...s });
+  var closeDialog = () => set(null);
+  var ctx = { issues: () => [], why: () => "" };
+  function TrelloHost(props) {
+    if (props) ctx = { ...ctx, ...props };
+    const R3 = A().React;
+    const s = R3.useSyncExternalStore((f) => (subs3.add(f), () => subs3.delete(f)), () => state);
+    return s ? h(TrelloDialog, { s }) : null;
+  }
+  function recipeDefault(f, p) {
+    const q2 = new URLSearchParams(p.split("?")[1] ?? "");
+    if (q2.get("screen") && f.ledWalls?.[q2.get("screen")]) return `screen:${q2.get("screen")}`;
+    if (/^\/led\b/.test(p)) {
+      const sel = load("oncue.screens.sel", null) ?? localStorage.getItem("oncue.screens.sel");
+      if (sel && f.ledWalls?.[sel]) return `screen:${sel}`;
+    }
+    if (q2.get("r") && f.racks?.[q2.get("r")]) return `rack:${q2.get("r")}`;
+    if (q2.get("loom") && f.looms?.[q2.get("loom")]) return `loom:${q2.get("loom")}`;
+    return null;
+  }
+  function TrelloDialog({ s }) {
+    const f = getFile();
+    const [tab, setTab] = useState(s.mode);
+    const issues = useMemo(() => {
+      try {
+        return ctx.issues() ?? [];
+      } catch {
+        return [];
+      }
+    }, [f]);
+    const sources = useMemo(() => recipeSources(f), [f]);
+    const [src, setSrc] = useState(() => recipeDefault(f, s.path) ?? (sources[0] ? `${sources[0].kind}:${sources[0].id}` : ""));
+    const [owner, setOwner] = useState("");
+    const base = appBase2();
+    const draft0 = useMemo(() => {
+      if (tab === "recipe") {
+        const [kind, id] = src.split(":");
+        return kind ? recipeDraft(f, { kind, id }, { base, issues, owner }) : null;
+      }
+      if (s.issue) return draftFromIssue(f, s.issue, { base, why: s.why ?? "" });
+      return draftFromPage(f, { path: s.path, title: s.title || document.querySelector(".ocgn h1, main h1, main h2")?.textContent?.trim() || "", base });
+    }, [tab, src, owner, s]);
+    const [disc, setDisc] = useState(null);
+    const key2 = disc ?? draft0?.discipline ?? null;
+    const fullText = draft0 ? draftText({ ...draft0, fields: { ...draft0.fields, discipline: workflow(key2)?.name ?? draft0.fields.discipline } }) : "";
+    const [title, setTitle] = useState("");
+    const [body, setBody] = useState("");
+    const [edited, setEdited] = useState(false);
+    useEffect(() => {
+      if (!edited) {
+        const [t, ...rest] = fullText.split("\n");
+        setTitle(t);
+        setBody(rest.join("\n").replace(/^\n/, ""));
+      }
+    }, [fullText]);
+    useEffect(() => {
+      setEdited(false);
+      setDisc(null);
+    }, [tab, src]);
+    const showId = f.show?.id ?? "";
+    const [made, setMade] = useState(() => load(MADE_KEY, {}));
+    const already = draft0 ? linkedCard(made, showId, draft0.recordKey) : null;
+    const [paste, setPaste] = useState("");
+    const [copyMsg, setCopyMsg] = useState(null);
+    const target = cardTarget(key2, cardLinks());
+    const bodyRef = A().React.useRef(null);
+    useEffect(() => {
+      const k = (e) => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          closeDialog();
+        }
+      };
+      document.addEventListener("keydown", k, true);
+      return () => document.removeEventListener("keydown", k, true);
+    }, []);
+    const doCopy = async () => {
+      const text = `${title}
+
+${body}`;
+      const ok = await copyText(text);
+      if (ok) setCopyMsg({ ok: true, text: `Draft copied. In Trello, add a card${target.card ? ` beside or on "${target.card}"` : ""}: paste the first line as the title and the rest as the description. Nothing was created in Trello.` });
+      else {
+        bodyRef.current?.focus();
+        bodyRef.current?.select();
+        setCopyMsg({ ok: false, text: "This browser did not allow copying. The description is selected: press \u2318C (Ctrl+C), then copy the title the same way. Your draft is kept here." });
+      }
+    };
+    const recordMade = () => {
+      const next = withLinkedCard(made, showId, draft0.recordKey, paste, title);
+      if (!next) return toast("That is not a Trello card link. It should look like https://trello.com/c/AbCd1234/\u2026", true);
+      save3(MADE_KEY, next);
+      setMade(next);
+      setPaste("");
+      toast("Card link saved on this device. GENLOCK will point to it next time instead of suggesting a new card.");
+    };
+    const tabs = [["followup", "Follow-up"], ["recipe", "Configuration recipe"], ["links", "Link workflow cards"]];
+    const footer = tab === "links" ? null : F2(
+      h(Btn, { primary: true, onClick: doCopy, disabled: !draft0 }, "Copy Trello card draft"),
+      h(Btn, { onClick: () => openWorkflow(key2) }, target.exact ? `Open "${target.card}" card \u2197` : target.card ? `Open board to pick "${target.card}" \u2197` : "Open board to pick a card \u2197"),
+      h("span", { className: "glp-sp" }),
+      h(Btn, { onClick: closeDialog }, "Close")
+    );
+    return h(
+      "div",
+      { className: "glp glp-veil", onMouseDown: (e) => e.target === e.currentTarget && closeDialog() },
+      h(
+        "div",
+        { className: "glp-modal glp-trello", role: "dialog", "aria-modal": "true", "aria-label": "Trello" },
+        h(
+          "header",
+          null,
+          h("h3", null, "Trello"),
+          h("span", { className: "glp-dim" }, BOARD_NAME),
+          h("span", { className: "glp-sp" }),
+          h("a", { className: "glp-btn", "data-small": true, href: BOARD_URL, target: "_blank", rel: "noopener noreferrer" }, "Open board \u2197"),
+          h(Btn, { small: true, onClick: closeDialog, "aria-label": "Close" }, "\xD7")
+        ),
+        h(
+          "section",
+          null,
+          h("p", { className: "glp-trello-mode", role: "note" }, h("b", null, "Copy-draft mode. "), "GENLOCK has no Trello connection, so it never creates cards. Copy the draft and paste it into Trello yourself. GENLOCK stays the source of truth for the show."),
+          h("div", { className: "glp-tabs", role: "tablist" }, tabs.map(([k, n]) => h("button", { key: k, type: "button", role: "tab", "aria-selected": tab === k, onClick: () => setTab(k) }, n))),
+          tab === "links" ? h(CardLinks) : F2(
+            tab === "recipe" && h(
+              "div",
+              { className: "glp-row" },
+              h("label", { className: "glp-f" }, "Save a recipe from", sources.length ? h("select", { value: src, onChange: (e) => setSrc(e.target.value), "aria-label": "Record" }, sources.map((x2) => h("option", { key: `${x2.kind}:${x2.id}`, value: `${x2.kind}:${x2.id}` }, x2.label))) : h("span", { className: "glp-dim" }, "This show has no screens, racks, camera/PPU packages or looms yet.")),
+              h("label", { className: "glp-f" }, "Owner", h("input", { value: owner, placeholder: "Who owns this recipe", onChange: (e) => setOwner(e.target.value) }))
+            ),
+            tab === "recipe" && h("p", { className: "glp-faint" }, "A recipe is a reference copy for Trello. It does not change this show, is not an active GENLOCK configuration, and is never applied to a show automatically."),
+            draft0 && h(
+              "div",
+              { className: "glp-row" },
+              h("label", { className: "glp-f" }, "Workflow card", h(
+                "select",
+                { value: key2 ?? "", onChange: (e) => setDisc(e.target.value || null), "aria-label": "Workflow card" },
+                h("option", { value: "" }, "Not mapped: pick on the board"),
+                WORKFLOW2.map((w) => h("option", { key: w.key, value: w.key }, w.name))
+              )),
+              h("span", { className: "glp-faint" }, target.exact ? "Linked card" : target.card ? "Card not linked yet: the board opens and you pick it" : "GENLOCK could not map this item to one card")
+            ),
+            already && h("p", { className: "gle-warn glp-trello-dup" }, "This item already has a Trello card: ", h("a", { href: already.url, target: "_blank", rel: "noopener noreferrer" }, already.title || already.url), ". A new draft may duplicate it."),
+            draft0 ? F2(
+              h("label", { className: "glp-f" }, "Card title (draft)", h("input", { value: title, onChange: (e) => {
+                setEdited(true);
+                setTitle(e.target.value);
+              } })),
+              h("label", { className: "glp-f" }, "Card description (draft, edit freely)", h("textarea", { ref: bodyRef, rows: 14, value: body, onChange: (e) => {
+                setEdited(true);
+                setBody(e.target.value);
+              }, spellCheck: false })),
+              copyMsg && h("p", { className: copyMsg.ok ? "glp-trello-ok" : "gle-warn", role: "status" }, copyMsg.text),
+              h(
+                "div",
+                { className: "glp-row" },
+                h(
+                  "label",
+                  { className: "glp-f", style: { flex: 1 } },
+                  "Created the card in Trello? Paste its link so GENLOCK can point to it",
+                  h("input", { value: paste, placeholder: "https://trello.com/c/\u2026", onChange: (e) => setPaste(e.target.value) })
+                ),
+                h(Btn, { small: true, onClick: recordMade, disabled: !paste.trim() }, "Save card link")
+              )
+            ) : tab === "recipe" ? null : h("p", { className: "glp-dim" }, "Nothing to draft here.")
+          )
+        ),
+        footer && h("footer", null, footer)
+      )
+    );
+  }
+  function CardLinks() {
+    const [v, setV] = useState(() => cardLinks());
+    const [msg, setMsg] = useState(null);
+    const bad = WORKFLOW2.filter((w) => v[w.key] && !cleanCardUrl(v[w.key]));
+    const doSave = () => {
+      if (bad.length) return setMsg({ ok: false, text: `Not a Trello card link: ${bad.map((w) => w.name).join(", ")}. A card link looks like https://trello.com/c/AbCd1234/\u2026` });
+      const clean = Object.fromEntries(WORKFLOW2.filter((w) => v[w.key]).map((w) => [w.key, cleanCardUrl(v[w.key])]));
+      save3(CARDS_KEY, clean);
+      setV(clean);
+      setMsg({ ok: true, text: `Saved on this device. ${Object.keys(clean).length} of ${WORKFLOW2.length} workflow cards link directly; the rest open the board.` });
+    };
+    return F2(
+      h("p", { className: "glp-dim" }, "In Trello, open a workflow card and copy its link (Share \u2192 Copy link, or the address bar). Paste it here once and GENLOCK opens that card directly. Links are kept on this device only; they are not credentials and are not saved in the show file."),
+      h("div", { className: "glp-trello-links" }, WORKFLOW2.map((w) => h(
+        "label",
+        { key: w.key, className: "glp-f" },
+        h("span", null, w.name, h("small", { className: "glp-faint" }, ` \xB7 ${w.hint}`)),
+        h("input", { value: v[w.key] ?? "", placeholder: "https://trello.com/c/\u2026", "aria-invalid": v[w.key] && !cleanCardUrl(v[w.key]) ? "true" : void 0, onChange: (e) => setV({ ...v, [w.key]: e.target.value }) })
+      ))),
+      msg && h("p", { className: msg.ok ? "glp-trello-ok" : "gle-warn", role: "status" }, msg.text),
+      h("div", { className: "glp-row" }, h(Btn, { primary: true, onClick: doSave }, "Save card links"))
+    );
+  }
+  function IssueTrelloBtn({ it, why }) {
+    return h("button", { type: "button", className: "occk-fix glp-trello-btn", onClick: (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openDialog({ mode: "followup", issue: it, why });
+    }, title: "Prepare a Trello follow-up for this check", "aria-label": `Trello follow-up: ${it.text}` }, "Trello");
+  }
+  function SectionTrelloBtn() {
+    return h(
+      "button",
+      { type: "button", className: "ocgn-ic glp-trello-ic", onClick: () => openDialog({ mode: "followup" }), "aria-label": "Trello shortcuts for this page", title: "Trello: open the workflow card, prepare a follow-up or a recipe" },
+      h(
+        "svg",
+        { viewBox: "0 0 16 16", width: 15, height: 15, fill: "none", stroke: "currentColor", strokeWidth: 1.6, "aria-hidden": "true" },
+        h("rect", { x: 2, y: 2, width: 12, height: 12, rx: 2 }),
+        h("rect", { x: 4.5, y: 4.5, width: 2.6, height: 6.5, rx: 0.6 }),
+        h("rect", { x: 8.9, y: 4.5, width: 2.6, height: 4, rx: 0.6 })
+      )
+    );
+  }
+  function menuGroup(here) {
+    const key2 = () => disciplineForRoute(path());
+    return ["Trello", [
+      { key: "trl-board", label: "Open GENLOCK Show Build board \u2197", href: here, act: () => openTrello(BOARD_URL) },
+      { key: "trl-card", label: "Open the relevant workflow card \u2197", href: here, act: () => openWorkflow(key2()) },
+      { key: "trl-follow", label: "Create Trello follow-up from this item\u2026", href: here, act: () => openDialog({ mode: "followup" }) },
+      { key: "trl-copy", label: "Copy Trello card draft", href: here, act: async () => {
+        const d = draftFromPage(getFile(), { path: path(), title: document.querySelector(".ocgn h1, main h1, main h2")?.textContent?.trim() || "", base: appBase2() });
+        const ok = await copyText(draftText(d));
+        if (ok) toast("Trello card draft copied (draft only, nothing was created in Trello). Paste it into a card on the board.");
+        else openDialog({ mode: "followup" });
+      } },
+      { key: "trl-recipe", label: "Save as configuration recipe\u2026", href: here, act: () => openDialog({ mode: "recipe" }) },
+      { key: "trl-links", label: "Link workflow cards\u2026", href: here, act: () => openDialog({ mode: "links" }) }
+    ], { fold: true }];
+  }
+  function withTrello(groups, ctxArg) {
+    if (!Array.isArray(groups)) return groups;
+    const here = ctxArg?.here ?? "/";
+    const g = menuGroup(here);
+    const i = groups.findIndex((x2) => x2?.[0] === "Show file");
+    return i < 0 ? [...groups, g] : [...groups.slice(0, i), g, ...groups.slice(i)];
+  }
+
   // src/production/ui/index.js
-  GLProd.ui = { views: VIEWS, View, Dashboard, NewShowScope };
+  GLProd.ui = { views: VIEWS, View, Dashboard, NewShowScope, FoldGroup };
   Object.assign(hooks, {
     routeGate,
-    menuGroups,
+    menuGroups: (file, ctx2, dflt) => withTrello(menuGroups(file, ctx2, dflt), ctx2),
     navSplit,
     createLabel: (l, dflt) => createLabel(l, dflt),
     afterNewShow: (a, l) => afterNewShow(a, l),
-    headerReady: () => h(HeaderReady)
+    headerReady: () => h(HeaderReady),
+    appMenuExtra: (props) => h(TrelloHost, props),
+    issueTrello: (p) => h(IssueTrelloBtn, p),
+    secActs: () => h(SectionTrelloBtn)
   });
   globalThis.GLProd = GLProd;
   if (typeof document !== "undefined") {

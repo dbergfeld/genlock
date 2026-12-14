@@ -147,6 +147,30 @@ const HOOKS = [
     find: 'venuePlace:items=>OcVenuePlace(items)};',
     replace: 'venuePlace:items=>OcVenuePlace(items),/*glp:api-eng3*/truckImport:()=>{let{adds}=ocTruckPlan(O.getState().file);if(!adds.length)return 0;O.getState().commit(`Import ${adds.length} piece(s) into the truck`,[`truck`,`binder`],e=>{for(let a of adds){let{imported,...c}=a;e.truck.cases.push({id:ws(),...c})}});return adds.length},repackTruck:(s,m)=>O.getState().repackTruck(s,m)};',
   },
+  {
+    // fold buttons on menu group headings (Production, Engineering, Show operations): ui/menufold.js
+    name: 'menu-fold',
+    find: 'groups.map(([g,L],gi)=>_a.createElement(`div`,{key:gi,className:`ocnm-grp`',
+    replace: 'groups.map(([g,L,o],gi)=>/*glp:menu-fold*/o?.fold&&window.GLProd?.ui?.FoldGroup?_a.createElement(window.GLProd.ui.FoldGroup,{key:gi,g,L,menuId:id,close:()=>setOpen(!1)}):_a.createElement(`div`,{key:gi,className:`ocnm-grp`',
+  },
+  {
+    // Trello shortcuts (ui/trello.js): the dialog host beside the GENLOCK menu, so it exists on every screen
+    name: 'trello-host',
+    find: '_a.createElement(OcShowFileDlg,null))}',
+    replace: '_a.createElement(OcShowFileDlg,null),/*glp:trello-host*/glh("appMenuExtra",{issues:()=>{try{let f=O.getState().file;return ocShowIssues(f,qd(f))}catch{return[]}}},null))}',
+  },
+  {
+    // a Trello button on every GENLOCK check (Home, Next actions, section strips, binder)
+    name: 'issue-trello',
+    find: 'oclH(ua,{to:h,className:`occk-fix`',
+    replace: '/*glp:issue-trello*/glh("issueTrello",{it,why:(()=>{try{return ocCheckWhy(it)}catch{return``}})()},null),oclH(ua,{to:h,className:`occk-fix`',
+  },
+  {
+    // the section bar's Trello button, beside Show Equipment
+    name: 'secacts-trello',
+    find: 'E(OcEqButton,null),',
+    replace: 'E(OcEqButton,null),/*glp:secacts-trello*/glh("secActs",null),',
+  },
 ];
 
 const LOADER = {

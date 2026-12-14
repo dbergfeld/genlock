@@ -5,15 +5,20 @@ import { VIEWS, View, Dashboard, menuGroups, navSplit } from './views.js';
 import { NewShowScope, routeGate, createLabel, afterNewShow } from './scope.js';
 import { HeaderReady } from './eng/pm.js';
 import { h } from './runtime.js';
+import { FoldGroup } from './menufold.js';
+import { TrelloHost, IssueTrelloBtn, SectionTrelloBtn, withTrello } from './trello.js';
 
-GLProd.ui = { views: VIEWS, View, Dashboard, NewShowScope };
+GLProd.ui = { views: VIEWS, View, Dashboard, NewShowScope, FoldGroup };
 Object.assign(hooks, {
   routeGate,
-  menuGroups,
+  menuGroups: (file, ctx, dflt) => withTrello(menuGroups(file, ctx, dflt), ctx),
   navSplit,
   createLabel: (l, dflt) => createLabel(l, dflt),
   afterNewShow: (a, l) => afterNewShow(a, l),
   headerReady: () => h(HeaderReady),
+  appMenuExtra: (props) => h(TrelloHost, props),
+  issueTrello: (p) => h(IssueTrelloBtn, p),
+  secActs: () => h(SectionTrelloBtn),
 });
 
 globalThis.GLProd = GLProd;

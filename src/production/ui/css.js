@@ -214,6 +214,27 @@ tr[data-skip]{opacity:.45}
 .glp .gle-task-actions .glp-btn{min-height:48px;min-width:96px;font-size:15px;padding:10px 14px;justify-content:center;display:inline-flex;align-items:center}
 .gle-task-report{display:grid;gap:8px}.gle-task-note{display:grid;gap:4px;font-size:12px;color:#9aa3ad}
 @media (max-width:520px){.gle-task-ends{grid-template-columns:1fr}.glp .gle-task-actions .glp-btn{flex:1 1 40%}}
+.glp-fold-h{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;cursor:pointer;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-soft);padding:6px 10px 2px;border-radius:6px}
+.glp-fold-h:hover{color:var(--color-text);background:var(--color-hover)}
+.glp-fold-h:focus-visible{outline:2px solid var(--color-focus);outline-offset:-2px}
+.glp-fold-car{font-size:9px;display:inline-block;transition:transform .15s}
+.glp-fold[data-folded] .glp-fold-car{transform:rotate(-90deg)}
+.glp-fold-n{margin-left:auto;font-family:var(--font-mono);font-size:10px;color:var(--color-text-dim);letter-spacing:0}
+.glp-fold-list{display:grid;gap:1px}
+.glp-trello{width:min(820px,100%)}
+.glp-trello textarea{width:100%;min-height:220px;resize:vertical;font-family:var(--font-mono);font-size:12px;line-height:1.5;padding:8px 10px;border-radius:var(--radius-control);border:1px solid var(--color-control);background:var(--color-bg-deep);color:var(--color-text)}
+.glp-trello input,.glp-trello select{height:32px;padding:0 10px;border-radius:var(--radius-control);border:1px solid var(--color-control);background:var(--color-bg-deep);color:var(--color-text);font:inherit;font-size:12.5px;min-width:0}
+.glp-trello input[aria-invalid=true]{border-color:var(--status-fail)}
+.glp-trello .glp-f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--color-text-soft)}
+.glp-trello-mode{margin:0;padding:8px 12px;border-radius:var(--radius-control);border:1px solid color-mix(in srgb,var(--status-info) 50%,transparent);background:color-mix(in srgb,var(--status-info) 8%,transparent);font-size:12.5px;color:var(--color-text-soft)}
+.glp-trello-ok{margin:0;color:var(--status-pass);font-size:12.5px}
+.glp-trello-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.glp-tabs{display:inline-flex;gap:2px;padding:3px;border-radius:10px;border:1px solid var(--color-border-strong);background:var(--color-bg-deep);align-self:flex-start}
+.glp-tabs button{height:28px;padding:0 12px;border:0;border-radius:7px;background:none;color:var(--color-text-muted);font:inherit;font-size:12px;cursor:pointer}
+.glp-tabs button[aria-selected=true]{background:var(--color-hover);color:var(--color-text);box-shadow:inset 0 0 0 1px var(--color-control)}
+.occk:has(>.glp-trello-btn){grid-template-columns:1fr auto auto!important}
+.glp-trello-btn{background:none;cursor:pointer;font:inherit;color:var(--color-text-soft);opacity:.85}
+.glp-trello-btn:hover{opacity:1}
 `;
 
 export function injectCss() {

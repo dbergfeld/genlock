@@ -200,6 +200,35 @@ await check('nav', 'Production pages render without errors', async () => {
   await shot('templates');
 });
 
+await check('menu-fold', 'GENLOCK menu: Production, Engineering and Show operations headings fold and unfold, and stay folded after reload', async () => {
+  await go('#/production/overview');
+  const open = async () => { await page.click('button:has-text("GENLOCK")'); await page.waitForTimeout(300); };
+  const close = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(200); };
+  const links = (g) => page.evaluate((g) => { const grp = document.querySelector(`#ocgn-menu [role=group][aria-label="${g}"]`); return grp ? [...grp.querySelectorAll('a')].filter((a) => a.offsetParent).length : -1; }, g);
+  await open();
+  for (const g of ['Production', 'Engineering', 'Show operations']) {
+    const btn = page.locator(`#ocgn-menu button.glp-fold-h:has-text("${g}")`);
+    assert((await btn.count()) === 1, `${g} heading is not a button`);
+    assert((await btn.getAttribute('aria-expanded')) === 'true', `${g} should start open`);
+    assert((await links(g)) > 0, `${g} shows no links when open`);
+  }
+  await page.click('#ocgn-menu button.glp-fold-h:has-text("Engineering")');
+  await page.waitForTimeout(200);
+  assert((await links('Engineering')) === 0, 'Engineering links still shown after folding');
+  assert(await page.isVisible('#ocgn-menu'), 'folding closed the menu');
+  assert((await links('Production')) > 0, 'folding Engineering hid Production');
+  await shot('menu-fold');
+  await close();
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForTimeout(800);
+  await open();
+  assert((await page.getAttribute('#ocgn-menu button.glp-fold-h:has-text("Engineering")', 'aria-expanded')) === 'false', 'fold not remembered after reload');
+  await page.click('#ocgn-menu button.glp-fold-h:has-text("Engineering")');
+  await page.waitForTimeout(200);
+  assert((await links('Engineering')) > 0, 'Engineering did not unfold');
+  await close();
+});
+
 await browser.close();
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} e2e checks passed`);
