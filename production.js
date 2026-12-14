@@ -64,7 +64,7 @@
     truck: { ops: true },
     binder: { always: true }
   };
-  var D = (x) => ({
+  var D = (x2) => ({
     parent: null,
     children: [],
     dependencies: [],
@@ -72,7 +72,7 @@
     links: [],
     reportSections: [],
     supportCategories: ["Cables", "Power", "Hardware", "Consumables", "Tools"],
-    ...x
+    ...x2
   });
   var DEPARTMENTS = [
     D({
@@ -311,8 +311,8 @@
     return "p-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
   }
   var now = () => (/* @__PURE__ */ new Date()).toISOString();
-  function clone(x) {
-    return x === void 0 ? void 0 : JSON.parse(JSON.stringify(x));
+  function clone(x2) {
+    return x2 === void 0 ? void 0 : JSON.parse(JSON.stringify(x2));
   }
   function emptyProduction(origin = "blank") {
     return {
@@ -733,9 +733,9 @@
     const allowed = ["name", "manufacturer", "model", "category", "role", "supply", "provider", "caseId", "rwRef", "notes", "status", "ownerDept", "ownerSystem", "shared", "profileId"];
     for (const k of allowed) if (k in patch) e[k] = patch[k];
     if ("qty" in patch) {
-      const q = Math.max(0, Number(patch.qty) || 0);
-      if (e.calcKey) setOverride(file, id, q);
-      else e.qty = q;
+      const q2 = Math.max(0, Number(patch.qty) || 0);
+      if (e.calcKey) setOverride(file, id, q2);
+      else e.qty = q2;
     }
     e.updatedAt = now();
     return e;
@@ -809,21 +809,21 @@
     for (const it of items) {
       if (!it.calcKey) throw new Error("Calculated items need a calcKey");
       seen.add(it.calcKey);
-      const q = Math.max(0, Number(it.qty) || 0);
+      const q2 = Math.max(0, Number(it.qty) || 0);
       const cur = byKey.get(it.calcKey);
       if (!cur) {
         const supply = it.supply ?? (source === "template" ? "tbd" : void 0);
-        const e = makeItem({ ...it, ...supply ? { supply } : {}, qty: q, origin: "calculated", ownerDept: s.dept, ownerSystem: systemId, calcSource: source });
+        const e = makeItem({ ...it, ...supply ? { supply } : {}, qty: q2, origin: "calculated", ownerDept: s.dept, ownerSystem: systemId, calcSource: source });
         e.calcSource = source;
         p.equipment[e.id] = e;
         res.added++;
         continue;
       }
       delete cur.calcStale;
-      const changed = cur.calcQty !== q || cur.name !== (it.name ?? cur.name);
-      if (cur.override && cur.calcQty !== q) cur.override.calcChanged = true;
-      cur.calcQty = q;
-      cur.qty = q;
+      const changed = cur.calcQty !== q2 || cur.name !== (it.name ?? cur.name);
+      if (cur.override && cur.calcQty !== q2) cur.override.calcChanged = true;
+      cur.calcQty = q2;
+      cur.qty = q2;
       for (const k of ["name", "profileId", "category", "role", "manufacturer", "model"]) if (it[k] !== void 0) cur[k] = it[k];
       cur.calcAt = now();
       changed ? res.updated++ : res.unchanged++;
@@ -874,10 +874,10 @@
         r = { key: k, name: e.name, manufacturer: e.manufacturer, model: e.model, category: e.category, profileId: e.profileId, total: 0, pull: 0, bySupply: {}, depts: /* @__PURE__ */ new Set(), records: [], icodes: /* @__PURE__ */ new Set() };
         rows.set(k, r);
       }
-      const q = qtyOf(e);
-      r.total += q;
-      if (PULLS.has(e.supply)) r.pull += q;
-      r.bySupply[e.supply] = (r.bySupply[e.supply] ?? 0) + q;
+      const q2 = qtyOf(e);
+      r.total += q2;
+      if (PULLS.has(e.supply)) r.pull += q2;
+      r.bySupply[e.supply] = (r.bySupply[e.supply] ?? 0) + q2;
       r.depts.add(e.ownerDept);
       for (const a of e.associated ?? []) r.depts.add(a.dept);
       r.records.push(e.id);
@@ -1017,7 +1017,7 @@
     const wid = system.links?.ledWallId;
     const w = wid ? file.ledWalls?.[wid] : null;
     if (!w) return null;
-    const d = (derivedLed2 ?? []).find((x) => x.wall?.id === wid);
+    const d = (derivedLed2 ?? []).find((x2) => x2.wall?.id === wid);
     const tile = file.gearProfiles?.[w.tileProfileId];
     const tileName = tile?.name ?? (w.tileProfileId ? w.tileProfileId : null);
     const tiles = d?.tiles ?? w.cols * w.rows;
@@ -1183,7 +1183,7 @@
       const tbd = eq.filter((e) => e.supply === "tbd");
       out.push(R(`${dept}:supply`, `Every item has a supply source (${tbd.length} to be determined)`, tbd.length === 0, { dept, fix: { prod: dept } }));
     }
-    for (const dep of dependencyList(file).filter((x) => x.dept === dept)) {
+    for (const dep of dependencyList(file).filter((x2) => x2.dept === dept)) {
       out.push(R(`dep:${dep.key}`, `${dep.label}: ${dep.status === "outstanding" ? "outstanding" : dep.status}`, dep.status !== "outstanding", { dept, dependency: dep.key, fix: { prod: dept } }));
     }
     return out;
@@ -1427,14 +1427,14 @@
     s.setItem(KEY, JSON.stringify(map));
   }
   function saveUserTemplate(t) {
-    const map = Object.fromEntries(userTemplates().map((x) => [x.id, x]));
+    const map = Object.fromEntries(userTemplates().map((x2) => [x2.id, x2]));
     const rec = { ...clone(t), id: t.id ?? `user-${uid()}`, user: true, savedAt: now() };
     map[rec.id] = rec;
     writeUser(map);
     return rec;
   }
   function deleteUserTemplate(id) {
-    const map = Object.fromEntries(userTemplates().map((x) => [x.id, x]));
+    const map = Object.fromEntries(userTemplates().map((x2) => [x2.id, x2]));
     delete map[id];
     writeUser(map);
   }
@@ -1606,7 +1606,7 @@
     const cases = file.truck?.cases ?? [];
     const caseDepts = new Set(cases.map((c) => LEGACY_DEPT[c.dept]).filter(Boolean));
     const rackDepts = new Set(Object.values(file.racks ?? {}).map((r) => LEGACY_DEPT[r.rgo?.dept]).filter(Boolean));
-    const cameraPlot = Object.values(file.productionPatches ?? {}).some((pp) => (pp.plot?.pieces ?? []).some((x) => x.kind === "camera"));
+    const cameraPlot = Object.values(file.productionPatches ?? {}).some((pp) => (pp.plot?.pieces ?? []).some((x2) => x2.kind === "camera"));
     const depts = /* @__PURE__ */ new Set();
     if (configured.length) depts.add("screens");
     for (const [, o] of owners) if (o && o !== OWNER_SHARED) depts.add(o);
@@ -1621,7 +1621,7 @@
       cases: cases.length,
       racks: Object.keys(file.racks ?? {}).length,
       cables: Object.keys(file.cables ?? {}).length,
-      quoteLines: Object.values(file.quoteImports ?? {}).reduce((a, q) => a + (q.rows?.length ?? q.lines?.length ?? 0), 0)
+      quoteLines: Object.values(file.quoteImports ?? {}).reduce((a, q2) => a + (q2.rows?.length ?? q2.lines?.length ?? 0), 0)
     };
   }
   function migrate(file, { at = now() } = {}) {
@@ -1641,7 +1641,7 @@
     }
     for (const w of det.walls) {
       const s = addSystem(file, "screens", { name: w.name || "Screen", type: "led-wall", links: { ledWallId: w.id }, origin: "migration" });
-      const grp = Object.values(file.ledSystems ?? {}).find((g) => (g.surfaces ?? []).some((x) => x.wallId === w.id));
+      const grp = Object.values(file.ledSystems ?? {}).find((g) => (g.surfaces ?? []).some((x2) => x2.wallId === w.id));
       if (grp) s.links.ledSystemId = grp.id;
     }
     const byOwner = {};
@@ -1758,7 +1758,7 @@
       const id = uid();
       allocations[id] = { ...a, id, equipmentId: eqMap[a.equipmentId], systemId: a.systemId ? sysMap[a.systemId] ?? null : null };
     }
-    const ep = (x) => x && !x.external ? { ...x, systemId: x.systemId ? sysMap[x.systemId] ?? null : null, equipmentId: x.equipmentId ? eqMap[x.equipmentId] ?? null : null } : x;
+    const ep = (x2) => x2 && !x2.external ? { ...x2, systemId: x2.systemId ? sysMap[x2.systemId] ?? null : null, equipmentId: x2.equipmentId ? eqMap[x2.equipmentId] ?? null : null } : x2;
     const connections = {};
     for (const c of Object.values(p.connections)) {
       const id = uid();
@@ -1857,12 +1857,1988 @@
     return L.join("\n") + "\n";
   }
 
+  // src/production/eng/index.js
+  var eng_exports = {};
+  __export(eng_exports, {
+    autopatch: () => autopatch_exports,
+    demo: () => demo_exports,
+    docs: () => docs_exports,
+    files: () => files_exports,
+    ids: () => ids_exports,
+    migrate: () => migrate_exports2,
+    model: () => model_exports2,
+    patch: () => patch_exports,
+    ports: () => ports_exports,
+    racks: () => racks_exports,
+    ready: () => ready_exports,
+    repair: () => repair_exports,
+    revisions: () => revisions_exports,
+    trace: () => trace_exports,
+    validate: () => validate_exports,
+    wiring: () => wiring_exports
+  });
+
+  // src/production/eng/model.js
+  var model_exports2 = {};
+  __export(model_exports2, {
+    DEFAULT_NAMING: () => DEFAULT_NAMING,
+    ENG_SCHEMA: () => ENG_SCHEMA,
+    FT_PER_M: () => FT_PER_M,
+    cableIndex: () => cableIndex,
+    cableKind: () => cableKind,
+    clone: () => clone2,
+    deviceOfPort: () => deviceOfPort,
+    emptyEngineering: () => emptyEngineering,
+    eng: () => eng,
+    ftToM: () => ftToM,
+    log: () => log2,
+    mToFt: () => mToFt,
+    now: () => now2,
+    portLocation: () => portLocation,
+    portName: () => portName,
+    portsOf: () => portsOf,
+    profileOf: () => profileOf,
+    rackCode: () => rackCode,
+    rackOfDevice: () => rackOfDevice,
+    uid: () => uid2,
+    vals: () => vals
+  });
+  var ENG_SCHEMA = 1;
+  function uid2() {
+    const c = globalThis.crypto;
+    if (c?.randomUUID) return c.randomUUID();
+    return "e-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  }
+  var now2 = () => (/* @__PURE__ */ new Date()).toISOString();
+  var clone2 = (x2) => x2 === void 0 ? void 0 : JSON.parse(JSON.stringify(x2));
+  var DEFAULT_NAMING = {
+    rack: { pattern: "R{n:2}", start: 1 },
+    panel: { pattern: "{rack}-PP{n:2}", start: 1 },
+    internal: { pattern: "{rack}-I-{n:3}", start: 1 },
+    external: { pattern: "C-{n:3}", start: 101 },
+    loom: { pattern: "L-{n:3}", start: 1 },
+    loomMember: { pattern: "{loom}-{n:2}", start: 1 },
+    case: { pattern: "CASE-{n:3}", start: 1 },
+    signal: { pattern: "SIG-{n:3}", start: 1 }
+  };
+  function emptyEngineering() {
+    return {
+      schemaVersion: ENG_SCHEMA,
+      naming: clone2(DEFAULT_NAMING),
+      signals: {},
+      // logical signals: { id, code, name, type, notes }
+      revisions: [],
+      // issued, frozen; never edited
+      verifications: [],
+      // { id, at, by, target:{kind,id}, result, note, revisionNo }
+      fieldChanges: [],
+      // crew-reported changes awaiting engineering review
+      layouts: {},
+      // saved diagram layouts { [name]: { nodes: { id: {x,y} } } }
+      log: []
+    };
+  }
+  function eng(file) {
+    if (!file.engineering || typeof file.engineering !== "object") file.engineering = emptyEngineering();
+    const e = file.engineering;
+    const base = emptyEngineering();
+    for (const k of Object.keys(base)) if (e[k] === void 0) e[k] = base[k];
+    for (const k of Object.keys(DEFAULT_NAMING)) if (!e.naming[k]) e.naming[k] = clone2(DEFAULT_NAMING[k]);
+    return e;
+  }
+  function log2(file, action, detail) {
+    const e = eng(file);
+    e.log.push({ at: now2(), action, detail });
+    if (e.log.length > 300) e.log.splice(0, e.log.length - 300);
+  }
+  var vals = (o) => Object.values(o ?? {});
+  var profileOf = (file, dev) => dev ? file.gearProfiles?.[dev.profileId] ?? null : null;
+  var portsOf = (file, devId) => vals(file.ports).filter((p) => p.deviceId === devId);
+  var deviceOfPort = (file, portId) => file.devices?.[file.ports?.[portId]?.deviceId] ?? null;
+  var rackOfDevice = (file, dev) => dev?.rack?.rackId ? file.racks?.[dev.rack.rackId] ?? null : null;
+  function cableIndex(file) {
+    const m = /* @__PURE__ */ new Map();
+    for (const c of vals(file.cables)) {
+      for (const p of [c.source_port_id, c.destination_port_id]) {
+        if (!p) continue;
+        if (!m.has(p)) m.set(p, []);
+        m.get(p).push(c);
+      }
+    }
+    return m;
+  }
+  function rackCode(rack) {
+    if (!rack) return "";
+    if (rack.code) return rack.code;
+    const m = /^\s*([A-Z]{1,3}-?\d{1,3})\b/.exec(rack.name ?? "");
+    return m ? m[1] : rack.name ?? "";
+  }
+  function portName(file, portId) {
+    const p = file.ports?.[portId];
+    if (!p) return "(missing port)";
+    const d = file.devices?.[p.deviceId];
+    return `${d?.label ?? "(missing device)"} \xB7 ${p.label}`;
+  }
+  function portLocation(file, portId) {
+    const p = file.ports?.[portId];
+    if (!p) return "(missing port)";
+    const d = file.devices?.[p.deviceId];
+    const r = rackOfDevice(file, d);
+    const panel = d?.eng?.panelId ? file.patchPanels?.[d.eng.panelId] : null;
+    const devName = panel?.code ? panel.code.replace(/^.*-(PP\d+)$/, "$1") : d?.label ?? "?";
+    return [r ? rackCode(r) : null, devName, p.label].filter(Boolean).join(" / ");
+  }
+  function cableKind(file, c) {
+    const a = deviceOfPort(file, c.source_port_id);
+    const b = deviceOfPort(file, c.destination_port_id);
+    const ra = a?.rack?.rackId;
+    const rb = b?.rack?.rackId;
+    if (ra && rb && ra === rb) return { kind: "internal", rackId: ra };
+    return { kind: "external", rackId: null };
+  }
+  var FT_PER_M = 3.28084;
+  var ftToM = (ft) => ft == null ? null : Math.round(ft / FT_PER_M * 100) / 100;
+  var mToFt = (m) => m == null ? null : Math.round(m * FT_PER_M * 100) / 100;
+
+  // src/production/eng/ids.js
+  var ids_exports = {};
+  __export(ids_exports, {
+    format: () => format,
+    nextCode: () => nextCode,
+    setNaming: () => setNaming,
+    usedCodes: () => usedCodes
+  });
+  function format(pattern, n, ctx = {}) {
+    return pattern.replace(/\{n(?::(\d+))?\}/g, (_, w) => String(n).padStart(Number(w || 1), "0")).replace(/\{(\w+)\}/g, (_, k) => (ctx[k] ?? "").toString());
+  }
+  function matcher(pattern, ctx) {
+    const esc = (s) => s.replace(/[.*+?^$()|[\]\\]/g, "\\$&");
+    let rx = "";
+    let i = 0;
+    const re = /\{(\w+)(?::\d+)?\}/g;
+    let m;
+    while (m = re.exec(pattern)) {
+      rx += esc(pattern.slice(i, m.index));
+      rx += m[1] === "n" ? "(\\d+)" : esc(String(ctx[m[1]] ?? ""));
+      i = m.index + m[0].length;
+    }
+    rx += esc(pattern.slice(i));
+    return new RegExp("^" + rx + "$");
+  }
+  function usedCodes(file, kind) {
+    switch (kind) {
+      case "rack":
+        return vals(file.racks).map((r) => r.code ?? rackCode(r));
+      case "panel":
+        return vals(file.patchPanels).map((p) => p.code);
+      case "internal":
+      case "external":
+        return vals(file.cables).map((c) => c.cable_tag);
+      case "loom":
+        return vals(file.looms).map((l) => l.code);
+      case "loomMember":
+        return vals(file.looms).flatMap((l) => vals(l.members).map((m) => m.code));
+      case "case":
+        return (file.truck?.cases ?? []).map((c) => c.code ?? c.label);
+      case "signal":
+        return vals(file.engineering?.signals).map((s) => s.code);
+      default:
+        return [];
+    }
+  }
+  function nextCode(file, kind, ctx = {}) {
+    const rule = eng(file).naming[kind];
+    if (!rule) throw new Error(`No naming rule for ${kind}`);
+    const rx = matcher(rule.pattern, ctx);
+    const used = new Set(usedCodes(file, kind).filter(Boolean));
+    let max = rule.start - 1;
+    for (const c of used) {
+      const m = rx.exec(c);
+      if (m) max = Math.max(max, Number(m[1]));
+    }
+    let n = max + 1;
+    let code = format(rule.pattern, n, ctx);
+    while (used.has(code)) code = format(rule.pattern, ++n, ctx);
+    return code;
+  }
+  function setNaming(file, kind, pattern, start) {
+    const e = eng(file);
+    if (!/\{n(?::\d+)?\}/.test(pattern)) return "A naming pattern needs a counter, for example {n:3}.";
+    e.naming[kind] = { pattern, start: Number.isFinite(+start) ? +start : e.naming[kind]?.start ?? 1 };
+    return null;
+  }
+
+  // src/production/eng/ports.js
+  var ports_exports = {};
+  __export(ports_exports, {
+    CONNECTORS: () => CONNECTORS,
+    SIGNALS: () => SIGNALS,
+    SIGNAL_BY_ID: () => SIGNAL_BY_ID,
+    addPort: () => addPort,
+    countDevicesWithoutPorts: () => countDevicesWithoutPorts,
+    ensureDevicePorts: () => ensureDevicePorts,
+    inferSignal: () => inferSignal,
+    layerToSignal: () => layerToSignal,
+    mates: () => mates,
+    normConnector: () => normConnector,
+    parsePortSpec: () => parsePortSpec,
+    portSignal: () => portSignal,
+    profilePorts: () => profilePorts,
+    signalToLayer: () => signalToLayer
+  });
+  var SIGNALS = [
+    { id: "SDI", name: "SDI", color: "#38BDF8", dash: "" },
+    { id: "HDMI", name: "HDMI", color: "#A78BFA", dash: "6 3" },
+    { id: "DP", name: "DisplayPort", color: "#C084FC", dash: "2 3" },
+    { id: "FIBER", name: "Fiber", color: "#FBBF24", dash: "10 4" },
+    { id: "NETWORK", name: "Network", color: "#4ADE80", dash: "" },
+    { id: "REF", name: "Reference", color: "#F472B6", dash: "4 2 1 2" },
+    { id: "GENLOCK", name: "Genlock", color: "#FB7185", dash: "4 2 1 2" },
+    { id: "TC", name: "Timecode", color: "#E879F9", dash: "1 3" },
+    { id: "AUDIO", name: "Audio", color: "#A47BFF", dash: "8 2 2 2" },
+    { id: "INTERCOM", name: "Intercom", color: "#FCA5A5", dash: "8 2 2 2 2 2" },
+    { id: "CONTROL", name: "Control", color: "#94A3B8", dash: "3 3" },
+    { id: "POWER", name: "Power", color: "#F5D547", dash: "12 3" },
+    { id: "LEDDATA", name: "LED data", color: "#FF8A3D", dash: "" },
+    { id: "USB", name: "USB", color: "#67E8F9", dash: "2 2" },
+    { id: "SPARE", name: "Spare", color: "#5E6876", dash: "2 4" },
+    { id: "UNASSIGNED", name: "Unassigned", color: "#7E8896", dash: "1 4" }
+  ];
+  var SIGNAL_BY_ID = Object.fromEntries(SIGNALS.map((s) => [s.id, s]));
+  var LAYER_MAP = { VIDEO: "SDI", NETWORK_TRUNK: "LEDDATA", NETWORK: "NETWORK", POWER: "POWER", AUDIO: "AUDIO", CONTROL: "CONTROL", FIBER: "FIBER", REF: "REF", SYNC: "REF", TIMECODE: "TC", COMMS: "INTERCOM" };
+  var layerToSignal = (layer) => LAYER_MAP[String(layer ?? "").toUpperCase()] ?? (SIGNAL_BY_ID[layer] ? layer : "UNASSIGNED");
+  var SIGNAL_TO_LAYER = { SDI: "VIDEO", HDMI: "VIDEO", DP: "VIDEO", LEDDATA: "NETWORK_TRUNK", NETWORK: "NETWORK", POWER: "POWER", AUDIO: "AUDIO", CONTROL: "CONTROL", FIBER: "FIBER", REF: "REF", GENLOCK: "REF", TC: "TIMECODE", INTERCOM: "COMMS", USB: "CONTROL", SPARE: "VIDEO", UNASSIGNED: "VIDEO" };
+  var signalToLayer = (s) => SIGNAL_TO_LAYER[s] ?? "VIDEO";
+  var CONNECTORS = [
+    ["BNC", "BNC"],
+    ["HD-BNC", "HD-BNC"],
+    ["Mini BNC", "Mini BNC"],
+    ["XLR 3", "XLR 3-pin"],
+    ["XLR 5", "XLR 5-pin"],
+    ["RJ45", "RJ45"],
+    ["etherCON", "etherCON"],
+    ["opticalCON DUO", "opticalCON DUO"],
+    ["opticalCON QUAD", "opticalCON QUAD"],
+    ["LC", "LC"],
+    ["SC", "SC"],
+    ["ST", "ST"],
+    ["MPO", "MPO"],
+    ["SMPTE 311", "SMPTE 311 hybrid fiber"],
+    ["HDMI", "HDMI"],
+    ["DisplayPort", "DisplayPort"],
+    ["USB", "USB"],
+    ["D-sub", "D-sub"],
+    ["Multipin", "Multipin"],
+    ["powerCON TRUE1", "powerCON TRUE1"],
+    ["powerCON", "powerCON"],
+    ["Socapex", "Socapex"],
+    ["IEC C13", "IEC C13"],
+    ["IEC C14", "IEC C14"],
+    ["Edison", "Edison"],
+    ["Camlock", "Camlock"],
+    ["Custom", "Custom"]
+  ].map(([id, name]) => ({ id, name }));
+  var MATE = [
+    ["BNC"],
+    ["HD-BNC"],
+    ["Mini BNC"],
+    ["XLR 3"],
+    ["XLR 5"],
+    ["RJ45", "etherCON"],
+    ["opticalCON DUO"],
+    ["opticalCON QUAD"],
+    ["LC"],
+    ["SC"],
+    ["ST"],
+    ["MPO"],
+    ["SMPTE 311"],
+    ["HDMI"],
+    ["DisplayPort"],
+    ["USB"],
+    ["D-sub"],
+    ["Multipin"],
+    ["powerCON TRUE1"],
+    ["powerCON"],
+    ["Socapex"],
+    ["IEC C13", "IEC C14"],
+    ["Edison"],
+    ["Camlock"]
+  ];
+  function normConnector(s) {
+    const t = String(s ?? "").trim();
+    if (!t) return "";
+    const low = t.toLowerCase();
+    for (const c of CONNECTORS) if (c.id.toLowerCase() === low) return c.id;
+    if (/hd-?bnc/.test(low)) return "HD-BNC";
+    if (/mini.?bnc|din 1\.0\/2\.3|1\.0\/2\.3/.test(low)) return "Mini BNC";
+    if (/\bbnc\b/.test(low)) return "BNC";
+    if (/ethercon/.test(low)) return "etherCON";
+    if (/rj-?45/.test(low)) return "RJ45";
+    if (/opticalcon.*quad/.test(low)) return "opticalCON QUAD";
+    if (/opticalcon/.test(low)) return "opticalCON DUO";
+    if (/smpte|lemo|311m/.test(low)) return "SMPTE 311";
+    if (/\bmpo\b|mtp/.test(low)) return "MPO";
+    if (/\blc\b/.test(low)) return "LC";
+    if (/\bsc\b/.test(low)) return "SC";
+    if (/\bst\b/.test(low)) return "ST";
+    if (/xlr ?5|xlr5|5-pin/.test(low)) return "XLR 5";
+    if (/xlr/.test(low)) return "XLR 3";
+    if (/hdmi/.test(low)) return "HDMI";
+    if (/displayport|\bdp\b/.test(low)) return "DisplayPort";
+    if (/usb/.test(low)) return "USB";
+    if (/d-?sub|db-?9|db-?25|de-?15/.test(low)) return "D-sub";
+    if (/true1/.test(low)) return "powerCON TRUE1";
+    if (/powercon/.test(low)) return "powerCON";
+    if (/soca/.test(low)) return "Socapex";
+    if (/c13/.test(low)) return "IEC C13";
+    if (/c14|iec/.test(low)) return "IEC C14";
+    if (/edison|nema/.test(low)) return "Edison";
+    if (/camlock/.test(low)) return "Camlock";
+    return t;
+  }
+  function mates(a, b) {
+    const x2 = normConnector(a);
+    const y = normConnector(b);
+    if (!x2 || !y) return null;
+    if (x2 === y) return true;
+    const g = MATE.find((m) => m.includes(x2));
+    if (!g) return null;
+    return g.includes(y);
+  }
+  function inferSignal(label, connector) {
+    const t = `${label ?? ""} ${connector ?? ""}`.toLowerCase();
+    if (/genlock|tri-?level|black ?burst|\bref\b|reference|sync/.test(t)) return /genlock/.test(t) ? "GENLOCK" : "REF";
+    if (/timecode|\bltc\b|\btc\b/.test(t)) return "TC";
+    if (/sdi|\bbnc\b/.test(t)) return "SDI";
+    if (/hdmi/.test(t)) return "HDMI";
+    if (/displayport|\bdp\b/.test(t)) return "DP";
+    if (/power|soca|true1|powercon|iec|edison|camlock|\bac\b|psu/.test(t)) return "POWER";
+    if (/fiber|fibre|opticalcon|\blc\b|\bsc\b|\bst\b|mpo|sfp|smpte/.test(t)) return "FIBER";
+    if (/intercom|comms|partyline|clear-?com/.test(t)) return "INTERCOM";
+    if (/audio|aes|madi|dante|xlr 3|mic/.test(t)) return "AUDIO";
+    if (/dmx|gpi|gpio|rs-?422|rs-?232|tally|control|serial/.test(t)) return "CONTROL";
+    if (/usb/.test(t)) return "USB";
+    if (/ethercon|rj45|mgmt|lan|nic|ethernet|network|\bport [a-d]\b/.test(t)) return "NETWORK";
+    return "UNASSIGNED";
+  }
+  function parsePortSpec(spec) {
+    const s = String(spec ?? "");
+    const [labelRaw, connRaw] = s.split(/\s+·\s+/);
+    const label = (labelRaw ?? s).trim();
+    const connector = normConnector(connRaw ?? "");
+    return { label, connector, signal: inferSignal(label, connector) };
+  }
+  function profilePorts(profile) {
+    const p = profile?.ports;
+    if (!p) return [];
+    const out = [];
+    for (const [key2, dir] of [["ins", "in"], ["outs", "out"], ["net", "bidi"]]) for (const s of p[key2] ?? []) out.push({ ...parsePortSpec(s), dir });
+    return out;
+  }
+  function ensureDevicePorts(file, deviceId) {
+    const dev = file.devices?.[deviceId];
+    if (!dev) return [];
+    const have = portsOf(file, deviceId);
+    if (have.length) return [];
+    const added = [];
+    for (const spec of profilePorts(file.gearProfiles?.[dev.profileId])) {
+      const id = uid2();
+      file.ports[id] = { id, deviceId, label: spec.label, dir: spec.dir, connector: spec.connector || "Custom", ...spec.signal !== "UNASSIGNED" ? { signal: spec.signal } : {} };
+      added.push(id);
+    }
+    return added;
+  }
+  var portSignal = (port) => port?.signal ?? inferSignal(port?.label, port?.connector);
+  function addPort(file, deviceId, { label, dir = "bidi", connector = "Custom", signal = null }) {
+    if (!file.devices?.[deviceId]) return { error: "That device is no longer in the show." };
+    if (!label?.trim()) return { error: "A port needs a label." };
+    if (portsOf(file, deviceId).some((p) => p.label === label.trim())) return { error: `${label} already exists on this device.` };
+    const id = uid2();
+    file.ports[id] = { id, deviceId, label: label.trim(), dir, connector: normConnector(connector) || "Custom", ...signal ? { signal } : {} };
+    return { id };
+  }
+  function countDevicesWithoutPorts(file) {
+    const withPorts = new Set(vals(file.ports).map((p) => p.deviceId));
+    return vals(file.devices).filter((d) => !withPorts.has(d.id));
+  }
+
+  // src/production/eng/wiring.js
+  var wiring_exports = {};
+  __export(wiring_exports, {
+    ISSUE_TYPES: () => ISSUE_TYPES,
+    WORKFLOW: () => WORKFLOW,
+    cablesForRack: () => cablesForRack,
+    checkConnection: () => checkConnection,
+    connect: () => connect,
+    currentRevisionNo: () => currentRevisionNo,
+    deleteImpact: () => deleteImpact,
+    describe: () => describe,
+    effectiveCase: () => effectiveCase,
+    isFault: () => isFault,
+    lengthFt: () => lengthFt,
+    rackOfDevice: () => rackOfDevice,
+    removeConnection: () => removeConnection2,
+    reportField: () => reportField,
+    resolveField: () => resolveField,
+    setWorkflow: () => setWorkflow,
+    updateConnection: () => updateConnection,
+    verify: () => verify,
+    workflowState: () => workflowState
+  });
+  var WORKFLOW = ["PLANNED", "ASSIGNED", "PACKED", "PULLED", "PATCHED", "TESTED", "VERIFIED", "STRUCK", "RETURNED"];
+  var LEGACY_STATUS = { PLANNED: "PLANNED", ASSIGNED: "PLANNED", PACKED: "PACKED", PULLED: "PULLED", PATCHED: "PATCHED", TESTED: "TESTED", VERIFIED: "TESTED", STRUCK: "TESTED", RETURNED: "PLANNED" };
+  var ISSUE_TYPES = ["Missing cable", "Incorrect length", "Damaged cable", "Incorrect connector", "Incorrect patch", "Failed test", "Changed equipment position", "Replacement required"];
+  function workflowState(c) {
+    if (c?.workflow?.state) return c.workflow.state;
+    const s = c?.deployment_status;
+    return WORKFLOW.includes(s) ? s : "PLANNED";
+  }
+  var isFault = (c) => c?.deployment_status === "FAULT";
+  function lengthFt(c) {
+    return Number.isFinite(c?.length_feet) && c.length_feet > 0 ? c.length_feet : null;
+  }
+  function describe(file, c) {
+    const a = deviceOfPort(file, c.source_port_id);
+    const b = deviceOfPort(file, c.destination_port_id);
+    const k = cableKind(file, c);
+    const pa = file.ports?.[c.source_port_id];
+    const pb = file.ports?.[c.destination_port_id];
+    const signal = c.signal_type ?? (pa ? portSignal(pa) : null) ?? layerToSignal(c.signal_layer);
+    return {
+      id: c.id,
+      code: c.cable_tag,
+      kind: k.kind,
+      rackId: k.rackId,
+      rack: k.rackId ? rackCode(file.racks[k.rackId]) : "",
+      from: portName(file, c.source_port_id),
+      to: portName(file, c.destination_port_id),
+      fromDevice: a,
+      toDevice: b,
+      fromPort: pa,
+      toPort: pb,
+      signalName: c.signal_name ?? "",
+      signal: signal === "UNASSIGNED" ? layerToSignal(c.signal_layer) : signal,
+      connA: c.conn_a ?? pa?.connector ?? "",
+      connB: c.conn_b ?? pb?.connector ?? "",
+      spec: c.cable_type_model ?? "",
+      ft: lengthFt(c),
+      m: ftToM(lengthFt(c)),
+      color: c.cable_color_hex ?? "",
+      label: c.label_text ?? "",
+      state: workflowState(c),
+      fault: isFault(c),
+      verify: c.verification?.status ?? "unverified",
+      revision: c.rev ?? 0,
+      loom: c.loom ?? "",
+      loomId: c.loomId ?? null,
+      caseId: c.case_id ?? null,
+      route: c.route_id ?? null,
+      notes: c.notes ?? ""
+    };
+  }
+  function checkConnection(file, fromPortId, toPortId, { ignoreCableId = null } = {}) {
+    const errs = [];
+    const warns = [];
+    const pa = file.ports?.[fromPortId];
+    const pb = file.ports?.[toPortId];
+    if (!pa) errs.push("Pick a source port.");
+    if (!pb) errs.push("Pick a destination port.");
+    if (errs.length) return { errs, warns };
+    if (fromPortId === toPortId) errs.push("A cable needs two different ports.");
+    const idx = cableIndex(file);
+    for (const p of [pa, pb]) {
+      const busy = (idx.get(p.id) ?? []).filter((c) => c.id !== ignoreCableId);
+      if (busy.length) errs.push(`${portName(file, p.id)} is already used by ${busy.map((c) => c.cable_tag).join(", ")}.`);
+    }
+    if (pa.dir === "in" && pb.dir === "in") errs.push("Both ends are inputs.");
+    if (pa.dir === "out" && pb.dir === "out") errs.push("Both ends are outputs.");
+    const m = mates(pa.connector, pb.connector);
+    if (m === false) warns.push(`Connectors differ (${pa.connector} \u2192 ${pb.connector}). Use a hybrid cable or add an adapter.`);
+    const sa = portSignal(pa);
+    const sb = portSignal(pb);
+    if (sa !== "UNASSIGNED" && sb !== "UNASSIGNED" && sa !== sb) warns.push(`Signal types differ (${SIGNAL_BY_ID[sa]?.name ?? sa} \u2192 ${SIGNAL_BY_ID[sb]?.name ?? sb}). A converter may be needed.`);
+    return { errs, warns };
+  }
+  function connect(file, fields) {
+    let { from, to } = fields;
+    const chk = checkConnection(file, from, to);
+    if (chk.errs.length) return { error: chk.errs.join(" "), warns: chk.warns };
+    if (file.ports[from].dir === "in" && file.ports[to].dir !== "in") [from, to] = [to, from];
+    const k = cableKind(file, { source_port_id: from, destination_port_id: to });
+    const ctx = k.kind === "internal" ? { rack: rackCode(file.racks[k.rackId]) } : {};
+    let code = fields.code?.trim();
+    if (code && vals(file.cables).some((c) => c.cable_tag === code)) return { error: `Cable ID ${code} is already used.` };
+    if (!code) code = nextCode(file, k.kind, ctx);
+    const ft = fields.lengthFt != null && fields.lengthFt !== "" ? +fields.lengthFt : fields.lengthM != null && fields.lengthM !== "" ? mToFt(+fields.lengthM) : null;
+    const sig = fields.signalType ?? (portSignal(file.ports[from]) !== "UNASSIGNED" ? portSignal(file.ports[from]) : portSignal(file.ports[to]));
+    const id = uid2();
+    const t = now2().replace("T", " ").slice(0, 16);
+    file.cables[id] = {
+      id,
+      cable_tag: code,
+      cable_type_model: fields.spec ?? "",
+      length_feet: ft,
+      cable_color_hex: fields.color ?? "#FFFFFF",
+      source_port_id: from,
+      destination_port_id: to,
+      signal_layer: signalToLayer(sig),
+      deployment_status: "PLANNED",
+      created_at: t,
+      updated_at: t,
+      ...fields.notes ? { notes: fields.notes } : {},
+      ...fields.signalName ? { signal_name: fields.signalName } : {},
+      ...sig && sig !== "UNASSIGNED" ? { signal_type: sig } : {},
+      ...fields.routeId ? { route_id: fields.routeId } : {},
+      ...fields.lengthFt == null && fields.lengthM == null ? {} : { length_est: false },
+      origin: fields.origin ?? "eng:connect",
+      rev: currentRevisionNo(file)
+    };
+    log2(file, "connect", `${code} ${portName(file, from)} \u2192 ${portName(file, to)}`);
+    return { id, code, warns: chk.warns };
+  }
+  function currentRevisionNo(file) {
+    const r = file.engineering?.revisions ?? [];
+    return r.length ? r[r.length - 1].no : 0;
+  }
+  function updateConnection(file, id, patch) {
+    const c = file.cables?.[id];
+    if (!c) return { error: "That cable no longer exists." };
+    const from = patch.from ?? c.source_port_id;
+    const to = patch.to ?? c.destination_port_id;
+    if (from !== c.source_port_id || to !== c.destination_port_id) {
+      const chk = checkConnection(file, from, to, { ignoreCableId: id });
+      if (chk.errs.length) return { error: chk.errs.join(" ") };
+    }
+    if (patch.code && patch.code !== c.cable_tag && vals(file.cables).some((x2) => x2.cable_tag === patch.code)) return { error: `Cable ID ${patch.code} is already used.` };
+    const before = JSON.stringify([c.source_port_id, c.destination_port_id, c.length_feet, c.cable_type_model, c.signal_name]);
+    c.source_port_id = from;
+    c.destination_port_id = to;
+    if (patch.code) c.cable_tag = patch.code.trim();
+    if (patch.spec !== void 0) c.cable_type_model = patch.spec;
+    if (patch.lengthFt !== void 0) c.length_feet = patch.lengthFt === "" || patch.lengthFt == null ? null : +patch.lengthFt;
+    if (patch.lengthM !== void 0) c.length_feet = patch.lengthM === "" || patch.lengthM == null ? null : mToFt(+patch.lengthM);
+    if (patch.signalName !== void 0) patch.signalName ? c.signal_name = patch.signalName : delete c.signal_name;
+    if (patch.signalType !== void 0) {
+      c.signal_type = patch.signalType;
+      c.signal_layer = signalToLayer(patch.signalType);
+    }
+    for (const [k, f] of [["color", "cable_color_hex"], ["notes", "notes"], ["connA", "conn_a"], ["connB", "conn_b"], ["label", "label_text"], ["routeId", "route_id"]]) if (patch[k] !== void 0) c[f] = patch[k];
+    const after = JSON.stringify([c.source_port_id, c.destination_port_id, c.length_feet, c.cable_type_model, c.signal_name]);
+    if (before !== after) {
+      c.updated_at = now2().replace("T", " ").slice(0, 16);
+      c.rev = currentRevisionNo(file) + (issuedTouches(file, id) ? 1 : 0);
+      if (c.verification?.status === "verified") c.verification = { ...c.verification, status: "changed", changedAt: now2() };
+    }
+    log2(file, "update", c.cable_tag);
+    return { id };
+  }
+  function issuedTouches(file, id) {
+    return (file.engineering?.revisions ?? []).some((r) => r.snapshot?.cables?.[id]);
+  }
+  function deleteImpact(file, id) {
+    const c = file.cables?.[id];
+    if (!c) return null;
+    const looms = vals(file.looms).filter((l) => vals(l.members).some((m) => m.ref?.kind === "cable" && m.ref.id === id));
+    const kase = c.case_id ? (file.truck?.cases ?? []).find((k) => k.id === c.case_id) : null;
+    const revisions = (file.engineering?.revisions ?? []).filter((r) => r.snapshot?.cables?.[id]).map((r) => r.no);
+    const verified = c.verification?.status === "verified";
+    const deployed = !["PLANNED", "ASSIGNED"].includes(workflowState(c));
+    const route = c.route_id ?? null;
+    const lines = [];
+    if (looms.length) lines.push(`Member of loom ${looms.map((l) => l.code).join(", ")}`);
+    if (kase) lines.push(`Packed in ${kase.label ?? kase.name}`);
+    if (revisions.length) lines.push(`Issued in revision ${revisions.join(", ")} (the issued revision keeps it)`);
+    if (verified) lines.push("Has a verification record");
+    if (deployed) lines.push(`Crew status is ${workflowState(c)}`);
+    if (route) lines.push("Assigned to a venue cable route");
+    return { cable: c, looms, kase, revisions, verified, deployed, route, lines };
+  }
+  function removeConnection2(file, id, { confirm = false } = {}) {
+    const imp = deleteImpact(file, id);
+    if (!imp) return { error: "That cable no longer exists." };
+    if (imp.lines.length && !confirm) return { needsConfirm: true, impact: imp };
+    for (const l of imp.looms) for (const [mid, m] of Object.entries(l.members)) if (m.ref?.kind === "cable" && m.ref.id === id) delete l.members[mid];
+    delete file.cables[id];
+    log2(file, "remove", imp.cable.cable_tag);
+    return { ok: true, impact: imp };
+  }
+  function setWorkflow(file, id, state, { by = "", note = "" } = {}) {
+    const c = file.cables?.[id];
+    if (!c) return { error: "That cable no longer exists." };
+    if (!WORKFLOW.includes(state)) return { error: `Unknown state ${state}.` };
+    const prev = workflowState(c);
+    const hist = c.workflow?.history ?? [];
+    c.workflow = { state, history: [...hist, { from: prev, to: state, by, at: now2(), ...note ? { note } : {} }].slice(-50) };
+    if (c.deployment_status !== "FAULT") c.deployment_status = LEGACY_STATUS[state];
+    return { ok: true };
+  }
+  function verify(file, target, result, { by = "", note = "" } = {}) {
+    const e = eng(file);
+    const rec = { id: uid2(), at: now2(), by, target, result, note, revisionNo: currentRevisionNo(file) };
+    e.verifications.push(rec);
+    if (target.kind === "cable") {
+      const c = file.cables?.[target.id];
+      if (!c) return { error: "That cable no longer exists." };
+      c.verification = { status: result === "pass" ? "verified" : "failed", by, at: rec.at, revisionNo: rec.revisionNo, ...note ? { note } : {} };
+      if (result === "pass") setWorkflow(file, target.id, "VERIFIED", { by, note: "verified" });
+      else {
+        c.deployment_status = "FAULT";
+        c.workflow = { state: workflowState(c), history: [...c.workflow?.history ?? [], { from: workflowState(c), to: "FAULT", by, at: rec.at, note }] };
+      }
+    }
+    return { id: rec.id };
+  }
+  function reportField(file, { cableId = null, type, note = "", by = "" }) {
+    if (!ISSUE_TYPES.includes(type)) return { error: "Pick what is wrong." };
+    const e = eng(file);
+    const rec = { id: uid2(), at: now2(), by, cableId, type, note, status: "open", revisionNo: currentRevisionNo(file) };
+    e.fieldChanges.push(rec);
+    return { id: rec.id };
+  }
+  function resolveField(file, id, { decision, by = "", note = "" }) {
+    const r = file.engineering?.fieldChanges?.find((x2) => x2.id === id);
+    if (!r) return { error: "That report no longer exists." };
+    r.status = decision;
+    r.decidedBy = by;
+    r.decidedAt = now2();
+    if (note) r.decisionNote = note;
+    return { ok: true };
+  }
+  function effectiveCase(file, c) {
+    if (c.case_id) return c.case_id;
+    const k = cableKind(file, c);
+    if (k.kind === "internal") return { rackId: k.rackId };
+    return null;
+  }
+  function cablesForRack(file, rackId) {
+    const out = { internal: [], external: [] };
+    for (const c of vals(file.cables)) {
+      const a = deviceOfPort(file, c.source_port_id);
+      const b = deviceOfPort(file, c.destination_port_id);
+      const inA = a?.rack?.rackId === rackId;
+      const inB = b?.rack?.rackId === rackId;
+      if (inA && inB) out.internal.push(c);
+      else if (inA || inB) out.external.push(c);
+    }
+    return out;
+  }
+
+  // src/production/eng/trace.js
+  var trace_exports = {};
+  __export(trace_exports, {
+    pathText: () => pathText,
+    trace: () => trace
+  });
+  var MAX_PATHS = 200;
+  var MAX_DEPTH = 120;
+  function throughDevice(file, portId, dir) {
+    const port = file.ports?.[portId];
+    const dev = port ? file.devices?.[port.deviceId] : null;
+    if (!dev) return [];
+    const out = [];
+    for (const l of dev.links ?? []) {
+      if (l.kind === "convert" || l.kind === "split") {
+        if (dir === "down" && l.a === portId) out.push({ to: l.b, link: l });
+        if (dir === "up" && l.b === portId) out.push({ to: l.a, link: l });
+      } else {
+        if (l.a === portId) out.push({ to: l.b, link: l });
+        else if (l.b === portId) out.push({ to: l.a, link: l });
+      }
+    }
+    const routes = file.routes ?? {};
+    if (dir === "down") {
+      for (const [outP, inP] of Object.entries(routes)) if (inP === portId && file.ports?.[outP]?.deviceId === dev.id) out.push({ to: outP, route: true });
+    } else if (routes[portId] && file.ports?.[routes[portId]]?.deviceId === dev.id) out.push({ to: routes[portId], route: true });
+    return out;
+  }
+  function isRouter(file, portId) {
+    const dev = file.devices?.[file.ports?.[portId]?.deviceId];
+    const k = file.gearProfiles?.[dev?.profileId]?.kind ?? "";
+    return /router|switcher|matrix|videohub/i.test(`${k} ${dev?.label ?? ""}`);
+  }
+  function trace(file, start, { dir = "down" } = {}) {
+    const idx = cableIndex(file);
+    const paths = [];
+    let loops = 0;
+    let truncated = false;
+    function walk(portId, mode, segs, seen, depth) {
+      if (paths.length >= MAX_PATHS) {
+        truncated = true;
+        return;
+      }
+      if (depth > MAX_DEPTH) {
+        paths.push(finish(segs, portId, "limit"));
+        return;
+      }
+      const key2 = portId + "|" + mode;
+      if (seen.has(key2)) {
+        loops++;
+        paths.push(finish(segs, portId, "loop"));
+        return;
+      }
+      const seen2 = new Set(seen).add(key2);
+      if (mode === "cable") {
+        const lastCable = segs.length && segs[segs.length - 1].type === "cable" ? segs[segs.length - 1].cable.id : null;
+        const cs = (idx.get(portId) ?? []).filter((c) => c.id !== lastCable);
+        const nexts = cs.map((c) => ({ c, other: c.source_port_id === portId ? c.destination_port_id : c.source_port_id }));
+        if (!nexts.length) {
+          paths.push(finish(segs, portId, segs.length ? "open" : "unconnected"));
+          return;
+        }
+        for (const { c, other } of nexts) walk(other, "device", [...segs, { type: "cable", cable: c, from: portId, to: other }], seen2, depth + 1);
+      } else {
+        const hops = throughDevice(file, portId, dir);
+        if (!hops.length) {
+          const routerNoRoute = isRouter(file, portId);
+          paths.push(finish(segs, portId, routerNoRoute ? "unrouted" : "destination"));
+          return;
+        }
+        for (const hp of hops) {
+          const seg = hp.route ? { type: "route", from: portId, to: hp.to } : { type: "link", link: hp.link, from: portId, to: hp.to };
+          walk(hp.to, "cable", [...segs, seg], seen2, depth + 1);
+        }
+      }
+    }
+    function finish(segs, endPort, reason) {
+      const cables = segs.filter((s) => s.type === "cable").map((s) => s.cable);
+      const known = cables.map(lengthFt).filter((x2) => x2 != null);
+      const formats = [];
+      for (const s of segs) {
+        const p = file.ports?.[s.to];
+        const f = p ? portSignal(p) : null;
+        if (f && f !== "UNASSIGNED" && formats[formats.length - 1] !== f) formats.push(f);
+      }
+      const conversions = segs.filter((s) => s.type === "link" && s.link?.kind === "convert").length;
+      const verified = cables.filter((c) => c.verification?.status === "verified").length;
+      const patched = cables.filter((c) => ["PATCHED", "TESTED", "VERIFIED"].includes(workflowState(c))).length;
+      return {
+        segments: segs,
+        end: endPort,
+        endName: portName(file, endPort),
+        reason,
+        cableCount: cables.length,
+        lengthFt: known.reduce((a, b) => a + b, 0),
+        unknownLengths: cables.length - known.length,
+        formats,
+        conversions,
+        routed: segs.some((s) => s.type === "route"),
+        // planned = in the show file; configured = uses a router crosspoint; verified = every cable verified
+        status: cables.length && verified === cables.length ? "verified" : segs.some((s) => s.type === "route") ? "configured" : "planned",
+        verifiedCables: verified,
+        patchedCables: patched,
+        assumptions: [
+          ...cables.length - known.length ? [`${cables.length - known.length} cable length(s) not set`] : [],
+          ...cables.length - verified ? [`${cables.length - verified} cable(s) not verified`] : [],
+          ...reason === "unrouted" ? ["Router/switcher crosspoint not configured in GENLOCK"] : [],
+          ...reason === "open" ? ["Path ends at a port with no onward cable"] : []
+        ]
+      };
+    }
+    let starts = [];
+    if (start?.cableId) {
+      const c = file.cables?.[start.cableId];
+      if (c) starts = [{ port: dir === "down" ? c.source_port_id : c.destination_port_id, mode: "cable" }];
+    } else if (start?.deviceId) {
+      const ps = vals(file.ports).filter((p) => p.deviceId === start.deviceId && (dir === "down" ? p.dir !== "in" : p.dir !== "out"));
+      starts = ps.filter((p) => idx.has(p.id)).map((p) => ({ port: p.id, mode: "cable" }));
+    } else {
+      const portId = start?.portId ?? start;
+      const p = file.ports?.[portId];
+      if (p) {
+        const first = dir === "down" && p.dir === "in" || dir === "up" && p.dir === "out" ? "device" : "cable";
+        starts = [{ port: portId, mode: first }];
+      }
+    }
+    for (const s of starts) walk(s.port, s.mode, [], /* @__PURE__ */ new Set(), 0);
+    return { start, dir, paths, loops, truncated };
+  }
+  function pathText(file, path, startPort) {
+    const out = [];
+    const first = path.segments[0]?.from ?? startPort;
+    if (first) out.push(portLocation(file, first));
+    for (const s of path.segments) {
+      if (s.type === "cable") out.push(`${s.cable.cable_tag}${lengthFt(s.cable) ? ` (${lengthFt(s.cable)} ft)` : ""}`);
+      else if (s.type === "route") out.push("[router crosspoint]");
+      out.push(portLocation(file, s.to));
+    }
+    return out;
+  }
+
+  // src/production/eng/validate.js
+  var validate_exports = {};
+  __export(validate_exports, {
+    SEVERITIES: () => SEVERITIES,
+    SEV_NAME: () => SEV_NAME,
+    counts: () => counts2,
+    validate: () => validate
+  });
+  var SEVERITIES = ["critical", "blocking", "warning", "info", "unverified"];
+  var SEV_NAME = { critical: "Critical", blocking: "Blocking", warning: "Warning", info: "Information", unverified: "Unverified" };
+  var F = (rule, severity, title, detail, fix, links) => ({ id: `${rule}:${links.cable ?? links.device ?? links.rack ?? links.panel ?? links.loom ?? links.key ?? ""}`, rule, severity, title, detail, fix, links });
+  function validate(file) {
+    const out = [];
+    const idx = cableIndex(file);
+    const cables = vals(file.cables);
+    for (const c of cables) {
+      const pa = file.ports?.[c.source_port_id];
+      const pb = file.ports?.[c.destination_port_id];
+      if (!pa || !pb) {
+        out.push(F("dangling", "critical", `${c.cable_tag}: an end points at a port that no longer exists`, `${pa ? "" : "Source"}${!pa && !pb ? " and " : ""}${pb ? "" : "destination"} port missing.`, "Re-patch the cable to a real port or delete it.", { cable: c.id }));
+        continue;
+      }
+      if (pa.dir === "in" && pb.dir === "in") out.push(F("dir", "blocking", `${c.cable_tag}: input to input`, `${portName(file, pa.id)} and ${portName(file, pb.id)} are both inputs.`, "Patch one end to an output.", { cable: c.id }));
+      if (pa.dir === "out" && pb.dir === "out") out.push(F("dir", "blocking", `${c.cable_tag}: output to output`, `${portName(file, pa.id)} and ${portName(file, pb.id)} are both outputs.`, "Patch one end to an input.", { cable: c.id }));
+      if (mates(pa.connector, pb.connector) === false && !/hybrid|adapter|breakout|→|to /i.test(c.cable_type_model ?? "")) out.push(F("conn", "warning", `${c.cable_tag}: connectors do not mate`, `${pa.connector} at ${portName(file, pa.id)}, ${pb.connector} at ${portName(file, pb.id)}.`, "Specify a hybrid cable or add an adapter/converter.", { cable: c.id }));
+      const sa = portSignal(pa);
+      const sb = portSignal(pb);
+      if (sa !== "UNASSIGNED" && sb !== "UNASSIGNED" && sa !== sb && !(["REF", "GENLOCK"].includes(sa) && ["REF", "GENLOCK"].includes(sb))) out.push(F("format", "warning", `${c.cable_tag}: ${SIGNAL_BY_ID[sa]?.name} into ${SIGNAL_BY_ID[sb]?.name}`, "The two ports carry different signal types.", "Add a conversion device in the path, or correct the port definitions.", { cable: c.id }));
+      if (!c.cable_type_model) out.push(F("spec", "warning", `${c.cable_tag}: no cable specification`, "Cable type/model is empty.", "Pick a cable type.", { cable: c.id }));
+      if (lengthFt(c) == null) out.push(F("length", "blocking", `${c.cable_tag}: no length`, "Length is not set, so stock, weight and labels are incomplete.", "Enter a length or calculate it from a venue route.", { cable: c.id }));
+      else if (c.length_est) out.push(F("length-est", "unverified", `${c.cable_tag}: length is an estimate`, "Length was estimated, not measured or confirmed.", "Confirm on site or from drawings.", { cable: c.id }));
+      if (c.deployment_status === "FAULT") out.push(F("fault", "critical", `${c.cable_tag}: flagged faulty`, c.verification?.note || "Crew or shop marked this cable as a fault.", "Replace or repair, then re-test.", { cable: c.id }));
+      if (c.verification?.status === "changed") out.push(F("changed", "blocking", `${c.cable_tag}: changed after verification`, "The connection was edited after it was verified.", "Re-test and record verification again.", { cable: c.id }));
+      const k = cableKind(file, c);
+      if (k.kind === "external" && !c.case_id && !c.loomId) out.push(F("case", "warning", `${c.cable_tag}: not in a case or loom`, "External cable has no case or loom assignment.", "Assign it to a loom or cable case.", { cable: c.id }));
+      if (c.route_need_ft && lengthFt(c) != null && lengthFt(c) < c.route_need_ft) out.push(F("short", "critical", `${c.cable_tag}: too short for its route`, `Route needs ${c.route_need_ft} ft, cable is ${lengthFt(c)} ft.`, "Select a longer stock length or re-route.", { cable: c.id }));
+    }
+    for (const [pid, cs] of idx) if (cs.length > 1 && file.ports?.[pid]) out.push(F("dup", "critical", `${portName(file, pid)} has ${cs.length} cables`, `Cables ${cs.map((c) => c.cable_tag).join(", ")} all land on this port.`, "Move all but one cable to free ports.", { key: pid, cable: cs[0].id }));
+    const byTag = /* @__PURE__ */ new Map();
+    for (const c of cables) byTag.set(c.cable_tag, [...byTag.get(c.cable_tag) ?? [], c]);
+    for (const [tag, cs] of byTag) if (tag && cs.length > 1) out.push(F("dup-id", "blocking", `Cable ID ${tag} is used ${cs.length} times`, "Labels and crew sheets cannot tell these apart.", "Renumber one of them.", { cable: cs[1].id, key: tag }));
+    const byAsset = /* @__PURE__ */ new Map();
+    for (const c of cables) if (c.asset_id) byAsset.set(c.asset_id, [...byAsset.get(c.asset_id) ?? [], c]);
+    for (const [a, cs] of byAsset) if (cs.length > 1) out.push(F("dup-asset", "critical", `Asset ${a} assigned to ${cs.length} cables`, cs.map((c) => c.cable_tag).join(", "), "Assign each physical asset once.", { cable: cs[1].id, key: a }));
+    for (const d of vals(file.devices)) {
+      const p = profileOf(file, d);
+      if (d.profileId && !p) out.push(F("profile", "unverified", `${d.label}: equipment definition missing`, `Profile ${d.profileId} is not in this show's library.`, "Re-link the device to a library definition.", { device: d.id }));
+      if (p?.est) out.push(F("est", "unverified", `${d.label}: specification is an estimate`, `${p.name} is marked as estimated in the library.`, "Confirm weight, power and ports from the manufacturer sheet.", { device: d.id, key: p.id + d.id }));
+    }
+    for (const r of vals(file.racks)) {
+      const devs = vals(file.devices).filter((d) => d.rack?.rackId === r.id);
+      const occ = /* @__PURE__ */ new Map();
+      for (const d of devs) {
+        const p = profileOf(file, d);
+        const ru = Math.max(1, p?.ru ?? 1);
+        const side = d.rack.side ?? "front";
+        for (let u = d.rack.ru; u < d.rack.ru + ru; u++) {
+          const k = `${side}|${u}`;
+          if (occ.has(k) && occ.get(k) !== d.id) out.push(F("overlap", "blocking", `${rackCode(r)} U${u}: ${file.devices[occ.get(k)].label} and ${d.label} overlap`, `Both are mounted ${side} at U${u}.`, "Move one of them.", { rack: r.id, device: d.id, key: `${r.id}${u}${side}` }));
+          occ.set(k, d.id);
+        }
+        if (d.rack.ru + ru - 1 > (r.ru ?? 0)) out.push(F("overflow", "blocking", `${d.label} runs past the top of ${rackCode(r)}`, `Needs U${d.rack.ru}\u2013U${d.rack.ru + ru - 1}; rack is ${r.ru} RU.`, "Move it down or use a taller rack.", { rack: r.id, device: d.id }));
+        if (!p && d.profileId) out.push(F("rack-spec", "unverified", `${d.label}: rack size unknown`, "No definition, so RU and depth are assumed 1 RU.", "Link a definition.", { rack: r.id, device: d.id, key: "rs" + d.id }));
+      }
+    }
+    for (const pp of vals(file.patchPanels)) {
+      if (!pp.deviceId) continue;
+      const unmapped = (pp.connectors ?? []).filter((x2) => x2.mode !== "blank" && !(x2.front && x2.rear) && x2.mode !== "front-only");
+      if (unmapped.length) out.push(F("pp-map", "warning", `${pp.code}: ${unmapped.length} connector(s) without front-to-rear mapping`, "A trace cannot pass through an unmapped connector.", "Open the patch panel designer and set the mapping.", { panel: pp.id }));
+    }
+    const byRoute = /* @__PURE__ */ new Map();
+    for (const c of cables) if (c.route_id && c.redundancy) byRoute.set(c.route_id, [...byRoute.get(c.route_id) ?? [], c]);
+    for (const [rid, cs] of byRoute) {
+      const groups = /* @__PURE__ */ new Map();
+      for (const c of cs) groups.set(c.redundancy.group, [...groups.get(c.redundancy.group) ?? [], c]);
+      for (const [g, gc] of groups) if (new Set(gc.map((c) => c.redundancy.role)).size > 1) out.push(F("shared-route", "warning", `Main and backup of ${g} share one route`, gc.map((c) => c.cable_tag).join(", "), "Route the backup on a separate path.", { key: rid + g, cable: gc[0].id }));
+    }
+    for (const d of vals(file.devices)) {
+      const refs = vals(file.ports).filter((p) => p.deviceId === d.id && p.dir !== "out" && /ref|genlock|sync/i.test(p.label));
+      if (refs.length && !refs.some((p) => idx.has(p.id)) && vals(file.ports).some((p) => p.deviceId === d.id && idx.has(p.id))) out.push(F("ref", "info", `${d.label}: reference input not connected`, refs.map((p) => p.label).join(", "), "Connect reference, or note that it runs free.", { device: d.id }));
+    }
+    const last = (file.engineering?.revisions ?? []).at(-1);
+    if (last) {
+      const changed = cables.filter((c) => (c.rev ?? 0) > last.no || !last.snapshot?.cables?.[c.id]).length;
+      if (changed) out.push(F("outdated", "info", `${changed} connection(s) changed since revision ${last.no}`, "Issued documents no longer match the engineering data.", "Review the changes and issue a new revision.", { key: "rev" + last.no }));
+    }
+    const open = (file.engineering?.fieldChanges ?? []).filter((r) => r.status === "open");
+    for (const r of open) out.push(F("field", "blocking", `Field report: ${r.type}`, `${r.cableId ? file.cables?.[r.cableId]?.cable_tag ?? "" : ""} ${r.note ?? ""}`.trim(), "Review in PM workspace and accept or reject.", { key: r.id, cable: r.cableId }));
+    const order = Object.fromEntries(SEVERITIES.map((s, i) => [s, i]));
+    return out.sort((a, b) => order[a.severity] - order[b.severity]);
+  }
+  function counts2(findings) {
+    const c = Object.fromEntries(SEVERITIES.map((s) => [s, 0]));
+    for (const f of findings) c[f.severity]++;
+    return c;
+  }
+
+  // src/production/eng/ready.js
+  var ready_exports = {};
+  __export(ready_exports, {
+    casesOnTrucks: () => casesOnTrucks,
+    categories: () => categories,
+    headline: () => headline,
+    rackCode: () => rackCode
+  });
+  var STEP = (s) => ["PLANNED", "ASSIGNED", "PACKED", "PULLED", "PATCHED", "TESTED", "VERIFIED", "STRUCK", "RETURNED"].indexOf(s);
+  var pct2 = (d, t) => t ? Math.round(d / t * 100) : null;
+  var cat = (id, name, done, total, blockers, link, note) => ({ id, name, done, total, pct: pct2(done, total), na: !total, blockers: blockers.slice(0, 50), blockerCount: blockers.length, link, note });
+  function casesOnTrucks(file) {
+    const t = file.truck ?? {};
+    const layouts = [t.layout ?? [], ...(t.fleet ?? []).map((x2) => x2.layout ?? [])];
+    return new Set(layouts.flat().flatMap((l) => l.stack ?? []));
+  }
+  function categories(file, { planReadiness: planReadiness2 = null, findings = null } = {}) {
+    const F3 = findings ?? validate(file);
+    const cables = vals(file.cables);
+    const internal = cables.filter((c) => cableKind(file, c).kind === "internal");
+    const external = cables.filter((c) => cableKind(file, c).kind === "external");
+    const devices = vals(file.devices);
+    const racked = devices.filter((d) => d.rack?.rackId);
+    const cases = file.truck?.cases ?? [];
+    const onTruck = casesOnTrucks(file);
+    const out = [];
+    const pr = planReadiness2 ?? { done: (file.plan ?? []).filter((s) => s.manualDone).length, total: (file.plan ?? []).length };
+    out.push(cat("planning", "Planning", pr.done, pr.total, [], { tool: "planning", view: "build" }, "Plan checklist only"));
+    const hard = F3.filter((f) => f.severity === "critical" || f.severity === "blocking");
+    const objs = devices.length + cables.length;
+    const badObjs = new Set(hard.map((f) => f.links.cable ?? f.links.device ?? f.links.rack ?? f.links.key));
+    out.push(cat("engineering", "Engineering", Math.max(0, objs - badObjs.size), objs, hard.map((f) => ({ text: f.title, links: f.links, severity: f.severity })), { prod: "validation" }));
+    const eq = vals(file.production?.equipment).filter((e) => !e.archived);
+    const conf = eq.filter((e) => ["confirmed", "allocated", "packed", "pulled"].includes(e.status));
+    out.push(cat("equipment", "Equipment availability", conf.length, eq.length, eq.filter((e) => !conf.includes(e)).map((e) => ({ text: `${e.name}: ${e.status ?? "unconfirmed"}`, links: { equipment: e.id } })), { prod: "equipment" }));
+    const rackBad = new Set(F3.filter((f) => ["overlap", "overflow"].includes(f.rule)).map((f) => f.links.device));
+    out.push(cat("racks", "Rack build", racked.filter((d) => !rackBad.has(d.id)).length, racked.length, racked.filter((d) => rackBad.has(d.id)).map((d) => ({ text: `${d.label}: position conflict`, links: { device: d.id, rack: d.rack.rackId } })), { prod: "rack" }));
+    const complete = (c) => c.cable_type_model && lengthFt(c) != null && file.ports?.[c.source_port_id] && file.ports?.[c.destination_port_id];
+    out.push(cat("internal", "Internal wiring", internal.filter(complete).length, internal.length, internal.filter((c) => !complete(c)).map((c) => ({ text: `${c.cable_tag}: ${!c.cable_type_model ? "no cable type" : lengthFt(c) == null ? "no length" : "missing end"}`, links: { cable: c.id } })), { prod: "wiring" }));
+    const extDone = (c) => complete(c) && (c.case_id || c.loomId);
+    out.push(cat("external", "External cabling", external.filter(extDone).length, external.length, external.filter((c) => !extDone(c)).map((c) => ({ text: `${c.cable_tag}: ${!complete(c) ? "type, length or end missing" : "no case or loom"}`, links: { cable: c.id } })), { prod: "cabling" }));
+    const shopOk = (c) => c.verification?.status === "verified" || STEP(workflowState(c)) >= STEP("TESTED") || c.deployment_status === "TESTED";
+    out.push(cat("shop", "Shop verification", cables.filter(shopOk).length, cables.length, cables.filter((c) => !shopOk(c)).map((c) => ({ text: `${c.cable_tag}: ${workflowState(c)}`, links: { cable: c.id } })), { prod: "crew" }));
+    const packedCable = (c) => c.case_id || cableKind(file, c).kind === "internal";
+    const packItems = cases.length + cables.length;
+    const packDone = cases.filter((k) => onTruck.has(k.id)).length + cables.filter(packedCable).length;
+    out.push(cat("packing", "Packing", packDone, packItems, [...cases.filter((k) => !onTruck.has(k.id)).map((k) => ({ text: `${k.label ?? k.name}: not on a truck`, links: { case: k.id } })), ...cables.filter((c) => !packedCable(c)).map((c) => ({ text: `${c.cable_tag}: no case`, links: { cable: c.id } }))], { tool: "truck", view: "pack" }));
+    const revs = file.engineering?.revisions ?? [];
+    const last = revs.at(-1);
+    const pub = !!file.binder?.published;
+    const fresh = last && !F3.some((f) => f.rule === "outdated");
+    out.push(cat("crew", "Crew publication", (pub ? 1 : 0) + (fresh ? 1 : 0), 2, [...pub ? [] : [{ text: "Show binder not published", links: { tool: "binder" } }], ...fresh ? [] : [{ text: last ? `Changes since revision ${last.no} not issued` : "No engineering revision issued", links: { prod: "revisions" } }]], { prod: "revisions" }));
+    const deployed = (c) => STEP(workflowState(c)) >= STEP("PATCHED");
+    out.push(cat("venue", "Venue deployment", cables.filter(deployed).length, cables.length, [], { prod: "crew" }, "Patched, tested or verified on site"));
+    const ver = (c) => c.verification?.status === "verified";
+    out.push(cat("tech", "Technical verification", cables.filter(ver).length, cables.length, cables.filter((c) => c.verification?.status === "failed" || c.verification?.status === "changed").map((c) => ({ text: `${c.cable_tag}: ${c.verification.status}`, links: { cable: c.id } })), { prod: "crew" }));
+    return out;
+  }
+  function headline(file, planReadiness2) {
+    const cs = categories(file, { planReadiness: planReadiness2 });
+    const byId = Object.fromEntries(cs.map((c) => [c.id, c]));
+    const blockers = cs.find((c) => c.id === "engineering").blockerCount;
+    return { planning: byId.planning.pct, engineering: byId.engineering.pct, blockers, categories: cs };
+  }
+
+  // src/production/eng/revisions.js
+  var revisions_exports = {};
+  __export(revisions_exports, {
+    REV_KINDS: () => REV_KINDS,
+    compare: () => compare,
+    issue: () => issue,
+    latest: () => latest,
+    snapshot: () => snapshot
+  });
+  var REV_KINDS = { engineering: "Engineering", crew: "Crew (test publication)", shop: "Shop" };
+  var slim = {
+    cables: (c) => ({ tag: c.cable_tag, src: c.source_port_id, dst: c.destination_port_id, ft: c.length_feet ?? null, spec: c.cable_type_model ?? "", sig: c.signal_name ?? "", type: c.signal_type ?? c.signal_layer ?? "", loom: c.loomId ?? null, kase: c.case_id ?? null, route: c.route_id ?? null }),
+    devices: (d) => ({ label: d.label, profileId: d.profileId ?? "", rack: d.rack ? `${d.rack.rackId}|${d.rack.ru}|${d.rack.side ?? "front"}` : null, links: (d.links ?? []).map((l) => `${l.a}>${l.b}:${l.kind}`).sort().join(",") }),
+    ports: (p) => ({ label: p.label, deviceId: p.deviceId, dir: p.dir, connector: p.connector ?? "" }),
+    racks: (r) => ({ name: r.name, code: rackCode(r), ru: r.ru }),
+    patchPanels: (p) => ({ code: p.code ?? "", name: p.name ?? "", map: (p.connectors ?? []).map((x2) => `${x2.key}:${x2.front ?? ""}>${x2.rear ?? ""}:${x2.mode ?? ""}`).join(",") }),
+    looms: (l) => ({ code: l.code, members: Object.values(l.members ?? {}).map((m) => m.ref?.id).filter(Boolean).sort().join(",") })
+  };
+  var COLS = Object.keys(slim);
+  function snapshot(file) {
+    const s = {};
+    for (const k of COLS) s[k] = Object.fromEntries(vals(file[k]).map((x2) => [x2.id, slim[k](x2)]));
+    return s;
+  }
+  function issue(file, { label = "", kind = "engineering", by = "", note = "" } = {}) {
+    const e = eng(file);
+    const no = (e.revisions.at(-1)?.no ?? 0) + 1;
+    const snap = snapshot(file);
+    const rev = { id: uid2(), no, label: label || `Rev ${no}`, kind, issuedAt: now2(), issuedBy: by, note, counts: Object.fromEntries(COLS.map((k) => [k, Object.keys(snap[k]).length])), snapshot: snap };
+    e.revisions.push(rev);
+    log2(file, "issue", `${rev.label} (${kind})`);
+    return rev;
+  }
+  function compare(file, fromNo, toNo = null) {
+    const revs = file.engineering?.revisions ?? [];
+    const a = revs.find((r) => r.no === fromNo);
+    if (!a) return null;
+    const b = toNo == null ? { snapshot: snapshot(file) } : revs.find((r) => r.no === toNo);
+    if (!b) return null;
+    const out = {};
+    let total = 0;
+    for (const k of COLS) {
+      const A2 = a.snapshot[k] ?? {};
+      const B = b.snapshot[k] ?? {};
+      const added = Object.keys(B).filter((id) => !A2[id]).map((id) => ({ id, now: B[id] }));
+      const removed = Object.keys(A2).filter((id) => !B[id]).map((id) => ({ id, was: A2[id] }));
+      const changed = [];
+      for (const id of Object.keys(B)) {
+        if (!A2[id]) continue;
+        const fields = Object.keys(B[id]).filter((f) => JSON.stringify(A2[id][f]) !== JSON.stringify(B[id][f]));
+        if (fields.length) changed.push({ id, fields, was: A2[id], now: B[id] });
+      }
+      out[k] = { added, removed, changed };
+      total += added.length + removed.length + changed.length;
+    }
+    return { from: fromNo, to: toNo, total, ...out };
+  }
+  function latest(file) {
+    return (file.engineering?.revisions ?? []).at(-1) ?? null;
+  }
+
+  // src/production/eng/repair.js
+  var repair_exports = {};
+  __export(repair_exports, {
+    KNOWN_TRUCKS: () => KNOWN_TRUCKS,
+    inspect: () => inspect,
+    repair: () => repair
+  });
+  var KNOWN_TRUCKS = ["t53", "t26"];
+  var OBJ = ["gearProfiles", "devices", "ports", "cables", "ledWalls", "racks", "patchPanels", "routes", "productionPatches", "packageSignals", "packageRoutes", "ledSystems", "quoteImports", "looms"];
+  var ARR = ["plan", "people", "requests", "savedWalls", "commissioning", "attention", "issues", "templateInstances"];
+  var isObj = (x2) => x2 !== null && typeof x2 === "object" && !Array.isArray(x2);
+  function inspect(file) {
+    const fixes = [];
+    if (!isObj(file)) return fixes;
+    if (!isObj(file.show)) fixes.push({ path: "show", fix: "missing show header" });
+    for (const k of OBJ) if (!isObj(file[k])) fixes.push({ path: k, fix: file[k] === void 0 ? "missing" : "not an object" });
+    for (const k of ARR) if (!Array.isArray(file[k])) fixes.push({ path: k, fix: file[k] === void 0 ? "missing" : "not a list" });
+    if (!isObj(file.venue)) fixes.push({ path: "venue", fix: "missing" });
+    else {
+      if (!isObj(file.venue.zones)) fixes.push({ path: "venue.zones", fix: "missing" });
+      if (!Array.isArray(file.venue.pieces)) fixes.push({ path: "venue.pieces", fix: "missing" });
+    }
+    if (!isObj(file.truck)) fixes.push({ path: "truck", fix: "missing" });
+    else {
+      if (!Array.isArray(file.truck.cases)) fixes.push({ path: "truck.cases", fix: "missing" });
+      if (!Array.isArray(file.truck.layout)) fixes.push({ path: "truck.layout", fix: "missing" });
+      if (!KNOWN_TRUCKS.includes(file.truck.truck)) fixes.push({ path: "truck.truck", fix: `unknown truck size "${file.truck.truck ?? ""}"`, value: file.truck.truck ?? null });
+      (Array.isArray(file.truck.fleet) ? file.truck.fleet : []).forEach((t, i) => {
+        if (t && typeof t === "object" && !KNOWN_TRUCKS.includes(t.truck)) fixes.push({ path: `truck.fleet.${i}.truck`, fix: `unknown truck size "${t.truck ?? ""}"`, value: t.truck ?? null });
+      });
+    }
+    return fixes;
+  }
+  function repair(file, { at = (/* @__PURE__ */ new Date()).toISOString() } = {}) {
+    const fixes = inspect(file);
+    if (!fixes.length) return file;
+    const f = { ...file };
+    if (!isObj(f.show)) f.show = { id: "repaired-" + Date.now().toString(36), name: "Recovered show" };
+    for (const k of OBJ) if (!isObj(f[k])) f[k] = {};
+    for (const k of ARR) if (!Array.isArray(f[k])) f[k] = [];
+    if (!isObj(f.venue)) f.venue = { template: "arena", zones: {}, pieces: [] };
+    else f.venue = { ...f.venue, zones: isObj(f.venue.zones) ? f.venue.zones : {}, pieces: Array.isArray(f.venue.pieces) ? f.venue.pieces : [] };
+    if (!isObj(f.truck)) f.truck = { trailerFt: 53, truck: "t53", strategy: "heavy", stackMatching: true, cases: [], layout: [] };
+    else if (!KNOWN_TRUCKS.includes(f.truck.truck)) {
+      f.truck = { ...f.truck, unknownTruck: f.truck.unknownTruck ?? f.truck.truck ?? null, truck: "t53" };
+    }
+    if (!Array.isArray(f.truck.cases)) f.truck = { ...f.truck, cases: [] };
+    if (!Array.isArray(f.truck.layout)) f.truck = { ...f.truck, layout: [] };
+    if (Array.isArray(f.truck.fleet) && f.truck.fleet.some((t) => t && !KNOWN_TRUCKS.includes(t.truck))) {
+      f.truck = { ...f.truck, fleet: f.truck.fleet.map((t) => t && !KNOWN_TRUCKS.includes(t.truck) ? { ...t, unknownTruck: t.unknownTruck ?? t.truck ?? null, truck: "t53" } : t) };
+    }
+    const meta = isObj(f.appMeta) ? f.appMeta : {};
+    const repairs = Array.isArray(meta.repairs) ? meta.repairs : [];
+    f.appMeta = { ...meta, repairs: [...repairs, { at, fixes }].slice(-20) };
+    return f;
+  }
+
+  // src/production/eng/migrate.js
+  var migrate_exports2 = {};
+  __export(migrate_exports2, {
+    migrateEng: () => migrateEng,
+    needsEngMigration: () => needsEngMigration,
+    report: () => report
+  });
+  var needsEngMigration = (file) => !file?.engineering || (file.engineering.schemaVersion ?? 0) < ENG_SCHEMA;
+  function report(file) {
+    const cables = vals(file.cables);
+    return {
+      devices: vals(file.devices).length,
+      ports: vals(file.ports).length,
+      devicesWithoutPorts: countDevicesWithoutPorts(file).length,
+      cables: cables.length,
+      internal: cables.filter((c) => cableKind(file, c).kind === "internal").length,
+      external: cables.filter((c) => cableKind(file, c).kind === "external").length,
+      racks: vals(file.racks).length,
+      patchPanels: vals(file.patchPanels).length,
+      looms: vals(file.looms).length,
+      cases: (file.truck?.cases ?? []).length
+    };
+  }
+  function migrateEng(file) {
+    if (!needsEngMigration(file)) return file;
+    const e = { ...emptyEngineering(), ...file.engineering ?? {}, schemaVersion: ENG_SCHEMA };
+    e.migration = { at: now2(), from: file.engineering?.schemaVersion ?? 0, report: report(file) };
+    return { ...file, engineering: e };
+  }
+
+  // src/production/eng/patch.js
+  var patch_exports = {};
+  __export(patch_exports, {
+    MODES: () => MODES,
+    PRESETS: () => PRESETS,
+    createPanel: () => createPanel,
+    inspect: () => inspect2,
+    mapRear: () => mapRear,
+    rebuild: () => rebuild,
+    removePanel: () => removePanel,
+    swapRear: () => swapRear,
+    updateConnector: () => updateConnector
+  });
+  var MODES = [
+    ["thru", "Feedthrough (front \u2194 rear)"],
+    ["crossed", "Mapped to another rear position"],
+    ["breakout", "Breakout (one front \u2192 several rear)"],
+    ["front-only", "Front only (no rear termination)"],
+    ["blank", "Blank position"]
+  ];
+  var PRESETS = [
+    { id: "bnc-16", name: "16 \xD7 BNC feedthrough (1 RU)", ru: 1, rows: 1, cols: 16, connector: "BNC" },
+    { id: "bnc-32", name: "32 \xD7 BNC feedthrough (2 RU)", ru: 2, rows: 2, cols: 16, connector: "BNC" },
+    { id: "hdbnc-48", name: "48 \xD7 HD-BNC (1 RU)", ru: 1, rows: 2, cols: 24, connector: "HD-BNC" },
+    { id: "ethercon-12", name: "12 \xD7 etherCON (1 RU)", ru: 1, rows: 1, cols: 12, connector: "etherCON" },
+    { id: "rj45-24", name: "24 \xD7 RJ45 (1 RU)", ru: 1, rows: 1, cols: 24, connector: "RJ45" },
+    { id: "lc-24", name: "24 \xD7 LC duplex fiber (1 RU)", ru: 1, rows: 1, cols: 24, connector: "LC" },
+    { id: "opticalcon-8", name: "8 \xD7 opticalCON DUO (1 RU)", ru: 1, rows: 1, cols: 8, connector: "opticalCON DUO" },
+    { id: "xlr-16", name: "16 \xD7 XLR 3 (1 RU)", ru: 1, rows: 1, cols: 16, connector: "XLR 3" },
+    { id: "custom", name: "Custom", ru: 1, rows: 1, cols: 8, connector: "BNC" }
+  ];
+  var ROW = (i) => String.fromCharCode(65 + i);
+  var pad = (n) => String(n).padStart(2, "0");
+  function ensureProfile(file, ru) {
+    const id = `eng-patch-panel-${ru}u`;
+    if (!file.gearProfiles[id]) file.gearProfiles[id] = { id, cat: "Patch panels", kind: "patch", name: `Patch panel ${ru} RU (designer)`, model: "", ru, width: 1, w: 0, lb: null, est: false, rows: [["Rack units", `${ru} RU`], ["Power", "0 W"]], notes: "Passive. Built in the patch panel designer; connectors and mapping are per panel.", ports: { ins: [], outs: [], net: [] } };
+    return id;
+  }
+  function createPanel(file, { rackId, ru = 1, side = "front", at, name = "", rows = 1, cols = 16, connector = "BNC", signal = null, dept = "", color = "", code = "" }) {
+    const rack = file.racks?.[rackId];
+    if (!rack) return { error: "Pick a rack." };
+    rows = Math.max(1, Math.min(8, +rows || 1));
+    cols = Math.max(1, Math.min(48, +cols || 1));
+    const conn = normConnector(connector) || "Custom";
+    const rc = rackCode(rack);
+    const pcode = code?.trim() || nextCode(file, "panel", { rack: rc });
+    if (vals(file.patchPanels).some((p) => p.code === pcode)) return { error: `${pcode} already exists.` };
+    const devId = uid2();
+    const panelId = uid2();
+    const pos = at ?? ru;
+    file.devices[devId] = { id: devId, profileId: ensureProfile(file, ru), label: pcode, zone: rack.zone ?? "", rack: { rackId, ru: pos, side }, eng: { panelId }, links: [] };
+    const connectors = [];
+    let n = 0;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        n++;
+        const key2 = rows > 1 ? `${ROW(r)}${pad(c + 1)}` : pad(n);
+        const front = uid2();
+        const rear = uid2();
+        const sig = signal ?? inferSignal("", conn);
+        file.ports[front] = { id: front, deviceId: devId, label: `Front ${key2}`, dir: "bidi", connector: conn, side: "front", ...sig !== "UNASSIGNED" ? { signal: sig } : {} };
+        file.ports[rear] = { id: rear, deviceId: devId, label: `Rear ${key2}`, dir: "bidi", connector: conn, side: "rear", ...sig !== "UNASSIGNED" ? { signal: sig } : {} };
+        connectors.push({ key: key2, label: "", connector: conn, front, rear, mode: "thru", signal: sig, direction: "bidi", dept, color, spare: false });
+      }
+    }
+    file.patchPanels[panelId] = {
+      id: panelId,
+      rackId,
+      ru,
+      at: pos,
+      side,
+      kind: "designer",
+      name: name || `${rows * cols} \xD7 ${conn}`,
+      code: pcode,
+      rows: Array.from({ length: rows }, (_, i) => ROW(i)),
+      cols,
+      signal: signal ?? "",
+      deviceId: devId,
+      dept,
+      color,
+      connectors,
+      ports: connectors.map((x2) => ({ key: x2.key, label: x2.label, system: "", status: "spare" }))
+    };
+    rebuild(file, panelId);
+    log2(file, "panel", `${pcode} in ${rc}`);
+    return { id: panelId, deviceId: devId, code: pcode };
+  }
+  function rebuild(file, panelId) {
+    const p = file.patchPanels?.[panelId];
+    const dev = p ? file.devices?.[p.deviceId] : null;
+    if (!p || !dev) return;
+    const links = [];
+    for (const x2 of p.connectors ?? []) {
+      if (x2.mode === "blank" || x2.mode === "front-only") continue;
+      const rears = Array.isArray(x2.rear) ? x2.rear : x2.rear ? [x2.rear] : [];
+      for (const r of rears) if (x2.front && r) links.push({ id: `${p.id}:${x2.key}:${r}`, a: x2.front, b: r, kind: x2.mode === "breakout" ? "split" : "passive", note: `${p.code} ${x2.key}` });
+    }
+    dev.links = links;
+    const idx = cableIndex(file);
+    const byKey = new Map((p.ports ?? []).map((q2) => [q2.key, q2]));
+    p.ports = (p.connectors ?? []).map((x2) => {
+      const prev = byKey.get(x2.key) ?? {};
+      const used = idx.has(x2.front) || (Array.isArray(x2.rear) ? x2.rear : [x2.rear]).some((r) => r && idx.has(r));
+      const status = prev.status === "fault" ? "fault" : x2.mode === "blank" ? "spare" : x2.spare ? "spare" : used ? "patched" : "spare";
+      return { ...prev, key: x2.key, label: x2.label || prev.label || "", system: x2.dept || prev.system || "", status };
+    });
+  }
+  function updateConnector(file, panelId, key2, patch) {
+    const p = file.patchPanels?.[panelId];
+    const x2 = p?.connectors?.find((c) => c.key === key2);
+    if (!x2) return { error: "That connector no longer exists." };
+    for (const k of ["label", "signal", "direction", "dept", "color", "spare", "format", "orientation"]) if (patch[k] !== void 0) x2[k] = patch[k];
+    if (patch.connector !== void 0) {
+      x2.connector = normConnector(patch.connector) || "Custom";
+      for (const pid of [x2.front, ...Array.isArray(x2.rear) ? x2.rear : [x2.rear]]) if (pid && file.ports[pid]) file.ports[pid].connector = x2.connector;
+    }
+    if (patch.signal !== void 0) {
+      for (const pid of [x2.front, ...Array.isArray(x2.rear) ? x2.rear : [x2.rear]]) if (pid && file.ports[pid]) file.ports[pid].signal = patch.signal;
+    }
+    if (patch.label !== void 0) {
+      if (file.ports[x2.front]) file.ports[x2.front].name = patch.label;
+    }
+    if (patch.mode !== void 0) {
+      if (!MODES.some(([m]) => m === patch.mode)) return { error: "Unknown mapping." };
+      x2.mode = patch.mode;
+    }
+    rebuild(file, panelId);
+    return { ok: true };
+  }
+  function mapRear(file, panelId, key2, rearKeys) {
+    const p = file.patchPanels?.[panelId];
+    const x2 = p?.connectors?.find((c) => c.key === key2);
+    if (!x2) return { error: "That connector no longer exists." };
+    for (const c of p.connectors) if (!c.ownRear && typeof c.rear === "string") c.ownRear = c.rear;
+    const keys = Array.isArray(rearKeys) ? rearKeys : [rearKeys];
+    const ports = keys.map((k) => p.connectors.find((c) => c.key === k)?.ownRear).filter(Boolean);
+    if (!ports.length) return { error: "Pick a rear position." };
+    for (const c of p.connectors) {
+      if (c.key === key2) continue;
+      const rs = Array.isArray(c.rear) ? c.rear : [c.rear];
+      if (rs.some((r) => ports.includes(r))) return { error: `Rear ${keys.join(", ")} is already mapped from Front ${c.key}.` };
+    }
+    x2.rear = ports.length === 1 ? ports[0] : ports;
+    x2.mode = ports.length > 1 ? "breakout" : keys[0] === key2 ? "thru" : "crossed";
+    rebuild(file, panelId);
+    return { ok: true };
+  }
+  function swapRear(file, panelId, keyA, keyB) {
+    const p = file.patchPanels?.[panelId];
+    const a = p?.connectors?.find((c) => c.key === keyA);
+    const b = p?.connectors?.find((c) => c.key === keyB);
+    if (!a || !b) return { error: "Pick two positions on this panel." };
+    for (const c of p.connectors) if (!c.ownRear && typeof c.rear === "string") c.ownRear = c.rear;
+    [a.rear, b.rear] = [b.rear, a.rear];
+    for (const c of [a, b]) c.mode = Array.isArray(c.rear) ? "breakout" : c.rear === c.ownRear ? "thru" : "crossed";
+    rebuild(file, panelId);
+    return { ok: true };
+  }
+  function inspect2(file, panelId, key2, traceFn) {
+    const p = file.patchPanels?.[panelId];
+    const x2 = p?.connectors?.find((c) => c.key === key2);
+    if (!x2) return null;
+    const idx = cableIndex(file);
+    const rears = Array.isArray(x2.rear) ? x2.rear : x2.rear ? [x2.rear] : [];
+    const ext = idx.get(x2.front) ?? [];
+    const int = rears.flatMap((r) => idx.get(r) ?? []);
+    const t = traceFn ? traceFn(file, x2.front, { dir: "down" }) : null;
+    return {
+      id: `${p.code}-${x2.key}`,
+      panel: p,
+      connector: x2,
+      position: `${rackCode(file.racks?.[p.rackId])} U${p.at} ${p.side} \xB7 ${x2.key}`,
+      internal: int,
+      external: ext,
+      cableIds: [...int, ...ext].map((c) => c.cable_tag),
+      finals: t ? t.paths.map((q2) => q2.endName) : [],
+      test: [...int, ...ext].every((c) => c.verification?.status === "verified") && (int.length || ext.length) ? "verified" : [...int, ...ext].some((c) => c.verification?.status === "failed") ? "failed" : "untested"
+    };
+  }
+  function removePanel(file, panelId, { confirm = false } = {}) {
+    const p = file.patchPanels?.[panelId];
+    if (!p) return { error: "That panel no longer exists." };
+    const idx = cableIndex(file);
+    const ports = vals(file.ports).filter((q2) => q2.deviceId === p.deviceId).map((q2) => q2.id);
+    const cables = [...new Set(ports.flatMap((q2) => (idx.get(q2) ?? []).map((c) => c.cable_tag)))];
+    if (cables.length && !confirm) return { needsConfirm: true, cables };
+    if (cables.length) return { error: `Remove or re-patch ${cables.join(", ")} first.` };
+    for (const q2 of ports) delete file.ports[q2];
+    delete file.devices[p.deviceId];
+    delete file.patchPanels[panelId];
+    return { ok: true };
+  }
+
+  // src/production/eng/racks.js
+  var racks_exports = {};
+  __export(racks_exports, {
+    RACK_SIZES: () => RACK_SIZES,
+    addDevice: () => addDevice,
+    applyRackTemplate: () => applyRackTemplate,
+    createRack: () => createRack,
+    duplicateDevice: () => duplicateDevice,
+    firstFree: () => firstFree,
+    fits: () => fits,
+    moveInRack: () => moveInRack,
+    occupancy: () => occupancy,
+    rackPower: () => rackPower,
+    rackToTemplate: () => rackToTemplate,
+    rackWeight: () => rackWeight,
+    replaceDevice: () => replaceDevice,
+    span: () => span,
+    unrack: () => unrack
+  });
+  var RACK_SIZES = [4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 30, 36, 42];
+  function createRack(file, { name = "", ru = 12, zone = "videoWorld", caseProfile = "", code = "", depthIn = null, location: location2 = "" } = {}) {
+    ru = Math.max(1, Math.min(60, +ru || 12));
+    const c = code?.trim() || nextCode(file, "rack");
+    if (vals(file.racks).some((r) => (r.code ?? rackCode(r)) === c)) return { error: `${c} already exists.` };
+    const id = uid2();
+    file.racks[id] = { id, code: c, name: name ? `${c} \xB7 ${name}` : c, ru, caseProfile, zone, ...depthIn ? { depthIn: +depthIn } : {}, ...location2 ? { location: location2 } : {} };
+    log2(file, "rack", c);
+    return { id, code: c };
+  }
+  function span(file, dev) {
+    const p = profileOf(file, dev);
+    return Math.max(1, Math.round(p?.ru ?? 1) || 1);
+  }
+  function occupancy(file, rackId) {
+    const out = [];
+    for (const d of vals(file.devices)) {
+      if (d.rack?.rackId !== rackId) continue;
+      const n = span(file, d);
+      const depthFull = /full/i.test((profileOf(file, d)?.rows ?? []).find((r) => r[0] === "Depth")?.[1] ?? "");
+      for (let u = d.rack.ru; u < d.rack.ru + n; u++) {
+        out.push({ u, side: d.rack.side ?? "front", deviceId: d.id });
+        if (depthFull) out.push({ u, side: (d.rack.side ?? "front") === "front" ? "rear" : "front", deviceId: d.id, depth: true });
+      }
+    }
+    return out;
+  }
+  function fits(file, rackId, ru, n, side, ignoreId = null) {
+    const r = file.racks?.[rackId];
+    if (!r) return "That rack no longer exists.";
+    if (ru < 1 || ru + n - 1 > r.ru) return `Needs U${ru}\u2013U${ru + n - 1}; ${rackCode(r)} is ${r.ru} RU.`;
+    const occ = occupancy(file, rackId).filter((o) => o.deviceId !== ignoreId && o.side === side);
+    const hit = occ.find((o) => o.u >= ru && o.u < ru + n);
+    if (hit) return `U${hit.u} ${side} is taken by ${file.devices[hit.deviceId].label}${hit.depth ? " (full-depth unit)" : ""}.`;
+    return null;
+  }
+  function firstFree(file, rackId, n, side = "front") {
+    const r = file.racks?.[rackId];
+    if (!r) return null;
+    for (let u = r.ru - n + 1; u >= 1; u--) if (!fits(file, rackId, u, n, side)) return u;
+    return null;
+  }
+  function addDevice(file, { profileId, profile = null, label = "", zone = "", rackId = null, ru = null, side = "front", config = null, venue = null }) {
+    if (profile && !file.gearProfiles[profile.id]) file.gearProfiles[profile.id] = clone2(profile);
+    const pid = profile?.id ?? profileId;
+    const p = file.gearProfiles?.[pid];
+    if (!p) return { error: "That equipment definition is not in this show\u2019s library." };
+    const id = uid2();
+    const base = label?.trim() || p.name;
+    let name = base;
+    let i = 2;
+    const names = new Set(vals(file.devices).map((d) => d.label));
+    while (names.has(name)) name = `${base} ${i++}`;
+    const dev = { id, profileId: pid, label: name, zone: zone || (rackId ? file.racks?.[rackId]?.zone ?? "" : "") };
+    if (config) dev.config = config;
+    if (venue) dev.venuePos = venue;
+    file.devices[id] = dev;
+    if (rackId) {
+      const n = span(file, dev);
+      const at = ru ?? firstFree(file, rackId, n, side);
+      const err = at == null ? `No free ${n} RU space in ${rackCode(file.racks[rackId])}.` : fits(file, rackId, at, n, side);
+      if (err) {
+        delete file.devices[id];
+        return { error: err };
+      }
+      dev.rack = { rackId, ru: at, side };
+    }
+    ensureDevicePorts(file, id);
+    log2(file, "device", name);
+    return { id, label: name };
+  }
+  function moveInRack(file, deviceId, { rackId, ru, side }) {
+    const d = file.devices?.[deviceId];
+    if (!d) return { error: "That device is no longer in the show." };
+    const target = rackId ?? d.rack?.rackId;
+    const s = side ?? d.rack?.side ?? "front";
+    const err = fits(file, target, ru, span(file, d), s, deviceId);
+    if (err) return { error: err };
+    d.rack = { rackId: target, ru, side: s };
+    if (target && file.racks[target]?.zone) d.zone = file.racks[target].zone;
+    return { ok: true };
+  }
+  function unrack(file, deviceId) {
+    const d = file.devices?.[deviceId];
+    if (!d) return { error: "That device is no longer in the show." };
+    delete d.rack;
+    return { ok: true };
+  }
+  function replaceDevice(file, deviceId, newProfileId) {
+    const d = file.devices?.[deviceId];
+    const np = file.gearProfiles?.[newProfileId];
+    if (!d || !np) return { error: "Pick a device and a definition." };
+    const idx = cableIndex(file);
+    const old = portsOf(file, deviceId);
+    const busy = old.filter((p) => idx.has(p.id));
+    const probe = { gearProfiles: { x: np }, devices: { t: { id: "t", profileId: "x" } }, ports: {} };
+    ensureDevicePorts(probe, "t");
+    const newLabels = new Set(vals(probe.ports).map((p) => p.label));
+    const lost = busy.filter((p) => !newLabels.has(p.label));
+    if (lost.length) return { error: `${lost.map((p) => p.label).join(", ")} carry cables and do not exist on ${np.name}. Move those cables first.` };
+    for (const p of old) if (!idx.has(p.id)) delete file.ports[p.id];
+    d.profileId = newProfileId;
+    const keep = new Set(portsOf(file, deviceId).map((p) => p.label));
+    for (const p of vals(probe.ports)) {
+      if (keep.has(p.label)) continue;
+      const id = uid2();
+      file.ports[id] = { ...p, id, deviceId };
+    }
+    return { ok: true };
+  }
+  function duplicateDevice(file, deviceId, { rackId = void 0 } = {}) {
+    const d = file.devices?.[deviceId];
+    if (!d) return { error: "That device is no longer in the show." };
+    const r = addDevice(file, { profileId: d.profileId, label: d.label, zone: d.zone, rackId: rackId === void 0 ? d.rack?.rackId ?? null : rackId, side: d.rack?.side ?? "front", config: d.config ? clone2(d.config) : null });
+    return r;
+  }
+  function rackWeight(file, rackId) {
+    let lb = 0;
+    let unknown = 0;
+    for (const d of vals(file.devices)) {
+      if (d.rack?.rackId !== rackId) continue;
+      const p = profileOf(file, d);
+      if (Number.isFinite(p?.lb)) lb += p.lb;
+      else unknown++;
+    }
+    return { lb: Math.round(lb * 10) / 10, unknown };
+  }
+  function rackPower(file, rackId) {
+    let w = 0;
+    let unknown = 0;
+    for (const d of vals(file.devices)) {
+      if (d.rack?.rackId !== rackId) continue;
+      const p = profileOf(file, d);
+      if (Number.isFinite(p?.w)) w += p.w;
+      else unknown++;
+    }
+    return { w, unknown };
+  }
+  function rackToTemplate(file, rackId, name) {
+    const r = file.racks?.[rackId];
+    if (!r) return null;
+    const devs = vals(file.devices).filter((d) => d.rack?.rackId === rackId);
+    const devIds = new Set(devs.map((d) => d.id));
+    const ports = vals(file.ports).filter((p) => devIds.has(p.deviceId));
+    const portIds = new Set(ports.map((p) => p.id));
+    const cables = vals(file.cables).filter((c) => portIds.has(c.source_port_id) && portIds.has(c.destination_port_id));
+    const panels = vals(file.patchPanels).filter((p) => p.rackId === rackId);
+    const profiles = Object.fromEntries([...new Set(devs.map((d) => d.profileId))].filter((p) => file.gearProfiles[p]).map((p) => [p, clone2(file.gearProfiles[p])]));
+    return { id: uid2(), kind: "rack-template", name: name || r.name, savedAt: (/* @__PURE__ */ new Date()).toISOString(), rack: { ru: r.ru, caseProfile: r.caseProfile ?? "", zone: r.zone ?? "" }, profiles, devices: clone2(devs), ports: clone2(ports), cables: clone2(cables), panels: clone2(panels) };
+  }
+  function applyRackTemplate(file, tpl, { name = "" } = {}) {
+    const made = createRack(file, { name: name || tpl.name.replace(/^R\d+\s*·\s*/, ""), ru: tpl.rack.ru, zone: tpl.rack.zone, caseProfile: tpl.rack.caseProfile });
+    if (made.error) return made;
+    const map = /* @__PURE__ */ new Map();
+    const nid = (old) => {
+      if (!map.has(old)) map.set(old, uid2());
+      return map.get(old);
+    };
+    for (const [pid, p] of Object.entries(tpl.profiles ?? {})) if (!file.gearProfiles[pid]) file.gearProfiles[pid] = clone2(p);
+    const names = new Set(vals(file.devices).map((d) => d.label));
+    for (const d of tpl.devices) {
+      const id = nid(d.id);
+      let label = d.label;
+      if (names.has(label)) label = `${made.code} ${label}`;
+      names.add(label);
+      file.devices[id] = { ...clone2(d), id, label, rack: { ...d.rack, rackId: made.id }, links: (d.links ?? []).map((l) => ({ ...l, id: uid2(), a: nid(l.a), b: nid(l.b) })) };
+    }
+    for (const p of tpl.ports) file.ports[nid(p.id)] = { ...clone2(p), id: nid(p.id), deviceId: nid(p.deviceId) };
+    for (const pp of tpl.panels) {
+      const id = nid(pp.id);
+      const code = pp.code ? `${made.code}-${pp.code.split("-").pop()}` : "";
+      file.patchPanels[id] = { ...clone2(pp), id, rackId: made.id, code, deviceId: nid(pp.deviceId), connectors: (pp.connectors ?? []).map((x2) => ({ ...x2, front: x2.front ? nid(x2.front) : x2.front, rear: Array.isArray(x2.rear) ? x2.rear.map(nid) : x2.rear ? nid(x2.rear) : x2.rear, ...x2.ownRear ? { ownRear: nid(x2.ownRear) } : {} })) };
+      if (file.devices[nid(pp.deviceId)]) {
+        file.devices[nid(pp.deviceId)].label = code || file.devices[nid(pp.deviceId)].label;
+        file.devices[nid(pp.deviceId)].eng = { panelId: id };
+      }
+    }
+    for (const c of tpl.cables) {
+      const code = nextCode(file, "internal", { rack: made.code });
+      file.cables[nid(c.id)] = { ...clone2(c), id: nid(c.id), cable_tag: code, source_port_id: nid(c.source_port_id), destination_port_id: nid(c.destination_port_id), deployment_status: "PLANNED", workflow: void 0, verification: void 0, case_id: void 0, loomId: void 0, loom: void 0, origin: `rack-template:${tpl.id}` };
+      for (const k of ["workflow", "verification", "case_id", "loomId", "loom"]) delete file.cables[nid(c.id)][k];
+    }
+    return { id: made.id, code: made.code };
+  }
+
+  // src/production/eng/demo.js
+  var demo_exports = {};
+  __export(demo_exports, {
+    DEMO_PROFILES: () => DEMO_PROFILES,
+    buildDemo: () => buildDemo
+  });
+  var G = (id, cat2, kind, name, ru, ports) => ({ id: `demo-${id}`, cat: cat2, kind, name: `${name} (generic demo)`, model: "generic", ru, width: 1, w: null, lb: null, est: true, rows: [["Rack units", ru ? `${ru} RU` : "Not rack-mounted"]], notes: "Generic demonstration definition. Not a real product; weight and power intentionally blank.", ports });
+  var DEMO_PROFILES = [
+    G("server", "Media servers", "server", "Media server", 2, { ins: ["Ref In \xB7 BNC", "LTC In \xB7 XLR 3"], outs: ["OUT 1 \xB7 BNC", "OUT 2 \xB7 BNC", "OUT 3 \xB7 BNC", "OUT 4 \xB7 BNC"], net: ["NIC 1 \xB7 RJ45", "NIC 2 \xB7 RJ45"] }),
+    G("switcher", "Switchers", "switcher", "Production switcher", 2, { ins: Array.from({ length: 12 }, (_, i) => `Input ${String(i + 1).padStart(2, "0")} \xB7 BNC`).concat(["Ref In \xB7 BNC"]), outs: ["PGM 1 \xB7 BNC", "PGM 2 \xB7 BNC", "AUX 1 \xB7 BNC", "AUX 2 \xB7 BNC", "AUX 3 \xB7 BNC"], net: ["Control \xB7 RJ45"] }),
+    G("netswitch", "Networking", "switch", "Network switch 24 port", 1, { net: Array.from({ length: 24 }, (_, i) => `Port ${String(i + 1).padStart(2, "0")} \xB7 RJ45`) }),
+    G("syncgen", "Reference and timing", "sync", "Sync generator", 1, { ins: [], outs: ["BB 1 \xB7 BNC", "BB 2 \xB7 BNC", "Tri 1 \xB7 BNC", "Tri 2 \xB7 BNC", "LTC 1 \xB7 XLR 3"], net: ["MGMT \xB7 RJ45"] }),
+    G("ledproc", "LED processing", "ledproc", "LED processor", 2, { ins: ["SDI In 1 \xB7 BNC", "SDI In 2 \xB7 BNC", "Ref In \xB7 BNC"], outs: ["Data A \xB7 etherCON", "Data B \xB7 etherCON", "Data C \xB7 etherCON", "Data D \xB7 etherCON"], net: ["MGMT \xB7 RJ45"] }),
+    G("ccu", "PPU systems", "ccu", "Camera CCU", 2, { ins: ["Camera \xB7 SMPTE 311", "Ref In \xB7 BNC", "Return \xB7 BNC"], outs: ["SDI 1 \xB7 BNC", "SDI 2 \xB7 BNC"], net: ["Control \xB7 RJ45"] }),
+    G("camera", "Cameras", "camera", "Camera head", 0, { ins: [], outs: [], net: ["SMPTE \xB7 SMPTE 311"] }),
+    G("screen", "LED screens", "screen", "LED screen input", 0, { ins: ["Data A \xB7 etherCON", "Data B \xB7 etherCON", "Data C \xB7 etherCON", "Data D \xB7 etherCON"], outs: [], net: [] })
+  ];
+  function buildDemo(file) {
+    eng(file);
+    for (const p of DEMO_PROFILES) file.gearProfiles[p.id] = JSON.parse(JSON.stringify(p));
+    const ids = {};
+    const r1 = createRack(file, { name: "PLAYBACK", ru: 12, zone: "foh" });
+    const r2 = createRack(file, { name: "PPU / SWITCHING", ru: 16, zone: "videoWorld" });
+    const r3 = createRack(file, { name: "LED PROCESSING", ru: 8, zone: "videoWorld" });
+    ids.racks = { r1: r1.id, r2: r2.id, r3: r3.id };
+    const dev = (profileId, label, rackId, ru) => addDevice(file, { profileId, label, rackId, ru }).id;
+    ids.serverA = dev("demo-server", "Server A", r1.id, 10);
+    ids.serverB = dev("demo-server", "Server B", r1.id, 8);
+    ids.net1 = dev("demo-netswitch", "R01 Network", r1.id, 6);
+    const pp1 = createPanel(file, { rackId: r1.id, ru: 1, at: 12, rows: 1, cols: 16, connector: "BNC", name: "Playback outputs" });
+    ids.pp1 = pp1.id;
+    ids.switcher = dev("demo-switcher", "Switcher", r2.id, 14);
+    ids.sync = dev("demo-syncgen", "Sync Gen", r2.id, 12);
+    ids.ccu = dev("demo-ccu", "CCU 1", r2.id, 10);
+    ids.net2 = dev("demo-netswitch", "R02 Network", r2.id, 8);
+    const pp2 = createPanel(file, { rackId: r2.id, ru: 1, at: 16, rows: 1, cols: 16, connector: "BNC", name: "Playback inputs" });
+    ids.pp2 = pp2.id;
+    ids.proc = dev("demo-ledproc", "LED Proc Main", r3.id, 7);
+    ids.procB = dev("demo-ledproc", "LED Proc Backup", r3.id, 5);
+    ids.cam1 = addDevice(file, { profileId: "demo-camera", label: "CAM 1", zone: "foh" }).id;
+    ids.main = addDevice(file, { profileId: "demo-screen", label: "MAIN LED", zone: "upstage" }).id;
+    ids.imagL = addDevice(file, { profileId: "demo-screen", label: "IMAG SL", zone: "stageLeft" }).id;
+    ids.imagR = addDevice(file, { profileId: "demo-screen", label: "IMAG SR", zone: "stageRight" }).id;
+    const P = (devId, label) => Object.values(file.ports).find((p) => p.deviceId === devId && p.label === label)?.id;
+    const panelPort = (panelId, side, key2) => {
+      const x2 = file.patchPanels[panelId].connectors.find((c2) => c2.key === key2);
+      return side === "front" ? x2.front : x2.rear;
+    };
+    ids.P = P;
+    const c = (from, to, spec, lengthM, signalName) => {
+      const r = connect(file, { from, to, spec, lengthM, signalName });
+      if (r.error) throw new Error(r.error);
+      return r.id;
+    };
+    ids.cA1 = c(P(ids.serverA, "OUT 1"), panelPort(pp1.id, "rear", "01"), "3G-SDI coax", 1, "PLAYBACK MAIN");
+    ids.cB1 = c(P(ids.serverB, "OUT 1"), panelPort(pp1.id, "rear", "02"), "3G-SDI coax", 1, "PLAYBACK BACKUP");
+    ids.cNA = c(P(ids.serverA, "NIC 1"), P(ids.net1, "Port 01"), "Cat6", 0.5, "SERVER A NET");
+    ids.cNB = c(P(ids.serverB, "NIC 1"), P(ids.net1, "Port 02"), "Cat6", 0.5, "SERVER B NET");
+    ids.cS5 = c(panelPort(pp2.id, "rear", "01"), P(ids.switcher, "Input 05"), "3G-SDI coax", 1, "PLAYBACK MAIN");
+    ids.cS6 = c(panelPort(pp2.id, "rear", "02"), P(ids.switcher, "Input 06"), "3G-SDI coax", 1, "PLAYBACK BACKUP");
+    ids.cRef = c(P(ids.sync, "Tri 1"), P(ids.switcher, "Ref In"), "3G-SDI coax", 1, "REF TRI 1");
+    ids.cCcu = c(P(ids.ccu, "SDI 1"), P(ids.switcher, "Input 01"), "3G-SDI coax", 1, "CAM 1");
+    ids.x1 = c(panelPort(pp1.id, "front", "01"), panelPort(pp2.id, "front", "01"), "3G-SDI coax", 15, "PLAYBACK MAIN");
+    ids.x2 = c(panelPort(pp1.id, "front", "02"), panelPort(pp2.id, "front", "02"), "3G-SDI coax", 20, "PLAYBACK BACKUP");
+    ids.x3 = c(P(ids.switcher, "PGM 1"), P(ids.proc, "SDI In 1"), "3G-SDI coax", 10, "PGM MAIN");
+    ids.x4 = c(P(ids.switcher, "PGM 2"), P(ids.procB, "SDI In 1"), "3G-SDI coax", 10, "PGM BACKUP");
+    ids.x5 = c(P(ids.proc, "Data A"), P(ids.main, "Data A"), "etherCON Cat6", 50, "MAIN DATA A");
+    ids.x6 = c(P(ids.procB, "Data A"), P(ids.main, "Data B"), "etherCON Cat6", 50, "MAIN DATA B");
+    ids.x7 = c(P(ids.proc, "Data B"), P(ids.imagL, "Data A"), "etherCON Cat6", 60, "IMAG SL DATA");
+    ids.x8 = c(P(ids.proc, "Data C"), P(ids.imagR, "Data A"), "etherCON Cat6", 60, "IMAG SR DATA");
+    ids.x9 = c(P(ids.cam1, "SMPTE"), P(ids.ccu, "Camera"), "SMPTE 311 hybrid fiber", 100, "CAM 1");
+    ids.x10 = c(P(ids.sync, "Tri 2"), P(ids.proc, "Ref In"), "3G-SDI coax", 10, "REF TRI 2");
+    ids.x11 = c(P(ids.net1, "Port 24"), P(ids.net2, "Port 24"), "Cat6", 30, "NETWORK TRUNK");
+    file.routes[P(ids.switcher, "PGM 1")] = P(ids.switcher, "Input 05");
+    return ids;
+  }
+
+  // src/production/eng/autopatch.js
+  var autopatch_exports = {};
+  __export(autopatch_exports, {
+    cableKind: () => cableKind,
+    commitPlan: () => commitPlan,
+    freeConnectors: () => freeConnectors,
+    propose: () => propose
+  });
+  var natural = (a, b) => a.label.localeCompare(b.label, void 0, { numeric: true });
+  function freeConnectors(file, rackId, signal, want) {
+    const idx = cableIndex(file);
+    const devs = vals(file.devices).filter((d) => d.rack?.rackId === rackId);
+    const panel = [];
+    const direct = [];
+    for (const d of devs) {
+      for (const p of vals(file.ports).filter((x2) => x2.deviceId === d.id)) {
+        if (idx.has(p.id)) continue;
+        if (signal && portSignal(p) !== signal) continue;
+        if (d.eng?.panelId) {
+          if (p.side !== "front") continue;
+          const pp = file.patchPanels[d.eng.panelId];
+          const x2 = pp?.connectors?.find((c) => c.front === p.id);
+          if (!x2 || x2.mode === "blank" || x2.spare) continue;
+          const rears = Array.isArray(x2.rear) ? x2.rear : x2.rear ? [x2.rear] : [];
+          const behind = rears.flatMap((r) => idx.get(r) ?? []);
+          panel.push({ port: p, behind });
+        } else if (want === "out" ? p.dir !== "in" : p.dir !== "out") direct.push({ port: p, behind: [] });
+      }
+    }
+    panel.sort((a, b) => natural(a.port, b.port));
+    direct.sort((a, b) => natural(a.port, b.port));
+    panel.sort((a, b) => (b.behind.length > 0) - (a.behind.length > 0));
+    return [...panel, ...direct];
+  }
+  function propose(file, { srcRack, dstRack, signal = null, reserveSpares = 0 }) {
+    const notes = [];
+    if (!srcRack || !dstRack || srcRack === dstRack) return { pairs: [], notes: ["Pick two different systems."] };
+    const A2 = freeConnectors(file, srcRack, signal, "out");
+    const B = freeConnectors(file, dstRack, signal, "in");
+    const usableA = A2.slice(0, Math.max(0, A2.length - reserveSpares));
+    const usableB = B.slice(0, Math.max(0, B.length - reserveSpares));
+    const n = Math.min(usableA.length, usableB.length);
+    if (!A2.length) notes.push("No free connectors of that signal type on the source.");
+    if (!B.length) notes.push("No free connectors of that signal type on the destination.");
+    if (usableA.length !== usableB.length) notes.push(`Source has ${usableA.length} usable, destination ${usableB.length}: ${Math.abs(usableA.length - usableB.length)} left unpatched.`);
+    const pairs = [];
+    for (let i = 0; i < n; i++) {
+      const sigName = usableA[i].behind.map((c) => c.signal_name).find(Boolean) ?? "";
+      pairs.push({ from: usableA[i].port.id, to: usableB[i].port.id, signalName: sigName });
+    }
+    return { pairs, notes, reserved: Math.min(reserveSpares, A2.length) };
+  }
+  function commitPlan(file, plan, { spec = "", lengthM = null } = {}) {
+    const made = [];
+    const skipped = [];
+    for (const p of plan.pairs) {
+      const r = connect(file, { from: p.from, to: p.to, spec, lengthM, signalName: p.signalName, origin: "eng:autopatch" });
+      if (r.error) skipped.push(r.error);
+      else made.push(r.id);
+    }
+    return { made, skipped };
+  }
+
+  // src/production/eng/files.js
+  var files_exports = {};
+  __export(files_exports, {
+    csv: () => csv2,
+    xlsx: () => xlsx,
+    xmlEsc: () => xmlEsc,
+    zip: () => zip
+  });
+  function csv2(rows) {
+    const esc = (v) => {
+      const s = v == null ? "" : String(v);
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    return rows.map((r) => r.map(esc).join(",")).join("\r\n") + "\r\n";
+  }
+  var CRC = null;
+  function crc32(u8) {
+    if (!CRC) {
+      CRC = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c2 = n;
+        for (let k = 0; k < 8; k++) c2 = c2 & 1 ? 3988292384 ^ c2 >>> 1 : c2 >>> 1;
+        CRC[n] = c2 >>> 0;
+      }
+    }
+    let c = 4294967295;
+    for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ c >>> 8;
+    return (c ^ 4294967295) >>> 0;
+  }
+  function zip(files, date = /* @__PURE__ */ new Date()) {
+    const enc = new TextEncoder();
+    const parts = [];
+    const central = [];
+    let off = 0;
+    const dt = date.getFullYear() - 1980 << 9 | date.getMonth() + 1 << 5 | date.getDate();
+    const tm = date.getHours() << 11 | date.getMinutes() << 5 | date.getSeconds() >> 1;
+    for (const { name, data } of files) {
+      const nm = enc.encode(name);
+      const u = typeof data === "string" ? enc.encode(data) : data;
+      const crc = crc32(u);
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 67324752, true);
+      lh.setUint16(4, 20, true);
+      lh.setUint16(6, 2048, true);
+      lh.setUint16(8, 0, true);
+      lh.setUint16(10, tm, true);
+      lh.setUint16(12, dt, true);
+      lh.setUint32(14, crc, true);
+      lh.setUint32(18, u.length, true);
+      lh.setUint32(22, u.length, true);
+      lh.setUint16(26, nm.length, true);
+      lh.setUint16(28, 0, true);
+      parts.push(new Uint8Array(lh.buffer), nm, u);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 33639248, true);
+      ch.setUint16(4, 20, true);
+      ch.setUint16(6, 20, true);
+      ch.setUint16(8, 2048, true);
+      ch.setUint16(10, 0, true);
+      ch.setUint16(12, tm, true);
+      ch.setUint16(14, dt, true);
+      ch.setUint32(16, crc, true);
+      ch.setUint32(20, u.length, true);
+      ch.setUint32(24, u.length, true);
+      ch.setUint16(28, nm.length, true);
+      ch.setUint32(42, off, true);
+      central.push(new Uint8Array(ch.buffer), nm);
+      off += 30 + nm.length + u.length;
+    }
+    const cenSize = central.reduce((a, b) => a + b.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 101010256, true);
+    end.setUint16(8, files.length, true);
+    end.setUint16(10, files.length, true);
+    end.setUint32(12, cenSize, true);
+    end.setUint32(16, off, true);
+    const all = [...parts, ...central, new Uint8Array(end.buffer)];
+    const out = new Uint8Array(all.reduce((a, b) => a + b.length, 0));
+    let p = 0;
+    for (const a of all) {
+      out.set(a, p);
+      p += a.length;
+    }
+    return out;
+  }
+  var x = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
+  var xmlEsc = x;
+  function colName(i) {
+    let s = "";
+    i++;
+    while (i) {
+      const m = (i - 1) % 26;
+      s = String.fromCharCode(65 + m) + s;
+      i = Math.floor((i - 1) / 26);
+    }
+    return s;
+  }
+  function xlsx(sheets) {
+    const safe = sheets.map((s, i) => ({ ...s, name: (s.name || `Sheet${i + 1}`).replace(/[\\/?*[\]:]/g, " ").slice(0, 31) }));
+    const sheetXml = (rows) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>` + rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((v, ci) => {
+      const ref = colName(ci) + (ri + 1);
+      if (v == null || v === "") return "";
+      if (typeof v === "number" && Number.isFinite(v)) return `<c r="${ref}"><v>${v}</v></c>`;
+      return `<c r="${ref}" t="inlineStr"${ri === 0 ? ' s="1"' : ""}><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+    }).join("") + "</row>").join("") + `</sheetData></worksheet>`;
+    const files = [
+      { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${safe.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>` },
+      { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+      { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${safe.map((s, i) => `<sheet name="${x(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>` },
+      { name: "xl/_rels/workbook.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${safe.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${safe.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+      { name: "xl/styles.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>` },
+      ...safe.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(s.rows) }))
+    ];
+    return zip(files);
+  }
+
+  // src/production/eng/docs.js
+  var docs_exports = {};
+  __export(docs_exports, {
+    cableKind: () => cableKind,
+    cableLabel: () => cableLabel,
+    cableRows: () => cableRows,
+    docMeta: () => docMeta,
+    ftToM: () => ftToM,
+    htmlDoc: () => htmlDoc,
+    inventoryRows: () => inventoryRows,
+    labelRows: () => labelRows,
+    networkRows: () => networkRows,
+    panelRows: () => panelRows,
+    panelStrip: () => panelStrip,
+    panelSvg: () => panelSvg,
+    portsOf: () => portsOf,
+    rackPackage: () => rackPackage,
+    rackSvg: () => rackSvg,
+    rackWorkbookSheets: () => rackWorkbookSheets
+  });
+  function cableRows(file, cables) {
+    const head = ["Cable ID", "Kind", "Rack", "From", "To", "Signal name", "Signal type", "Connector A", "Connector B", "Cable type", "Length m", "Length ft", "Colour", "Loom", "Case", "Status", "Verification", "Revision", "Notes"];
+    const rows = cables.map((c) => describe(file, c)).sort((a, b) => a.code.localeCompare(b.code, void 0, { numeric: true })).map((d) => [
+      d.code,
+      d.kind,
+      d.rack,
+      portLocation(file, d.fromPort?.id),
+      portLocation(file, d.toPort?.id),
+      d.signalName,
+      SIGNAL_BY_ID[d.signal]?.name ?? d.signal,
+      d.connA,
+      d.connB,
+      d.spec,
+      d.m ?? "",
+      d.ft ?? "",
+      d.color,
+      d.loom,
+      d.caseId ? (file.truck?.cases ?? []).find((k) => k.id === d.caseId)?.label ?? "" : "",
+      d.state,
+      d.verify,
+      d.revision,
+      d.notes
+    ]);
+    return [head, ...rows];
+  }
+  function inventoryRows(file, devices) {
+    return [["Device", "Definition", "Category", "Rack", "U", "Side", "RU", "Weight lb", "Power W", "Spec status"], ...devices.map((d) => {
+      const p = profileOf(file, d);
+      const r = d.rack?.rackId ? file.racks[d.rack.rackId] : null;
+      return [d.label, p?.name ?? "", p?.cat ?? "", r ? rackCode(r) : "", d.rack?.ru ?? "", d.rack?.side ?? "", p?.ru ?? "", p?.lb ?? "", p?.w ?? "", p ? p.est ? "estimated" : "confirmed" : "no definition"];
+    })];
+  }
+  function networkRows(file, devices) {
+    const set = new Set(devices.map((d) => d.id));
+    return [["Device", "Port", "IP", "VLAN", "Hostname", "Cable"], ...vals(file.ports).filter((p) => set.has(p.deviceId) && (p.net || portSignal(p) === "NETWORK")).map((p) => [file.devices[p.deviceId].label, p.label, p.net?.ip ?? "", p.net?.vlan ?? "", p.net?.host ?? "", (cableIndex(file).get(p.id) ?? []).map((c) => c.cable_tag).join(" ")])];
+  }
+  function panelRows(file, p) {
+    const idx = cableIndex(file);
+    return [["Position", "Label", "Connector", "Signal", "Mapping", "Rear cable", "Rear far end", "Front cable", "Front far end", "Department", "Spare"], ...(p.connectors ?? []).map((c) => {
+      const rears = Array.isArray(c.rear) ? c.rear : c.rear ? [c.rear] : [];
+      const rc = rears.flatMap((r) => (idx.get(r) ?? []).map((cb) => ({ cb, far: cb.source_port_id === r ? cb.destination_port_id : cb.source_port_id })));
+      const fc = (idx.get(c.front) ?? []).map((cb) => ({ cb, far: cb.source_port_id === c.front ? cb.destination_port_id : cb.source_port_id }));
+      return [c.key, c.label, c.connector, SIGNAL_BY_ID[c.signal]?.name ?? "", c.mode, rc.map((z) => z.cb.cable_tag).join(" "), rc.map((z) => portLocation(file, z.far)).join("; "), fc.map((z) => z.cb.cable_tag).join(" "), fc.map((z) => portLocation(file, z.far)).join("; "), c.dept ?? "", c.spare ? "yes" : ""];
+    })];
+  }
+  function cableLabel(file, c, end = "A") {
+    const d = describe(file, c);
+    const here = end === "A" ? c.source_port_id : c.destination_port_id;
+    const there = end === "A" ? c.destination_port_id : c.source_port_id;
+    const route = c.route_id ? file.engineering?.routes?.[c.route_id]?.name ?? "" : "";
+    return {
+      id: c.id,
+      code: c.cable_tag,
+      line1: `${c.cable_tag}${d.signalName ? " | " + d.signalName : ""}`,
+      here: `HERE: ${portLocation(file, here)}`,
+      to: `TO:   ${portLocation(file, there)}`,
+      spec: [SIGNAL_BY_ID[d.signal]?.name ?? "", d.m != null ? `${d.m} m` : "", route].filter(Boolean).join(" | "),
+      end
+    };
+  }
+  function labelRows(file, cables) {
+    return [["Cable ID", "End", "Line 1", "Here", "To", "Spec"], ...cables.flatMap((c) => ["A", "B"].map((e) => {
+      const l = cableLabel(file, c, e);
+      return [l.code, e, l.line1, l.here, l.to, l.spec];
+    }))];
+  }
+  function rackSvg(file, rack, side = "front") {
+    const U2 = 24;
+    const W = 460;
+    const H = rack.ru * U2;
+    const devs = vals(file.devices).filter((d) => d.rack?.rackId === rack.id && (d.rack.side ?? "front") === side);
+    const occ = occupancy(file, rack.id).filter((o) => o.side === side && o.depth);
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W + 70} ${H + 30}" width="${W + 70}" height="${H + 30}" font-family="Inter,Arial,sans-serif">`;
+    s += `<text x="34" y="14" font-size="12" font-weight="600">${xmlEsc(rack.name)} \xB7 ${side.toUpperCase()}</text>`;
+    s += `<rect x="34" y="20" width="${W}" height="${H}" fill="#fff" stroke="#222"/>`;
+    for (let u = 1; u <= rack.ru; u++) {
+      const y = 20 + H - u * U2;
+      s += `<line x1="34" y1="${y}" x2="${34 + W}" y2="${y}" stroke="#ddd"/><text x="28" y="${y + U2 * 0.66}" font-size="10" text-anchor="end">${u}</text>`;
+      const blk = occ.find((o) => o.u === u);
+      if (blk) s += `<text x="40" y="${y + U2 * 0.66}" font-size="9" fill="#888">behind ${xmlEsc(file.devices[blk.deviceId].label)}</text>`;
+    }
+    for (const d of devs) {
+      const n = span(file, d);
+      const y = 20 + H - (d.rack.ru + n - 1) * U2;
+      const p = profileOf(file, d);
+      s += `<rect x="36" y="${y + 1}" width="${W - 4}" height="${n * U2 - 2}" rx="2" fill="${d.eng?.panelId ? "#eef7f6" : "#f2f4f7"}" stroke="#333"/>`;
+      s += `<text x="44" y="${y + 15}" font-size="11" font-weight="600">${xmlEsc(d.label)}</text><text x="${W + 26}" y="${y + 15}" font-size="9" text-anchor="end" fill="#555">${xmlEsc(p?.name ?? "")}</text>`;
+    }
+    return s + "</svg>";
+  }
+  function panelSvg(file, p, side = "front") {
+    const S = 36;
+    const cols = p.cols;
+    const W = cols * S + 20;
+    const rows = Math.ceil((p.connectors ?? []).length / cols);
+    const H = rows * (S + 18) + 34;
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Inter,Arial,sans-serif"><text x="10" y="14" font-size="12" font-weight="600">${xmlEsc(p.code)} \xB7 ${xmlEsc(p.name)} \xB7 ${side.toUpperCase()}</text><rect x="1" y="20" width="${W - 2}" height="${H - 22}" fill="#fff" stroke="#222"/>`;
+    (p.connectors ?? []).forEach((c, i) => {
+      const cx = 10 + i % cols * S + S / 2;
+      const cy = 30 + Math.floor(i / cols) * (S + 18) + S / 2;
+      const blank = c.mode === "blank" || side === "rear" && c.mode === "front-only";
+      const col = c.color || SIGNAL_BY_ID[c.signal]?.color || "#999";
+      s += blank ? `<rect x="${cx - 10}" y="${cy - 10}" width="20" height="20" fill="#eee" stroke="#999"/>` : `<circle cx="${cx}" cy="${cy}" r="11" fill="#fff" stroke="${col}" stroke-width="3"/>`;
+      s += `<text x="${cx}" y="${cy + 4}" font-size="9" text-anchor="middle">${xmlEsc(c.key)}</text><text x="${cx}" y="${cy + 25}" font-size="8" text-anchor="middle">${xmlEsc((c.label || "").slice(0, 8))}</text>`;
+    });
+    return s + "</svg>";
+  }
+  function docMeta(file, title) {
+    const rev = latest(file);
+    return { show: file.show?.name ?? "Show", title, revision: rev ? `Rev ${rev.no}${rev.label && rev.label !== `Rev ${rev.no}` ? ` (${rev.label})` : ""}` : "Not issued (working copy)", issued: rev ? new Date(rev.issuedAt).toLocaleDateString() : (/* @__PURE__ */ new Date()).toLocaleDateString(), draft: !rev };
+  }
+  var tableHtml = (rows) => `<table><thead><tr>${rows[0].map((h2) => `<th>${xmlEsc(h2)}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map((r) => `<tr>${r.map((v) => `<td>${xmlEsc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  function htmlDoc(file, title, pages) {
+    const m = docMeta(file, title);
+    const N = pages.length;
+    return `<!doctype html><html><head><meta charset="utf-8"><title>${xmlEsc(m.show)} \xB7 ${xmlEsc(title)}</title><style>
+@page{size:landscape;margin:12mm}body{font:11px/1.35 Inter,Arial,sans-serif;color:#111;margin:0}
+.page{page-break-after:always;padding:6px 2px;min-height:170mm;position:relative}.page:last-child{page-break-after:auto}
+header{display:flex;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:4px;margin-bottom:8px}header b{font-size:13px}
+footer{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;border-top:1px solid #999;padding-top:3px;font-size:9px;color:#444}
+table{border-collapse:collapse;width:100%;font-size:9.5px}th,td{border:1px solid #bbb;padding:2px 4px;text-align:left;vertical-align:top}th{background:#eee}
+h2{font-size:13px;margin:6px 0}.draft{color:#b00;font-weight:700}svg{max-width:100%;height:auto}</style></head><body>
+${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}</b> \xB7 ${xmlEsc(title)}</span><span>${xmlEsc(m.revision)} \xB7 issued ${xmlEsc(m.issued)}${m.draft ? ' \xB7 <span class="draft">DRAFT</span>' : ""}</span></header><h2>${xmlEsc(p.heading)}</h2>${p.html}<footer><span>${xmlEsc(m.show)} \xB7 ${xmlEsc(title)} \xB7 ${xmlEsc(m.revision)}</span><span>Page ${i + 1} of ${N}</span></footer></section>`).join("\n")}
+</body></html>`;
+  }
+  function rackPackage(file, rack) {
+    const devs = vals(file.devices).filter((d) => d.rack?.rackId === rack.id).sort((a, b) => b.rack.ru - a.rack.ru);
+    const cab = cablesForRack(file, rack.id);
+    const panels = vals(file.patchPanels).filter((p) => p.rackId === rack.id && p.deviceId);
+    const wt = rackWeight(file, rack.id);
+    const pw = rackPower(file, rack.id);
+    const revs = file.engineering?.revisions ?? [];
+    const verifyRows = [["Cable ID", "From", "To", "Result (pass/fail)", "Tested by", "Date", "Notes"], ...[...cab.internal, ...cab.external].map((c) => [c.cable_tag, portName(file, c.source_port_id), portName(file, c.destination_port_id), c.verification?.status === "verified" ? "PASS (recorded)" : c.verification?.status === "failed" ? "FAIL (recorded)" : "", c.verification?.by ?? "", c.verification?.at ? new Date(c.verification.at).toLocaleDateString() : "", ""])];
+    const pages = [
+      { heading: "Overview", html: `<p>${xmlEsc(rack.name)} \xB7 ${rack.ru} RU \xB7 ${xmlEsc(rack.zone ?? "")} \xB7 ${xmlEsc(rack.caseProfile ?? "")}</p><p>${devs.length} devices \xB7 ${cab.internal.length} internal cables \xB7 ${cab.external.length} external connections \xB7 ${wt.lb} lb equipment${wt.unknown ? ` (+${wt.unknown} without weight)` : ""} \xB7 ${pw.w} W${pw.unknown ? ` (+${pw.unknown} without power figure)` : ""}</p>` },
+      { heading: "Front elevation", html: rackSvg(file, rack, "front") },
+      { heading: "Rear elevation", html: rackSvg(file, rack, "rear") },
+      { heading: "Internal cable schedule", html: tableHtml(cableRows(file, cab.internal)) },
+      { heading: "External connection schedule", html: tableHtml(cableRows(file, cab.external)) },
+      ...panels.flatMap((p) => [{ heading: `Patch panel ${p.code} \xB7 front and rear`, html: panelSvg(file, p, "front") + panelSvg(file, p, "rear") }, { heading: `Patch panel ${p.code} \xB7 termination schedule`, html: tableHtml(panelRows(file, p)) }]),
+      { heading: "Equipment inventory", html: tableHtml(inventoryRows(file, devs)) },
+      { heading: "Network assignments", html: tableHtml(networkRows(file, devs)) },
+      { heading: "Power", html: tableHtml([["Device", "U", "Definition W"], ...devs.map((d) => [d.label, d.rack.ru, profileOf(file, d)?.w ?? "unknown"])]) },
+      { heading: "Cable labels", html: tableHtml(labelRows(file, [...cab.internal, ...cab.external])) },
+      { heading: "Verification sheet", html: tableHtml(verifyRows) },
+      { heading: "Revision history", html: revs.length ? tableHtml([["Rev", "Label", "Kind", "Issued", "By"], ...revs.map((r) => [r.no, r.label, r.kind, new Date(r.issuedAt).toLocaleString(), r.issuedBy])]) : "<p>No engineering revision issued yet. This is a working copy.</p>" }
+    ];
+    return htmlDoc(file, `Rack ${rackCode(rack)} documentation`, pages);
+  }
+  function rackWorkbookSheets(file, rack) {
+    const devs = vals(file.devices).filter((d) => d.rack?.rackId === rack.id);
+    const cab = cablesForRack(file, rack.id);
+    const panels = vals(file.patchPanels).filter((p) => p.rackId === rack.id && p.deviceId);
+    return [
+      { name: "Internal", rows: cableRows(file, cab.internal) },
+      { name: "External", rows: cableRows(file, cab.external) },
+      { name: "Inventory", rows: inventoryRows(file, devs) },
+      { name: "Network", rows: networkRows(file, devs) },
+      { name: "Labels", rows: labelRows(file, [...cab.internal, ...cab.external]) },
+      ...panels.map((p) => ({ name: p.code, rows: panelRows(file, p) }))
+    ];
+  }
+  function panelStrip(file, p) {
+    const cells = (p.connectors ?? []).map((c) => `<td style="width:${100 / p.cols}%;text-align:center;border:1px solid #000;font:bold 8px Arial">${xmlEsc(c.key)}<br>${xmlEsc(c.label || "")}</td>`);
+    const rows = [];
+    for (let i = 0; i < cells.length; i += p.cols) rows.push(`<tr>${cells.slice(i, i + p.cols).join("")}</tr>`);
+    return htmlDoc(file, `${p.code} identification strip`, [{ heading: `${p.code} \xB7 ${p.name} (cut along the border; 482.6 mm overall for 19\u2033)`, html: `<table style="width:482.6mm;table-layout:fixed">${rows.join("")}</table>` }]);
+  }
+
+  // src/production/version.js
+  var version_exports = {};
+  __export(version_exports, {
+    BUNDLE: () => BUNDLE,
+    CHANGELOG: () => CHANGELOG,
+    LABEL: () => LABEL,
+    LAYER: () => LAYER
+  });
+  var BUNDLE = "v372";
+  var LAYER = "2.0.0-alpha.1";
+  var LABEL = `GENLOCK ${BUNDLE} \xB7 production/engineering ${LAYER}`;
+  var CHANGELOG = [
+    { v: "2.0.0-alpha.1", date: "2026-12-14", notes: ["Load-time repair for saved shows (fixes the startup crash on unknown truck sizes and missing collections)", "Crew View route no longer lands on NOT FOUND", "PM view opens a PM workspace instead of the Roles guide", "Readiness split into planning, engineering, racks, wiring, cabling, shop, packing, crew, venue and verification", "Engineering layer: naming rules, port definitions, connection records, signal trace, validation, issued revisions"] },
+    { v: "1.0.0", date: "2026-12-14", notes: ["Modular, scope-driven production layer (departments, systems, equipment register, templates)"] },
+    { v: "v372", date: "2026-12-13", notes: ["GENLOCK bundle baseline (exports save through the claude.ai downloads capability)"] }
+  ];
+
   // src/production/index.js
   CALCS.cameras = cameraCalc;
   CALCS.switching = switchingCalc;
   CALCS.servers = serverCalc;
   CALCS.rigging = riggingCalc;
-  var VERSION = "1.0.0";
+  var VERSION = LAYER;
   function api() {
     return globalThis.__glApi ?? null;
   }
@@ -1878,8 +3854,23 @@
       return { ...file, production: reidentify(file.production) };
     },
     /** iv(): every loaded/imported/opened file is migrated once (idempotent, additive). */
+    /** Before GENLOCK's own normaliser: structural repair so a damaged or newer file cannot crash startup. */
+    repair(file) {
+      if (!file || typeof file !== "object") return file;
+      try {
+        return repair_exports.repair(file);
+      } catch (e) {
+        console.error("GENLOCK repair failed; show left unchanged", e);
+        return file;
+      }
+    },
     iv(file) {
       if (!file || typeof file !== "object") return file;
+      try {
+        if (migrate_exports2.needsEngMigration(file)) file = migrate_exports2.migrateEng(file);
+      } catch (e) {
+        console.error("GENLOCK engineering migration failed; show left unchanged", e);
+      }
       if (!needsMigration(file)) return file;
       const out = { ...file };
       try {
@@ -1937,6 +3928,8 @@
     migrate: migrate_exports,
     exports: exports_exports,
     hooks,
+    eng: eng_exports,
+    version: version_exports,
     api,
     ensure
   };
@@ -2034,6 +4027,56 @@
 .glp-badge[data-k=shared]{border-color:color-mix(in srgb,var(--tool-racks) 55%,transparent);color:var(--tool-racks)}
 #glp-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2100;max-width:min(560px,calc(100vw - 32px));padding:10px 14px;border-radius:10px;background:#141a21;border:1px solid var(--status-pass);color:var(--color-text);font:13px/1.4 var(--font-body);box-shadow:0 12px 32px rgba(0,0,0,.5)}
 #glp-toast[data-bad="1"]{border-color:var(--status-marginal)}
+/* ---- engineering (gle-) ---- */
+.gle-hdr{display:inline-block;white-space:nowrap;margin-left:6px;padding:1px 6px;border-radius:999px;font:600 10.5px var(--font-mono);border:1px solid color-mix(in srgb,var(--status-pass) 55%,transparent);color:var(--status-pass)}
+.gle-hdr[data-bad]{border-color:color-mix(in srgb,var(--status-fail,#e5484d) 60%,transparent);color:var(--status-fail,#e5484d)}
+.gle-hdr[data-warn]{border-color:var(--border-subtle,#3a3f45);color:var(--text-muted,#9aa3ad)}
+.gle-hdr:hover{text-decoration:none;filter:brightness(1.2)}
+.gle-h{font:600 14px var(--font-display,inherit);margin:14px 0 6px}
+.gle-ready{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.gle-rcard{background:var(--color-panel);border:1px solid var(--color-border);border-radius:var(--radius-card);padding:10px 12px;display:grid;gap:6px}
+.gle-rcard[data-open]{grid-column:1/-1}
+.gle-blockers,.gle-list{margin:4px 0;padding-left:18px;display:grid;gap:4px;font-size:12.5px}
+.gle-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px;margin-top:10px}
+.gle-kv{display:grid;grid-template-columns:max-content 1fr;gap:5px 12px;font-size:12.5px;align-items:center}
+.gle-kv>span:nth-child(odd){color:var(--color-text-muted)}
+.gle-search{width:100%;max-width:420px;margin:8px 0}
+.gle-sig{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;white-space:nowrap}
+.gle-tab{margin-top:10px}
+.gle-elev-wrap{display:grid;grid-template-columns:minmax(0,auto) minmax(280px,360px);gap:14px;align-items:start}
+.gle-elev{max-width:100%;height:auto;background:var(--color-bg-deep);border-radius:6px}
+.gle-elev .gle-rail{fill:#0b0e13;stroke:var(--color-control)}.gle-elev .gle-u{fill:transparent;stroke:#1c232c}.gle-elev .gle-u[data-busy=depth]{fill:url(#none);fill:#151b22}
+.gle-elev .gle-un{fill:var(--color-text-dim);font:10px var(--font-mono)}
+.gle-devbox{fill:#18202a;stroke:#3a4350}.gle-panelbox{fill:#12302d;stroke:#2f6f67}
+.gle-dev{cursor:grab}.gle-dev[data-sel] .gle-devbox{stroke:var(--color-focus);stroke-width:2}
+.gle-devname{fill:var(--color-text);font:600 11px var(--font-body)}.gle-faint{fill:var(--color-text-dim);font:10px var(--font-body)}
+.gle-chip{stroke:#0b0e13}
+.gle-insp{display:grid;gap:8px;position:sticky;top:8px}.gle-insp-dev{display:grid;gap:6px;border-top:1px solid var(--color-border);padding-top:8px}
+.gle-ports{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:12px;max-height:320px;overflow:auto}
+.gle-tools{flex-wrap:wrap;gap:10px}
+.gle-canvas{overflow:auto;border:1px solid var(--color-border);border-radius:8px;background:var(--color-bg-deep);max-height:70vh}
+.gle-wrow{fill:#10151b;stroke:#222a34}.gle-wrow[data-sel]{stroke:var(--color-focus)}
+.gle-port rect{fill:#141a21;stroke-width:1.5}.gle-port text{fill:var(--color-text-soft);font:9.5px var(--font-mono);pointer-events:none}
+.gle-port{cursor:crosshair}.gle-port[data-pick] rect{fill:#1d3b36;stroke:#7fd6cf;stroke-width:2.5}.gle-port:focus rect{stroke:var(--color-focus)}
+.gle-cable{cursor:pointer}.gle-cable:hover path,.gle-cable[data-focus] path{stroke-width:4}
+.gle-clbl{fill:var(--color-text);font:9.5px var(--font-mono);paint-order:stroke;stroke:#0b0e13;stroke-width:3px}
+.gle-scroll{overflow:auto}.gle-sched tr[data-focus] td{background:#1d3b36}.gle-actions{white-space:nowrap}
+.gle-connect{grid-template-columns:repeat(2,minmax(0,1fr))}.gle-connect .gle-kv{grid-column:1/-1}
+.gle-trace{display:grid;gap:10px;max-height:70vh;overflow:auto}.gle-path{border:1px solid var(--color-border);border-radius:8px;padding:8px 10px}
+.gle-hops{margin:6px 0;padding-left:20px;display:grid;gap:2px;font-size:12.5px}.gle-hops li.gle-hop-cable,.gle-hops li.gle-hop-link,.gle-hops li.gle-hop-route{list-style:'\u2193  ';color:var(--color-text-muted)}
+.gle-assume{margin:4px 0;padding-left:18px;font-size:11.5px;color:var(--status-marginal)}
+.gle-board{display:grid;gap:8px}.gle-blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.gle-block{background:var(--color-panel);border:1px solid var(--color-border);border-radius:8px;padding:8px 10px;display:grid;gap:6px}
+.gle-subblock{display:grid;gap:3px}.gle-chips{display:flex;flex-wrap:wrap;gap:4px}
+.gle-pchip{font:10.5px var(--font-mono);padding:4px 6px;min-width:34px;border-radius:5px;border:1.5px solid var(--sig,#555);background:#10151b;color:var(--color-text);cursor:pointer}
+.gle-pchip[data-used]{opacity:.45}.gle-pchip[data-pick]{background:#1d3b36;outline:2px solid #7fd6cf}
+.gle-pp{display:grid;gap:10px}.gle-ppsvg{background:#0b0e13;border-radius:6px;max-width:100%;height:auto}
+.gle-ppbody{fill:#151b22;stroke:#3a4350}.gle-ppc{cursor:pointer}.gle-ppc circle{fill:#0b0e13;stroke-width:3}.gle-ppc circle[data-used]{fill:#1d3b36}.gle-ppc circle[data-spare]{stroke-dasharray:3 2}
+.gle-ppc[data-sel] circle,.gle-ppc[data-sel] rect{stroke:#fff;stroke-width:3.5}.gle-ppblank{fill:#222a34;stroke:#3a4350}
+.gle-ppn{fill:var(--color-text);font:9px var(--font-mono);pointer-events:none}.gle-ppl{fill:var(--color-text-dim);font:8px var(--font-body);pointer-events:none}.gle-ppx{fill:var(--status-marginal);font:bold 11px sans-serif}
+.gle-insp2{display:grid;gap:8px}
+.glp-crew-host{padding:24px;color:var(--color-text-muted)}
+@media (width<=900px){.gle-elev-wrap{grid-template-columns:1fr}.gle-connect{grid-template-columns:1fr}}
 `;
   function injectCss() {
     if (typeof document === "undefined" || document.getElementById("glp-css")) return;
@@ -2047,8 +4090,10 @@
   var A = () => globalThis.__glApi;
   var R2 = () => A().React;
   var h = (...a) => R2().createElement(...a);
-  var F = (...kids) => h(R2().Fragment, null, ...kids);
+  var F2 = (...kids) => h(R2().Fragment, null, ...kids);
   var useState = (v) => R2().useState(v);
+  var useMemo = (f, d) => R2().useMemo(f, d);
+  var useEffect = (f, d) => R2().useEffect(f, d);
   function useFile(sel = (s) => s.file) {
     return A().store(sel);
   }
@@ -2125,7 +4170,7 @@
   var Btn = ({ primary, danger, small, children, ...p }) => h("button", { type: "button", className: "glp-btn", "data-primary": primary || void 0, "data-danger": danger || void 0, "data-small": small || void 0, ...p }, children);
   var LinkBtn = ({ to, primary, small, children }) => h(Link, { to, className: "glp-btn", "data-primary": primary || void 0, "data-small": small || void 0 }, children);
   var Pill = ({ tone, children, title }) => h("span", { className: "glp-pill", "data-tone": tone, title }, children);
-  var Meter = ({ pct: pct2, color }) => h("div", { className: "glp-meter", role: "meter", "aria-valuenow": pct2, "aria-valuemin": 0, "aria-valuemax": 100, style: color ? { "--glp-c": color } : void 0 }, h("i", { style: { width: `${Math.max(0, Math.min(100, pct2))}%` } }));
+  var Meter = ({ pct: pct3, color }) => h("div", { className: "glp-meter", role: "meter", "aria-valuenow": pct3, "aria-valuemin": 0, "aria-valuemax": 100, style: color ? { "--glp-c": color } : void 0 }, h("i", { style: { width: `${Math.max(0, Math.min(100, pct3))}%` } }));
   var Badge = ({ k, children }) => h("span", { className: "glp-badge", "data-k": k }, children);
   var Field = ({ label, children, wide }) => h("label", { className: "glp-f", style: wide ? { gridColumn: "1/-1" } : void 0 }, label, children);
   var Input = ({ value, onCommit, ...p }) => h("input", {
@@ -2224,8 +4269,8 @@
     const active = activeDepts(f);
     const archived = archivedDepts(f);
     const toggle = (id, on, group) => {
-      if (group && !on) return setSel(sel.filter((x) => !group.includes(x)));
-      setSel(on ? [.../* @__PURE__ */ new Set([...sel, id])] : sel.filter((x) => x !== id));
+      if (group && !on) return setSel(sel.filter((x2) => !group.includes(x2)));
+      setSel(on ? [.../* @__PURE__ */ new Set([...sel, id])] : sel.filter((x2) => x2 !== id));
     };
     const add = () => {
       const names = sel.map((id) => getDept(id).name).join(", ");
@@ -2240,7 +4285,7 @@
       Modal,
       {
         title: "Add department",
-        footer: F(h(Btn, { primary: true, disabled: !sel.length, onClick: add }, sel.length ? `Add ${sel.length} department${sel.length > 1 ? "s" : ""}` : "Pick a department"), h(Btn, { onClick: closeModal }, "Cancel"))
+        footer: F2(h(Btn, { primary: true, disabled: !sel.length, onClick: add }, sel.length ? `Add ${sel.length} department${sel.length > 1 ? "s" : ""}` : "Pick a department"), h(Btn, { onClick: closeModal }, "Cancel"))
       },
       h("p", { className: "glp-dim" }, "Adding a department creates its empty workspace, adds it to navigation and the dashboard, and registers its readiness checks. No equipment is added unless you apply a template or package."),
       h("div", { className: "glp-ns" }, h(DeptPicker, { value: sel, onToggle: toggle, locked: active, archived }))
@@ -2250,13 +4295,13 @@
   function RemovalModal({ dept }) {
     const f = useFile();
     const d = getDept(dept);
-    const imp = removalImpact(f, dept, (x) => readiness(x));
-    const others = activeDepts(f).filter((x) => x !== dept);
+    const imp = removalImpact(f, dept, (x2) => readiness(x2));
+    const others = activeDepts(f).filter((x2) => x2 !== dept);
     const [mode, setMode] = useState("move-shared");
     const [to, setTo] = useState(others[0] ?? "");
     const L = (n, label, list) => h("li", null, h("b", null, n), " ", label, list?.length ? h("span", { className: "glp-faint" }, ` \xB7 ${list.slice(0, 6).join(", ")}${list.length > 6 ? "\u2026" : ""}`) : null);
     const go2 = () => {
-      const r = commit(imp.populated ? `Archive ${d.name}` : `Remove ${d.name} from the scope`, (x) => archiveDepartment(x, dept, { shared: mode, reassignTo: to }));
+      const r = commit(imp.populated ? `Archive ${d.name}` : `Remove ${d.name} from the scope`, (x2) => archiveDepartment(x2, dept, { shared: mode, reassignTo: to }));
       if (r.ok) {
         closeModal();
         toast(imp.populated ? `${d.name} archived. Restore it any time from Production scope.` : `${d.name} removed from the scope.`);
@@ -2268,12 +4313,12 @@
       {
         title: `Remove ${d.name}?`,
         color: d.color,
-        footer: F(
+        footer: F2(
           h(Btn, { primary: true, onClick: go2 }, imp.populated ? "Archive department" : "Remove from scope"),
           h(Btn, { onClick: closeModal }, "Cancel")
         )
       },
-      imp.populated ? F(
+      imp.populated ? F2(
         h("p", { className: "glp-dim" }, `${d.name} has records. It will be archived, not deleted: everything stays in the show file and Restore brings it back as it was. LED designs, racks, cables and truck cases made in the other tools are never touched.`),
         h(
           "ul",
@@ -2307,7 +4352,7 @@
   }
   var openRemoval = (dept) => openModal({ component: RemovalModal, props: { dept } });
   function DependencyControl({ dep }) {
-    const set = (status, provider) => commit(`${dep.label}: ${status}`, (x) => setDependency(x, dep.key, { status, provider }));
+    const set = (status, provider) => commit(`${dep.label}: ${status}`, (x2) => setDependency(x2, dep.key, { status, provider }));
     const tone = { internal: "ok", external: "info", na: "info", outstanding: "bad" }[dep.status];
     const dn = getDept(dep.satisfiedBy);
     return h(
@@ -2334,7 +4379,7 @@
       h(
         "div",
         { className: "glp-row", style: { justifyContent: "center" } },
-        depts.map((d) => h(Btn, { key: d, primary: true, onClick: () => commit(`Add ${getDept(d).name}`, (x) => addDepartment(x, d)) }, `+ Add ${getDept(d).name}`)),
+        depts.map((d) => h(Btn, { key: d, primary: true, onClick: () => commit(`Add ${getDept(d).name}`, (x2) => addDepartment(x2, d)) }, `+ Add ${getDept(d).name}`)),
         h(Link, { to: prodHref("scope"), className: "glp-btn" }, "Production scope"),
         h(Link, { to: "/", className: "glp-btn" }, "Home")
       )
@@ -2372,7 +4417,7 @@
     const scope = l.glScope ?? [];
     const setMeta = (k, v) => u({ ...l, glMeta: { ...meta, [k]: v } });
     const toggle = (id, on, group) => {
-      let next = group && !on ? scope.filter((x) => !group.includes(x)) : on ? [.../* @__PURE__ */ new Set([...scope, id])] : scope.filter((x) => x !== id);
+      let next = group && !on ? scope.filter((x2) => !group.includes(x2)) : on ? [.../* @__PURE__ */ new Set([...scope, id])] : scope.filter((x2) => x2 !== id);
       u({ ...l, glScope: next });
     };
     const showTpls = byLevel("show");
@@ -2470,8 +4515,8 @@
     if (!items) return toast("Nothing to calculate yet: finish the configuration first.", true);
     const r = commit(`Recalculate ${s.name}`, (d) => applyCalculated(d, systemId, items));
     if (r.ok) {
-      const x = r.result;
-      toast(`${s.name}: ${x.added} added, ${x.updated} updated, ${x.unchanged} unchanged${x.stale ? `, ${x.stale} kept but no longer calculated` : ""}${x.removed ? `, ${x.removed} removed` : ""}. Manual items untouched.`);
+      const x2 = r.result;
+      toast(`${s.name}: ${x2.added} added, ${x2.updated} updated, ${x2.unchanged} unchanged${x2.stale ? `, ${x2.stale} kept but no longer calculated` : ""}${x2.removed ? `, ${x2.removed} removed` : ""}. Manual items untouched.`);
     }
   }
   function DeptWorkspace({ dept }) {
@@ -2484,19 +4529,19 @@
     const archived = systemsOf(f, dept, { archived: true }).filter((s) => s.archived);
     const R3 = RA.depts?.[dept];
     const rev = needsReview(f, dept);
-    const revItems = (RA.review ?? []).filter((x) => x.dept === dept);
+    const revItems = (RA.review ?? []).filter((x2) => x2.dept === dept);
     const st = deptStats(f, dept);
     const loose = equipmentForDept(f, dept).filter((e) => !e.ownerSystem || e.ownerDept !== dept);
     const cur = sel === "__dept" ? "__dept" : systems.find((s) => s.id === sel) ?? systems[0] ?? (loose.length || dept === "additional" ? "__dept" : null);
     const add = (type) => {
-      const r = commit(`Add ${d.systemNoun}`, (x) => {
-        const n = systemsOf(x, dept, { archived: true }).length + 1;
-        const name = dept === "screens" ? uniqueName(x, dept, n === 1 ? "Main LED Wall" : `LED Wall ${n}`) : dept === "cameras" ? uniqueName(x, dept, `CAM ${n}`) : void 0;
-        const s = addSystem(x, dept, { name, type });
+      const r = commit(`Add ${d.systemNoun}`, (x2) => {
+        const n = systemsOf(x2, dept, { archived: true }).length + 1;
+        const name = dept === "screens" ? uniqueName(x2, dept, n === 1 ? "Main LED Wall" : `LED Wall ${n}`) : dept === "cameras" ? uniqueName(x2, dept, `CAM ${n}`) : void 0;
+        const s = addSystem(x2, dept, { name, type });
         if (dept === "screens" && type !== "shared") {
-          s.links.ledWallId = makeWall(x, s.name);
+          s.links.ledWallId = makeWall(x2, s.name);
           try {
-            A().recalc(x);
+            A().recalc(x2);
           } catch {
           }
         }
@@ -2528,11 +4573,11 @@
         { className: "glp-note glp-row" },
         h("span", null, `${d.name} was set up from this show's existing data. Its ${revItems.length} new check${revItems.length === 1 ? "" : "s"} are listed for review below and do not change the show's readiness until you mark the department reviewed.`),
         h("span", { className: "glp-sp" }),
-        h(Btn, { small: true, primary: true, onClick: () => commit(`Mark ${d.name} reviewed`, (x) => markReviewed(x, dept)) }, "Mark reviewed")
+        h(Btn, { small: true, primary: true, onClick: () => commit(`Mark ${d.name} reviewed`, (x2) => markReviewed(x2, dept)) }, "Mark reviewed")
       ),
       d.notice && h("div", { className: "glp-note" }, d.notice),
       d.links.length > 0 && h("div", { className: "glp-row" }, h("span", { className: "glp-cap" }, "Design tools"), d.links.map((l) => h(Link, { key: l.label, to: href(l.tool, l.view), className: "glp-btn", "data-small": "" }, l.label))),
-      dependencyList(f).filter((x) => x.dept === dept).map((dep) => h("div", { key: dep.key, className: "glp-panel" }, h(DependencyControl, { dep }))),
+      dependencyList(f).filter((x2) => x2.dept === dept).map((dep) => h("div", { key: dep.key, className: "glp-panel" }, h(DependencyControl, { dep }))),
       !systems.length && !loose.length && dept !== "additional" ? h(
         Empty,
         { title: `No ${d.systemNoun}s yet` },
@@ -2554,7 +4599,7 @@
           )),
           (loose.length > 0 || dept === "additional") && h("button", { type: "button", className: "glp-li", "aria-current": cur === "__dept", onClick: () => setSel("__dept") }, dept === "additional" ? "Standalone equipment" : "Not tied to a system", h("small", null, loose.length)),
           h("button", { type: "button", className: "glp-li", onClick: () => add(d.systemTypes[0]?.id) }, `+ Add ${d.systemNoun}`),
-          archived.length > 0 && h("div", { className: "glp-faint", style: { marginTop: 8 } }, "Archived: ", archived.map((s) => h("button", { key: s.id, type: "button", className: "glp-link", onClick: () => commit(`Restore ${s.name}`, (x) => restoreSystem(x, s.id)) }, `${s.name} (restore) `)))
+          archived.length > 0 && h("div", { className: "glp-faint", style: { marginTop: 8 } }, "Archived: ", archived.map((s) => h("button", { key: s.id, type: "button", className: "glp-link", onClick: () => commit(`Restore ${s.name}`, (x2) => restoreSystem(x2, s.id)) }, `${s.name} (restore) `)))
         ),
         cur === "__dept" ? h(DeptGear, { dept }) : cur ? h(SystemDetail, { key: cur.id, sys: cur }) : null
       ),
@@ -2577,26 +4622,26 @@
     const d = getDept(sys.dept);
     const items = equipmentForSystem(f, sys.id);
     const calc = calculatorFor(sys.dept);
-    const set = (label, fn) => commit(label, (x) => fn(x.production.systems[sys.id], x));
+    const set = (label, fn) => commit(label, (x2) => fn(x2.production.systems[sys.id], x2));
     return h(
       "div",
       { className: "glp-panel" },
       h(
         "div",
         { className: "glp-head" },
-        h(Input, { value: sys.name, onCommit: (v) => commit(`Rename to ${v}`, (x) => {
-          renameSystem(x, sys.id, v);
-          const w = x.production.systems[sys.id].links?.ledWallId;
-          if (w && x.ledWalls[w]) x.ledWalls[w].name = v;
+        h(Input, { value: sys.name, onCommit: (v) => commit(`Rename to ${v}`, (x2) => {
+          renameSystem(x2, sys.id, v);
+          const w = x2.production.systems[sys.id].links?.ledWallId;
+          if (w && x2.ledWalls[w]) x2.ledWalls[w].name = v;
         }), "aria-label": "System name", style: { fontSize: 15, fontWeight: 600, width: 260 } }),
         h(Select, { value: sys.type, onChange: (v) => set("Change type", (s) => s.type = v), options: d.systemTypes.map((t) => [t.id, t.name]), "aria-label": "Type" }),
         sys.origin && sys.origin !== "manual" && h(Badge, { k: sys.origin === "migration" ? "migrated" : sys.origin }, sys.origin),
         h("span", { className: "glp-sp" }),
         calc && h(Btn, { onClick: () => recalc(sys.id), title: "Refresh calculated equipment from this configuration. Manual and package items are never changed." }, "Recalculate"),
-        h(Btn, { onClick: () => commit(`Duplicate ${sys.name}`, (x) => {
-          const c = duplicateSystem(x, sys.id);
+        h(Btn, { onClick: () => commit(`Duplicate ${sys.name}`, (x2) => {
+          const c = duplicateSystem(x2, sys.id);
           try {
-            if (c.links?.ledWallId) A().recalc(x);
+            if (c.links?.ledWallId) A().recalc(x2);
           } catch {
           }
         }, sys.dept === "screens" ? ["led", "home"] : ["home"]) }, "Duplicate"),
@@ -2605,7 +4650,7 @@
           toast(`Saved \u201C${t.name}\u201D to your templates.`);
         } }, "Save as template"),
         h(Btn, { danger: true, onClick: () => {
-          const r = commit(`Remove ${sys.name}`, (x) => removeSystem(x, sys.id));
+          const r = commit(`Remove ${sys.name}`, (x2) => removeSystem(x2, sys.id));
           r.ok && toast(r.result === "deleted" ? `${sys.name} removed.` : `${sys.name} archived (it has records). Restore it from the list.`);
         } }, "Remove")
       ),
@@ -2617,8 +4662,8 @@
   function ConfigPanel({ sys }) {
     const f = useFile();
     const S = sys.settings ?? {};
-    const setS = (k, v) => commit(`Set ${k}`, (x) => {
-      const s = x.production.systems[sys.id];
+    const setS = (k, v) => commit(`Set ${k}`, (x2) => {
+      const s = x2.production.systems[sys.id];
       s.settings = { ...s.settings ?? {}, [k]: v };
     });
     const num = (k, label) => h(Field, { key: k, label }, h(Input, { type: "number", min: 0, value: S[k] ?? "", onCommit: (v) => setS(k, v === "" ? "" : Number(v)) }));
@@ -2626,8 +4671,8 @@
     if (sys.dept === "screens") return h(ScreenConfig, { sys });
     if (sys.dept === "cameras") {
       const ch = S.chain ?? {};
-      const setC = (k, v) => commit(`Set ${k}`, (x) => {
-        const s = x.production.systems[sys.id];
+      const setC = (k, v) => commit(`Set ${k}`, (x2) => {
+        const s = x2.production.systems[sys.id];
         s.settings = { ...s.settings ?? {}, chain: { ...(s.settings ?? {}).chain ?? {}, [k]: v } };
       });
       return h(
@@ -2657,8 +4702,8 @@
         "div",
         null,
         h("div", { className: "glp-cap" }, "Rigging plan (equipment planning only)"),
-        h("div", { className: "glp-form" }, num("motors", "Motors"), txt("motorType", "Motor type"), num("channelsPerController", "Controller channels (per controller)"), txt("truss", "Truss (notes)"), h(Field, { label: "Supply" }, h(Select, { value: sys.supply ?? "company", onChange: (v) => commit("Set supply", (x) => x.production.systems[sys.id].supply = v), options: SUP2 }))),
-        screens.length > 0 && h("div", { className: "glp-row" }, h("span", { className: "glp-cap" }, "Serves screens"), screens.map((sc) => h("label", { key: sc.id, className: "glp-row glp-dim" }, h("input", { type: "checkbox", checked: assoc.has(sc.id), onChange: (e) => setS("screens", e.target.checked ? [...assoc, sc.id] : [...assoc].filter((x) => x !== sc.id)) }), sc.name))),
+        h("div", { className: "glp-form" }, num("motors", "Motors"), txt("motorType", "Motor type"), num("channelsPerController", "Controller channels (per controller)"), txt("truss", "Truss (notes)"), h(Field, { label: "Supply" }, h(Select, { value: sys.supply ?? "company", onChange: (v) => commit("Set supply", (x2) => x2.production.systems[sys.id].supply = v), options: SUP2 }))),
+        screens.length > 0 && h("div", { className: "glp-row" }, h("span", { className: "glp-cap" }, "Serves screens"), screens.map((sc) => h("label", { key: sc.id, className: "glp-row glp-dim" }, h("input", { type: "checkbox", checked: assoc.has(sc.id), onChange: (e) => setS("screens", e.target.checked ? [...assoc, sc.id] : [...assoc].filter((x2) => x2 !== sc.id)) }), sc.name))),
         h(RiggingApproval)
       );
     }
@@ -2667,8 +4712,8 @@
   function RiggingApproval() {
     const f = useFile();
     const ap = f.production.departments.rigging?.settings?.approval ?? {};
-    const set = (k, v) => commit("Rigging approval reference", (x) => {
-      const st = x.production.departments.rigging;
+    const set = (k, v) => commit("Rigging approval reference", (x2) => {
+      const st = x2.production.departments.rigging;
       st.settings = { ...st.settings ?? {}, approval: { ...st.settings?.approval ?? {}, [k]: v } };
     });
     return h(
@@ -2687,7 +4732,7 @@
     const tile = f.gearProfiles?.[w.tileProfileId];
     const px = tile?.px ? `${w.cols * tile.px[0]} \xD7 ${w.rows * tile.px[1]} px` : "choose a tile";
     const mm = tile?.mm ? `${(w.cols * tile.mm[0] / 1e3).toFixed(2)} \xD7 ${(w.rows * tile.mm[1] / 1e3).toFixed(2)} m` : null;
-    const dep = dependencyList(f).find((x) => x.key === "screens:rigging");
+    const dep = dependencyList(f).find((x2) => x2.key === "screens:rigging");
     const L = (label, view) => h(Btn, { key: view, small: true, onClick: () => openScreenTool(wid, view) }, label);
     return h(
       "div",
@@ -2711,12 +4756,12 @@
     const f = useFile();
     const S = sys.settings ?? {};
     const outs = sys.outputs ?? [];
-    const setS = (k, v) => commit(`Set ${k}`, (x) => {
-      const s = x.production.systems[sys.id];
+    const setS = (k, v) => commit(`Set ${k}`, (x2) => {
+      const s = x2.production.systems[sys.id];
       s.settings = { ...s.settings ?? {}, [k]: v };
     });
-    const setOuts = (fn) => commit("Edit outputs", (x) => {
-      const s = x.production.systems[sys.id];
+    const setOuts = (fn) => commit("Edit outputs", (x2) => {
+      const s = x2.production.systems[sys.id];
       s.outputs = fn([...s.outputs ?? []]);
     });
     const dests = [["", "Destination\u2026"], ...systemsOf(f, "screens").map((s) => [`screens:${s.id}`, `Screen \xB7 ${s.name}`]), ...systemsOf(f, "switching").map((s) => [`switching:${s.id}`, `Switcher \xB7 ${s.name}`]), ...systemsOf(f, "engineering").map((s) => [`engineering:${s.id}`, `Router \xB7 ${s.name}`]), ["external:", "External destination"]];
@@ -2738,7 +4783,7 @@
       h(
         "table",
         { className: "glp-table" },
-        h("thead", null, h("tr", null, ["Output", "Signal", "Destination", "Adapter", ""].map((x) => h("th", { key: x }, x)))),
+        h("thead", null, h("tr", null, ["Output", "Signal", "Destination", "Adapter", ""].map((x2) => h("th", { key: x2 }, x2)))),
         h("tbody", null, outs.map((o, i) => h(
           "tr",
           { key: o.id ?? i },
@@ -2769,7 +4814,7 @@
       h("div", { className: "glp-row" }, racks.map((r) => {
         const a = asg[r.id];
         const mine = a?.dept === sys.dept && (a.systemId === sys.id || !a.systemId);
-        return h("label", { key: r.id, className: "glp-row glp-dim" }, h("input", { type: "checkbox", checked: !!mine, onChange: (e) => commit(`Assign ${r.name}`, (x) => e.target.checked ? assignRack(x, r.id, sys.dept, sys.id) : assignRack(x, r.id, "shared")) }), r.name, a && !mine ? h("span", { className: "glp-faint" }, ` (${OWNER_NAME(a.dept)})`) : null);
+        return h("label", { key: r.id, className: "glp-row glp-dim" }, h("input", { type: "checkbox", checked: !!mine, onChange: (e) => commit(`Assign ${r.name}`, (x2) => e.target.checked ? assignRack(x2, r.id, sys.dept, sys.id) : assignRack(x2, r.id, "shared")) }), r.name, a && !mine ? h("span", { className: "glp-faint" }, ` (${OWNER_NAME(a.dept)})`) : null);
       })),
       h(Link, { to: href("racks", "builder"), className: "glp-link" }, "Open rack builder \u2192")
     );
@@ -2782,7 +4827,7 @@
       "div",
       null,
       h("div", { className: "glp-tabs", role: "tablist" }, tabs.map((t) => h("button", { key: t.id, type: "button", role: "tab", className: "glp-tab", "aria-selected": tab === t.id, onClick: () => setTab(t.id) }, t.name, t.id !== "notes" ? ` \xB7 ${items.filter((e) => (e.role ?? "primary") === t.id).length}` : ""))),
-      tab === "notes" ? onNotes ? h("textarea", { defaultValue: notes ?? "", onBlur: (e) => onNotes(e.target.value), "aria-label": "Equipment notes", style: { marginTop: 8 } }) : h("p", { className: "glp-faint" }, "Notes live on each system.") : F(h(GearTable, { rows, dept }), h(AddItem, { dept, systemId, role: tab }))
+      tab === "notes" ? onNotes ? h("textarea", { defaultValue: notes ?? "", onBlur: (e) => onNotes(e.target.value), "aria-label": "Equipment notes", style: { marginTop: 8 } }) : h("p", { className: "glp-faint" }, "Notes live on each system.") : F2(h(GearTable, { rows, dept }), h(AddItem, { dept, systemId, role: tab }))
     );
   }
   function GearTable({ rows, dept, showOwner }) {
@@ -2793,7 +4838,7 @@
     return h(
       "table",
       { className: "glp-table" },
-      h("thead", null, h("tr", null, ["Item", showOwner ? "Owner" : null, "Qty", "Supply", "Status", "Origin", ""].filter((x) => x !== null).map((x, i) => h("th", { key: i, className: x === "Qty" ? "glp-num" : void 0 }, x)))),
+      h("thead", null, h("tr", null, ["Item", showOwner ? "Owner" : null, "Qty", "Supply", "Status", "Origin", ""].filter((x2) => x2 !== null).map((x2, i) => h("th", { key: i, className: x2 === "Qty" ? "glp-num" : void 0 }, x2)))),
       h("tbody", null, rows.map((e) => {
         const foreign = dept && e.ownerDept !== dept;
         return h(
@@ -2811,18 +4856,18 @@
           h(
             "td",
             { className: "glp-num" },
-            foreign ? qtyOf(e) : h(Input, { type: "number", min: 0, value: qtyOf(e), onCommit: (v) => act(`Quantity of ${e.name}`, (x) => updateEquipment(x, e.id, { qty: v })), "aria-label": `Quantity of ${e.name}` }),
-            e.calcKey && h("div", { className: "glp-faint", title: "Calculated requirement" }, e.override ? h("span", { className: e.override.calcChanged ? "glp-warn" : void 0 }, `calc ${e.calcQty}${e.override.calcChanged ? " (changed)" : ""} \xB7 `, h("button", { type: "button", className: "glp-link", onClick: () => act("Use calculated quantity", (x) => setOverride(x, e.id, null)) }, "reset")) : "calculated")
+            foreign ? qtyOf(e) : h(Input, { type: "number", min: 0, value: qtyOf(e), onCommit: (v) => act(`Quantity of ${e.name}`, (x2) => updateEquipment(x2, e.id, { qty: v })), "aria-label": `Quantity of ${e.name}` }),
+            e.calcKey && h("div", { className: "glp-faint", title: "Calculated requirement" }, e.override ? h("span", { className: e.override.calcChanged ? "glp-warn" : void 0 }, `calc ${e.calcQty}${e.override.calcChanged ? " (changed)" : ""} \xB7 `, h("button", { type: "button", className: "glp-link", onClick: () => act("Use calculated quantity", (x2) => setOverride(x2, e.id, null)) }, "reset")) : "calculated")
           ),
-          h("td", null, foreign ? h("span", { className: "glp-faint" }, SUPPLY_SOURCES.find((s) => s.id === e.supply)?.name) : h(Select, { value: e.supply, onChange: (v) => act(`Supply of ${e.name}`, (x) => updateEquipment(x, e.id, { supply: v })), options: SUP2, "aria-label": "Supply source" })),
-          h("td", null, h(Select, { value: e.status, onChange: (v) => act(`Mark ${e.name} ${v}`, (x) => updateEquipment(x, e.id, { status: v })), options: [["unconfirmed", "Unconfirmed"], ["confirmed", "Confirmed"]], "aria-label": "Confirmation" })),
+          h("td", null, foreign ? h("span", { className: "glp-faint" }, SUPPLY_SOURCES.find((s) => s.id === e.supply)?.name) : h(Select, { value: e.supply, onChange: (v) => act(`Supply of ${e.name}`, (x2) => updateEquipment(x2, e.id, { supply: v })), options: SUP2, "aria-label": "Supply source" })),
+          h("td", null, h(Select, { value: e.status, onChange: (v) => act(`Mark ${e.name} ${v}`, (x2) => updateEquipment(x2, e.id, { status: v })), options: [["unconfirmed", "Unconfirmed"], ["confirmed", "Confirmed"]], "aria-label": "Confirmation" })),
           h("td", null, h(Badge, { k: e.origin }, ORIGINS[e.origin] ?? e.origin)),
           h(
             "td",
             { style: { whiteSpace: "nowrap" } },
             !foreign && h(Btn, { small: true, onClick: () => openModal({ component: ShareModal, props: { id: e.id } }) }, "Share"),
-            foreign ? h(Btn, { small: true, onClick: () => act(`Stop using ${e.name} in ${OWNER_NAME(dept)}`, (x) => unshareEquipment(x, e.id, dept)) }, "Unlink") : h(Btn, { small: true, danger: true, onClick: () => {
-              const r = act(`Remove ${e.name}`, (x) => removeEquipment(x, e.id));
+            foreign ? h(Btn, { small: true, onClick: () => act(`Stop using ${e.name} in ${OWNER_NAME(dept)}`, (x2) => unshareEquipment(x2, e.id, dept)) }, "Unlink") : h(Btn, { small: true, danger: true, onClick: () => {
+              const r = act(`Remove ${e.name}`, (x2) => removeEquipment(x2, e.id));
               r.ok && r.result === "marked-removed" && toast(`${e.name} is confirmed, linked or cased, so it was marked removed and kept for the record.`);
             } }, "\xD7")
           )
@@ -2839,14 +4884,14 @@
       Modal,
       {
         title: `Share ${e.name}`,
-        footer: F(
+        footer: F2(
           h(Btn, { primary: true, disabled: !v, onClick: () => {
             const [d, s] = v.split(":");
-            commit(`Share ${e.name} with ${getDept(d).name}`, (x) => shareEquipment(x, id, d, s || null));
+            commit(`Share ${e.name} with ${getDept(d).name}`, (x2) => shareEquipment(x2, id, d, s || null));
             closeModal();
           } }, "Share (same record, counted once)"),
           h(Btn, { onClick: () => {
-            commit(`Move ${e.name} to shared resources`, (x) => moveToShared(x, id));
+            commit(`Move ${e.name} to shared resources`, (x2) => moveToShared(x2, id));
             closeModal();
           } }, "Move to Shared resources"),
           h(Btn, { onClick: closeModal }, "Cancel")
@@ -2860,7 +4905,7 @@
     const [v, setV] = useState({ name: "", qty: 1, category: "", supply: "company" });
     const add = () => {
       if (!v.name.trim()) return;
-      const r = commit(`Add ${v.name}`, (x) => addEquipment(x, { ...v, role, ownerDept: dept, ownerSystem: systemId }));
+      const r = commit(`Add ${v.name}`, (x2) => addEquipment(x2, { ...v, role, ownerDept: dept, ownerSystem: systemId }));
       if (r.ok) setV({ ...v, name: "", qty: 1 });
     };
     return h(
@@ -2878,7 +4923,7 @@
     const f = useFile();
     const list = connectionsFor(f, sys.dept, sys.id);
     const [open, setOpen] = useState(false);
-    const ep = (x) => x.external ? `External \xB7 ${x.external}` : `${getDept(x.dept)?.name ?? x.dept} \xB7 ${f.production.systems[x.systemId]?.name ?? "department"}${x.label ? ` \xB7 ${x.label}` : ""}`;
+    const ep = (x2) => x2.external ? `External \xB7 ${x2.external}` : `${getDept(x2.dept)?.name ?? x2.dept} \xB7 ${f.production.systems[x2.systemId]?.name ?? "department"}${x2.label ? ` \xB7 ${x2.label}` : ""}`;
     return h(
       "div",
       null,
@@ -2891,7 +4936,7 @@
         h("td", null, ep(c.to)),
         h("td", { className: "glp-faint" }, [c.type, c.length ? `${c.length} ft` : "", c.qty > 1 ? `\xD7${c.qty}` : ""].filter(Boolean).join(" \xB7 ")),
         h("td", null, isCrossDept(c) && h(Badge, { k: "shared" }, "cross-department")),
-        h("td", null, h(Btn, { small: true, onClick: () => commit("Remove connection", (x) => removeConnection(x, c.id)) }, "\xD7"))
+        h("td", null, h(Btn, { small: true, onClick: () => commit("Remove connection", (x2) => removeConnection(x2, c.id)) }, "\xD7"))
       )))),
       open && h(ConnectForm, { sys, done: () => setOpen(false) })
     );
@@ -2900,23 +4945,23 @@
     const f = useFile();
     const targets = [...activeDepts(f).flatMap((d) => systemsOf(f, d).filter((s) => s.id !== sys.id).map((s) => [`${d}:${s.id}`, `${getDept(d).name} \xB7 ${s.name}`])), ["external:", "External endpoint\u2026"]];
     const [v, setV] = useState({ to: targets[0]?.[0] ?? "external:", ext: "", from: "", toLabel: "", type: "SDI", length: "", qty: 1 });
-    const save = () => {
+    const save2 = () => {
       const [d, s] = v.to.split(":");
       const to = d === "external" ? { external: v.ext || "External", label: v.toLabel } : { dept: d, systemId: s, label: v.toLabel };
-      const r = commit("Add connection", (x) => addConnection(x, { from: { dept: sys.dept, systemId: sys.id, label: v.from }, to, type: v.type, length: Number(v.length) || null, qty: Number(v.qty) || 1 }));
+      const r = commit("Add connection", (x2) => addConnection(x2, { from: { dept: sys.dept, systemId: sys.id, label: v.from }, to, type: v.type, length: Number(v.length) || null, qty: Number(v.qty) || 1 }));
       r.ok && done();
     };
     return h(
       "div",
       { className: "glp-form" },
       h(Field, { label: "From (port / label)" }, h("input", { value: v.from, onChange: (e) => setV({ ...v, from: e.target.value }) })),
-      h(Field, { label: "To" }, h(Select, { value: v.to, onChange: (x) => setV({ ...v, to: x }), options: targets })),
+      h(Field, { label: "To" }, h(Select, { value: v.to, onChange: (x2) => setV({ ...v, to: x2 }), options: targets })),
       v.to === "external:" && h(Field, { label: "External endpoint" }, h("input", { value: v.ext, placeholder: "Venue router, broadcast truck\u2026", onChange: (e) => setV({ ...v, ext: e.target.value }) })),
       h(Field, { label: "To (port / label)" }, h("input", { value: v.toLabel, onChange: (e) => setV({ ...v, toLabel: e.target.value }) })),
       h(Field, { label: "Type" }, h("input", { value: v.type, onChange: (e) => setV({ ...v, type: e.target.value }) })),
       h(Field, { label: "Length (ft)" }, h("input", { type: "number", value: v.length, onChange: (e) => setV({ ...v, length: e.target.value }) })),
       h(Field, { label: "Quantity" }, h("input", { type: "number", value: v.qty, onChange: (e) => setV({ ...v, qty: e.target.value }) })),
-      h("div", { className: "glp-row" }, h(Btn, { primary: true, onClick: save }, "Save connection"))
+      h("div", { className: "glp-row" }, h(Btn, { primary: true, onClick: save2 }, "Save connection"))
     );
   }
   function TemplateApplyModal({ dept = null, systemId = null, level = null }) {
@@ -2927,10 +4972,10 @@
     const pv = t ? preview(t) : null;
     const missing = (pv?.departments ?? []).filter((d) => !isActive(f, d));
     const apply = () => {
-      const r = commit(`Apply template ${t.name}`, (x) => {
-        const res = applyTemplate(x, t, { dept: dept ?? t.dept, systemId, makeScreen: (ff, name) => makeWall(ff, name), addDept: missing.length > 0 });
+      const r = commit(`Apply template ${t.name}`, (x2) => {
+        const res = applyTemplate(x2, t, { dept: dept ?? t.dept, systemId, makeScreen: (ff, name) => makeWall(ff, name), addDept: missing.length > 0 });
         if (res.systems.some((s) => s.links?.ledWallId)) try {
-          A().recalc(x);
+          A().recalc(x2);
         } catch {
         }
         return res;
@@ -2944,9 +4989,9 @@
       Modal,
       {
         title: "Apply a template",
-        footer: F(h(Btn, { primary: true, disabled: !t, onClick: apply }, missing.length ? `Add ${missing.map((d) => getDept(d).name).join(", ")} and apply` : "Apply"), h(Btn, { onClick: closeModal }, "Cancel"))
+        footer: F2(h(Btn, { primary: true, disabled: !t, onClick: apply }, missing.length ? `Add ${missing.map((d) => getDept(d).name).join(", ")} and apply` : "Apply"), h(Btn, { onClick: closeModal }, "Cancel"))
       },
-      h(Select, { value: id, onChange: setId, options: list.map((x) => [x.id, `${x.name} \xB7 ${x.level}${x.user ? " \xB7 saved" : ""}`]) }),
+      h(Select, { value: id, onChange: setId, options: list.map((x2) => [x2.id, `${x2.name} \xB7 ${x2.level}${x2.user ? " \xB7 saved" : ""}`]) }),
       pv && h(
         "div",
         null,
@@ -2955,11 +5000,1530 @@
         h(
           "table",
           { className: "glp-table" },
-          h("thead", null, h("tr", null, ["Department", "System", "Item", "Qty"].map((x) => h("th", { key: x }, x)))),
+          h("thead", null, h("tr", null, ["Department", "System", "Item", "Qty"].map((x2) => h("th", { key: x2 }, x2)))),
           h("tbody", null, pv.lines.map((l, i) => h("tr", { key: i }, h("td", null, getDept(l.dept ?? dept)?.name ?? "\u2014"), h("td", null, l.system ?? "\u2014"), h("td", null, l.name, l.calculated ? " (calculated)" : ""), h("td", { className: "glp-num" }, l.qty))))
         ),
         h("p", { className: "glp-faint" }, "Every line becomes a new, independent record (supply to be determined, unconfirmed). Editing them never changes the template.")
       )
+    );
+  }
+
+  // src/production/ui/eng/common.js
+  function useQuery() {
+    let loc = null;
+    try {
+      loc = A().useLocation();
+    } catch {
+    }
+    const s = loc?.search ?? (location.hash.split("?")[1] ? "?" + location.hash.split("?")[1] : "");
+    return new URLSearchParams(s);
+  }
+  var q = (slug, params = {}) => prodHref(slug) + (Object.keys(params).length ? "?" + new URLSearchParams(params).toString() : "");
+  function hrefFor(file, links = {}) {
+    if (links.prod) return prodHref(links.prod);
+    if (links.tool) return "#" + A().Ku(links.tool, links.view ?? "");
+    if (links.panel) return q("patch", { p: links.panel });
+    if (links.cable) {
+      const c = file.cables?.[links.cable];
+      if (c) {
+        const k = model_exports2.cableKind(file, c);
+        return k.kind === "internal" ? q("rack", { r: k.rackId, tab: "wiring", c: c.id }) : q("cabling", { c: c.id });
+      }
+    }
+    if (links.device) {
+      const d = file.devices?.[links.device];
+      if (d?.rack?.rackId) return q("rack", { r: d.rack.rackId, d: d.id });
+      return q("equipment-eng", { d: links.device });
+    }
+    if (links.rack) return q("rack", { r: links.rack });
+    if (links.case) return "#" + A().Ku("truck", "pack");
+    if (links.equipment) return prodHref("equipment");
+    return null;
+  }
+  var SevPill = ({ s }) => h("span", { className: "glp-pill", "data-tone": { critical: "bad", blocking: "bad", warning: "warn", info: "info", unverified: "warn" }[s] }, validate_exports.SEV_NAME[s]);
+  var vCache = /* @__PURE__ */ new WeakMap();
+  function findingsOf(file) {
+    if (!vCache.has(file)) vCache.set(file, validate_exports.validate(file));
+    return vCache.get(file);
+  }
+  function useFindings() {
+    const f = useFile();
+    return useMemo(() => findingsOf(f), [f]);
+  }
+  function planReadiness() {
+    try {
+      return A().derive(getFile())?.planReadiness ?? null;
+    } catch {
+      return null;
+    }
+  }
+  function SignalTag({ id }) {
+    const s = ports_exports.SIGNAL_BY_ID[id] ?? ports_exports.SIGNAL_BY_ID.UNASSIGNED;
+    return h("span", { className: "gle-sig", style: { "--sig": s.color } }, h("svg", { width: 18, height: 6, "aria-hidden": "true" }, h("line", { x1: 0, y1: 3, x2: 18, y2: 3, stroke: s.color, strokeWidth: 2.5, strokeDasharray: s.dash || void 0 })), s.name);
+  }
+  var fmtLen = (ft) => ft == null ? "\u2014" : `${model_exports2.ftToM(ft)} m \xB7 ${Math.round(ft * 10) / 10} ft`;
+  function whoAmI() {
+    try {
+      return localStorage.getItem("genlock.eng.me") || "";
+    } catch {
+      return "";
+    }
+  }
+  function setMe(name) {
+    try {
+      localStorage.setItem("genlock.eng.me", name);
+    } catch {
+    }
+  }
+  async function openDemoShow() {
+    const api2 = A();
+    if (!api2.createShow) {
+      alert("This build of GENLOCK cannot create shows from here.");
+      return;
+    }
+    const id = await api2.createShow({ name: "DEMO \xB7 Engineering sample", venue: "Demo venue", city: "", date: "" }, (f) => {
+      demo_exports.buildDemo(f);
+      f.engineering.demo = true;
+    }, "Open engineering demo show");
+    location.hash = q("rack");
+    return id;
+  }
+  var DemoButton = () => h("button", { className: "glp-btn", type: "button", title: "Creates a separate demo show. Your current show is saved first and is not changed.", onClick: () => openDemoShow() }, "Open demo show");
+
+  // src/production/ui/eng/pm.js
+  function HeaderReady() {
+    const f = useFile();
+    const d = useMemo(() => {
+      try {
+        const F0 = findingsOf(f);
+        const n = (sev) => F0.filter((x2) => x2.severity === sev).length;
+        const hard = n("critical") + n("blocking");
+        return { hard, warn: n("warning"), unv: n("unverified"), objs: Object.keys(f.cables ?? {}).length + Object.keys(f.devices ?? {}).length };
+      } catch (e) {
+        console.error("GENLOCK readiness header", e);
+        return null;
+      }
+    }, [f]);
+    if (!d || !d.objs) return null;
+    const txt = d.hard ? `Eng \xB7 ${d.hard} blocking` : d.warn ? `Eng \xB7 ${d.warn} warnings` : d.unv ? `Eng \xB7 ${d.unv} unverified` : "Eng \xB7 clear";
+    return h("a", {
+      href: "#" + A().Ku("production", "validation").replace(/^#/, ""),
+      className: "gle-hdr",
+      "data-bad": d.hard ? "1" : void 0,
+      "data-warn": !d.hard && (d.unv || d.warn) ? "1" : void 0,
+      title: `Engineering validation: ${d.hard} critical/blocking, ${d.warn} warnings, ${d.unv} unverified. "Plan %" counts the plan checklist only. Open Validation for the list.`
+    }, txt);
+  }
+  function ReadinessGrid({ compact = false }) {
+    const f = useFile();
+    const F0 = useFindings();
+    const cats = useMemo(() => eng_exports.ready.categories(f, { findings: F0, planReadiness: planReadiness() }), [f, F0]);
+    const [open, setOpen] = useState(null);
+    return h(
+      "div",
+      { className: "gle-ready" },
+      cats.map((c) => h(
+        "div",
+        { key: c.id, className: "gle-rcard", "data-open": open === c.id || void 0 },
+        h(
+          "div",
+          { className: "glp-row" },
+          h("b", null, c.name),
+          h("span", { className: "glp-sp" }),
+          c.na ? h(Pill, { tone: "info", title: "Nothing to measure yet" }, "n/a") : h(Pill, { tone: c.pct === 100 ? "ok" : c.pct >= 50 ? "warn" : "bad" }, `${c.pct}%`)
+        ),
+        h(Meter, { pct: c.na ? 0 : c.pct }),
+        h("div", { className: "glp-faint" }, c.na ? c.note ?? "Nothing recorded yet" : `${c.done} of ${c.total}${c.note ? ` \xB7 ${c.note}` : ""}`),
+        !compact && h(
+          "div",
+          { className: "glp-row" },
+          c.blockerCount > 0 && h(Btn, { small: true, onClick: () => setOpen(open === c.id ? null : c.id), "aria-expanded": open === c.id }, `${c.blockerCount} holding it back`),
+          c.link && h(Link, { to: hrefFor(f, c.link), className: "glp-link" }, "Open \u2192")
+        ),
+        open === c.id && h("ul", { className: "gle-blockers" }, c.blockers.map((b, i) => {
+          const to = hrefFor(f, b.links);
+          return h("li", { key: i }, b.severity && h(SevPill, { s: b.severity }), " ", to ? h(Link, { to, className: "glp-link" }, b.text) : b.text);
+        }), c.blockerCount > c.blockers.length && h("li", { className: "glp-faint" }, `\u2026and ${c.blockerCount - c.blockers.length} more`))
+      ))
+    );
+  }
+  function PMView() {
+    const f = useFile();
+    const F0 = useFindings();
+    const me = whoAmI();
+    const hard = F0.filter((x2) => x2.severity === "critical" || x2.severity === "blocking");
+    const field = (f.engineering?.fieldChanges ?? []).filter((r) => r.status === "open");
+    const reqs = (f.requests ?? []).filter((r) => r.status === "open");
+    const issues = (f.issues ?? []).filter((i) => i.status !== "resolved");
+    const last = eng_exports.revisions.latest(f);
+    const pub = f.binder?.published;
+    const decideField = (id, decision) => {
+      const r = commit(`${decision === "accepted" ? "Accept" : "Reject"} field report`, (x2) => eng_exports.wiring.resolveField(x2, id, { decision, by: me }), ["home", "signal", "binder"]);
+      r.ok && toast(decision === "accepted" ? "Accepted. Make the change in engineering, then issue a new revision." : "Rejected. The issued revision stands.");
+    };
+    const decideReq = (id, ok) => {
+      try {
+        A().store.getState().decideRequest(id, me || "PM", ok);
+      } catch (e) {
+        toast(e.message, true);
+      }
+    };
+    const resolveIssue = (id) => commit("Resolve issue", (x2) => {
+      const i = x2.issues.find((y) => y.id === id);
+      if (i) {
+        i.status = "resolved";
+        i.resolved = `Resolved by ${me || "PM"} ${(/* @__PURE__ */ new Date()).toLocaleString()}`;
+      }
+    }, ["home", "binder"]);
+    return F2(
+      h(
+        "div",
+        { className: "glp-head" },
+        h("div", null, h("span", { className: "glp-cap" }, "PM workspace"), h("h2", null, f.show?.name || "Untitled show")),
+        h("span", { className: "glp-dim" }, [f.show?.venueName, f.show?.city, f.show?.showDates || f.show?.showDate].filter(Boolean).join(" \xB7 ")),
+        h("span", { className: "glp-sp" }),
+        h(Pill, { tone: last ? "ok" : "warn", title: "Latest issued engineering revision" }, last ? `Eng rev ${last.no}` : "No eng revision"),
+        h(Pill, { tone: pub ? "ok" : "warn", title: "Show binder release" }, pub ? `Binder ${pub.version}` : "Binder not published")
+      ),
+      h(
+        "div",
+        { className: "glp-row" },
+        h("label", { className: "glp-faint" }, "You are ", h("input", { defaultValue: me, placeholder: "your name", onBlur: (e) => setMe(e.target.value.trim()), style: { width: 140 } }), " (recorded on decisions and verification)"),
+        h("span", { className: "glp-sp" }),
+        h(LinkBtn, { to: prodHref("validation") }, `Validation (${hard.length} blocking)`),
+        h(LinkBtn, { to: prodHref("revisions") }, "Revisions"),
+        h("a", { className: "glp-btn", href: "#/crew" }, "Crew View"),
+        h(DemoButton)
+      ),
+      h("h3", { className: "gle-h" }, "Readiness"),
+      h(ReadinessGrid),
+      h(
+        "div",
+        { className: "gle-cols" },
+        h(
+          "section",
+          { className: "glp-panel" },
+          h("div", { className: "glp-cap" }, `Blocking findings (${hard.length})`),
+          hard.length ? h("ul", { className: "gle-list" }, hard.slice(0, 12).map((x2) => h("li", { key: x2.id }, h(SevPill, { s: x2.severity }), " ", h(Link, { to: hrefFor(f, x2.links) ?? prodHref("validation"), className: "glp-link" }, x2.title), h("div", { className: "glp-faint" }, x2.fix)))) : h("p", { className: "glp-dim" }, "Nothing critical or blocking."),
+          hard.length > 12 && h(Link, { to: prodHref("validation"), className: "glp-link" }, `All ${hard.length} \u2192`)
+        ),
+        h(
+          "section",
+          { className: "glp-panel" },
+          h("div", { className: "glp-cap" }, `Field reports awaiting engineering (${field.length})`),
+          field.length ? h("ul", { className: "gle-list" }, field.map((r) => h(
+            "li",
+            { key: r.id },
+            h("b", null, r.type),
+            " ",
+            r.cableId && f.cables[r.cableId] ? h(Link, { to: hrefFor(f, { cable: r.cableId }), className: "glp-link" }, f.cables[r.cableId].cable_tag) : null,
+            h("div", { className: "glp-faint" }, `${r.note || "No note"} \xB7 ${r.by || "crew"} \xB7 ${new Date(r.at).toLocaleString()} \xB7 against rev ${r.revisionNo}`),
+            h("div", { className: "glp-row" }, h(Btn, { small: true, primary: true, onClick: () => decideField(r.id, "accepted") }, "Accept"), h(Btn, { small: true, onClick: () => decideField(r.id, "rejected") }, "Reject"))
+          ))) : h("p", { className: "glp-dim" }, "No open field reports.")
+        ),
+        h(
+          "section",
+          { className: "glp-panel" },
+          h("div", { className: "glp-cap" }, `Routing requests (${reqs.length})`),
+          reqs.length ? h("ul", { className: "gle-list" }, reqs.map((r) => h("li", { key: r.id }, `${eng_exports.model.portName(f, r.inPortId)} \u2192 ${eng_exports.model.portName(f, r.outPortId)}`, h("div", { className: "glp-faint" }, `${r.from ?? ""} ${r.reason ?? ""}`), h("div", { className: "glp-row" }, h(Btn, { small: true, primary: true, onClick: () => decideReq(r.id, true) }, "Approve"), h(Btn, { small: true, onClick: () => decideReq(r.id, false) }, "Decline"))))) : h("p", { className: "glp-dim" }, "No open requests.")
+        ),
+        h(
+          "section",
+          { className: "glp-panel" },
+          h("div", { className: "glp-cap" }, `Open issues (${issues.length})`),
+          issues.length ? h("ul", { className: "gle-list" }, issues.map((i) => h("li", { key: i.id }, h(Pill, { tone: i.severity === "critical" || i.severity === "high" ? "bad" : "info" }, i.severity ?? "info"), " ", h("b", null, i.title), h("div", { className: "glp-faint" }, (i.detail ?? "").slice(0, 220)), h(Btn, { small: true, onClick: () => resolveIssue(i.id) }, "Mark resolved")))) : h("p", { className: "glp-dim" }, "No open issues.")
+        )
+      ),
+      h("p", { className: "glp-faint" }, LABEL)
+    );
+  }
+  function ValidationView() {
+    const f = useFile();
+    const F0 = useFindings();
+    const [sev, setSev] = useState("");
+    const [text, setText] = useState("");
+    const counts3 = eng_exports.validate.counts(F0);
+    const shown = F0.filter((x2) => (!sev || x2.severity === sev) && (!text || `${x2.title} ${x2.detail}`.toLowerCase().includes(text.toLowerCase())));
+    return F2(
+      h(
+        "div",
+        { className: "glp-head" },
+        h("div", null, h("span", { className: "glp-cap" }, "Engineering validation"), h("h2", null, `${F0.length} findings`)),
+        h("span", { className: "glp-sp" }),
+        eng_exports.validate.SEVERITIES.map((s) => h(Btn, { key: s, small: true, "data-primary": sev === s || void 0, onClick: () => setSev(sev === s ? "" : s) }, `${eng_exports.validate.SEV_NAME[s]} ${counts3[s]}`))
+      ),
+      h("input", { placeholder: "Filter findings", value: text, onChange: (e) => setText(e.target.value), className: "gle-search" }),
+      shown.length ? h(
+        "table",
+        { className: "glp-table" },
+        h("thead", null, h("tr", null, ["Severity", "Finding", "Why", "Recommended action", ""].map((x2) => h("th", { key: x2 }, x2)))),
+        h("tbody", null, shown.slice(0, 400).map((x2) => h(
+          "tr",
+          { key: x2.id },
+          h("td", null, h(SevPill, { s: x2.severity })),
+          h("td", null, x2.title),
+          h("td", { className: "glp-dim" }, x2.detail),
+          h("td", null, x2.fix),
+          h("td", null, hrefFor(f, x2.links) && h(Link, { to: hrefFor(f, x2.links), className: "glp-link" }, "Open editor \u2192"))
+        )))
+      ) : h(Empty, { title: F0.length ? "No findings match." : "No findings." }, h("p", { className: "glp-dim" }, "Validation runs on every change.")),
+      shown.length > 400 && h("p", { className: "glp-faint" }, `Showing 400 of ${shown.length}.`)
+    );
+  }
+  function RevisionsView() {
+    const f = useFile();
+    const revs = f.engineering?.revisions ?? [];
+    const [label, setLabel] = useState("");
+    const [kind, setKind] = useState("engineering");
+    const [cmp, setCmp] = useState(revs.at(-1)?.no ?? null);
+    const diff = useMemo(() => cmp ? eng_exports.revisions.compare(f, cmp) : null, [f, cmp]);
+    const doIssue = () => {
+      const r = commit(`Issue ${kind} revision`, (x2) => eng_exports.revisions.issue(x2, { label, kind, by: whoAmI() }), ["home", "binder"]);
+      if (r.ok) {
+        setLabel("");
+        setCmp(r.result.no);
+        toast(`Revision ${r.result.no} issued and frozen. Later changes are listed against it.`);
+      }
+    };
+    const nm = (k, id, rec) => k === "cables" ? rec?.tag : k === "devices" ? rec?.label : k === "ports" ? `${f.devices[rec?.deviceId]?.label ?? ""} ${rec?.label}` : rec?.code || rec?.name || id;
+    return F2(
+      h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Revisions"), h("h2", null, revs.length ? `Revision ${revs.at(-1).no} is current` : "No revision issued yet"))),
+      h(
+        "section",
+        { className: "glp-panel" },
+        h("div", { className: "glp-cap" }, "Issue a revision"),
+        h("p", { className: "glp-faint" }, "Freezes the current devices, ports, connections, racks, patch panels and looms. Issued revisions are never edited; later changes are listed against them. Publishing to crew stays in the Show binder."),
+        h(
+          "div",
+          { className: "glp-row" },
+          h("input", { placeholder: `Label (default Rev ${(revs.at(-1)?.no ?? 0) + 1})`, value: label, onChange: (e) => setLabel(e.target.value) }),
+          h(Select, { value: kind, onChange: setKind, options: Object.entries(eng_exports.revisions.REV_KINDS) }),
+          h(Btn, { primary: true, onClick: doIssue }, "Issue revision")
+        )
+      ),
+      revs.length > 0 && h(
+        "table",
+        { className: "glp-table" },
+        h("thead", null, h("tr", null, ["No", "Label", "Kind", "Issued", "By", "Connections", "Devices", ""].map((x2) => h("th", { key: x2 }, x2)))),
+        h("tbody", null, [...revs].reverse().map((r) => h(
+          "tr",
+          { key: r.id },
+          h("td", null, r.no),
+          h("td", null, r.label),
+          h("td", null, eng_exports.revisions.REV_KINDS[r.kind] ?? r.kind),
+          h("td", null, new Date(r.issuedAt).toLocaleString()),
+          h("td", null, r.issuedBy || "\u2014"),
+          h("td", null, r.counts.cables),
+          h("td", null, r.counts.devices),
+          h("td", null, h(Btn, { small: true, onClick: () => setCmp(r.no), "data-primary": cmp === r.no || void 0 }, "Compare with now"))
+        )))
+      ),
+      diff && h(
+        "section",
+        { className: "glp-panel" },
+        h("div", { className: "glp-cap" }, `Changes since revision ${diff.from}: ${diff.total}`),
+        diff.total === 0 ? h("p", { className: "glp-dim" }, "Nothing has changed since this revision.") : ["cables", "devices", "ports", "racks", "patchPanels", "looms"].map((k) => {
+          const d = diff[k];
+          if (!d.added.length && !d.removed.length && !d.changed.length) return null;
+          return h(
+            "div",
+            { key: k },
+            h("b", null, { cables: "Connections", devices: "Devices", ports: "Ports", racks: "Racks", patchPanels: "Patch panels", looms: "Looms" }[k]),
+            h(
+              "ul",
+              { className: "gle-list" },
+              d.added.map((x2) => h("li", { key: "a" + x2.id }, h(Pill, { tone: "ok" }, "added"), " ", nm(k, x2.id, x2.now))),
+              d.removed.map((x2) => h("li", { key: "r" + x2.id }, h(Pill, { tone: "bad" }, "removed"), " ", nm(k, x2.id, x2.was))),
+              d.changed.map((x2) => h("li", { key: "c" + x2.id }, h(Pill, { tone: "warn" }, "changed"), " ", nm(k, x2.id, x2.now), h("span", { className: "glp-faint" }, " \xB7 ", x2.fields.map((fl) => `${fl}: ${JSON.stringify(x2.was[fl])} \u2192 ${JSON.stringify(x2.now[fl])}`).join("; "))))
+            )
+          );
+        })
+      ),
+      h(
+        "section",
+        { className: "glp-panel" },
+        h("div", { className: "glp-cap" }, "Application version"),
+        h("p", null, h("b", null, LABEL)),
+        h("ul", { className: "gle-list" }, CHANGELOG.map((c) => h("li", { key: c.v }, h("b", null, c.v), ` \xB7 ${c.date}`, h("ul", null, c.notes.map((n, i) => h("li", { key: i, className: "glp-faint" }, n)))))),
+        (f.appMeta?.repairs ?? []).length > 0 && F2(h("div", { className: "glp-cap" }, "Load-time repairs on this show"), h("ul", { className: "gle-list" }, f.appMeta.repairs.map((r, i) => h("li", { key: i }, new Date(r.at).toLocaleString(), ": ", r.fixes.map((x2) => `${x2.path} (${x2.fix})`).join(", ")))))
+      )
+    );
+  }
+
+  // src/production/ui/eng/cables.js
+  function ConnectForm2({ from, to, onDone }) {
+    const f = useFile();
+    const chk = eng_exports.wiring.checkConnection(f, from, to);
+    const pa = f.ports[from];
+    const sig = eng_exports.ports.portSignal(pa) !== "UNASSIGNED" ? eng_exports.ports.portSignal(pa) : eng_exports.ports.portSignal(f.ports[to]);
+    const kind = eng_exports.model.cableKind(f, { source_port_id: from, destination_port_id: to });
+    const auto = eng_exports.ids.nextCode(f, kind.kind, kind.rackId ? { rack: eng_exports.model.rackCode(f.racks[kind.rackId]) } : {});
+    const [v, setV] = useState({ spec: "", lengthM: "", signalName: "", signalType: sig, code: "", color: "#FFFFFF", notes: "" });
+    const specs = useMemo(() => [...new Set(Object.values(f.cables).map((c) => c.cable_type_model).filter(Boolean))].sort(), [f.cables]);
+    const lens = [0.3, 0.5, 1, 1.5, 2, 3, 5, 10, 15, 20, 25, 30, 50, 75, 100];
+    const save2 = () => {
+      const r = commit(`Connect ${v.code || auto}`, (x2) => eng_exports.wiring.connect(x2, { from, to, ...v, lengthM: v.lengthM === "" ? null : v.lengthM }), ["signal", "racks", "binder"]);
+      if (!r.ok) return;
+      if (r.result.error) return toast(r.result.error, true);
+      toast(`${r.result.code} created.${r.result.warns?.length ? " " + r.result.warns.join(" ") : ""}`, !!r.result.warns?.length);
+      onDone?.(r.result.id);
+    };
+    const set = (k) => (e) => setV({ ...v, [k]: e.target.value });
+    return h(
+      "div",
+      { className: "glp-form gle-connect" },
+      h(
+        "div",
+        { className: "gle-kv" },
+        h("span", null, "From"),
+        h("b", null, eng_exports.model.portLocation(f, from)),
+        h("span", null, "To"),
+        h("b", null, eng_exports.model.portLocation(f, to)),
+        h("span", null, "Type"),
+        h("span", null, kind.kind === "internal" ? "Internal (same rack)" : "External")
+      ),
+      chk.errs.map((e, i) => h("p", { key: i, className: "glp-bad" }, e)),
+      chk.warns.map((e, i) => h("p", { key: i, className: "glp-warn" }, e)),
+      h("label", { className: "glp-f" }, "Cable type", h("input", { list: "gle-specs", value: v.spec, onChange: set("spec"), placeholder: "e.g. 3G-SDI coax, Cat6, OM3 LC-LC" }), h("datalist", { id: "gle-specs" }, specs.map((s) => h("option", { key: s, value: s })))),
+      h("label", { className: "glp-f" }, "Length (m)", h("input", { type: "number", step: "0.1", min: 0, list: "gle-lens", value: v.lengthM, onChange: set("lengthM") }), h("datalist", { id: "gle-lens" }, lens.map((l) => h("option", { key: l, value: l })))),
+      h("label", { className: "glp-f" }, "Signal name", h("input", { value: v.signalName, onChange: set("signalName"), placeholder: "e.g. PLAYBACK MAIN" })),
+      h("label", { className: "glp-f" }, "Signal type", h(Select, { value: v.signalType, onChange: (x2) => setV({ ...v, signalType: x2 }), options: eng_exports.ports.SIGNALS.map((s) => [s.id, s.name]) })),
+      h("label", { className: "glp-f" }, "Cable ID", h("input", { value: v.code, onChange: set("code"), placeholder: auto })),
+      h("label", { className: "glp-f" }, "Colour", h("input", { type: "color", value: v.color, onChange: set("color") })),
+      h("label", { className: "glp-f", style: { gridColumn: "1/-1" } }, "Notes", h("input", { value: v.notes, onChange: set("notes") })),
+      h("div", { className: "glp-row", style: { gridColumn: "1/-1" } }, h(Btn, { primary: true, disabled: chk.errs.length > 0, onClick: save2 }, "Save connection"), onDone && h(Btn, { onClick: () => onDone(null) }, "Cancel"))
+    );
+  }
+  function CableTable({ cables, focus = null, cols = "all" }) {
+    const f = useFile();
+    const [edit, setEdit] = useState(null);
+    const [confirm, setConfirm] = useState(null);
+    const rows = useMemo(() => cables.map((c) => eng_exports.wiring.describe(f, c)).sort((a, b) => a.code.localeCompare(b.code, void 0, { numeric: true })), [f, cables]);
+    if (!rows.length) return h(Empty, { title: "No connections here yet." });
+    const del = (id) => {
+      const imp = eng_exports.wiring.deleteImpact(getFile(), id);
+      if (imp.lines.length) return setConfirm(imp);
+      commit(`Delete ${imp.cable.cable_tag}`, (x2) => eng_exports.wiring.removeConnection(x2, id, { confirm: true }), ["signal", "racks", "binder"]);
+    };
+    const upd = (id, patch) => {
+      const r = commit("Edit connection", (x2) => eng_exports.wiring.updateConnection(x2, id, patch), ["signal", "racks", "binder"]);
+      r.ok && r.result?.error && toast(r.result.error, true);
+    };
+    return F2(
+      h("div", { className: "gle-scroll" }, h(
+        "table",
+        { className: "glp-table gle-sched" },
+        h("thead", null, h("tr", null, ["Cable ID", "From", "To", "Signal", "Type", "Length", "Conn A \u2192 B", cols === "external" ? "Loom / case" : "Rack", "Status", "Verify", ""].map((x2) => h("th", { key: x2 }, x2)))),
+        h("tbody", null, rows.map((d) => h(
+          "tr",
+          { key: d.id, "data-focus": focus === d.id || void 0 },
+          h("td", null, h("b", null, d.code), d.revision ? h("span", { className: "glp-faint" }, ` r${d.revision}`) : null),
+          h("td", null, d.from),
+          h("td", null, d.to),
+          h("td", null, h(SignalTag, { id: d.signal }), d.signalName ? h("div", { className: "glp-faint" }, d.signalName) : null),
+          h("td", null, edit === d.id ? h("input", { defaultValue: d.spec, onBlur: (e) => upd(d.id, { spec: e.target.value }) }) : d.spec || h("span", { className: "glp-warn" }, "none")),
+          h("td", null, edit === d.id ? h("input", { type: "number", step: "0.1", defaultValue: d.m ?? "", onBlur: (e) => upd(d.id, { lengthM: e.target.value === "" ? null : +e.target.value }), style: { width: 70 } }) : d.ft != null ? fmtLen(d.ft) : h("span", { className: "glp-warn" }, "none")),
+          h("td", null, `${d.connA || "?"} \u2192 ${d.connB || "?"}`),
+          h("td", null, cols === "external" ? [d.loom, d.caseId ? f.truck.cases.find((k) => k.id === d.caseId)?.label ?? "case" : null].filter(Boolean).join(" \xB7 ") || "\u2014" : d.rack || "\u2014"),
+          h("td", null, d.fault ? h(Pill, { tone: "bad" }, "FAULT") : d.state),
+          h("td", null, d.verify),
+          h(
+            "td",
+            { className: "gle-actions" },
+            h(Btn, { small: true, onClick: () => openTrace({ cableId: d.id }) }, "Trace"),
+            h(Btn, { small: true, onClick: () => setEdit(edit === d.id ? null : d.id) }, edit === d.id ? "Done" : "Edit"),
+            h(Btn, { small: true, danger: true, onClick: () => del(d.id) }, "Delete")
+          )
+        )))
+      )),
+      confirm && h(
+        Modal,
+        { title: `Delete ${confirm.cable.cable_tag}?`, onClose: () => setConfirm(null), footer: F2(h(Btn, { danger: true, onClick: () => {
+          commit(`Delete ${confirm.cable.cable_tag}`, (x2) => eng_exports.wiring.removeConnection(x2, confirm.cable.id, { confirm: true }), ["signal", "racks", "binder"]);
+          setConfirm(null);
+        } }, "Delete connection"), h(Btn, { onClick: () => setConfirm(null) }, "Keep it")) },
+        h("p", null, "This connection is referenced by:"),
+        h("ul", null, confirm.lines.map((l, i) => h("li", { key: i }, l))),
+        h("p", { className: "glp-faint" }, "Deleting removes it from its loom. Issued revisions keep their frozen copy. Undo is available.")
+      )
+    );
+  }
+  var traceState = null;
+  var subs2 = /* @__PURE__ */ new Set();
+  function openTrace(start) {
+    traceState = { start, dir: "down" };
+    subs2.forEach((s) => s());
+  }
+  function useTraceState() {
+    return R2().useSyncExternalStore((cb) => (subs2.add(cb), () => subs2.delete(cb)), () => traceState);
+  }
+  function TraceModal() {
+    const st = useTraceState();
+    if (!st) return null;
+    const close = () => {
+      traceState = null;
+      subs2.forEach((s) => s());
+    };
+    return h(Modal, { title: "Signal trace", onClose: close }, h(TracePanel, { start: st.start, onNavigate: close }));
+  }
+  function TracePanel({ start, onNavigate }) {
+    const f = useFile();
+    const [dir, setDir] = useState("down");
+    const t = useMemo(() => eng_exports.trace.trace(f, start, { dir }), [f, start, dir]);
+    const go2 = (to) => {
+      onNavigate?.();
+      location.hash = to;
+    };
+    const label = start.cableId ? f.cables[start.cableId]?.cable_tag : start.deviceId ? f.devices[start.deviceId]?.label : eng_exports.model.portName(f, start.portId ?? start);
+    return h(
+      "div",
+      { className: "gle-trace" },
+      h(
+        "div",
+        { className: "glp-row" },
+        h("b", null, `From ${label}`),
+        h("span", { className: "glp-sp" }),
+        h(Btn, { small: true, "data-primary": dir === "down" || void 0, onClick: () => setDir("down") }, "Downstream \u2192"),
+        h(Btn, { small: true, "data-primary": dir === "up" || void 0, onClick: () => setDir("up") }, "\u2190 Upstream")
+      ),
+      !t.paths.length && h("p", { className: "glp-dim" }, "Nothing is connected here."),
+      t.loops > 0 && h("p", { className: "glp-warn" }, `${t.loops} circular connection(s) detected and stopped.`),
+      t.truncated && h("p", { className: "glp-warn" }, "More than 200 paths; showing the first 200."),
+      t.paths.map((p, i) => h(
+        "section",
+        { key: i, className: "gle-path" },
+        h(
+          "div",
+          { className: "glp-row" },
+          h("b", null, `Path ${i + 1}`),
+          h(Pill, { tone: p.status === "verified" ? "ok" : p.status === "configured" ? "info" : "warn" }, p.status),
+          h("span", { className: "glp-faint" }, `${p.cableCount} cable(s) \xB7 ${fmtLen(p.lengthFt)}${p.unknownLengths ? ` + ${p.unknownLengths} unknown` : ""} \xB7 ${p.formats.map((x2) => eng_exports.ports.SIGNAL_BY_ID[x2]?.name ?? x2).join(" \u2192 ") || "format unknown"}${p.conversions ? ` \xB7 ${p.conversions} conversion(s)` : ""}`)
+        ),
+        h(
+          "ol",
+          { className: "gle-hops" },
+          p.segments.length ? h("li", null, h(PortLink, { f, pid: p.segments[0].from, go: go2 })) : null,
+          p.segments.map((s, j) => F2(
+            h("li", { key: "s" + j, className: `gle-hop-${s.type}` }, s.type === "cable" ? h("a", { className: "glp-link", href: hrefFor(f, { cable: s.cable.id }), onClick: (e) => {
+              e.preventDefault();
+              go2(hrefFor(f, { cable: s.cable.id }));
+            } }, `${s.cable.cable_tag}`, h("span", { className: "glp-faint" }, ` ${s.cable.cable_type_model || "no type"} \xB7 ${fmtLen(eng_exports.wiring.lengthFt(s.cable))} \xB7 ${s.cable.verification?.status ?? "unverified"}`)) : s.type === "route" ? h("span", { className: "glp-faint" }, "router/switcher crosspoint (configured)") : h("span", { className: "glp-faint" }, s.link?.kind === "convert" ? "conversion" : s.link?.kind === "split" ? "breakout" : "internal mapping")),
+            h("li", { key: "p" + j }, h(PortLink, { f, pid: s.to, go: go2 }))
+          ))
+        ),
+        h("div", { className: "glp-faint" }, `Ends: ${{ destination: "final destination", open: "open end (no onward cable)", unconnected: "not connected", loop: "circular connection", limit: "depth limit", unrouted: "router input with no configured crosspoint" }[p.reason]}`),
+        p.assumptions.length > 0 && h("ul", { className: "gle-assume" }, p.assumptions.map((a, k) => h("li", { key: k }, a)))
+      ))
+    );
+  }
+  function PortLink({ f, pid, go: go2 }) {
+    const p = f.ports[pid];
+    const d = p ? f.devices[p.deviceId] : null;
+    const to = d?.eng?.panelId ? q("patch", { p: d.eng.panelId }) : hrefFor(f, { device: d?.id });
+    return h("a", { className: "glp-link", href: to ?? "#", onClick: (e) => {
+      e.preventDefault();
+      to && go2(to);
+    } }, eng_exports.model.portLocation(f, pid));
+  }
+  function TraceView() {
+    const f = useFile();
+    const Q = new URLSearchParams(location.hash.split("?")[1] ?? "");
+    const qc = Q.get("c") && f.cables[Q.get("c")];
+    const qp = Q.get("port") && f.ports[Q.get("port")];
+    const [dev, setDev] = useState(qp && qp.deviceId || qc && f.ports[qc.source_port_id]?.deviceId || (f.devices[Q.get("d")] ? Q.get("d") : ""));
+    const [port, setPort] = useState(qp && qp.id || qc && qc.source_port_id || "");
+    const devs = Object.values(f.devices).sort((a, b) => a.label.localeCompare(b.label));
+    const ports = dev ? eng_exports.model.portsOf(f, dev) : [];
+    return F2(
+      h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Signal trace"), h("h2", null, "Follow a signal end to end"))),
+      h(
+        "div",
+        { className: "glp-row" },
+        h(Select, { value: dev, onChange: (v) => {
+          setDev(v);
+          setPort("");
+        }, options: [["", "Pick equipment"], ...devs.map((d) => [d.id, d.label])], "aria-label": "Equipment" }),
+        h(Select, { value: port, onChange: setPort, options: [["", ports.length ? "Pick a port (or trace all outputs)" : "\u2014"], ...ports.map((p) => [p.id, `${p.label} (${p.dir})`])], "aria-label": "Port" })
+      ),
+      dev && h(TracePanel, { start: port ? { portId: port } : { deviceId: dev } })
+    );
+  }
+  function CablingView() {
+    const f = useFile();
+    const Q = new URLSearchParams(location.hash.split("?")[1] ?? "");
+    const [mode, setMode] = useState("click");
+    const [a, setA] = useState(null);
+    const [pair, setPair] = useState(null);
+    const [filter, setFilter] = useState("");
+    const ext = Object.values(f.cables).filter((c) => eng_exports.model.cableKind(f, c).kind === "external");
+    const shown = ext.filter((c) => !filter || `${c.cable_tag} ${eng_exports.model.portName(f, c.source_port_id)} ${eng_exports.model.portName(f, c.destination_port_id)} ${c.signal_name ?? ""}`.toLowerCase().includes(filter.toLowerCase()));
+    return F2(
+      h(
+        "div",
+        { className: "glp-head" },
+        h("div", null, h("span", { className: "glp-cap" }, "Show cabling"), h("h2", null, `${ext.length} external connections`)),
+        h("span", { className: "glp-sp" }),
+        ["click", "auto"].map((m) => h(Btn, { key: m, small: true, "data-primary": mode === m || void 0, onClick: () => setMode(m) }, { click: "Click / drag to connect", auto: "Assisted patching" }[m]))
+      ),
+      mode === "click" && h(SystemBoard, { a, setA, onPair: setPair }),
+      mode === "auto" && h(AutoPatch),
+      pair && h(Modal, { title: "New connection", onClose: () => setPair(null) }, h(ConnectForm2, { from: pair.from, to: pair.to, onDone: () => setPair(null) })),
+      h("div", { className: "glp-row" }, h("h3", { className: "gle-h" }, "External cable schedule"), h("span", { className: "glp-sp" }), h("input", { placeholder: "Filter", value: filter, onChange: (e) => setFilter(e.target.value) })),
+      h(CableTable, { cables: shown, cols: "external", focus: Q.get("c") }),
+      h(TraceModal)
+    );
+  }
+  function SystemBoard({ a, setA, onPair }) {
+    const f = useFile();
+    const [open, setOpen] = useState({});
+    const [drag, setDrag] = useState(null);
+    const idx = eng_exports.model.cableIndex(f);
+    const racks = Object.values(f.racks);
+    const loose = Object.values(f.devices).filter((d) => !d.rack?.rackId && eng_exports.model.portsOf(f, d.id).length);
+    const pick = (pid) => {
+      if (!a) return setA(pid);
+      if (a === pid) return setA(null);
+      onPair({ from: a, to: pid });
+      setA(null);
+    };
+    const chip = (p) => h("button", { key: p.id, type: "button", className: "gle-pchip", "data-pick": a === p.id || void 0, "data-used": idx.has(p.id) || void 0, style: { "--sig": eng_exports.ports.SIGNAL_BY_ID[eng_exports.ports.portSignal(p)]?.color }, onClick: () => pick(p.id), draggable: true, onDragStart: () => setDrag(p.id), onDragOver: (e) => e.preventDefault(), onDrop: () => {
+      drag && drag !== p.id && onPair({ from: drag, to: p.id });
+      setDrag(null);
+    }, title: `${eng_exports.model.portName(f, p.id)} \xB7 ${p.connector}${idx.has(p.id) ? " \xB7 in use: " + idx.get(p.id).map((c) => c.cable_tag).join(", ") : ""}` }, p.label.replace(/^Front /, "F").replace(/^Rear /, "R"));
+    const rackExternal = (r) => {
+      const devs = Object.values(f.devices).filter((d) => d.rack?.rackId === r.id);
+      return devs.flatMap((d) => eng_exports.model.portsOf(f, d.id).filter((p) => d.eng?.panelId ? p.side === "front" : !(idx.get(p.id) ?? []).some((c) => eng_exports.model.cableKind(f, c).kind === "internal")));
+    };
+    return h(
+      "div",
+      { className: "gle-board" },
+      a && h("p", { className: "glp-faint" }, `Source: ${eng_exports.model.portLocation(f, a)}. Click or drop on a destination.`),
+      h(
+        "div",
+        { className: "gle-blocks" },
+        racks.map((r) => h(
+          "div",
+          { key: r.id, className: "gle-block" },
+          h("div", { className: "glp-row" }, h("b", null, r.name), h("span", { className: "glp-sp" }), h(Btn, { small: true, onClick: () => setOpen({ ...open, [r.id]: !open[r.id] }), "aria-expanded": !!open[r.id] }, open[r.id] ? "Collapse" : "Expand"), h(Link, { to: q("rack", { r: r.id }), className: "glp-link" }, "Rack \u2192")),
+          open[r.id] ? Object.values(f.devices).filter((d) => d.rack?.rackId === r.id).sort((x2, y) => y.rack.ru - x2.rack.ru).map((d) => h("div", { key: d.id, className: "gle-subblock" }, h("span", { className: "glp-faint" }, d.label), h("div", { className: "gle-chips" }, eng_exports.model.portsOf(f, d.id).map(chip)))) : h("div", { className: "gle-chips" }, rackExternal(r).map(chip))
+        )),
+        loose.map((d) => h("div", { key: d.id, className: "gle-block" }, h("b", null, d.label), h("span", { className: "glp-faint" }, ` ${d.zone ?? ""}`), h("div", { className: "gle-chips" }, eng_exports.model.portsOf(f, d.id).map(chip))))
+      )
+    );
+  }
+  function AutoPatch() {
+    const f = useFile();
+    const racks = Object.values(f.racks);
+    const [src, setSrc] = useState(racks[0]?.id ?? "");
+    const [dst, setDst] = useState(racks[1]?.id ?? "");
+    const [sig, setSig] = useState("SDI");
+    const [spares, setSpares] = useState("0");
+    const [spec, setSpec] = useState("");
+    const [lengthM, setLengthM] = useState("");
+    const [plan, setPlan] = useState(null);
+    const propose2 = () => setPlan(eng_exports.autopatch.propose(f, { srcRack: src, dstRack: dst, signal: sig, reserveSpares: +spares }));
+    const apply = () => {
+      const r = commit(`Assisted patch ${plan.pairs.length} connections`, (x2) => eng_exports.autopatch.commitPlan(x2, plan, { spec, lengthM: lengthM === "" ? null : +lengthM }), ["signal", "racks", "binder"]);
+      if (r.ok) {
+        toast(`${r.result.made.length} connections created${r.result.skipped.length ? `, ${r.result.skipped.length} skipped (${r.result.skipped[0]})` : ""}.`);
+        setPlan(null);
+      }
+    };
+    if (racks.length < 2) return h(Empty, { title: "Assisted patching needs two racks." });
+    return h(
+      "section",
+      { className: "glp-panel" },
+      h(
+        "div",
+        { className: "glp-row" },
+        h(Select, { value: src, onChange: setSrc, options: racks.map((r) => [r.id, r.name]), "aria-label": "Source system" }),
+        "\u2192",
+        h(Select, { value: dst, onChange: setDst, options: racks.map((r) => [r.id, r.name]), "aria-label": "Destination system" }),
+        h(Select, { value: sig, onChange: setSig, options: eng_exports.ports.SIGNALS.map((s) => [s.id, s.name]), "aria-label": "Signal group" }),
+        h("label", { className: "glp-faint" }, "Reserve spares ", h("input", { type: "number", min: 0, value: spares, onChange: (e) => setSpares(e.target.value), style: { width: 50 } })),
+        h(Btn, { primary: true, onClick: propose2 }, "Propose")
+      ),
+      h("p", { className: "glp-faint" }, "Prefers patch-panel fronts, keeps every existing connection, never overwrites. Nothing changes until you commit."),
+      plan && F2(
+        plan.notes.map((n, i) => h("p", { key: i, className: "glp-warn" }, n)),
+        h(
+          "table",
+          { className: "glp-table" },
+          h("thead", null, h("tr", null, ["From", "To", "Signal"].map((x2) => h("th", { key: x2 }, x2)))),
+          h("tbody", null, plan.pairs.map((p, i) => h("tr", { key: i }, h("td", null, eng_exports.model.portLocation(f, p.from)), h("td", null, eng_exports.model.portLocation(f, p.to)), h("td", null, p.signalName || "\u2014"))))
+        ),
+        h(
+          "div",
+          { className: "glp-row" },
+          h("input", { placeholder: "Cable type for all", value: spec, onChange: (e) => setSpec(e.target.value) }),
+          h("input", { type: "number", placeholder: "Length m", value: lengthM, onChange: (e) => setLengthM(e.target.value), style: { width: 90 } }),
+          h(Btn, { primary: true, disabled: !plan.pairs.length, onClick: apply }, `Commit ${plan.pairs.length} connections`),
+          h(Btn, { onClick: () => setPlan(null) }, "Discard")
+        )
+      )
+    );
+  }
+
+  // src/production/ui/eng/docs.js
+  var stamp = (f) => `${(f.show?.name || "show").replace(/[^\w-]+/g, "_")}`;
+  var save = (name, data, type) => {
+    try {
+      download(name, data instanceof Uint8Array ? new Blob([data], { type }) : data, type);
+    } catch (e) {
+      toast(`Could not save ${name}: ${e.message}`, true);
+    }
+  };
+  function rackDocs(f, rack) {
+    const code = eng_exports.model.rackCode(rack);
+    return [
+      { id: "pkg", name: "Rack package (print / PDF)", run: () => save(`${stamp(getFile())}_${code}_package.html`, eng_exports.docs.rackPackage(getFile(), getFile().racks[rack.id]), "text/html") },
+      { id: "xlsx", name: "Workbook (XLSX)", run: () => save(`${stamp(getFile())}_${code}.xlsx`, eng_exports.files.xlsx(eng_exports.docs.rackWorkbookSheets(getFile(), getFile().racks[rack.id])), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") },
+      { id: "csv-int", name: "Internal schedule (CSV)", run: () => {
+        const x2 = getFile();
+        save(`${stamp(x2)}_${code}_internal.csv`, eng_exports.files.csv(eng_exports.docs.cableRows(x2, eng_exports.wiring.cablesForRack(x2, rack.id).internal)), "text/csv");
+      } },
+      { id: "csv-ext", name: "External schedule (CSV)", run: () => {
+        const x2 = getFile();
+        save(`${stamp(x2)}_${code}_external.csv`, eng_exports.files.csv(eng_exports.docs.cableRows(x2, eng_exports.wiring.cablesForRack(x2, rack.id).external)), "text/csv");
+      } },
+      { id: "svg", name: "Elevations (SVG)", run: () => {
+        const x2 = getFile();
+        const r = x2.racks[rack.id];
+        save(`${stamp(x2)}_${code}_front.svg`, eng_exports.docs.rackSvg(x2, r, "front"), "image/svg+xml");
+        save(`${stamp(x2)}_${code}_rear.svg`, eng_exports.docs.rackSvg(x2, r, "rear"), "image/svg+xml");
+      } },
+      { id: "zip", name: "Everything (ZIP)", run: () => {
+        const x2 = getFile();
+        const r = x2.racks[rack.id];
+        const cab = eng_exports.wiring.cablesForRack(x2, rack.id);
+        const files = [
+          { name: `${code}_package.html`, data: eng_exports.docs.rackPackage(x2, r) },
+          { name: `${code}.xlsx`, data: eng_exports.files.xlsx(eng_exports.docs.rackWorkbookSheets(x2, r)) },
+          { name: `${code}_internal.csv`, data: eng_exports.files.csv(eng_exports.docs.cableRows(x2, cab.internal)) },
+          { name: `${code}_external.csv`, data: eng_exports.files.csv(eng_exports.docs.cableRows(x2, cab.external)) },
+          { name: `${code}_front.svg`, data: eng_exports.docs.rackSvg(x2, r, "front") },
+          { name: `${code}_rear.svg`, data: eng_exports.docs.rackSvg(x2, r, "rear") },
+          { name: `${code}.json`, data: JSON.stringify(eng_exports.racks.rackToTemplate(x2, rack.id, r.name), null, 2) }
+        ];
+        save(`${stamp(x2)}_${code}.zip`, eng_exports.files.zip(files), "application/zip");
+      } }
+    ];
+  }
+  function panelDocs(f, p) {
+    return [
+      { id: "svg", name: "Drawing (SVG)", run: () => {
+        const x2 = getFile();
+        const q2 = x2.patchPanels[p.id];
+        save(`${q2.code}_front.svg`, eng_exports.docs.panelSvg(x2, q2, "front"), "image/svg+xml");
+        save(`${q2.code}_rear.svg`, eng_exports.docs.panelSvg(x2, q2, "rear"), "image/svg+xml");
+      } },
+      { id: "csv", name: "Schedule (CSV)", run: () => {
+        const x2 = getFile();
+        const q2 = x2.patchPanels[p.id];
+        save(`${q2.code}_schedule.csv`, eng_exports.files.csv(eng_exports.docs.panelRows(x2, q2)), "text/csv");
+      } },
+      { id: "strip", name: "ID strip (print)", run: () => {
+        const x2 = getFile();
+        const q2 = x2.patchPanels[p.id];
+        save(`${q2.code}_strip.html`, eng_exports.docs.panelStrip(x2, q2), "text/html");
+      } }
+    ];
+  }
+
+  // src/production/ui/eng/patch.js
+  function PatchView() {
+    const Q = useQuery();
+    const f = useFile();
+    const p = f.patchPanels[Q.get("p")];
+    const rack = p ? f.racks[p.rackId] : null;
+    const [sel, setSel] = useState(Q.get("p"));
+    const qP = Q.get("p");
+    useEffect(() => {
+      if (qP) setSel(qP);
+    }, [qP]);
+    if (!p || !rack) {
+      const list = Object.values(f.patchPanels).filter((x2) => x2.deviceId);
+      return F2(
+        h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Patch panels"), h("h2", null, `${list.length} designed panels`))),
+        list.length ? h("ul", { className: "gle-list" }, list.map((x2) => h("li", { key: x2.id }, h(Link, { to: q("patch", { p: x2.id }), className: "glp-link" }, `${x2.code} \xB7 ${x2.name}`), h("span", { className: "glp-faint" }, ` in ${f.racks[x2.rackId]?.name ?? "?"}`)))) : h(Empty, { title: "No designed patch panels yet." }, h("p", { className: "glp-dim" }, "Open a rack \u203A Patch panels to create one."))
+      );
+    }
+    return F2(h("div", { className: "glp-head" }, h("div", null, h(Link, { to: q("rack", { r: rack.id, tab: "panels" }), className: "glp-link glp-cap" }, `\u2039 ${rack.name}`), h("h2", null, `${p.code} \xB7 ${p.name}`))), h(PanelDesigner, { rack, panelId: sel, setPanel: setSel }), h(TraceModal));
+  }
+  function PanelDesigner({ rack, panelId, setPanel }) {
+    const f = useFile();
+    const panels = Object.values(f.patchPanels).filter((p2) => p2.rackId === rack.id && p2.deviceId);
+    const p = panelId ? f.patchPanels[panelId] : null;
+    return h(
+      "div",
+      { className: "gle-pp" },
+      h(
+        "div",
+        { className: "glp-row" },
+        panels.map((x2) => h(Btn, { key: x2.id, small: true, "data-primary": x2.id === panelId || void 0, onClick: () => setPanel(x2.id) }, x2.code)),
+        h("span", { className: "glp-sp" })
+      ),
+      h(NewPanel, { rack, onMade: setPanel }),
+      p && p.rackId === rack.id ? h(PanelEditor, { p }) : panels.length ? h("p", { className: "glp-dim" }, "Pick a panel above.") : null
+    );
+  }
+  function NewPanel({ rack, onMade }) {
+    const [v, setV] = useState({ preset: "bnc-16", rows: 1, cols: 16, connector: "BNC", ru: 1, at: "", name: "", side: "front", dept: "" });
+    const [open, setOpen] = useState(false);
+    const pick = (id) => {
+      const pr = eng_exports.patch.PRESETS.find((x2) => x2.id === id);
+      setV({ ...v, preset: id, rows: pr.rows, cols: pr.cols, connector: pr.connector, ru: pr.ru });
+    };
+    const make = () => {
+      const r = commit("New patch panel", (x2) => {
+        const at = v.at ? +v.at : eng_exports.racks.firstFree(x2, rack.id, +v.ru, v.side);
+        if (at == null) return { error: `No free ${v.ru} RU space in this rack.` };
+        const clash = eng_exports.racks.fits(x2, rack.id, at, +v.ru, v.side);
+        if (clash) return { error: clash };
+        return eng_exports.patch.createPanel(x2, { rackId: rack.id, ru: +v.ru, at, side: v.side, rows: +v.rows, cols: +v.cols, connector: v.connector, name: v.name, dept: v.dept });
+      }, ["racks", "signal", "binder"]);
+      if (r.ok && r.result?.error) return toast(r.result.error, true);
+      if (r.ok) {
+        setOpen(false);
+        onMade(r.result.id);
+        toast(`${r.result.code} created. Every position is a mapped feedthrough until you change it.`);
+      }
+    };
+    if (!open) return h(Btn, { primary: true, small: true, onClick: () => setOpen(true) }, "+ New patch panel");
+    const set = (k) => (e) => setV({ ...v, [k]: e.target.value });
+    return h(
+      "section",
+      { className: "glp-panel glp-form" },
+      h("label", { className: "glp-f" }, "Layout", h(Select, { value: v.preset, onChange: pick, options: eng_exports.patch.PRESETS.map((x2) => [x2.id, x2.name]) })),
+      h("label", { className: "glp-f" }, "Name", h("input", { value: v.name, onChange: set("name"), placeholder: "e.g. Playback outputs" })),
+      h("label", { className: "glp-f" }, "Rows", h("input", { type: "number", min: 1, max: 8, value: v.rows, onChange: set("rows") })),
+      h("label", { className: "glp-f" }, "Connectors per row", h("input", { type: "number", min: 1, max: 48, value: v.cols, onChange: set("cols") })),
+      h("label", { className: "glp-f" }, "Connector", h(Select, { value: v.connector, onChange: (c) => setV({ ...v, connector: c }), options: eng_exports.ports.CONNECTORS.map((c) => [c.id, c.name]) })),
+      h("label", { className: "glp-f" }, "Height (RU)", h("input", { type: "number", min: 1, max: 4, value: v.ru, onChange: set("ru") })),
+      h("label", { className: "glp-f" }, "Rack position (U)", h("input", { type: "number", min: 1, max: rack.ru, value: v.at, onChange: set("at"), placeholder: "first free from top" })),
+      h("label", { className: "glp-f" }, "Mounted", h(Select, { value: v.side, onChange: (s) => setV({ ...v, side: s }), options: [["front", "Front"], ["rear", "Rear"]] })),
+      h("label", { className: "glp-f" }, "Department", h("input", { value: v.dept, onChange: set("dept") })),
+      h("div", { className: "glp-row", style: { gridColumn: "1/-1" } }, h(Btn, { primary: true, onClick: make }, "Create panel"), h(Btn, { onClick: () => setOpen(false) }, "Cancel"))
+    );
+  }
+  function PanelEditor({ p }) {
+    const f = useFile();
+    const [key2, setKey] = useState(p.connectors[0]?.key);
+    const [side, setSide] = useState("front");
+    const idx = eng_exports.model.cableIndex(f);
+    const cols = p.cols;
+    const S = 34;
+    const W = cols * S + 20;
+    const H = p.rows.length * (S + 14) + 16;
+    const draw = (sd) => h(
+      "svg",
+      { viewBox: `0 0 ${W} ${H}`, width: Math.min(W, 1100), className: "gle-ppsvg", role: "img", "aria-label": `${p.code} ${sd}` },
+      h("rect", { x: 1, y: 1, width: W - 2, height: H - 2, rx: 4, className: "gle-ppbody" }),
+      p.connectors.map((x3, i) => {
+        const r = Math.floor(i / cols);
+        const c = i % cols;
+        const cx = 10 + c * S + S / 2;
+        const cy = 12 + r * (S + 14) + S / 2;
+        const pid = sd === "front" ? x3.front : Array.isArray(x3.rear) ? x3.rear[0] : x3.rear;
+        const used = pid && idx.has(pid);
+        const sig = eng_exports.ports.SIGNAL_BY_ID[x3.signal] ?? eng_exports.ports.SIGNAL_BY_ID.UNASSIGNED;
+        const blank = x3.mode === "blank" || sd === "rear" && x3.mode === "front-only";
+        return h(
+          "g",
+          { key: x3.key, className: "gle-ppc", "data-sel": key2 === x3.key || void 0, onClick: () => setKey(x3.key), tabIndex: 0, role: "button", "aria-label": `${x3.key} ${x3.label}`, onKeyDown: (e) => e.key === "Enter" && setKey(x3.key) },
+          blank ? h("rect", { x: cx - 10, y: cy - 10, width: 20, height: 20, className: "gle-ppblank" }) : h("circle", { cx, cy, r: 11, style: { stroke: x3.color || sig.color }, "data-used": used || void 0, "data-spare": x3.spare || void 0 }),
+          h("text", { x: cx, y: cy + 4, textAnchor: "middle", className: "gle-ppn" }, x3.key),
+          h("text", { x: cx, y: cy + 24, textAnchor: "middle", className: "gle-ppl" }, (x3.label || "").slice(0, 6)),
+          x3.mode === "crossed" && sd === "rear" && h("text", { x: cx + 12, y: cy - 8, className: "gle-ppx" }, "\xD7")
+        );
+      })
+    );
+    const x2 = p.connectors.find((c) => c.key === key2);
+    return F2(
+      h(
+        "div",
+        { className: "glp-row" },
+        h(Btn, { small: true, "data-primary": side === "front" || void 0, onClick: () => setSide("front") }, "Front"),
+        h(Btn, { small: true, "data-primary": side === "rear" || void 0, onClick: () => setSide("rear") }, "Rear"),
+        h("span", { className: "glp-faint" }, `${eng_exports.model.rackCode(f.racks[p.rackId])} U${p.at} ${p.side} \xB7 ${p.connectors.length} positions`),
+        h("span", { className: "glp-sp" }),
+        panelDocs(f, p).map((d) => h(Btn, { key: d.id, small: true, onClick: d.run }, d.name)),
+        h(Btn, { small: true, danger: true, onClick: () => {
+          const r = commit(`Remove ${p.code}`, (y) => eng_exports.patch.removePanel(y, p.id, { confirm: true }), ["racks", "signal", "binder"]);
+          r.ok && r.result?.error && toast(r.result.error, true);
+        } }, "Remove panel")
+      ),
+      draw(side),
+      x2 && h(ConnectorInspector, { p, x: x2 }),
+      h("h3", { className: "gle-h" }, "Termination schedule"),
+      h(
+        "table",
+        { className: "glp-table" },
+        h("thead", null, h("tr", null, ["Pos", "Label", "Connector", "Signal", "Mapping", "Rear cable (internal)", "Front cable (external)"].map((y) => h("th", { key: y }, y)))),
+        h("tbody", null, p.connectors.map((c) => {
+          const rears = Array.isArray(c.rear) ? c.rear : c.rear ? [c.rear] : [];
+          const rearKeys = rears.map((r) => p.connectors.find((z) => (z.ownRear ?? z.rear) === r)?.key ?? "?");
+          return h(
+            "tr",
+            { key: c.key, "data-focus": key2 === c.key || void 0, onClick: () => setKey(c.key) },
+            h("td", null, c.key),
+            h("td", null, c.label || "\u2014"),
+            h("td", null, c.connector),
+            h("td", null, h(SignalTag, { id: c.signal })),
+            h("td", null, c.mode === "thru" ? "Feedthrough" : c.mode === "crossed" ? `\u2192 Rear ${rearKeys.join(", ")}` : c.mode === "breakout" ? `\u2192 Rear ${rearKeys.join(", ")}` : c.mode),
+            h("td", null, rears.flatMap((r) => idx.get(r) ?? []).map((cb) => cb.cable_tag).join(", ") || "\u2014"),
+            h("td", null, (idx.get(c.front) ?? []).map((cb) => cb.cable_tag).join(", ") || "\u2014")
+          );
+        }))
+      )
+    );
+  }
+  function ConnectorInspector({ p, x: x2 }) {
+    const f = useFile();
+    const info = eng_exports.patch.inspect(f, p.id, x2.key, eng_exports.trace.trace);
+    const [target, setTarget] = useState(x2.key);
+    const upd = (patch) => {
+      const r = commit(`Edit ${p.code} ${x2.key}`, (y) => eng_exports.patch.updateConnector(y, p.id, x2.key, patch), ["racks", "signal", "binder"]);
+      r.ok && r.result?.error && toast(r.result.error, true);
+    };
+    const map = () => {
+      const r = commit(`Map ${p.code} front ${x2.key} to rear ${target}`, (y) => eng_exports.patch.mapRear(y, p.id, x2.key, target), ["racks", "signal", "binder"]);
+      r.ok && r.result?.error && toast(r.result.error, true);
+    };
+    const swap = () => {
+      const r = commit(`Swap rear ${x2.key} and ${target}`, (y) => eng_exports.patch.swapRear(y, p.id, x2.key, target), ["racks", "signal", "binder"]);
+      r.ok && r.result?.error && toast(r.result.error, true);
+    };
+    const cable = [...info.internal, ...info.external][0];
+    return h(
+      "section",
+      { className: "glp-panel gle-insp2" },
+      h(
+        "div",
+        { className: "glp-row" },
+        h("b", null, info.id),
+        h(Pill, { tone: info.test === "verified" ? "ok" : info.test === "failed" ? "bad" : "warn" }, info.test),
+        h("span", { className: "glp-faint" }, info.position),
+        h("span", { className: "glp-sp" }),
+        h(Btn, { small: true, onClick: () => openTrace({ portId: x2.front }) }, "Trace signal"),
+        cable && h(Link, { to: hrefFor(f, { cable: cable.id }), className: "glp-btn", "data-small": true }, "Edit connection")
+      ),
+      h(
+        "div",
+        { className: "glp-form" },
+        h("label", { className: "glp-f" }, "Label", h("input", { defaultValue: x2.label, key: x2.key + "l", onBlur: (e) => e.target.value !== x2.label && upd({ label: e.target.value }) })),
+        h("label", { className: "glp-f" }, "Connector", h(Select, { value: x2.connector, onChange: (v) => upd({ connector: v }), options: eng_exports.ports.CONNECTORS.map((c) => [c.id, c.name]) })),
+        h("label", { className: "glp-f" }, "Signal", h(Select, { value: x2.signal, onChange: (v) => upd({ signal: v }), options: eng_exports.ports.SIGNALS.map((s) => [s.id, s.name]) })),
+        h("label", { className: "glp-f" }, "Direction", h(Select, { value: x2.direction ?? "bidi", onChange: (v) => upd({ direction: v }), options: [["bidi", "Either way"], ["in", "Into the rack"], ["out", "Out of the rack"]] })),
+        h("label", { className: "glp-f" }, "Format", h("input", { defaultValue: x2.format ?? "", key: x2.key + "f", placeholder: "e.g. 1080p59.94", onBlur: (e) => upd({ format: e.target.value }) })),
+        h("label", { className: "glp-f" }, "Department", h("input", { defaultValue: x2.dept ?? "", key: x2.key + "d", onBlur: (e) => upd({ dept: e.target.value }) })),
+        h("label", { className: "glp-f" }, "Colour", h("input", { type: "color", value: x2.color || "#7FD6CF", onChange: (e) => upd({ color: e.target.value }) })),
+        h("label", { className: "glp-f" }, h("input", { type: "checkbox", checked: !!x2.spare, onChange: (e) => upd({ spare: e.target.checked }) }), " Spare (reserved)"),
+        h("label", { className: "glp-f" }, "Mapping", h(Select, { value: x2.mode, onChange: (v) => upd({ mode: v }), options: eng_exports.patch.MODES.filter(([m]) => m !== "crossed" && m !== "breakout" || m === x2.mode) })),
+        h("label", { className: "glp-f" }, "Front " + x2.key + " \u2192 rear", h("span", { className: "glp-row" }, h(Select, { value: target, onChange: setTarget, options: p.connectors.map((c) => [c.key, `Rear ${c.key}`]) }), h(Btn, { small: true, onClick: map }, "Map"), h(Btn, { small: true, onClick: swap }, "Swap")))
+      ),
+      h(
+        "div",
+        { className: "gle-kv" },
+        h("span", null, "Internal"),
+        h("span", null, info.internal.map((c) => `${c.cable_tag} ${eng_exports.model.portName(f, c.source_port_id === x2.rear ? c.destination_port_id : c.source_port_id)}`).join("; ") || "\u2014"),
+        h("span", null, "External"),
+        h("span", null, info.external.map((c) => `${c.cable_tag} \u2192 ${eng_exports.model.portLocation(f, c.source_port_id === x2.front ? c.destination_port_id : c.source_port_id)}`).join("; ") || "\u2014"),
+        h("span", null, "Final destination"),
+        h("span", null, info.finals.join("; ") || "\u2014")
+      )
+    );
+  }
+
+  // src/production/ui/eng/rack.js
+  var TABS = [["overview", "Overview"], ["front", "Front"], ["rear", "Rear"], ["wiring", "Internal wiring"], ["panels", "Patch panels"], ["external", "External"], ["power", "Power"], ["network", "Network"], ["inventory", "Inventory"], ["docs", "Documentation"], ["verify", "Verification"], ["history", "Revisions"]];
+  var U = 22;
+  function RackIndex() {
+    const f = useFile();
+    const racks = Object.values(f.racks);
+    const [name, setName] = useState("");
+    const [ru, setRu] = useState("12");
+    const add = () => {
+      const r = commit("Add rack", (x2) => eng_exports.racks.createRack(x2, { name, ru: +ru }), ["racks", "binder"]);
+      if (r.ok && r.result.error) toast(r.result.error, true);
+      else if (r.ok) location.hash = q("rack", { r: r.result.id });
+    };
+    const tpls = loadTemplates();
+    const applyTpl = (t) => {
+      const r = commit(`Add rack from template ${t.name}`, (x2) => eng_exports.racks.applyRackTemplate(x2, t), ["racks", "signal", "binder"]);
+      if (r.ok && r.result?.error) toast(r.result.error, true);
+      else if (r.ok) location.hash = q("rack", { r: r.result.id });
+    };
+    return F2(
+      h(
+        "div",
+        { className: "glp-head" },
+        h("div", null, h("span", { className: "glp-cap" }, "Rack engineering"), h("h2", null, `${racks.length} rack${racks.length === 1 ? "" : "s"}`)),
+        h("span", { className: "glp-sp" }),
+        h("input", { placeholder: "Rack name", value: name, onChange: (e) => setName(e.target.value), style: { width: 160 } }),
+        h(Select, { value: ru, onChange: setRu, options: eng_exports.racks.RACK_SIZES.map((n) => [String(n), `${n} RU`]), "aria-label": "Rack height" }),
+        h(Btn, { primary: true, onClick: add }, "+ New rack")
+      ),
+      racks.length ? h("div", { className: "glp-grid" }, racks.map((r) => {
+        const devs = Object.values(f.devices).filter((d) => d.rack?.rackId === r.id);
+        const cab = eng_exports.wiring.cablesForRack(f, r.id);
+        const wt = eng_exports.racks.rackWeight(f, r.id);
+        return h(
+          "div",
+          { key: r.id, className: "glp-card" },
+          h("div", { className: "glp-row" }, h("b", null, r.name), h("span", { className: "glp-sp" }), h(Pill, { tone: "info" }, `${r.ru} RU`)),
+          h("div", { className: "glp-faint" }, `${devs.length} devices \xB7 ${cab.internal.length} internal \xB7 ${cab.external.length} external \xB7 ${wt.lb} lb${wt.unknown ? ` + ${wt.unknown} unknown` : ""}`),
+          h("div", { className: "glp-row" }, h(Link, { to: q("rack", { r: r.id }), className: "glp-btn", "data-primary": true, "data-small": true }, "Open rack"), h(Link, { to: q("rack", { r: r.id, tab: "wiring" }), className: "glp-btn", "data-small": true }, "Wiring"))
+        );
+      })) : h(Empty, { title: "No racks in this show yet." }, h("p", { className: "glp-dim" }, "Create a rack, or add one from a saved rack template. To try the tools first, open the demo show (a separate show)."), h(DemoButton)),
+      tpls.length > 0 && h(
+        "section",
+        { className: "glp-panel" },
+        h("div", { className: "glp-cap" }, "Saved rack templates"),
+        h("ul", { className: "gle-list" }, tpls.map((t) => h("li", { key: t.id }, h("b", null, t.name), h("span", { className: "glp-faint" }, ` \xB7 ${t.devices.length} devices \xB7 ${t.cables.length} internal cables \xB7 saved ${new Date(t.savedAt).toLocaleDateString()}`), " ", h(Btn, { small: true, onClick: () => applyTpl(t) }, "Add to show"), " ", h(Btn, { small: true, onClick: () => {
+          saveTemplates(loadTemplates().filter((x2) => x2.id !== t.id));
+          toast("Template removed from your library.");
+          location.hash = location.hash;
+        } }, "Delete"))))
+      )
+    );
+  }
+  var TPL_KEY = "genlock.eng.rackTemplates";
+  function loadTemplates() {
+    try {
+      return JSON.parse(localStorage.getItem(TPL_KEY) || "[]");
+    } catch {
+      return [];
+    }
+  }
+  function saveTemplates(list) {
+    try {
+      localStorage.setItem(TPL_KEY, JSON.stringify(list));
+    } catch (e) {
+      toast("Could not save the template in this browser: " + e.message, true);
+    }
+  }
+  function RackView() {
+    const Q = useQuery();
+    const f = useFile();
+    const id = Q.get("r");
+    const rack = id ? f.racks[id] : null;
+    const [tab, setTab] = useState(Q.get("tab") || "overview");
+    const [sel, setSel] = useState(Q.get("d") || null);
+    const qTab = Q.get("tab"), qD = Q.get("d");
+    useEffect(() => {
+      if (qTab) setTab(qTab);
+    }, [qTab, id]);
+    useEffect(() => {
+      if (qD) setSel(qD);
+    }, [qD, id]);
+    if (!rack) return h(RackIndex);
+    return F2(
+      h(
+        "div",
+        { className: "glp-head" },
+        h("div", null, h(Link, { to: prodHref("rack"), className: "glp-link glp-cap" }, "\u2039 All racks"), h("h2", null, rack.name)),
+        h("span", { className: "glp-dim" }, `${rack.ru} RU \xB7 ${rack.zone || "no location"}${rack.caseProfile ? " \xB7 " + rack.caseProfile : ""}`),
+        h("span", { className: "glp-sp" }),
+        h(RackActions, { rack })
+      ),
+      h("div", { className: "glp-tabs", role: "tablist" }, TABS.map(([k, n]) => h("button", { key: k, role: "tab", className: "glp-tab", "aria-selected": tab === k, onClick: () => setTab(k) }, n))),
+      h(
+        "div",
+        { className: "gle-tab" },
+        tab === "overview" && h(Overview, { rack }),
+        (tab === "front" || tab === "rear") && h(Elevation, { rack, side: tab, sel, setSel }),
+        tab === "wiring" && h(Wiring, { rack, sel, setSel, focus: Q.get("c") }),
+        tab === "panels" && h(Panels, { rack }),
+        tab === "external" && h(External, { rack }),
+        tab === "power" && h(PowerTab, { rack }),
+        tab === "network" && h(NetworkTab, { rack }),
+        tab === "inventory" && h(Inventory, { rack }),
+        tab === "docs" && h(Docs, { rack }),
+        tab === "verify" && h(Verify, { rack }),
+        tab === "history" && h(History, { rack })
+      ),
+      h(TraceModal)
+    );
+  }
+  function RackActions({ rack }) {
+    const save2 = () => {
+      const name = prompt("Template name", rack.name);
+      if (!name) return;
+      const t = eng_exports.racks.rackToTemplate(getFile(), rack.id, name);
+      saveTemplates([...loadTemplates(), t]);
+      toast(`Saved "${name}" to your rack templates (devices, panels and internal wiring). The show is unchanged.`);
+    };
+    const dup = () => {
+      const t = eng_exports.racks.rackToTemplate(getFile(), rack.id, rack.name);
+      const r = commit(`Duplicate ${rack.name}`, (x2) => eng_exports.racks.applyRackTemplate(x2, t), ["racks", "signal", "binder"]);
+      if (r.ok && !r.result?.error) location.hash = q("rack", { r: r.result.id });
+    };
+    return F2(h(Btn, { small: true, onClick: dup }, "Duplicate rack"), h(Btn, { small: true, onClick: save2 }, "Save as template"));
+  }
+  function Overview({ rack }) {
+    const f = useFile();
+    const devs = Object.values(f.devices).filter((d) => d.rack?.rackId === rack.id);
+    const cab = eng_exports.wiring.cablesForRack(f, rack.id);
+    const wt = eng_exports.racks.rackWeight(f, rack.id);
+    const pw = eng_exports.racks.rackPower(f, rack.id);
+    const occ = eng_exports.racks.occupancy(f, rack.id).filter((o) => !o.depth);
+    const used = new Set(occ.map((o) => `${o.side}${o.u}`)).size;
+    const F0 = eng_exports.validate.validate(f).filter((x2) => x2.links.rack === rack.id || devs.some((d) => d.id === x2.links.device) || [...cab.internal, ...cab.external].some((c) => c.id === x2.links.cable));
+    const set = (k, v) => commit(`Rack ${k}`, (x2) => {
+      x2.racks[rack.id][k] = v;
+    }, ["racks", "binder"]);
+    return h(
+      "div",
+      { className: "gle-cols" },
+      h(
+        "section",
+        { className: "glp-panel" },
+        h("div", { className: "glp-cap" }, "Rack"),
+        h(
+          "div",
+          { className: "gle-kv" },
+          h("span", null, "ID"),
+          h("b", null, eng_exports.model.rackCode(rack)),
+          h("span", null, "Name"),
+          h("input", { defaultValue: rack.name, onBlur: (e) => e.target.value.trim() && e.target.value !== rack.name && set("name", e.target.value.trim()) }),
+          h("span", null, "Height"),
+          h(Select, { value: String(rack.ru), onChange: (v) => {
+            const over = devs.find((d) => d.rack.ru + eng_exports.racks.span(f, d) - 1 > +v);
+            over ? toast(`${over.label} sits above U${v}. Move it first.`, true) : set("ru", +v);
+          }, options: eng_exports.racks.RACK_SIZES.map((n) => [String(n), `${n} RU`]) }),
+          h("span", null, "Location"),
+          h("input", { defaultValue: rack.zone ?? "", onBlur: (e) => e.target.value !== (rack.zone ?? "") && set("zone", e.target.value) }),
+          h("span", null, "Case"),
+          h("input", { defaultValue: rack.caseProfile ?? "", onBlur: (e) => e.target.value !== (rack.caseProfile ?? "") && set("caseProfile", e.target.value) }),
+          h("span", null, "Depth (in)"),
+          h("input", { type: "number", defaultValue: rack.depthIn ?? "", onBlur: (e) => set("depthIn", e.target.value ? +e.target.value : null) })
+        )
+      ),
+      h(
+        "section",
+        { className: "glp-panel" },
+        h("div", { className: "glp-cap" }, "Totals"),
+        h(
+          "div",
+          { className: "gle-kv" },
+          h("span", null, "Units used"),
+          h("b", null, `${used} of ${rack.ru * 2} (front + rear)`),
+          h("span", null, "Devices"),
+          h("b", null, devs.length),
+          h("span", null, "Internal cables"),
+          h("b", null, cab.internal.length),
+          h("span", null, "External connections"),
+          h("b", null, cab.external.length),
+          h("span", null, "Equipment weight"),
+          h("b", null, `${wt.lb} lb${wt.unknown ? ` (+${wt.unknown} without a weight)` : ""}`),
+          h("span", null, "Power (definition max)"),
+          h("b", null, `${pw.w} W${pw.unknown ? ` (+${pw.unknown} without a figure)` : ""}`)
+        )
+      ),
+      h(
+        "section",
+        { className: "glp-panel" },
+        h("div", { className: "glp-cap" }, `Findings (${F0.length})`),
+        F0.length ? h("ul", { className: "gle-list" }, F0.slice(0, 15).map((x2) => h("li", { key: x2.id }, h(Pill, { tone: x2.severity === "critical" || x2.severity === "blocking" ? "bad" : "warn" }, x2.severity), " ", hrefFor(f, x2.links) ? h(Link, { to: hrefFor(f, x2.links), className: "glp-link" }, x2.title) : x2.title))) : h("p", { className: "glp-dim" }, "No findings for this rack.")
+      )
+    );
+  }
+  function Elevation({ rack, side, sel, setSel }) {
+    const f = useFile();
+    const [detail, setDetail] = useState(false);
+    const devs = Object.values(f.devices).filter((d) => d.rack?.rackId === rack.id);
+    const H = rack.ru * U;
+    const W = 420;
+    const yOf = (u, n) => H - (u + n - 1) * U;
+    const [drag, setDrag] = useState(null);
+    const drop = (u) => {
+      if (!drag) return;
+      const r = commit(`Move ${f.devices[drag].label} to U${u}`, (x2) => eng_exports.racks.moveInRack(x2, drag, { ru: u, side }), ["racks", "binder"]);
+      if (r.ok && r.result?.error) toast(r.result.error, true);
+      setDrag(null);
+    };
+    const occ = eng_exports.racks.occupancy(f, rack.id);
+    return h(
+      "div",
+      { className: "gle-elev-wrap" },
+      h(
+        "div",
+        null,
+        h("div", { className: "glp-row" }, h("b", null, side === "front" ? "Front elevation" : "Rear elevation"), h("span", { className: "glp-sp" }), h("label", { className: "glp-faint" }, h("input", { type: "checkbox", checked: detail, onChange: (e) => setDetail(e.target.checked) }), " Detailed (ports)")),
+        h(
+          "svg",
+          { className: "gle-elev", viewBox: `0 0 ${W + 60} ${H + 20}`, width: W + 60, role: "img", "aria-label": `${rack.name} ${side} elevation` },
+          h("rect", { x: 30, y: 0, width: W, height: H, className: "gle-rail" }),
+          Array.from({ length: rack.ru }, (_, i) => {
+            const u = i + 1;
+            const y = H - u * U;
+            const blocked = occ.find((o) => o.u === u && o.side === side);
+            return h(
+              "g",
+              { key: u, onDragOver: (e) => e.preventDefault(), onDrop: () => drop(u) },
+              h("rect", { x: 30, y, width: W, height: U, className: "gle-u", "data-busy": blocked ? blocked.depth ? "depth" : "1" : void 0 }),
+              h("text", { x: 24, y: y + U * 0.68, className: "gle-un", textAnchor: "end" }, u),
+              blocked?.depth && h("text", { x: 36, y: y + U * 0.68, className: "gle-faint" }, `behind ${f.devices[blocked.deviceId].label} (full depth)`)
+            );
+          }),
+          devs.filter((d) => (d.rack.side ?? "front") === side).map((d) => {
+            const n = eng_exports.racks.span(f, d);
+            const p = eng_exports.model.profileOf(f, d);
+            const y = yOf(d.rack.ru, n);
+            const ports = eng_exports.model.portsOf(f, d.id);
+            const isPanel = !!d.eng?.panelId;
+            return h(
+              "g",
+              { key: d.id, className: "gle-dev", "data-sel": sel === d.id || void 0, draggable: true, onDragStart: () => setDrag(d.id), onClick: () => setSel(d.id), tabIndex: 0, role: "button", "aria-label": `${d.label} at U${d.rack.ru}`, onKeyDown: (e) => e.key === "Enter" && setSel(d.id) },
+              h("rect", { x: 32, y: y + 1, width: W - 4, height: n * U - 2, rx: 3, className: isPanel ? "gle-devbox gle-panelbox" : "gle-devbox" }),
+              h("text", { x: 40, y: y + 15, className: "gle-devname" }, d.label),
+              h("text", { x: W + 22, y: y + 15, className: "gle-faint", textAnchor: "end" }, `${p?.name ?? "no definition"}${n > 1 ? ` \xB7 ${n}U` : ""}`),
+              detail && n * U >= 22 && ports.slice(0, 40).map((pt, i) => h("g", { key: pt.id }, h("rect", { x: 40 + i * 9.6, y: y + n * U - 10, width: 8, height: 6, rx: 1, className: "gle-chip", style: { fill: eng_exports.ports.SIGNAL_BY_ID[eng_exports.ports.portSignal(pt)]?.color } }, h("title", null, `${pt.label} \xB7 ${pt.connector}`))))
+            );
+          })
+        ),
+        h("p", { className: "glp-faint" }, "Drag a device onto a unit to move it. Click a device to inspect it.")
+      ),
+      h(DeviceSide, { rack, side, sel, setSel })
+    );
+  }
+  function DeviceSide({ rack, side, sel, setSel }) {
+    const f = useFile();
+    const d = sel ? f.devices[sel] : null;
+    const profiles = useMemo(() => Object.values(f.gearProfiles).filter((p) => (p.ru ?? 0) > 0 && !["LED tiles", "LED frames", "Cable types", "Connectors"].includes(p.cat)).sort((a, b) => `${a.cat}${a.name}`.localeCompare(`${b.cat}${b.name}`)), [f.gearProfiles]);
+    const [pid, setPid] = useState(profiles[0]?.id ?? "");
+    const [at, setAt] = useState("");
+    const add = () => {
+      const r = commit("Add to rack", (x2) => eng_exports.racks.addDevice(x2, { profileId: pid, rackId: rack.id, ru: at ? +at : null, side }), ["racks", "signal", "binder"]);
+      if (r.ok && r.result.error) toast(r.result.error, true);
+      else if (r.ok) setSel(r.result.id);
+    };
+    return h(
+      "aside",
+      { className: "glp-panel gle-insp" },
+      h("div", { className: "glp-cap" }, "Add equipment"),
+      profiles.length ? F2(
+        h(Select, { value: pid, onChange: setPid, options: profiles.map((p) => [p.id, `${p.cat} \xB7 ${p.name} (${p.ru}U)`]), "aria-label": "Definition" }),
+        h("div", { className: "glp-row" }, h("input", { type: "number", min: 1, max: rack.ru, placeholder: "U (auto)", value: at, onChange: (e) => setAt(e.target.value), style: { width: 90 } }), h(Btn, { primary: true, small: true, onClick: add }, `Add to ${side}`)),
+        h("p", { className: "glp-faint" }, "Lists rack-mount definitions in this show\u2019s library. Use + Add to show for the full catalog.")
+      ) : h("p", { className: "glp-dim" }, "No rack-mount definitions in this show yet. Use + Add to show."),
+      d && d.rack?.rackId === rack.id && h(DeviceInspector, { d, rack, setSel })
+    );
+  }
+  function DeviceInspector({ d, rack, setSel }) {
+    const f = useFile();
+    const p = eng_exports.model.profileOf(f, d);
+    const ports = eng_exports.model.portsOf(f, d.id);
+    const idx = eng_exports.model.cableIndex(f);
+    const others = Object.values(f.gearProfiles).filter((x2) => x2.id !== d.profileId && (x2.ru ?? 0) > 0 && x2.cat === p?.cat);
+    const [rep, setRep] = useState(others[0]?.id ?? "");
+    const act = (label, fn) => {
+      const r = commit(label, fn, ["racks", "signal", "binder"]);
+      if (r.ok && r.result?.error) toast(r.result.error, true);
+      return r;
+    };
+    return h(
+      "div",
+      { className: "gle-insp-dev" },
+      h("div", { className: "glp-cap" }, "Selected"),
+      h("input", { defaultValue: d.label, key: d.id + d.label, onBlur: (e) => e.target.value.trim() && e.target.value !== d.label && act("Rename device", (x2) => {
+        x2.devices[d.id].label = e.target.value.trim();
+      }), "aria-label": "Device name" }),
+      h("div", { className: "glp-faint" }, `${p?.name ?? "No definition"} \xB7 U${d.rack.ru} ${d.rack.side ?? "front"} \xB7 ${eng_exports.racks.span(f, d)} RU${p?.lb ? ` \xB7 ${p.lb} lb` : ""}${p?.w ? ` \xB7 ${p.w} W` : ""}${p?.est ? " \xB7 spec estimated" : ""}`),
+      h(
+        "div",
+        { className: "glp-row" },
+        h(Btn, { small: true, onClick: () => act("Flip side", (x2) => eng_exports.racks.moveInRack(x2, d.id, { ru: d.rack.ru, side: (d.rack.side ?? "front") === "front" ? "rear" : "front" })) }, "Flip front/rear"),
+        h(Btn, { small: true, onClick: () => {
+          const r = act(`Duplicate ${d.label}`, (x2) => eng_exports.racks.duplicateDevice(x2, d.id));
+          r.ok && r.result?.id && setSel(r.result.id);
+        } }, "Duplicate"),
+        h(Btn, { small: true, onClick: () => act(`Take ${d.label} out of the rack`, (x2) => eng_exports.racks.unrack(x2, d.id)) }, "Unrack"),
+        h(Btn, { small: true, onClick: () => openTrace({ deviceId: d.id }) }, "Trace signal")
+      ),
+      others.length > 0 && h("div", { className: "glp-row" }, h(Select, { value: rep, onChange: setRep, options: others.map((x2) => [x2.id, x2.name]), "aria-label": "Replace with" }), h(Btn, { small: true, onClick: () => act(`Replace ${d.label}`, (x2) => eng_exports.racks.replaceDevice(x2, d.id, rep)) }, "Replace")),
+      !ports.length && p?.ports && h(Btn, { small: true, primary: true, onClick: () => act(`Create ports for ${d.label}`, (x2) => {
+        eng_exports.ports.ensureDevicePorts(x2, d.id);
+      }) }, "Create ports from definition"),
+      h("div", { className: "glp-cap" }, `Ports (${ports.length})`),
+      h("ul", { className: "gle-ports" }, ports.map((pt) => h("li", { key: pt.id }, h(SignalTag, { id: eng_exports.ports.portSignal(pt) }), ` ${pt.label}`, h("span", { className: "glp-faint" }, ` ${pt.dir} \xB7 ${pt.connector}`), (idx.get(pt.id) ?? []).map((c) => h("span", { key: c.id, className: "glp-pill", "data-tone": "info" }, c.cable_tag)))))
+    );
+  }
+  function Wiring({ rack, sel, setSel, focus }) {
+    const f = useFile();
+    const [pick, setPick] = useState(null);
+    const [pair, setPair] = useState(null);
+    const [show, setShow] = useState({ all: true, ids: true, len: true, conn: false, signal: "", onlySel: false, unresolved: false, unverified: false });
+    const devs = Object.values(f.devices).filter((d) => d.rack?.rackId === rack.id).sort((a, b) => b.rack.ru - a.rack.ru);
+    const cab = eng_exports.wiring.cablesForRack(f, rack.id);
+    const clickPort = (pid) => {
+      if (!pick) return setPick(pid);
+      if (pick === pid) return setPick(null);
+      setPair({ from: pick, to: pid });
+      setPick(null);
+    };
+    const visible = cab.internal.filter((c) => {
+      if (!show.all) return false;
+      const d = eng_exports.wiring.describe(f, c);
+      if (show.signal && d.signal !== show.signal) return false;
+      if (show.onlySel && sel && d.fromDevice?.id !== sel && d.toDevice?.id !== sel) return false;
+      if (show.unverified && d.verify === "verified") return false;
+      if (show.unresolved && d.spec && d.ft != null) return false;
+      return true;
+    });
+    const T2 = (k) => h("label", { className: "glp-faint" }, h("input", { type: "checkbox", checked: !!show[k], onChange: (e) => setShow({ ...show, [k]: e.target.checked }) }), " ", { all: "Show connections", ids: "Cable IDs", len: "Lengths", conn: "Connectors", onlySel: "Selected device only", unresolved: "Unresolved only", unverified: "Unverified only" }[k]);
+    return F2(
+      h(
+        "div",
+        { className: "glp-row gle-tools" },
+        T2("all"),
+        T2("ids"),
+        T2("len"),
+        T2("conn"),
+        T2("onlySel"),
+        T2("unresolved"),
+        T2("unverified"),
+        h(Select, { value: show.signal, onChange: (v) => setShow({ ...show, signal: v }), options: [["", "All signals"], ...eng_exports.ports.SIGNALS.map((s) => [s.id, s.name])], "aria-label": "Signal type" })
+      ),
+      h("p", { className: "glp-faint" }, pick ? `Source: ${eng_exports.model.portName(f, pick)}. Now click the destination port (Esc to cancel).` : "Click a port, then a second port, to create a connection. You can also drag from one port to another."),
+      h(WiringCanvas, { rack, devs, cables: visible, show, pick, clickPort, sel, setSel, onPair: setPair, focus }),
+      pair && h(Modal, { title: "New internal connection", onClose: () => setPair(null) }, h(ConnectForm2, { from: pair.from, to: pair.to, onDone: () => setPair(null) })),
+      h("h3", { className: "gle-h" }, `Internal wiring schedule (${cab.internal.length})`),
+      h(CableTable, { cables: cab.internal, focus, cols: "internal" })
+    );
+  }
+  function WiringCanvas({ rack, devs, cables, show, pick, clickPort, sel, setSel, onPair, focus }) {
+    const f = useFile();
+    const [drag, setDrag] = useState(null);
+    const ROWH = 54;
+    const CHIP = 56;
+    const W = Math.max(900, 180 + Math.max(0, ...devs.map((d) => eng_exports.model.portsOf(f, d.id).length)) * CHIP);
+    const pos = /* @__PURE__ */ new Map();
+    devs.forEach((d, i) => {
+      eng_exports.model.portsOf(f, d.id).forEach((p, j) => pos.set(p.id, { x: 180 + j * CHIP + CHIP / 2, y: i * ROWH + 38 }));
+    });
+    const H = devs.length * ROWH + 20;
+    const paths = cables.map((c, i) => {
+      const a = pos.get(c.source_port_id);
+      const b = pos.get(c.destination_port_id);
+      if (!a || !b) return null;
+      const d = eng_exports.wiring.describe(f, c);
+      const s = eng_exports.ports.SIGNAL_BY_ID[d.signal] ?? eng_exports.ports.SIGNAL_BY_ID.UNASSIGNED;
+      const bow = 18 + i % 5 * 7;
+      const midY = Math.max(a.y, b.y) + bow;
+      const path = a.y === b.y ? `M${a.x},${a.y + 8} C${a.x},${midY} ${b.x},${midY} ${b.x},${b.y + 8}` : `M${a.x},${a.y + 8} C${a.x + 40},${(a.y + b.y) / 2} ${b.x - 40},${(a.y + b.y) / 2} ${b.x},${b.y + 8}`;
+      const lbl = [show.ids && c.cable_tag, show.len && d.ft != null && `${d.m} m`, show.conn && `${d.connA}\u2192${d.connB}`].filter(Boolean).join(" \xB7 ");
+      return h(
+        "g",
+        { key: c.id, className: "gle-cable", "data-focus": focus === c.id || void 0, onClick: () => openTrace({ cableId: c.id }), tabIndex: 0, role: "button", "aria-label": `${c.cable_tag} ${d.from} to ${d.to}` },
+        h("path", { d: path, stroke: s.color, strokeDasharray: s.dash || void 0, fill: "none", strokeWidth: 2 }),
+        lbl && h("text", { x: (a.x + b.x) / 2, y: (a.y === b.y ? midY : (a.y + b.y) / 2) - 3, className: "gle-clbl", textAnchor: "middle" }, lbl),
+        h("title", null, `${c.cable_tag} \xB7 ${d.from} \u2192 ${d.to} \xB7 ${d.spec || "no type"} \xB7 ${d.ft != null ? d.m + " m" : "no length"}`)
+      );
+    });
+    return h(
+      "div",
+      { className: "gle-canvas", onKeyDown: (e) => e.key === "Escape" && clickPort(pick) },
+      h(
+        "svg",
+        { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "Internal wiring" },
+        devs.map((d, i) => h(
+          "g",
+          { key: d.id },
+          h("rect", { x: 4, y: i * ROWH + 6, width: W - 8, height: ROWH - 10, rx: 4, className: "gle-wrow", "data-sel": sel === d.id || void 0, onClick: () => setSel(d.id) }),
+          h("text", { x: 12, y: i * ROWH + 24, className: "gle-devname" }, d.label),
+          h("text", { x: 12, y: i * ROWH + 40, className: "gle-faint" }, `U${d.rack.ru} ${d.rack.side ?? "front"}`),
+          eng_exports.model.portsOf(f, d.id).map((p) => {
+            const P = pos.get(p.id);
+            const s = eng_exports.ports.SIGNAL_BY_ID[eng_exports.ports.portSignal(p)];
+            return h(
+              "g",
+              {
+                key: p.id,
+                className: "gle-port",
+                "data-pick": pick === p.id || void 0,
+                tabIndex: 0,
+                role: "button",
+                "aria-label": `${d.label} ${p.label}`,
+                onClick: () => clickPort(p.id),
+                onKeyDown: (e) => e.key === "Enter" && clickPort(p.id),
+                onPointerDown: () => setDrag(p.id),
+                onPointerUp: () => {
+                  if (drag && drag !== p.id) {
+                    onPair({ from: drag, to: p.id });
+                  }
+                  setDrag(null);
+                }
+              },
+              h("rect", { x: P.x - CHIP / 2 + 3, y: P.y - 12, width: CHIP - 6, height: 20, rx: 3, style: { stroke: s?.color } }),
+              h("text", { x: P.x, y: P.y + 2, textAnchor: "middle" }, p.label.length > 9 ? p.label.slice(0, 8) + "\u2026" : p.label),
+              h("title", null, `${p.label} \xB7 ${p.dir} \xB7 ${p.connector} \xB7 ${s?.name}`)
+            );
+          })
+        )),
+        paths
+      )
+    );
+  }
+  function Panels({ rack }) {
+    const f = useFile();
+    const panels = Object.values(f.patchPanels).filter((p) => p.rackId === rack.id);
+    const [open, setOpen] = useState(panels.find((p) => p.deviceId)?.id ?? null);
+    return F2(
+      h(PanelDesigner, { rack, panelId: open, setPanel: setOpen }),
+      panels.some((p) => !p.deviceId) && h(
+        "section",
+        { className: "glp-panel" },
+        h("div", { className: "glp-cap" }, "Panels from the Racks tool (label-only)"),
+        h("p", { className: "glp-faint" }, "These panels were drawn in GENLOCK\u2019s Racks \u203A Patch panels tool and have labels but no port-level mapping. They stay as they are; open them there."),
+        h("ul", { className: "gle-list" }, panels.filter((p) => !p.deviceId).map((p) => h("li", { key: p.id }, `${p.code ?? ""} ${p.name ?? ""}`, " ", h("a", { className: "glp-link", href: "#/racks/patch-panels" }, "Open in Racks \u2192"))))
+      )
+    );
+  }
+  function External({ rack }) {
+    const f = useFile();
+    const cab = eng_exports.wiring.cablesForRack(f, rack.id);
+    const devs = new Set(Object.values(f.devices).filter((d) => d.rack?.rackId === rack.id).map((d) => d.id));
+    const idx = eng_exports.model.cableIndex(f);
+    const avail = Object.values(f.ports).filter((p) => devs.has(p.deviceId) && !idx.has(p.id) && (f.devices[p.deviceId]?.eng?.panelId ? p.side === "front" : true));
+    return F2(
+      h("p", { className: "glp-faint" }, `${cab.external.length} external connections. ${avail.length} free connectors on this rack (patch-panel fronts and device ports). Connect them in `, h(Link, { to: prodHref("cabling"), className: "glp-link" }, "Show cabling"), "."),
+      h(CableTable, { cables: cab.external, cols: "external" })
+    );
+  }
+  function PowerTab({ rack }) {
+    const f = useFile();
+    const devs = Object.values(f.devices).filter((d) => d.rack?.rackId === rack.id);
+    const rows = devs.map((d) => ({ d, p: eng_exports.model.profileOf(f, d), ports: eng_exports.model.portsOf(f, d.id).filter((p) => eng_exports.ports.portSignal(p) === "POWER") }));
+    const total = eng_exports.racks.rackPower(f, rack.id);
+    return F2(
+      h("p", null, h("b", null, `${total.w} W`), " from definitions", total.unknown ? h("span", { className: "glp-warn" }, ` \xB7 ${total.unknown} device(s) have no power figure (unverified)`) : null),
+      h(
+        "table",
+        { className: "glp-table" },
+        h("thead", null, h("tr", null, ["Device", "U", "Definition W", "Power ports", "Fed from"].map((x2) => h("th", { key: x2 }, x2)))),
+        h("tbody", null, rows.map(({ d, p, ports }) => h(
+          "tr",
+          { key: d.id },
+          h("td", null, d.label),
+          h("td", null, d.rack.ru),
+          h("td", null, Number.isFinite(p?.w) ? p.w : h("span", { className: "glp-warn" }, "unknown")),
+          h("td", null, ports.map((x2) => x2.label).join(", ") || "\u2014"),
+          h("td", null, ports.flatMap((x2) => (eng_exports.model.cableIndex(f).get(x2.id) ?? []).map((c) => c.cable_tag)).join(", ") || "\u2014")
+        )))
+      ),
+      h("p", { className: "glp-faint" }, "Circuits and distro stay in the LED power plan and Distro tools.")
+    );
+  }
+  function NetworkTab({ rack }) {
+    const f = useFile();
+    const devs = Object.values(f.devices).filter((d) => d.rack?.rackId === rack.id);
+    const idx = eng_exports.model.cableIndex(f);
+    const rows = devs.flatMap((d) => eng_exports.model.portsOf(f, d.id).filter((p) => eng_exports.ports.portSignal(p) === "NETWORK").map((p) => ({ d, p })));
+    const setNet = (pid, k, v) => commit("Network assignment", (x2) => {
+      x2.ports[pid].net = { ...x2.ports[pid].net ?? {}, [k]: v };
+    }, ["signal", "binder"]);
+    const ips = /* @__PURE__ */ new Map();
+    for (const p of Object.values(f.ports)) if (p.net?.ip) ips.set(p.net.ip, [...ips.get(p.net.ip) ?? [], p.id]);
+    return h(
+      "table",
+      { className: "glp-table" },
+      h("thead", null, h("tr", null, ["Device", "Port", "IP", "VLAN", "Hostname", "Cable"].map((x2) => h("th", { key: x2 }, x2)))),
+      h("tbody", null, rows.map(({ d, p }) => h(
+        "tr",
+        { key: p.id },
+        h("td", null, d.label),
+        h("td", null, p.label),
+        h("td", null, h("input", { defaultValue: p.net?.ip ?? "", onBlur: (e) => e.target.value !== (p.net?.ip ?? "") && setNet(p.id, "ip", e.target.value.trim()), style: { width: 120 }, "aria-invalid": (ips.get(p.net?.ip) ?? []).length > 1 || void 0 }), (ips.get(p.net?.ip) ?? []).length > 1 && h("span", { className: "glp-bad" }, " duplicate")),
+        h("td", null, h("input", { defaultValue: p.net?.vlan ?? "", onBlur: (e) => setNet(p.id, "vlan", e.target.value.trim()), style: { width: 60 } })),
+        h("td", null, h("input", { defaultValue: p.net?.host ?? "", onBlur: (e) => setNet(p.id, "host", e.target.value.trim()), style: { width: 140 } })),
+        h("td", null, (idx.get(p.id) ?? []).map((c) => c.cable_tag).join(", ") || "\u2014")
+      )))
+    );
+  }
+  function Inventory({ rack }) {
+    const f = useFile();
+    const devs = Object.values(f.devices).filter((d) => d.rack?.rackId === rack.id).sort((a, b) => b.rack.ru - a.rack.ru);
+    const cab = eng_exports.wiring.cablesForRack(f, rack.id);
+    const bySpec = /* @__PURE__ */ new Map();
+    for (const c of cab.internal) {
+      const k = `${c.cable_type_model || "no type"} \xB7 ${c.length_feet != null ? eng_exports.model.ftToM(c.length_feet) + " m" : "no length"}`;
+      bySpec.set(k, (bySpec.get(k) ?? 0) + 1);
+    }
+    return h(
+      "div",
+      { className: "gle-cols" },
+      h(
+        "table",
+        { className: "glp-table" },
+        h("thead", null, h("tr", null, ["U", "Side", "Device", "Definition", "Weight lb"].map((x2) => h("th", { key: x2 }, x2)))),
+        h("tbody", null, devs.map((d) => {
+          const p = eng_exports.model.profileOf(f, d);
+          return h("tr", { key: d.id }, h("td", null, d.rack.ru), h("td", null, d.rack.side ?? "front"), h("td", null, d.label), h("td", null, p?.name ?? "\u2014"), h("td", null, p?.lb ?? "\u2014"));
+        }))
+      ),
+      h(
+        "table",
+        { className: "glp-table" },
+        h("thead", null, h("tr", null, ["Internal cable", "Qty"].map((x2) => h("th", { key: x2 }, x2)))),
+        h("tbody", null, [...bySpec].map(([k, n]) => h("tr", { key: k }, h("td", null, k), h("td", null, n))))
+      )
+    );
+  }
+  function Docs({ rack }) {
+    const f = useFile();
+    return F2(
+      h("p", { className: "glp-faint" }, "Generated from this rack\u2019s records each time. Show name, revision, issue date and page numbers are on every page."),
+      h("div", { className: "glp-row" }, rackDocs(f, rack).map((d) => h(Btn, { key: d.id, onClick: d.run }, d.name)))
+    );
+  }
+  function Verify({ rack }) {
+    const f = useFile();
+    const cab = eng_exports.wiring.cablesForRack(f, rack.id);
+    const me = whoAmI();
+    const rec = (c, res) => {
+      const note = res === "fail" ? prompt("What failed?") ?? "" : "";
+      commit(`${res === "pass" ? "Verify" : "Fail"} ${c.cable_tag}`, (x2) => eng_exports.wiring.verify(x2, { kind: "cable", id: c.id }, res, { by: me, note }), ["signal", "binder"]);
+    };
+    const all = [...cab.internal, ...cab.external];
+    return F2(
+      !me && h("p", { className: "glp-warn" }, "Set your name in the PM workspace so verification records who tested."),
+      h(
+        "table",
+        { className: "glp-table" },
+        h("thead", null, h("tr", null, ["Cable", "From", "To", "Status", "Verification", ""].map((x2) => h("th", { key: x2 }, x2)))),
+        h("tbody", null, all.map((c) => {
+          const d = eng_exports.wiring.describe(f, c);
+          return h(
+            "tr",
+            { key: c.id },
+            h("td", null, c.cable_tag),
+            h("td", null, d.from),
+            h("td", null, d.to),
+            h("td", null, d.state),
+            h("td", null, d.verify, c.verification?.by ? ` \xB7 ${c.verification.by}` : ""),
+            h("td", null, h(Btn, { small: true, onClick: () => rec(c, "pass") }, "Pass"), " ", h(Btn, { small: true, onClick: () => rec(c, "fail") }, "Fail"))
+          );
+        }))
+      )
+    );
+  }
+  function History({ rack }) {
+    const f = useFile();
+    const revs = f.engineering?.revisions ?? [];
+    const devIds = new Set(Object.values(f.devices).filter((d2) => d2.rack?.rackId === rack.id).map((d2) => d2.id));
+    const cab = eng_exports.wiring.cablesForRack(f, rack.id);
+    const cabIds = new Set([...cab.internal, ...cab.external].map((c) => c.id));
+    if (!revs.length) return h(Empty, { title: "No revision issued yet." }, h(Link, { to: prodHref("revisions"), className: "glp-link" }, "Issue one in Revisions \u2192"));
+    const last = revs.at(-1);
+    const d = eng_exports.revisions.compare(f, last.no);
+    const mine = (k, set) => [...d[k].added, ...d[k].removed, ...d[k].changed].filter((x2) => set.has(x2.id));
+    const ch = [...mine("cables", cabIds), ...mine("devices", devIds)];
+    return F2(
+      h("p", null, `Revision ${last.no} (${last.label}) issued ${new Date(last.issuedAt).toLocaleString()}. Changes to this rack since: `, h("b", null, ch.length)),
+      h("ul", { className: "gle-list" }, ch.map((x2) => h("li", { key: x2.id }, (x2.now ?? x2.was)?.tag ?? (x2.now ?? x2.was)?.label, " ", x2.fields ? `changed (${x2.fields.join(", ")})` : x2.now ? "added" : "removed"))),
+      h(Link, { to: prodHref("revisions"), className: "glp-link" }, "All revisions \u2192")
     );
   }
 
@@ -2978,11 +6542,18 @@
     ["power", "Power summary"],
     ["rentalworks", "RentalWorks"],
     ["readiness", "Readiness & release"],
-    ["templates", "Templates"]
+    ["templates", "Templates"],
+    ["pm", "PM workspace"],
+    ["rack", "Rack builder"],
+    ["patch", "Patch panels"],
+    ["cabling", "Show cabling"],
+    ["trace", "Signal trace"],
+    ["validation", "Validation"],
+    ["revisions", "Revisions"]
   ].map(([slug, name]) => ({ id: `glp-${slug}`, slug, name, board: "", summary: "" }));
   function View({ slug }) {
     if (getDept(slug)) return h(DeptWorkspace, { dept: slug });
-    const P = { overview: Overview, scope: ScopeView, info: InfoView, shared: SharedView, equipment: EquipmentView, connections: ConnectionsView, power: PowerView, rentalworks: RentalWorksView, readiness: ReadinessView, templates: TemplatesView }[slug] ?? Overview;
+    const P = { overview: Overview2, scope: ScopeView, info: InfoView, shared: SharedView, equipment: EquipmentView, connections: ConnectionsView, power: PowerView, rentalworks: RentalWorksView, readiness: ReadinessView, templates: TemplatesView, pm: PMView, rack: RackView, patch: PatchView, cabling: CablingView, trace: TraceView, validation: ValidationView, revisions: RevisionsView }[slug] ?? Overview2;
     return h("div", { className: "glp glp-page" }, h(ModalHost), h(P));
   }
   function Dashboard() {
@@ -3018,11 +6589,11 @@
           h(Btn, { primary: true, onClick: () => openAddDepartment() }, "+ Add Department"),
           h(Btn, { onClick: () => openModal({ component: ShowTemplateModal }) }, "Apply Show Template"),
           h(Btn, { onClick: () => {
-            const r = commit("Add standalone equipment", (x) => addDepartment(x, "additional"));
+            const r = commit("Add standalone equipment", (x2) => addDepartment(x2, "additional"));
             r.ok && (location.hash = deptHref("additional"));
           } }, "Add Standalone Equipment")
         )
-      ) : F(
+      ) : F2(
         h(
           "div",
           { className: "glp-strip" },
@@ -3045,7 +6616,7 @@
     const st = deptStats(f, id);
     const r = R3.depts?.[id];
     const rev = needsReview(f, id);
-    const open = rev ? (R3.review ?? []).filter((x) => x.dept === id) : (r?.reqs ?? []).filter((x) => !x.done);
+    const open = rev ? (R3.review ?? []).filter((x2) => x2.dept === id) : (r?.reqs ?? []).filter((x2) => !x2.done);
     const addSys = () => {
       location.hash = deptHref(id);
     };
@@ -3066,10 +6637,10 @@
     const t = getTemplate(id);
     const pv = t ? preview(t) : null;
     const apply = () => {
-      const r = commit(`Apply show template ${t.name}`, (x) => {
-        const res = applyTemplate(x, t, { makeScreen: (ff, n) => makeWall(ff, n) });
+      const r = commit(`Apply show template ${t.name}`, (x2) => {
+        const res = applyTemplate(x2, t, { makeScreen: (ff, n) => makeWall(ff, n) });
         try {
-          A().recalc(x);
+          A().recalc(x2);
         } catch {
         }
         return res;
@@ -3081,19 +6652,19 @@
     };
     return h(
       Modal,
-      { title: "Apply show template", footer: F(h(Btn, { primary: true, onClick: apply, disabled: !t }, "Apply to this show"), h(Btn, { onClick: closeModal }, "Cancel")) },
-      h(Select, { value: id, onChange: setId, options: list.map((x) => [x.id, x.name + (x.user ? " (saved)" : "")]) }),
-      pv && F(
+      { title: "Apply show template", footer: F2(h(Btn, { primary: true, onClick: apply, disabled: !t }, "Apply to this show"), h(Btn, { onClick: closeModal }, "Cancel")) },
+      h(Select, { value: id, onChange: setId, options: list.map((x2) => [x2.id, x2.name + (x2.user ? " (saved)" : "")]) }),
+      pv && F2(
         h("p", { className: "glp-dim" }, t.description),
         h("p", { className: "glp-faint" }, `Adds departments: ${pv.departments.map((d) => getDept(d).name + (isActive(f, d) ? " (already in scope)" : "")).join(", ")}. Existing systems and equipment are kept; the template adds ${pv.systems.length} systems and ${pv.lines.length} requirement lines.`),
         h("ul", { className: "glp-faint" }, pv.systems.map((s, i) => h("li", { key: i }, `${getDept(s.dept).name}: ${s.name}`)))
       )
     );
   }
-  function Overview() {
+  function Overview2() {
     const f = useFile();
     const R3 = useReadiness(f);
-    return F(
+    return F2(
       h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Show overview"), h("h2", null, f.show?.name || "Untitled show")), h("span", { className: "glp-dim" }, [f.show?.client, f.show?.venueName, f.show?.city, f.show?.showDate].filter(Boolean).join(" \xB7 "))),
       h(Dashboard),
       f.production?.migration && h(
@@ -3113,7 +6684,7 @@
       history.replaceState(null, "", location.hash.replace(/[?&]add=1/, ""));
       openAddDepartment();
     }, 0);
-    return F(
+    return F2(
       h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Show overview"), h("h2", null, "Production scope")), h("span", { className: "glp-sp" }), h(Btn, { primary: true, onClick: () => openAddDepartment() }, "+ Add department")),
       h("p", { className: "glp-dim" }, "Departments in scope get a workspace, navigation, dashboard card, readiness checks and report sections. Departments out of scope contribute nothing. Removing a populated department archives it so it can be restored."),
       h("div", { className: "glp-grid" }, topLevel().flatMap((d) => d.container ? childrenOf(d.id) : [d]).map((d) => {
@@ -3128,7 +6699,7 @@
           h(
             "div",
             { className: "glp-row" },
-            on ? F(h(LinkBtn, { to: deptHref(d.id), small: true, primary: true }, "Open"), h(Btn, { small: true, danger: true, onClick: () => openRemoval(d.id) }, "Remove\u2026")) : arc ? h(Btn, { small: true, primary: true, onClick: () => commit(`Restore ${d.name}`, (x) => restoreDepartment(x, d.id)) }, "Restore archived department") : h(Btn, { small: true, onClick: () => commit(`Add ${d.name}`, (x) => addDepartment(x, d.id)) }, `+ Add ${d.name}`)
+            on ? F2(h(LinkBtn, { to: deptHref(d.id), small: true, primary: true }, "Open"), h(Btn, { small: true, danger: true, onClick: () => openRemoval(d.id) }, "Remove\u2026")) : arc ? h(Btn, { small: true, primary: true, onClick: () => commit(`Restore ${d.name}`, (x2) => restoreDepartment(x2, d.id)) }, "Restore archived department") : h(Btn, { small: true, onClick: () => commit(`Add ${d.name}`, (x2) => addDepartment(x2, d.id)) }, `+ Add ${d.name}`)
           )
         );
       }))
@@ -3150,10 +6721,10 @@
   function InfoView() {
     const f = useFile();
     const s = f.show ?? {};
-    const set = (k, v) => commit(`Set ${k}`, (x) => {
-      x.show[k] = v;
+    const set = (k, v) => commit(`Set ${k}`, (x2) => {
+      x2.show[k] = v;
     }, ["home", "binder"]);
-    return F(
+    return F2(
       h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Show overview"), h("h2", null, "Show information"))),
       h("div", { className: "glp-panel" }, h(
         "div",
@@ -3172,7 +6743,7 @@
     const live = Object.values(f.production.equipment).filter((e) => counts(f, e));
     const unassigned = live.filter((e) => e.ownerDept === "unassigned");
     const owners = [["shared", "Shared resources"], ...activeDepts(f).map((d) => [d, getDept(d).name])];
-    return F(
+    return F2(
       h(
         "div",
         { className: "glp-head" },
@@ -3202,7 +6773,7 @@
           "tr",
           { key: e.id },
           h("td", null, e.name, h("div", { className: "glp-faint" }, [e.category, e.model].filter(Boolean).join(" \xB7 "))),
-          h("td", null, h(Select, { value: "", onChange: (v) => v && commit(`Assign ${e.name}`, (x) => updateEquipment(x, e.id, { ownerDept: v, ownerSystem: null, shared: v === "shared" })), options: [["", "Assign to\u2026"], ...owners] }))
+          h("td", null, h(Select, { value: "", onChange: (v) => v && commit(`Assign ${e.name}`, (x2) => updateEquipment(x2, e.id, { ownerDept: v, ownerSystem: null, shared: v === "shared" })), options: [["", "Assign to\u2026"], ...owners] }))
         )))) : h("p", { className: "glp-faint" }, "Nothing to review.")
       ) : tab === "dept" ? h("div", null, [...activeDepts(f), "shared"].map((d) => {
         const items = d === "shared" ? live.filter((e) => e.ownerDept === "shared") : equipmentForDept(f, d);
@@ -3213,7 +6784,7 @@
         h(
           "table",
           { className: "glp-table" },
-          h("thead", null, h("tr", null, ["Item", "Category", "Total", "Company pull", "External", "Departments", "iCodes"].map((x) => h("th", { key: x, className: ["Total", "Company pull", "External"].includes(x) ? "glp-num" : void 0 }, x)))),
+          h("thead", null, h("tr", null, ["Item", "Category", "Total", "Company pull", "External", "Departments", "iCodes"].map((x2) => h("th", { key: x2, className: ["Total", "Company pull", "External"].includes(x2) ? "glp-num" : void 0 }, x2)))),
           h("tbody", null, (tab === "pull" ? rows.filter((r) => r.pull > 0) : rows).map((r) => h(
             "tr",
             { key: r.key },
@@ -3235,21 +6806,21 @@
     const items = Object.values(f.production.equipment).filter((e) => counts(f, e) && (e.ownerDept === "shared" || (e.associated ?? []).length));
     const racks = Object.values(f.racks ?? {});
     const [v, setV] = useState("");
-    return F(
+    return F2(
       h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Show operations"), h("h2", null, "Shared resources"))),
       h("p", { className: "glp-dim" }, "Gear used by more than one department, or by the show as a whole (power, network). One record each, counted once, shown in every workspace that uses it."),
       h(
         "div",
         { className: "glp-panel" },
         h(GearTable, { rows: items, showOwner: true }),
-        h("div", { className: "glp-row" }, h("input", { placeholder: "Add a shared item\u2026", value: v, onChange: (e) => setV(e.target.value), onKeyDown: (e) => e.key === "Enter" && v.trim() && (commit(`Add ${v}`, (x) => addEquipment(x, { name: v, ownerDept: "shared", shared: true })), setV("")) }), h(Btn, { disabled: !v.trim(), onClick: () => {
-          commit(`Add ${v}`, (x) => addEquipment(x, { name: v, ownerDept: "shared", shared: true }));
+        h("div", { className: "glp-row" }, h("input", { placeholder: "Add a shared item\u2026", value: v, onChange: (e) => setV(e.target.value), onKeyDown: (e) => e.key === "Enter" && v.trim() && (commit(`Add ${v}`, (x2) => addEquipment(x2, { name: v, ownerDept: "shared", shared: true })), setV("")) }), h(Btn, { disabled: !v.trim(), onClick: () => {
+          commit(`Add ${v}`, (x2) => addEquipment(x2, { name: v, ownerDept: "shared", shared: true }));
           setV("");
         } }, "+ Add"))
       ),
       h("div", { className: "glp-panel" }, h("h3", null, "Racks"), racks.length ? h("table", { className: "glp-table" }, h("tbody", null, racks.map((r) => {
         const a = f.production.rackAssignments?.[r.id];
-        return h("tr", { key: r.id }, h("td", null, r.name), h("td", { className: "glp-faint" }, `${r.ru ?? ""} RU`), h("td", null, h(Select, { value: a?.dept ?? "shared", onChange: (d) => commit(`Assign ${r.name}`, (x) => assignRack(x, r.id, d)), options: [["shared", "Shared / show"], ...activeDepts(f).map((d) => [d, getDept(d).name])] })));
+        return h("tr", { key: r.id }, h("td", null, r.name), h("td", { className: "glp-faint" }, `${r.ru ?? ""} RU`), h("td", null, h(Select, { value: a?.dept ?? "shared", onChange: (d) => commit(`Assign ${r.name}`, (x2) => assignRack(x2, r.id, d)), options: [["shared", "Shared / show"], ...activeDepts(f).map((d) => [d, getDept(d).name])] })));
       }))) : h("p", { className: "glp-faint" }, "No racks in this show."), h(Link, { to: href("racks", "builder"), className: "glp-link" }, "Open rack builder \u2192"))
     );
   }
@@ -3262,8 +6833,8 @@
       const d = legacyCableDept(f, c);
       by[d] = (by[d] ?? 0) + 1;
     }
-    const ep = (x) => x.external ? `External \xB7 ${x.external}` : `${getDept(x.dept)?.name ?? x.dept} \xB7 ${f.production.systems[x.systemId]?.name ?? ""} ${x.label ?? ""}`;
-    return F(
+    const ep = (x2) => x2.external ? `External \xB7 ${x2.external}` : `${getDept(x2.dept)?.name ?? x2.dept} \xB7 ${f.production.systems[x2.systemId]?.name ?? ""} ${x2.label ?? ""}`;
+    return F2(
       h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Show operations"), h("h2", null, "Signal flow & connections")), h("span", { className: "glp-sp" }), h(LinkBtn, { to: href("signal", "cables") }, "Cable schedule"), h(LinkBtn, { to: href("signal", "plan") }, "Signal plan"), h(LinkBtn, { to: href("racks", "patch-panels") }, "Patch panels")),
       h(
         "div",
@@ -3297,17 +6868,17 @@
         if (typeof pw === "number" && e.calcKey !== "tiles" && e.calcKey !== "spares") w += pw * qtyOf(e);
         else if (e.role === "primary" && e.calcKey !== "tiles" && e.calcKey !== "spares") unknown++;
       }
-      if (d === "screens" && led) w += led.reduce((a, x) => a + (x.kW ?? 0) * 1e3, 0);
+      if (d === "screens" && led) w += led.reduce((a, x2) => a + (x2.kW ?? 0) * 1e3, 0);
       rows.push({ d, w, unknown });
     }
     const total = rows.reduce((a, r) => a + r.w, 0);
-    return F(
+    return F2(
       h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Show operations"), h("h2", null, "Power summary")), h("span", { className: "glp-sp" }), isActive(f, "screens") && h(LinkBtn, { to: href("led", "power-plan") }, "LED power plan"), h(LinkBtn, { to: href("racks", "distro") }, "Distro")),
       h("div", { className: "glp-note" }, "Estimate only: gear-profile maximum watts \xD7 quantity, plus the LED power plan\u2019s maximum for screens. It is not a distribution plan; circuits and distro patching stay in the LED power plan and Distro tools."),
       h("div", { className: "glp-panel" }, h(
         "table",
         { className: "glp-table" },
-        h("thead", null, h("tr", null, ["Department", "Max W (est.)", "kW", "Primary items without a wattage"].map((x) => h("th", { key: x }, x)))),
+        h("thead", null, h("tr", null, ["Department", "Max W (est.)", "kW", "Primary items without a wattage"].map((x2) => h("th", { key: x2 }, x2)))),
         h(
           "tbody",
           null,
@@ -3322,22 +6893,22 @@
     const quotes = Object.values(f.quoteImports ?? {});
     const linked = Object.values(f.production.equipment).filter((e) => counts(f, e) && (e.rwRef?.icode || e.rwRef?.quote));
     const screenNames = new Map(systemsOf(f, "screens").map((s) => [s.name.toLowerCase(), s]));
-    return F(
+    return F2(
       h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Show operations"), h("h2", null, "RentalWorks")), h("span", { className: "glp-sp" }), h(LinkBtn, { to: href("planning", "packages") }, "Equipment planning (quotes)")),
       h("p", { className: "glp-dim" }, "Imported RentalWorks quotes and order lines stay exactly as imported. Confirmations, serials, shortages and returns keep coming from RentalWorks through the shared show connection (GENLOCK pill \u2192 Pull lines), unchanged by the production scope."),
-      quotes.length ? quotes.map((q) => {
+      quotes.length ? quotes.map((q2) => {
         var _a;
         const bySys = {};
-        for (const r of q.rows ?? []) (bySys[_a = r.system || r.section || "\u2014"] ?? (bySys[_a] = [])).push(r);
+        for (const r of q2.rows ?? []) (bySys[_a = r.system || r.section || "\u2014"] ?? (bySys[_a] = [])).push(r);
         return h(
           "div",
-          { key: q.id, className: "glp-panel" },
-          h("h3", null, `Quote ${q.quoteNo} \xB7 ${q.meta?.title ?? ""}`),
-          h("div", { className: "glp-faint" }, `${(q.rows ?? []).length} lines \xB7 ${q.status ?? ""}`),
+          { key: q2.id, className: "glp-panel" },
+          h("h3", null, `Quote ${q2.quoteNo} \xB7 ${q2.meta?.title ?? ""}`),
+          h("div", { className: "glp-faint" }, `${(q2.rows ?? []).length} lines \xB7 ${q2.status ?? ""}`),
           h(
             "table",
             { className: "glp-table" },
-            h("thead", null, h("tr", null, ["System on quote", "Lines", "Production system"].map((x) => h("th", { key: x }, x)))),
+            h("thead", null, h("tr", null, ["System on quote", "Lines", "Production system"].map((x2) => h("th", { key: x2 }, x2)))),
             h("tbody", null, Object.entries(bySys).map(([s, rs]) => {
               const m = screenNames.get(s.toLowerCase());
               return h("tr", { key: s }, h("td", null, s), h("td", { className: "glp-num" }, rs.length), h("td", null, m ? h(Link, { to: deptHref("screens"), className: "glp-link" }, `Screens \xB7 ${m.name}`) : h("span", { className: "glp-faint" }, "show-level / not matched")));
@@ -3352,7 +6923,7 @@
     const f = useFile();
     const R3 = useReadiness(f);
     const deps = dependencyList(f);
-    return F(
+    return F2(
       h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Show operations"), h("h2", null, "Readiness & release")), h(Pill, { tone: R3.pct === 100 ? "ok" : "warn" }, `${R3.pct}% \xB7 ${R3.done}/${R3.total}`), h("span", { className: "glp-sp" }), h(LinkBtn, { to: href("binder") }, "Show binder & release")),
       R3.empty && h("div", { className: "glp-note" }, "This show has no production scope yet, so it cannot be ready. Add a department or standalone equipment."),
       h("div", { className: "glp-panel" }, h("h3", null, "Show"), R3.global.map((r) => h(Req, { key: r.id, r, fixTo: fixHref(r) }))),
@@ -3367,7 +6938,7 @@
     const all = allTemplates();
     const [, force] = useState(0);
     const lv = [["show", "Show templates"], ["department", "Department templates"], ["system", "System templates"], ["equipment", "Equipment & support kits"]];
-    return F(
+    return F2(
       h(
         "div",
         { className: "glp-head" },
@@ -3413,7 +6984,7 @@
     const cur = (p) => hash === p || hash.startsWith(p + "/") || hash.startsWith(p + "?");
     const P = (slug) => A().Ku("production", slug);
     const it = (key2, label, to, color) => ({ key: key2, label, href: to, current: cur(to), color });
-    const base = (k) => ctx.items.find((x) => x.key === k);
+    const base = (k) => ctx.items.find((x2) => x2.key === k);
     const showFile = dflt[dflt.length - 1];
     const prodItems = activeDepts(file).map((d) => {
       const D2 = getDept(d);
@@ -3423,6 +6994,7 @@
       ["", [base("home"), base("planning")].filter(Boolean)],
       ["Show overview", [it("glp-info", "Show information", P("info")), it("glp-scope", "Production scope", P("scope"))]],
       ["Production", [...prodItems, { key: "glp-add", label: "+ Add department", href: P("scope") + "?add=1", color: "#7FD6CF" }]],
+      ["Engineering", [it("glp-pm", "PM workspace", P("pm")), it("glp-rack", "Rack builder", P("rack")), it("glp-cabling", "Show cabling", P("cabling")), it("glp-trace", "Signal trace", P("trace")), it("glp-validation", "Validation", P("validation")), it("glp-revisions", "Revisions", P("revisions"))]],
       ["Show operations", [
         it("glp-eq", "Equipment summary", P("equipment")),
         { ...base("signal") ?? it("signal", "Cables", A().Ku("signal", "cables")), label: "Signal flow & patch" },
@@ -3440,8 +7012,8 @@
   function navSplit(file, tool, items, dflt) {
     if (tool !== "production" || !file?.production) return dflt;
     const active = new Set(activeDepts(file));
-    const keep = items.filter((x) => !getDept(x.key) || active.has(x.key));
-    const by = new Map(keep.map((x) => [x.key, x]));
+    const keep = items.filter((x2) => !getDept(x2.key) || active.has(x2.key));
+    const by = new Map(keep.map((x2) => [x2.key, x2]));
     const pick = (ks) => ks.map((k) => by.get(k)).filter(Boolean);
     const depts = DEPARTMENTS.filter((d) => active.has(d.id)).map((d) => d.id);
     const rowDepts = depts.length <= 2 ? depts : depts.slice(0, 2);
@@ -3449,6 +7021,7 @@
       row: pick(["overview", ...rowDepts, "equipment"]),
       more: [
         ["Departments", pick(depts.slice(rowDepts.length))],
+        ["Engineering", pick(["pm", "rack", "patch", "cabling", "trace", "validation", "revisions"])],
         ["Show operations", pick(["shared", "connections", "power", "rentalworks", "readiness"])],
         ["Show overview & library", pick(["scope", "info", "templates"])]
       ].filter((g) => g[1].length)
@@ -3462,7 +7035,8 @@
     menuGroups,
     navSplit,
     createLabel: (l, dflt) => createLabel(l, dflt),
-    afterNewShow: (a, l) => afterNewShow(a, l)
+    afterNewShow: (a, l) => afterNewShow(a, l),
+    headerReady: () => h(HeaderReady)
   });
   globalThis.GLProd = GLProd;
   if (typeof document !== "undefined") {

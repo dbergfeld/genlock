@@ -10,13 +10,15 @@ import * as readinessMod from './readiness.js';
 import * as templates from './templates.js';
 import * as migrateMod from './migrate.js';
 import * as exportsMod from './exports.js';
+import * as eng from './eng/index.js';
+import * as version from './version.js';
 
 templates.CALCS.cameras = calc.cameraCalc;
 templates.CALCS.switching = calc.switchingCalc;
 templates.CALCS.servers = calc.serverCalc;
 templates.CALCS.rigging = calc.riggingCalc;
 
-export const VERSION = '1.0.0';
+export const VERSION = version.LAYER;
 
 /** Bundle API (set by the hook prelude in app.js): React, store, Link, Ku, addWall… */
 export function api() {
@@ -36,8 +38,23 @@ export const hooks = {
     return { ...file, production: migrateMod.reidentify(file.production) };
   },
   /** iv(): every loaded/imported/opened file is migrated once (idempotent, additive). */
+  /** Before GENLOCK's own normaliser: structural repair so a damaged or newer file cannot crash startup. */
+  repair(file) {
+    if (!file || typeof file !== 'object') return file;
+    try {
+      return eng.repair.repair(file);
+    } catch (e) {
+      console.error('GENLOCK repair failed; show left unchanged', e);
+      return file;
+    }
+  },
   iv(file) {
     if (!file || typeof file !== 'object') return file;
+    try {
+      if (eng.migrate.needsEngMigration(file)) file = eng.migrate.migrateEng(file);
+    } catch (e) {
+      console.error('GENLOCK engineering migration failed; show left unchanged', e);
+    }
     if (!migrateMod.needsMigration(file)) return file;
     const out = { ...file };
     try {
@@ -97,6 +114,8 @@ export const GLProd = {
   migrate: migrateMod,
   exports: exportsMod,
   hooks,
+  eng,
+  version,
   api,
   ensure,
 };

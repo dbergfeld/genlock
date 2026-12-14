@@ -11,6 +11,10 @@ import * as X from '../exports.js';
 import { DeptWorkspace, GearTable, TemplateApplyModal } from './workspace.js';
 import { openAddDepartment, openRemoval, DependencyControl, deptHref, AddDepartmentModal } from './scope.js';
 import { makeWall } from './walls.js';
+import { PMView, ValidationView, RevisionsView } from './eng/pm.js';
+import { RackView } from './eng/rack.js';
+import { PatchView } from './eng/patch.js';
+import { CablingView, TraceView } from './eng/cables.js';
 
 const SUPN = Object.fromEntries(SUPPLY_SOURCES.map((s) => [s.id, s.name]));
 const fname = (f, s) => `${(f.show?.name || 'show').replace(/[^\w-]+/g, '_')}_${s}`;
@@ -34,11 +38,18 @@ export const VIEWS = [
   ['rentalworks', 'RentalWorks'],
   ['readiness', 'Readiness & release'],
   ['templates', 'Templates'],
+  ['pm', 'PM workspace'],
+  ['rack', 'Rack builder'],
+  ['patch', 'Patch panels'],
+  ['cabling', 'Show cabling'],
+  ['trace', 'Signal trace'],
+  ['validation', 'Validation'],
+  ['revisions', 'Revisions'],
 ].map(([slug, name]) => ({ id: `glp-${slug}`, slug, name, board: '', summary: '' }));
 
 export function View({ slug }) {
   if (getDept(slug)) return h(DeptWorkspace, { dept: slug });
-  const P = { overview: Overview, scope: ScopeView, info: InfoView, shared: SharedView, equipment: EquipmentView, connections: ConnectionsView, power: PowerView, rentalworks: RentalWorksView, readiness: ReadinessView, templates: TemplatesView }[slug] ?? Overview;
+  const P = { overview: Overview, scope: ScopeView, info: InfoView, shared: SharedView, equipment: EquipmentView, connections: ConnectionsView, power: PowerView, rentalworks: RentalWorksView, readiness: ReadinessView, templates: TemplatesView, pm: PMView, rack: RackView, patch: PatchView, cabling: CablingView, trace: TraceView, validation: ValidationView, revisions: RevisionsView }[slug] ?? Overview;
   return h('div', { className: 'glp glp-page' }, h(ModalHost), h(P));
 }
 
@@ -340,6 +351,7 @@ export function menuGroups(file, ctx, dflt) {
     ['', [base('home'), base('planning')].filter(Boolean)],
     ['Show overview', [it('glp-info', 'Show information', P('info')), it('glp-scope', 'Production scope', P('scope'))]],
     ['Production', [...prodItems, { key: 'glp-add', label: '+ Add department', href: P('scope') + '?add=1', color: '#7FD6CF' }]],
+    ['Engineering', [it('glp-pm', 'PM workspace', P('pm')), it('glp-rack', 'Rack builder', P('rack')), it('glp-cabling', 'Show cabling', P('cabling')), it('glp-trace', 'Signal trace', P('trace')), it('glp-validation', 'Validation', P('validation')), it('glp-revisions', 'Revisions', P('revisions'))]],
     ['Show operations', [
       it('glp-eq', 'Equipment summary', P('equipment')),
       { ...(base('signal') ?? it('signal', 'Cables', A().Ku('signal', 'cables'))), label: 'Signal flow & patch' },
@@ -369,6 +381,7 @@ export function navSplit(file, tool, items, dflt) {
     row: pick(['overview', ...rowDepts, 'equipment']),
     more: [
       ['Departments', pick(depts.slice(rowDepts.length))],
+      ['Engineering', pick(['pm', 'rack', 'patch', 'cabling', 'trace', 'validation', 'revisions'])],
       ['Show operations', pick(['shared', 'connections', 'power', 'rentalworks', 'readiness'])],
       ['Show overview & library', pick(['scope', 'info', 'templates'])],
     ].filter((g) => g[1].length),

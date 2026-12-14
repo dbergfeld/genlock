@@ -1,0 +1,79 @@
+# GENLOCK engineering layer
+
+Racks, internal wiring, patch panels, show cabling, signal trace, validation and issued revisions,
+added on top of the existing GENLOCK app without changing its saved data format.
+Progress against the spec is in [IMPLEMENTATION-CHECKLIST.md](IMPLEMENTATION-CHECKLIST.md).
+
+## Where the code is
+
+| Path | What |
+| --- | --- |
+| `src/production/eng/` | Domain logic, no UI. Pure functions on the show file. Unit-tested in `test/eng.test.js`. |
+| `src/production/ui/eng/` | Screens: PM workspace, validation, revisions, rack workspace, wiring, patch panels, cabling, trace, exports. |
+| `src/production/version.js` | App version and change history shown in the app. |
+| `tools/apply-hooks.mjs` | Anchored hooks into the `app.js` bundle (`/*glp:name*/`). |
+| `test/e2e/eng.e2e.mjs` | Browser checks for this layer. |
+
+Build: `npm run build` writes `production.js`. Hooks: `npm run hooks` patches `app.js` (safe to re-run).
+
+## Data model
+
+Everything lives in the existing show file. The engineering layer reuses the app's collections and adds one block.
+
+- `gearProfiles`: equipment definitions. `ports` lists are strings like `"SDI Out 1 · BNC"`.
+- `devices`: placed instances. `rack: { rackId, ru, side }`. Optional `links: [{ a, b, kind }]` describe how a signal
+  passes inside a device (patch panel front→rear, a converter, a splitter).
+- `ports`: `{ id, deviceId, label, dir: in|out|bidi, connector, format?, side? }`. Created from the definition when a
+  device is added; never invented for a device without a definition.
+- `cables`: connections. Existing fields are kept (`cable_tag`, `source_port_id`, `destination_port_id`, `length_feet`,
+  `cable_type_model`, `signal_layer`, `deployment_status`, `loom`, `case_id`). New optional fields: `workflow`
+  `{ state, history }`, `verification`, `signalName`, `rev`, `origin`.
+- Internal vs external is never stored: a connection is internal when both ends are in the same rack.
+- `patchPanels`: designer panels add `kind: 'designer'`, `deviceId`, `connectors[]` with explicit `front`/`rear`/`mode`,
+  and still write the legacy `rows`/`cols`/`ports` so the old Racks › Patch panels page keeps working.
+- `routes`: switcher crosspoints `{ outPortId: inPortId }`, used by the trace.
+- `engineering`: `{ schema, naming, signals, revisions[], verifications[], fieldChanges[], layouts, log[], migration }`.
+- `appMeta.repairs`: what the load-time repair changed, with the original value.
+
+IDs follow `engineering.naming` (defaults R01, R01-PP01, R01-I-001, C-101, L-001, CASE-001, SIG-001).
+
+## Hooks added to the bundle
+
+| Hook | Why |
+| --- | --- |
+| `repair` | Runs before the normaliser so a damaged or newer saved show cannot crash the app. |
+| `rehydrate` | Normalises the saved show on every load, not only on version upgrades. |
+| `crew-route` | Adds a `crew/*` route so the Crew View is not drawn over a NOT FOUND page. |
+| `pm-href`, `pm-kind` | The PM view link opens the PM workspace. |
+| `header-ready` | Adds the engineering indicator next to the plan checklist %. |
+| `api-eng` | `__glApi.createShow` (used by the demo) and `saveCurrent`. |
+
+## Audit findings (Phase 1)
+
+1. **Startup crash ("reading 'L'")**: reproduced. Unknown truck size or a missing collection in the saved show threw in
+   readiness on every page. Zustand persist only migrated older versions, so the file was never repaired. Fixed.
+2. **/crew**: the overlay mounted but the router also rendered NOT FOUND. Fixed.
+3. **PM view**: linked to the Roles guide. Fixed: PM workspace.
+4. **Readiness**: the header percentage was the plan checklist only. Now labelled as such, with engineering shown apart.
+5. **Hosted vs exported**: same router. Differences are downloads (claude.ai bridge vs file download), storage and bundle
+   version (hosted v381, repo v372). Re-running `npm run hooks` on v381 is the next step; it reports any hook it cannot anchor.
+
+## Limitations (honest list)
+
+- Equipment definitions in the demo are generic and have no weight or power; those show as unknown, not as zero.
+- Power and network tabs read definitions only; circuits stay in the existing LED power and distro tools.
+- The trace stops at a device that has no internal links defined, and says so, instead of guessing.
+- Exports are generated in the browser. PDF is the browser's print of the HTML document.
+- Some prompts (save rack as template, verification notes) use the browser's `prompt()` for now.
+- Wiring-canvas labels can overlap on dense racks; turn off IDs or lengths to read them.
+- Not yet built: Add to Show (phase 2), signal flow canvas, venue routing, looms, labels/QR, crew patch screen,
+  scripted 20-step acceptance. See the checklist.
+
+## Checking it
+
+```
+npm test
+python3 -m http.server 8765 &
+GL_URL=http://localhost:8765/ npm run e2e
+GL_URL=http://localhost:8765/ npm run e2e:eng
+```

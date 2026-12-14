@@ -106,6 +106,30 @@ const HOOKS = [
     find: '"planning/quote-inventory":',
     replace: `/*glp:tool-routes*/...Object.fromEntries((window.GLProd?.ui?.views??[]).map(v=>[${B}production/\${v.slug}${B},J9(async()=>({P:p=>_a.createElement(window.GLProd.ui.View,{...p,slug:v.slug})}),${B}P${B})])),"planning/quote-inventory":`,
   },
+  // ---- engineering layer (2.0) ----
+  { name: 'repair', find: 'function iv0(e){let t=e,', replace: 'function iv0(e){/*glp:repair*/e=glh("repair",e,e);let t=e,' },
+  {
+    name: 'rehydrate',
+    find: 'partialize:e=>({file:e.file}),migrate:(e,t)=>{',
+    replace: 'partialize:e=>({file:e.file}),/*glp:rehydrate*/merge:(p,c)=>{let x={...c,...(p||{})};try{p&&p.file&&(x.file=iv(p.file))}catch(err){console.error("GENLOCK: saved show could not be normalised on load",err)}return x},migrate:(e,t)=>{',
+  },
+  {
+    name: 'crew-route',
+    find: `{index:!0,element:(0,k.jsx)(Hb,{})},{path:${B}*${B},`,
+    replace: `{index:!0,element:(0,k.jsx)(Hb,{})},/*glp:crew-route*/{path:${B}crew/*${B},element:_a.createElement(function GlCrewHost(){_a.useEffect(()=>{try{ocxvMount()}catch(err){console.error(err)}},[]);return _a.createElement(${B}div${B},{className:${B}glp-crew-host${B},role:${B}status${B}},${B}Crew View${B})})},{path:${B}*${B},`,
+  },
+  { name: 'pm-href', find: 'let pm=Ku(`guide`,`roles`)+`?as=pm`,k=ocvwKind();', replace: '/*glp:pm-href*/let pm=Ku(`production`,`pm`),k=ocvwKind();' },
+  { name: 'pm-kind', find: 'if(/^\\/crew/.test(h))return`crew`;', replace: 'if(/^\\/crew/.test(h))return`crew`;/*glp:pm-kind*/if(/^\\/production\\/pm\\b/.test(h))return`pm`;' },
+  {
+    name: 'header-ready',
+    find: '`${pct}%`,h(`span`,{className:`srOnly`},` of plan checklist done`)),',
+    replace: '`Plan ${pct}%`,h(`span`,{className:`srOnly`},` of plan checklist done`)),/*glp:header-ready*/glh("headerReady",null),',
+  },
+  {
+    name: 'api-eng',
+    find: 'toolName:k=>dd[k]?.name??k};',
+    replace: 'toolName:k=>dd[k]?.name??k,/*glp:api-eng*/createShow:async(info,build,label)=>{await jS();let f=TS(info,ws());if(build){let r=build(f);r&&(f=r)}f=iv(f);O.getState().openShow(f,label||`Create ${info.name}`);let o=await g_();o.shows[f.show.id]={file:O.getState().file,updatedAt:new Date().toISOString()};await __(o);return f.show.id},saveCurrent:()=>jS()};',
+  },
 ];
 
 const LOADER = {

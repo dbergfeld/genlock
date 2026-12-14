@@ -1,0 +1,171 @@
+// End-to-end checks for the engineering layer (spec Phase 1 onward) against the real app in Chrome.
+//
+//   python3 -m http.server 8765          # in the repo root
+//   GL_URL=http://localhost:8765/ node test/e2e/eng.e2e.mjs
+//
+// Runs in a fresh browser profile: the only shows touched are the built-in sample and the
+// demo show this script creates. Exits non-zero on any failed check or page error.
+import { mkdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const pw = await import(process.env.PLAYWRIGHT_CORE ? pathToFileURL(process.env.PLAYWRIGHT_CORE).href : 'playwright-core');
+const URL = process.env.GL_URL ?? 'http://localhost:8765/';
+const SHOTS = join(root, 'docs', 'screenshots');
+mkdirSync(SHOTS, { recursive: true });
+
+const browser = await pw.chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+const page = await ctx.newPage();
+let pageErrors = [];
+page.on('pageerror', (e) => pageErrors.push(e.message));
+page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|ERR_TUNNEL|net::/.test(m.text())) pageErrors.push(m.text().slice(0, 300)); });
+page.on('dialog', (d) => d.dismiss());
+
+const results = [];
+async function check(id, name, fn) {
+  pageErrors = [];
+  try {
+    await fn();
+    if (pageErrors.length) throw new Error('page errors: ' + pageErrors.join(' | '));
+    results.push({ id, name, ok: true });
+    console.log(`ok   ${id} ${name}`);
+  } catch (e) {
+    results.push({ id, name, ok: false, err: e.message });
+    console.log(`FAIL ${id} ${name}\n     ${e.message}`);
+  }
+}
+const assert = (c, msg) => { if (!c) throw new Error(msg); };
+const go = async (hash) => { await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForTimeout(1000); };
+const shot = (name) => page.screenshot({ path: join(SHOTS, 'eng-' + name + '.png') });
+const file = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__glStore().getState().file)));
+const text = () => page.evaluate(() => document.body.innerText);
+const errScreen = async () => /This page hit an error/.test(await text());
+const dismiss = async () => { for (const t of ['Dismiss', 'Not now', 'Skip']) { const b = await page.$(`button:has-text("${t}")`); if (b && (await b.isVisible())) await b.click().catch(() => {}); } };
+
+await page.goto(URL, { waitUntil: 'load' });
+await page.waitForTimeout(2500);
+await dismiss();
+const sample = await file();
+
+await check('P1-crew', '/crew opens the Crew View with no NOT FOUND page under it', async () => {
+  await go('#/crew');
+  const t = await text();
+  assert(!/NOT FOUND/.test(t), 'router still renders NOT FOUND for /crew');
+  assert(await page.$('.ocxv'), 'crew overlay did not mount');
+  await go('#/');
+});
+
+await check('P1-pm', 'PM view opens the PM workspace, not the role guide', async () => {
+  const hrefs = await page.evaluate(() => [...document.querySelectorAll('a')].filter((a) => /PM view|PM workspace/i.test(a.innerText)).map((a) => a.getAttribute('href')));
+  assert(hrefs.length && hrefs.every((x) => /production\/pm/.test(x)), 'PM links: ' + hrefs.join(', '));
+  await go('#/production/pm');
+  assert(/PM workspace/i.test(await text()), 'PM workspace did not render');
+  assert(/Readiness/i.test(await text()), 'readiness grid missing');
+  await shot('pm');
+});
+
+await check('P1-header', 'Header separates the plan checklist from engineering validation', async () => {
+  const t = await text();
+  assert(/Plan \d+%/.test(t), 'plan % missing');
+  assert(/Eng · /.test(t), 'engineering indicator missing');
+});
+
+await check('P1-demo', 'Demo show opens as a separate show; the current show is untouched', async () => {
+  await go('#/production/pm');
+  await page.click('button:has-text("Open demo show")');
+  await page.waitForTimeout(2000);
+  await dismiss();
+  const f = await file();
+  assert(f.show.name === 'DEMO · Engineering sample', 'show is ' + f.show.name);
+  assert(f.show.id !== sample.show.id, 'demo reused the sample show id');
+  assert(f.engineering?.demo === true, 'demo flag missing');
+  const codes = Object.values(f.racks).map((r) => r.code).sort().join(',');
+  assert(codes === 'R01,R02,R03', 'racks ' + codes);
+  const lib = await page.evaluate(async () => { const r = await window.ocSaveRead?.('oncue.library'); return r ?? localStorage.getItem('oncue.library'); }).catch(() => null);
+  if (lib) { const L = typeof lib === 'string' ? JSON.parse(lib) : lib; const s = L.shows?.[sample.show.id]?.file ?? L.state?.shows?.[sample.show.id]?.file; if (s) assert(Object.keys(s.cables).length === Object.keys(sample.cables).length, 'sample show cables changed'); }
+});
+
+const demo = await file();
+const R01 = Object.values(demo.racks).find((r) => r.code === 'R01');
+const C101 = Object.values(demo.cables).find((c) => c.cable_tag === 'C-101');
+
+await check('P1-wire', 'Rack wiring: click two ports to create an internal connection with the next ID', async () => {
+  await go(`#/production/rack?r=${R01.id}&tab=wiring`);
+  await page.click('[aria-label="Server A OUT 3"]');
+  await page.click('[aria-label="R01-PP01 Rear 03"]');
+  await page.waitForTimeout(400);
+  await page.fill('input[placeholder^="e.g. 3G-SDI"]', '3G-SDI coax');
+  await page.fill('input[placeholder^="e.g. PLAYBACK"]', 'PLAYBACK A3');
+  const auto = await page.getAttribute('input[placeholder^="R01-I-"]', 'placeholder');
+  assert(auto === 'R01-I-005', 'suggested ID ' + auto);
+  await page.click('button:has-text("Save connection")');
+  await page.waitForTimeout(800);
+  const f = await file();
+  const c = Object.values(f.cables).find((x) => x.cable_tag === 'R01-I-005');
+  assert(c, 'R01-I-005 not created; tags: ' + Object.values(f.cables).map((x) => x.cable_tag).join(','));
+  assert(f.ports[c.source_port_id].label === 'OUT 3' && f.ports[c.destination_port_id].label === 'Rear 03', 'wrong ends');
+  await shot('rack-wiring');
+});
+
+await check('P1-trace', 'Trace follows C-101 through both patch panels and the switcher crosspoint', async () => {
+  await go(`#/production/trace?c=${C101.id}`);
+  const t = await text();
+  for (const s of ['C-101', 'R02 / PP01 / Rear 01', 'R02-I-001', 'Input 05', 'PGM 1', 'LED Proc Main']) assert(t.includes(s), 'trace missing ' + s);
+  assert(/not verified/.test(t), 'trace should say the cables are not verified');
+  await shot('trace');
+});
+
+await check('P1-patch', 'Patch panel designer renders front/rear and the termination schedule', async () => {
+  const pp = Object.values(demo.patchPanels).find((p) => p.deviceId && p.rackId === R01.id);
+  await go(`#/production/patch?p=${pp.id}`);
+  const t = await text();
+  assert(t.includes('R01-PP01') && /Front/.test(t) && /Rear/.test(t), 'panel page incomplete');
+  await shot('patch');
+});
+
+await check('P1-validation', 'Validation lists findings with the five severities', async () => {
+  await go('#/production/validation');
+  const t = await text();
+  for (const s of ['Critical', 'Blocking', 'Warning', 'Information', 'Unverified']) assert(new RegExp(s, 'i').test(t), 'missing ' + s);
+});
+
+await check('P1-revisions', 'Issue a revision, change a cable, compare shows the change; the issued snapshot is unchanged', async () => {
+  await go('#/production/revisions');
+  await page.click('button:has-text("Issue revision")');
+  await page.waitForTimeout(600);
+  let f = await file();
+  assert(f.engineering.revisions.length === 1, 'revision not issued');
+  const snap = JSON.stringify(f.engineering.revisions[0]);
+  await page.evaluate((id) => window.__glStore().getState().commit('edit length', [], (x) => { window.GLProd.eng.wiring.updateConnection(x, id, { lengthFt: 200 }); }), C101.id);
+  await page.waitForTimeout(600);
+  await go('#/production/pm');
+  await go('#/production/revisions');
+  await page.click('button:has-text("Compare with now")');
+  await page.waitForTimeout(400);
+  assert((await text()).includes('C-101'), 'compare does not list C-101');
+  f = await file();
+  assert(JSON.stringify(f.engineering.revisions[0]) === snap, 'issued revision was modified');
+  await shot('revisions');
+});
+
+await check('P1-repair', 'A damaged saved show is repaired on load instead of crashing every page', async () => {
+  await page.evaluate(() => window.__glStore().getState().commit('damage', [], (f) => { delete f.truck; delete f.racks; delete f.binder; f.plan = undefined; }));
+  pageErrors = []; // the damaged in-memory file may throw before reload; the check is what happens after
+  await page.waitForTimeout(600);
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(2500);
+  for (const h of ['#/', '#/truck/pack', '#/racks/builder', '#/binder/', '#/production/pm']) {
+    await go(h);
+    assert(!(await errScreen()), 'error screen on ' + h);
+  }
+  const f = await file();
+  assert(f.show.name === 'DEMO · Engineering sample', 'wrong show after reload');
+  assert((f.appMeta?.repairs ?? []).length > 0, 'repair not recorded');
+});
+
+await browser.close();
+const failed = results.filter((r) => !r.ok);
+console.log(`\n${results.length - failed.length}/${results.length} engineering e2e checks passed`);
+process.exit(failed.length ? 1 : 0);

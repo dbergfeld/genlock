@@ -220,7 +220,7 @@ test('24/25 legacy Goosemas show migrates; legacy records untouched', () => {
   const snap = JSON.stringify(legacy);
   const out = P.hooks.iv(legacy);
   assert.equal(JSON.stringify(legacy), snap, 'input object not mutated');
-  const { production, ...rest } = out;
+  const { production, engineering, ...rest } = out;
   assert.equal(JSON.stringify(rest), snap, 'every legacy collection identical');
   assert.ok(production);
   assert.ok(M.isActive(out, 'screens'));
