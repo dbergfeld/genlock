@@ -1,6 +1,6 @@
 # GENLOCK modular production (scope-driven shows)
 
-Branch `modular-production-scope`. Baseline before any change: tag `baseline-v372-pre-modular` (repo v372).
+Branch `modular-production-scope`. Baseline before any change: commit `4be9528` (repo v372, still the tip of `main`), kept as branch `baseline-v372-pre-modular` (and a local tag of the same name; tag pushes are refused from this environment).
 
 ## 1. Summary of changes
 
@@ -133,7 +133,7 @@ None. The production layer is stored inside the existing show `file` JSON that S
 
 ## 10. Rollback
 
-- Code: deploy tag `baseline-v372-pre-modular` (restores `app.js` and `gl-connect.js`). The data hooks fall back to GENLOCK's original values if `production.js` fails, but the menu entry and routes for Production are in `app.js`, so a clean rollback means restoring both files, not only dropping `production.js`.
+- Code: deploy branch `baseline-v372-pre-modular` (commit `4be9528`) (restores `app.js` and `gl-connect.js`). The data hooks fall back to GENLOCK's original values if `production.js` fails, but the menu entry and routes for Production are in `app.js`, so a clean rollback means restoring both files, not only dropping `production.js`.
 - Data: `file.production` is additive. The old normaliser chain spreads the file (`{...e, ...}`), so the field is carried through and ignored; legacy collections were never rewritten, so a show saved by the new build opens in the old one.
 
 ## 11. Local testing
