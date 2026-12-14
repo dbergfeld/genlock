@@ -121,7 +121,11 @@ export function migrate(file, { at = now() } = {}) {
   const legacyEmpty = !det.walls.length && !det.devices.length && !det.cases && !det.racks && !det.cables;
   file.production = emptyProduction(legacyEmpty ? 'blank' : 'migration');
   const p = file.production;
-  for (const d of det.departments) addDepartment(file, d);
+  for (const d of det.departments) {
+    addDepartment(file, d);
+    // Departments created by migration keep the show's existing readiness until someone reviews them.
+    p.departments[d].migrated = true;
+  }
   // screens: one system per configured wall, grouped notes from ledSystems kept as links
   for (const w of det.walls) {
     const s = addSystem(file, 'screens', { name: w.name || 'Screen', type: 'led-wall', links: { ledWallId: w.id }, origin: 'migration' });

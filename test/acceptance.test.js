@@ -406,3 +406,22 @@ test('migration report + syncLegacy: new tool devices join the registry without 
   MG.syncLegacy(f);
   assert.ok(!Object.values(f.production.equipment).some((q) => q.legacy?.deviceId === 'x'));
 });
+
+test('migration · upgraded show keeps its readiness until migrated departments are reviewed', () => {
+  const f = P.hooks.iv(legacyGoosemas());
+  const before = RD.readiness(f);
+  assert.ok(M.needsReview(f, 'rigging'));
+  // new rigging checks are listed for review, not counted
+  assert.ok(before.review.some((r) => r.dept === 'rigging' && r.migrated));
+  assert.ok(!before.outstanding.some((r) => r.dept === 'rigging'));
+  // a shared screen-equipment group is not a screen and has no design check
+  assert.ok(!before.outstanding.some((r) => /Shared screen equipment: tile/.test(r.label)));
+  assert.equal(E.deptStats(f, 'screens').systems, 3);
+  M.markReviewed(f, 'rigging');
+  const after = RD.readiness(f);
+  assert.ok(after.outstanding.some((r) => r.id === 'rigging:approval'));
+  assert.ok(!after.review.some((r) => r.dept === 'rigging'));
+  // new shows never need review
+  const g = scopeShow(['rigging']);
+  assert.equal(M.needsReview(g, 'rigging'), false);
+});

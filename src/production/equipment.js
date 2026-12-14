@@ -172,7 +172,9 @@ export function applyCalculated(file, systemId, items, { source = 'calculation' 
     const q = Math.max(0, Number(it.qty) || 0);
     const cur = byKey.get(it.calcKey);
     if (!cur) {
-      const e = makeItem({ ...it, qty: q, origin: 'calculated', ownerDept: s.dept, ownerSystem: systemId, calcSource: source });
+      // Template lines are generic requirements: who supplies them is still to be determined.
+      const supply = it.supply ?? (source === 'template' ? 'tbd' : undefined);
+      const e = makeItem({ ...it, ...(supply ? { supply } : {}), qty: q, origin: 'calculated', ownerDept: s.dept, ownerSystem: systemId, calcSource: source });
       e.calcSource = source;
       p.equipment[e.id] = e;
       res.added++;
@@ -285,7 +287,8 @@ export function summary(file) {
 export function deptStats(file, dept) {
   const eq = equipmentForDept(file, dept);
   return {
-    systems: systemsOf(file, dept).length,
+    // equipment groups (type 'shared') are not counted as screens/systems
+    systems: systemsOf(file, dept).filter((s) => s.type !== 'shared').length,
     equipment: eq.reduce((a, e) => a + qtyOf(e), 0),
     lines: eq.length,
     unconfirmed: eq.filter((e) => e.status !== 'confirmed').length,

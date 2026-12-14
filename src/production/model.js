@@ -105,6 +105,19 @@ export function addDepartment(file, id) {
   return [id];
 }
 
+/** A migrated department's new checks start counting once someone has reviewed it. */
+export function markReviewed(file, id) {
+  const d = prod(file).departments[id];
+  if (!d) throw new Error(`${getDept(id)?.name ?? id} is not in this show's production scope.`);
+  d.reviewed = now();
+  log(file, 'review-department', id);
+}
+
+export function needsReview(file, id) {
+  const d = file.production?.departments?.[id];
+  return !!(d && d.migrated && !d.reviewed);
+}
+
 export function setScope(file, ids) {
   const added = [];
   for (const id of normalizeSelection(ids)) added.push(...addDepartment(file, id));

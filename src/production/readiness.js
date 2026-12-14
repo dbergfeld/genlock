@@ -4,7 +4,7 @@
 // department they belong to is out of scope.
 
 import { DEPARTMENTS, PLAN_STEP_RULES, getDept } from './registry.js';
-import { activeDepts, isActive, systemsOf, dependencyList, isEmptyScope } from './model.js';
+import { activeDepts, isActive, systemsOf, dependencyList, isEmptyScope, needsReview } from './model.js';
 import { equipmentForDept, equipmentForSystem, qtyOf } from './equipment.js';
 
 const R = (id, label, done, extra = {}) => ({ id, label, done: !!done, ...extra });
@@ -54,11 +54,14 @@ export function deptRequirements(file, dept, appReadiness) {
   if (dept === 'additional') {
     out.push(R(`${dept}:items`, 'At least one equipment item is listed', eq.length > 0, { dept, fix: { prod: dept } }));
   } else {
-    out.push(R(`${dept}:systems`, `At least one ${d.systemNoun} is set up`, systems.length > 0, { dept, fix: { prod: dept } }));
+    out.push(R(`${dept}:systems`, `At least one ${d.systemNoun} is set up`, systems.some((s) => s.type !== 'shared'), { dept, fix: { prod: dept } }));
   }
   for (const s of systems) {
     const own = equipmentForSystem(file, s.id);
-    if (dept === 'screens') {
+    if (s.type === 'shared') {
+      // An equipment group (e.g. shared processing): nothing to design, its items carry their own checks.
+      continue;
+    } else if (dept === 'screens') {
       const w = s.links?.ledWallId ? file.ledWalls?.[s.links.ledWallId] : null;
       out.push(R(`${s.id}:design`, `${s.name}: tile model and size are set`, !!(w && w.tileProfileId && w.cols > 0 && w.rows > 0), { dept, system: s.id, fix: { tool: 'led', view: 'wall' } }));
     } else if (dept === 'servers') {
@@ -103,8 +106,15 @@ export function readiness(file, { plan = null, appReadiness = null } = {}) {
     R(`plan:${stepKey(s)}`, s.title, s.done, { plan: true, fix: { tool: s.tool, view: s.view ?? null } }),
   );
   const depts = {};
+  const migrationReview = [];
   for (const id of activeDepts(file)) {
-    const reqs = deptRequirements(file, id, appReadiness);
+    let reqs = deptRequirements(file, id, appReadiness);
+    if (needsReview(file, id)) {
+      // Migrated, not yet reviewed: GENLOCK's own checks still count; the new department
+      // checks are listed for review so an existing show's readiness does not drop on upgrade.
+      for (const r of reqs) if (!r.app && !r.done) migrationReview.push({ ...r, review: true, migrated: true });
+      reqs = reqs.filter((r) => r.app);
+    }
     const done = reqs.filter((r) => r.done).length;
     depts[id] = { id, name: getDept(id).name, reqs, done, total: reqs.length, pct: pct(done, reqs.length) };
   }
@@ -115,7 +125,7 @@ export function readiness(file, { plan = null, appReadiness = null } = {}) {
     global,
     steps,
     depts,
-    review: reviewItems(file),
+    review: [...reviewItems(file), ...migrationReview],
     done,
     total: all.length,
     pct: pct(done, all.length),
