@@ -30,6 +30,30 @@ const CSS = [
   '.ocsev[data-sev=fail]:before{background:var(--status-fail)}.ocsev[data-sev=warn]:before{background:var(--status-marginal)}',
   '.ocsec-h{display:flex;align-items:center;gap:8px;min-width:0}',
   '.ochr-h .octog{font:inherit}',
+  // Venue view: scene pills in one row across the top, camera tools bottom-right, camera popover
+  '@media (min-width:761px){.ocvl{flex-direction:row!important;flex-wrap:wrap;align-items:flex-start;height:auto!important;max-height:none!important;overflow:visible!important;top:12px!important;right:12px}',
+  '.ocvl>.ocvcf{position:relative!important}.ocvl>.ocvcf[data-open]{min-height:0!important}',
+  '.ocvl .ocvcf[data-open] .ocvcf-panel{position:absolute!important;top:38px;left:0;right:auto;bottom:auto;width:min(380px,calc(100vw - 48px))!important;max-height:min(60vh,520px)!important;overflow-y:auto!important;z-index:20;border:1px solid #3FBF7F66}',
+  '[data-vmode] [class*=_roomBar_]{top:auto!important;bottom:10px;right:10px}}',
+  '.occam>summary{width:auto;height:32px;border-radius:8px;padding:0 10px;gap:6px;display:inline-flex;align-items:center;font:500 12.5px var(--font-body);color:var(--color-text-soft);background:transparent}',
+  '.occam .octip-body{width:300px;max-width:min(300px,86vw);display:flex;flex-direction:column;gap:12px;padding:14px}',
+  '.occam h4{margin:0;font:600 14px var(--font-heading);color:var(--color-text);display:flex;align-items:center;gap:8px}',
+  '.occam label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--color-text-muted)}',
+  '.occam input[type=range]{width:100%;accent-color:var(--tool-venue)}',
+  '.occam-ends{display:flex;justify-content:space-between;font-size:10.5px;color:var(--color-text-dim)}',
+  '.occam-grid{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;align-items:center;font-size:12.5px;color:var(--color-text-soft)}',
+  '.occam-grid small{font:500 10px var(--font-mono);letter-spacing:.06em;color:var(--color-text-dim);text-transform:uppercase}',
+  '.occam-grid [data-on]{color:var(--tool-venue)}',
+  '.occam-row{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap}',
+  '.occam-row label{flex:1 1 70px}',
+  '.occam input[type=number]{height:32px;padding:0 8px;border:1px solid var(--color-control);border-radius:8px;background:var(--color-bg-deep);color:var(--color-text);font:500 12.5px var(--font-mono);width:100%}',
+  '.octip.occam .octip-body button{min-height:32px;min-width:32px;padding:0 10px;border:1px solid var(--color-control);border-radius:8px;background:transparent;color:var(--color-text-soft);font:500 12.5px var(--font-body);cursor:pointer}',
+  '.octip.occam .octip-body button:hover{background:var(--color-hover);color:var(--color-text)}',
+  '.octip.occam .octip-body button[aria-pressed=true]{border-color:var(--tool-venue);color:var(--tool-venue);background:color-mix(in srgb,var(--tool-venue) 12%,transparent)}',
+  '.occam-pad{display:grid;grid-template-columns:repeat(3,32px);grid-template-rows:repeat(2,32px);gap:3px}',
+  '.octip.occam .occam-pad button{padding:0}',
+  '.octip.occam .octip-body .occam-fine{margin-left:auto;font:500 10.5px var(--font-mono)!important;min-height:26px!important}',
+  '[data-vmode] div:has(>.oc-r3q){left:12px!important;right:auto!important;top:auto!important;bottom:30px!important;transform:none!important}',
   '.octog{text-transform:inherit;letter-spacing:inherit}',
   '[class*=_secHead_]{flex-wrap:wrap;row-gap:6px}',
 ].join('');
@@ -39,6 +63,31 @@ const TIP =
   `(()=>{try{if(document.getElementById(${B}oc-tidy-css${B}))return;let s=document.createElement(${B}style${B});s.id=${B}oc-tidy-css${B};s.textContent=${JSON.stringify(CSS)};document.head.appendChild(s);` +
   `document.addEventListener(${B}click${B},e=>{document.querySelectorAll(${B}details.octip[open]${B}).forEach(d=>{d.contains(e.target)||d.removeAttribute(${B}open${B})})});` +
   `document.addEventListener(${B}keydown${B},e=>{e.key===${B}Escape${B}&&document.querySelectorAll(${B}details.octip[open]${B}).forEach(d=>d.removeAttribute(${B}open${B}))})}catch(e){}})();`;
+
+const CAM =
+  `function ocViewSens(){try{return Math.max(.25,Math.min(2,+localStorage.getItem(${B}oc.view.sens${B})||1))}catch{return 1}}` +
+  `window.ocViewK=()=>ocViewSens()*(window.__ocFine?.2:1);try{window.__ocLock=localStorage.getItem(${B}oc.view.lock${B})===${B}1${B}}catch{}` +
+  `(()=>{let k=e=>{window.__ocShift=e.shiftKey;window.__ocFine=e.altKey},p=e=>{window.__ocShift=e.shiftKey;window.__ocFine=e.altKey};` +
+  `document.addEventListener(${B}keydown${B},k,!0);document.addEventListener(${B}keyup${B},k,!0);document.addEventListener(${B}pointerdown${B},p,!0);document.addEventListener(${B}pointermove${B},p,!0);document.addEventListener(${B}wheel${B},p,{capture:!0,passive:!0});` +
+  `window.addEventListener(${B}blur${B},()=>{window.__ocShift=!1;window.__ocFine=!1})})();` +
+  `function OcCamPanel({cam,setCam}){let h=_a.createElement,[sens,setSens]=_a.useState(ocViewSens),[lock,setLock]=_a.useState(!!window.__ocLock),[fine,setFine]=_a.useState(!1),F=()=>fine||!!window.__ocShift,` +
+  `wrap=v=>((v%360)+540)%360-180,` +
+  `orbit=d=>setCam(c=>({...c,yaw:wrap(c.yaw+d*(F()?1:5))})),tilt=d=>setCam(c=>({...c,pitch:Math.max(4,Math.min(90,c.pitch+d*(F()?1:5)))})),` +
+  `pan=(x,y)=>{let s=F()?12:60;setCam(c=>({...c,panX:c.panX+x*s,panY:c.panY+y*s}))},zoom=d=>setCam(c=>({...c,zoom:Math.max(.5,Math.min(8,c.zoom*(d>0?(F()?1.05:1.25):(F()?1/1.05:.8))))})),` +
+  `B=(t,lab,fn)=>h(${B}button${B},{type:${B}button${B},"aria-label":lab,title:lab+${B} (Shift-click for a fine step)${B},onClick:fn},t),` +
+  `num=(lab,v,set)=>h(${B}label${B},null,lab,h(${B}input${B},{type:${B}number${B},step:1,value:Math.round(v),onChange:e=>{let n=parseFloat(e.target.value);isFinite(n)&&set(n)}}));` +
+  `return h(${B}details${B},{className:${B}octip occam octip-up octip-end${B},onKeyDown:e=>{e.key!==${B}Escape${B}&&e.stopPropagation()},onPointerDown:e=>e.stopPropagation(),onWheel:e=>e.stopPropagation()},` +
+  `h(${B}summary${B},{"aria-label":${B}Camera controls${B},title:${B}Camera: sensitivity, fine steps, exact angle${B}},h(${B}svg${B},{width:15,height:15,viewBox:${B}0 0 24 24${B},fill:${B}none${B},stroke:${B}currentColor${B},strokeWidth:1.8,"aria-hidden":${B}true${B}},h(${B}path${B},{d:${B}M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1${B}}),h(${B}circle${B},{cx:15,cy:6,r:2}),h(${B}circle${B},{cx:9,cy:12,r:2}),h(${B}circle${B},{cx:17,cy:18,r:2})),${B}Camera${B}),` +
+  `h(${B}div${B},{className:${B}octip-body${B}},` +
+  `h(${B}h4${B},null,${B}Camera${B},h(${B}button${B},{type:${B}button${B},className:${B}occam-fine${B},"aria-pressed":fine,onClick:()=>setFine(!fine),title:${B}Fine steps for the buttons below (or hold Shift while clicking)${B}},${B}⇧ Fine${B})),` +
+  `h(${B}label${B},null,h(${B}span${B},{style:{display:${B}flex${B},justifyContent:${B}space-between${B}}},${B}Drag and scroll sensitivity${B},h(${B}b${B},{className:${B}mono${B},style:{color:${B}var(--color-text)${B}}},sens.toFixed(2)+${B}×${B})),h(${B}input${B},{type:${B}range${B},min:.25,max:2,step:.05,value:sens,onChange:e=>{let v=+e.target.value;setSens(v);try{localStorage.setItem(${B}oc.view.sens${B},String(v))}catch{}}}),h(${B}span${B},{className:${B}occam-ends${B}},h(${B}span${B},null,${B}Precise${B}),h(${B}span${B},null,${B}Fast${B}))),` +
+  `h(${B}div${B},{className:${B}occam-grid${B}},h(${B}small${B},null,${B}Step${B}),h(${B}small${B},null,${B}Normal${B}),h(${B}small${B},null,${B}⇧ Fine${B}),` +
+  `[[${B}Orbit / tilt${B},${B}5°${B},${B}1°${B}],[${B}Pan${B},${B}60 px${B},${B}12 px${B}],[${B}Zoom${B},${B}25%${B},${B}5%${B}],[${B}Drag (hold Alt ⌥)${B},${B}1×${B},${B}0.2×${B}]].map(([a,b,c])=>[h(${B}span${B},{key:a},a),h(${B}span${B},{key:a+1,className:${B}mono${B},"data-on":!fine||void 0},b),h(${B}span${B},{key:a+2,className:${B}mono${B},"data-on":fine||void 0},c)])),` +
+  `h(${B}div${B},{className:${B}occam-row${B}},B(${B}⟲${B},${B}Orbit left${B},()=>orbit(1)),B(${B}⟳${B},${B}Orbit right${B},()=>orbit(-1)),B(${B}▲${B},${B}Tilt up${B},()=>tilt(1)),B(${B}▼${B},${B}Tilt down${B},()=>tilt(-1)),B(${B}−${B},${B}Zoom out${B},()=>zoom(-1)),B(${B}+${B},${B}Zoom in${B},()=>zoom(1))),` +
+  `h(${B}div${B},{className:${B}occam-row${B}},num(${B}Orbit (°)${B},cam.yaw,v=>setCam(c=>({...c,yaw:wrap(v)}))),num(${B}Tilt (°)${B},cam.pitch,v=>setCam(c=>({...c,pitch:Math.max(4,Math.min(90,v))}))),` +
+  `h(${B}div${B},{className:${B}occam-pad${B},role:${B}group${B},"aria-label":${B}Pan${B}},h(${B}span${B}),B(${B}↑${B},${B}Pan up${B},()=>pan(0,1)),h(${B}span${B}),B(${B}←${B},${B}Pan left${B},()=>pan(1,0)),B(${B}↓${B},${B}Pan down${B},()=>pan(0,-1)),B(${B}→${B},${B}Pan right${B},()=>pan(-1,0)))),` +
+  `h(${B}div${B},{className:${B}occam-row${B}},h(${B}button${B},{type:${B}button${B},"aria-pressed":lock,style:{flex:1},title:${B}Drag and scroll stop moving the camera; pieces can still be moved${B},onClick:()=>{let v=!lock;setLock(v);window.__ocLock=v;try{localStorage.setItem(${B}oc.view.lock${B},v?${B}1${B}:${B}0${B})}catch{}}},lock?${B}Camera locked${B}:${B}Lock camera${B}),` +
+  `h(${B}button${B},{type:${B}button${B},style:{flex:1},onClick:()=>setCam(()=>({yaw:32,pitch:28,zoom:1,panX:0,panY:0}))},${B}Reset view${B}))))}`;
 
 const UI = [
   {
@@ -114,6 +163,53 @@ const UI = [
     name: 'actions-link',
     find: `onClick:e=>{e.preventDefault();document.querySelector(${B}.ochr${B})?.scrollIntoView({block:${B}start${B}})}},${B}All \${I.length} checks ↓${B})`,
     replace: `onClick:e=>{e.preventDefault();/*glu:actions-link*/window.dispatchEvent(new Event(${B}oc-open-actions${B}));setTimeout(()=>document.querySelector(${B}.ochr${B})?.scrollIntoView({block:${B}start${B}}),60)}},${B}All \${I.length} checks ↓${B})`,
+  },
+  {
+    name: 'camera',
+    find: 'function ocNavAreas(){',
+    replace: `/*glu:camera*/${CAM}function ocNavAreas(){`,
+  },
+  {
+    // orbit, pan and wheel zoom follow the sensitivity slider; Alt held = fine; camera lock stops them
+    name: 'orbit-k',
+    find: 'function eg(e,t,n){return{...e,yaw:',
+    replace: 'function eg(e,t,n){/*glu:orbit-k*/if(window.__ocLock)return e;let ocK=window.ocViewK?.()??1;t*=ocK;n*=ocK;return{...e,yaw:',
+  },
+  {
+    name: 'pan-k',
+    find: 'sg=(e,t,n)=>({...e,panX:e.panX+t,panY:e.panY+n})',
+    replace: 'sg=(e,t,n)=>/*glu:pan-k*/window.__ocLock?e:(k=>({...e,panX:e.panX+t*k,panY:e.panY+n*k}))(window.ocViewK?.()??1)',
+  },
+  {
+    name: 'zoom-k',
+    find: 'cg=(e,t)=>({...e,zoom:Math.max(.5,Math.min(8,e.zoom*Math.exp(-t*.0015)))})',
+    replace: 'cg=(e,t)=>/*glu:zoom-k*/window.__ocLock?e:({...e,zoom:Math.max(.5,Math.min(8,e.zoom*Math.exp(-t*.0015*(window.ocViewK?.()??1))))})',
+  },
+  {
+    name: 'venue-zoom-fine',
+    find: `a(${B}−${B},${B}Zoom out${B},()=>n(.8),e.zoom<=Wx)`,
+    replace: `/*glu:venue-zoom-fine*/a(${B}−${B},${B}Zoom out${B},()=>n(window.__ocShift?1/1.05:.8),e.zoom<=Wx)`,
+  },
+  {
+    name: 'venue-zoom-fine2',
+    find: `a(${B}+${B},${B}Zoom in${B},()=>n(1.25),e.zoom>=8)`,
+    replace: `/*glu:venue-zoom-fine2*/a(${B}+${B},${B}Zoom in${B},()=>n(window.__ocShift?1.05:1.25),e.zoom>=8)`,
+  },
+  {
+    // the four pan arrows move into the Camera popover with the sensitivity slider and exact angles
+    name: 'venue-camera',
+    find: `a(${B}←${B},${B}Pan left${B},()=>t(e=>({...e,panX:e.panX+IZ}))),a(${B}↑${B},${B}Pan up${B},()=>t(e=>({...e,panY:e.panY+IZ}))),a(${B}↓${B},${B}Pan down${B},()=>t(e=>({...e,panY:e.panY-IZ}))),a(${B}→${B},${B}Pan right${B},()=>t(e=>({...e,panX:e.panX-IZ}))),(0,FZ.jsx)(${B}span${B},{className:MZ.roomBarSep}),`,
+    replace: `/*glu:venue-camera*/_a.createElement(OcCamPanel,{key:${B}occam${B},cam:e,setCam:t}),(0,FZ.jsx)(${B}span${B},{className:MZ.roomBarSep}),`,
+  },
+  {
+    name: 'venue-help',
+    find: `children:r?${B}Exit full screen${B}:${B}Full screen${B}})]})}function kne`,
+    replace: `children:r?${B}Exit full screen${B}:${B}Full screen${B}}),/*glu:venue-help*/_a.createElement(OcTip,{key:${B}ochelp${B},label:${B}Mouse and keyboard${B},up:!0,end:!0},_a.createElement(${B}p${B},null,${B}Drag the room to orbit · Shift-drag to pan · scroll to zoom. Press H or choose Pan to pan with a plain drag.${B}),_a.createElement(${B}p${B},null,${B}Drag a piece to move it; arrows nudge it 1 ft (Shift 0.1), PgUp/PgDn height, R rotates.${B}),_a.createElement(${B}p${B},null,${B}Hold Alt (⌥) while dragging or scrolling for fine camera moves. Shift-click the camera buttons for fine steps.${B}))]})}function kne`,
+  },
+  {
+    name: 'venue-hint-idle',
+    find: `:${B}Select mode: drag a piece to move it, drag the room to orbit, Shift-drag to pan, scroll to zoom. Press H or choose Pan to pan with a plain drag.${B}`,
+    replace: `:/*glu:venue-hint-idle*/${B}${B}`,
   },
 ];
 
