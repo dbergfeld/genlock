@@ -1757,7 +1757,8 @@
     package: "Equipment package",
     manual: "Manual",
     template: "Template",
-    migrated: "Migrated from legacy show"
+    migrated: "Migrated from legacy show",
+    quote: "RentalWorks quote"
   };
   var DEPENDENCY_STATES = [
     { id: "outstanding", name: "Outstanding" },
@@ -1999,6 +2000,7 @@
     isEmptyScope: () => isEmptyScope,
     isPopulated: () => isPopulated,
     liveEquipment: () => liveEquipment,
+    log: () => log,
     markReviewed: () => markReviewed,
     needsReview: () => needsReview,
     now: () => now,
@@ -2015,7 +2017,7 @@
     uniqueName: () => uniqueName,
     updateSystem: () => updateSystem
   });
-  var SCHEMA_VERSION = 1;
+  var SCHEMA_VERSION = 2;
   function uid() {
     const c = globalThis.crypto;
     if (c?.randomUUID) return c.randomUUID();
@@ -3252,15 +3254,219 @@
   // src/production/migrate.js
   var migrate_exports = {};
   __export(migrate_exports, {
+    assignWallDevices: () => assignWallDevices,
     detectLegacy: () => detectLegacy,
     deviceOwner: () => deviceOwner,
     deviceText: () => deviceText,
+    linkQuotes: () => linkQuotes,
     migrate: () => migrate,
     needsMigration: () => needsMigration,
+    quoteTarget: () => quoteTarget,
     reidentify: () => reidentify,
     syncLegacy: () => syncLegacy,
+    unlinkQuotes: () => unlinkQuotes,
     wallConfigured: () => wallConfigured
   });
+
+  // src/production/quotelink.js
+  function wallOfDevice(file, d) {
+    if (!d || d.rack?.rackId) return null;
+    const ports = file.ports ?? {};
+    const walls = /* @__PURE__ */ new Set();
+    for (const c of Object.values(file.cables ?? {})) {
+      const m = /^led:([^:]+):/.exec(String(c.origin ?? ""));
+      if (!m) continue;
+      if (ports[c.source_port_id]?.deviceId === d.id || ports[c.destination_port_id]?.deviceId === d.id) walls.add(m[1]);
+      if (walls.size > 1) return null;
+    }
+    return walls.size === 1 ? [...walls][0] : null;
+  }
+  function assignWallDevices(file) {
+    const p = file.production;
+    if (!p || !isActive(file, "screens")) return 0;
+    const screens = systemsOf(file, "screens");
+    const byWall = new Map(screens.filter((s) => s.links?.ledWallId).map((s) => [s.links.ledWallId, s]));
+    const shared = screens.find((s) => s.type === "shared");
+    let n = 0;
+    for (const e of Object.values(p.equipment)) {
+      if (e.ownerDept !== "screens" || !e.legacy?.deviceId || e.removed) continue;
+      if (e.ownerSystem && (!shared || e.ownerSystem !== shared.id)) continue;
+      const wid = wallOfDevice(file, file.devices?.[e.legacy.deviceId]);
+      const sys = wid ? byWall.get(wid) : null;
+      if (!sys) continue;
+      e.ownerSystem = sys.id;
+      n++;
+    }
+    if (n) log(file, "assign-wall-devices", String(n));
+    return n;
+  }
+  var QL_SYN = { receiver: "rx", transmitter: "tx", fibre: "fiber" };
+  function qlTokens(s) {
+    const t = String(s ?? "").toLowerCase().replace(/[×]/g, "x").replace(/(\d)\s+ru\b/g, "$1ru").replace(/[^a-z0-9+.-]+/g, " ").split(" ").map((x2) => x2.replace(/^[.+-]+|[.+-]+$/g, "")).filter((x2) => x2.length > 1 || /\d/.test(x2));
+    return new Set(t.map((x2) => QL_SYN[x2] ?? x2));
+  }
+  function qlScore(a, b) {
+    let score = 0;
+    let shared = 0;
+    for (const t of a) {
+      if (!b.has(t)) continue;
+      shared++;
+      score += /\d/.test(t) && /[a-z]/.test(t) ? 3 : 1;
+    }
+    return shared >= 2 ? score : 0;
+  }
+  function quoteDept(file, q2) {
+    const rows = q2.rows ?? [];
+    const title = `${q2.meta?.title ?? ""} ${q2.source?.name ?? ""}`;
+    if (/rigging/i.test(title) && !/\bled\b/i.test(title)) return "rigging";
+    const led = rows.filter((r) => /led/i.test(r.type ?? "")).length;
+    if (led || /\bled\b|screen|video wall/i.test(title)) return "screens";
+    return suggestDept(title) ?? null;
+  }
+  function quoteTarget(file, q2, sysName) {
+    const dept = quoteDept(file, q2);
+    const name = String(sysName ?? "").trim();
+    const screens = isActive(file, "screens") ? systemsOf(file, "screens") : [];
+    const walls = screens.filter((s) => s.type !== "shared");
+    const exact = walls.find((s) => s.name.toLowerCase() === name.toLowerCase());
+    if (exact) return { dept: "screens", systems: [exact], how: "name" };
+    if (dept === "screens" && walls.length) {
+      if (/side|i-?mag|wing/i.test(name)) {
+        const side = walls.filter((s) => /i-?mag|side|wing|\bsl\b|\bsr\b|left|right/i.test(s.name));
+        if (side.length) return { dept: "screens", systems: side, how: "side screens" };
+      }
+      const shared = screens.find((s) => s.type === "shared");
+      if (shared) return { dept: "screens", systems: [shared], how: "show-level" };
+      return { dept: "screens", systems: [], how: "show-level", makeShared: true };
+    }
+    if (dept && dept !== "screens" && isActive(file, dept)) {
+      const sys = systemsOf(file, dept);
+      const hit = sys.find((s) => s.name.toLowerCase() === name.toLowerCase()) ?? sys[0];
+      if (hit) return { dept, systems: [hit], how: hit.name.toLowerCase() === name.toLowerCase() ? "name" : "department" };
+    }
+    return null;
+  }
+  function qlRole(r, top, dept) {
+    const text = `${r.type ?? ""} ${r.category ?? ""} ${r.description ?? ""}`;
+    if (r.spare) return "spare";
+    if (/\bcases?\b|cadd(y|ys|ies)|doll(y|ies)|\bcart\b|\btrunk\b|slam lid|road ?case/i.test(text)) return "case";
+    if (/\bcable|socapex|\bsoca\b|ethercon|feeder|camlock|jumper|breakout|power cord|\b2fer\b|coupler/i.test(text)) return "support";
+    if (!top) return "accessory";
+    if (dept === "screens" && /rigging|hanging|shackle|wire rope|chain|turnbuckle|clamp/i.test(text)) return "support";
+    return "primary";
+  }
+  function linkQuotes(file, { at = now() } = {}) {
+    const p = file.production;
+    const quotes = Object.values(file.quoteImports ?? {}).filter((q2) => (q2.rows ?? []).length);
+    const report3 = { at, quotes: quotes.length, linked: 0, added: 0, updated: 0, unmatched: 0, lines: 0 };
+    if (!p || !quotes.length) return report3;
+    const used = /* @__PURE__ */ new Map();
+    const take = (r) => used.set(r.id, (used.get(r.id) ?? 0) + 1);
+    const left = (r) => (Number(r.qty) || 0) - (used.get(r.id) ?? 0);
+    const allRows = quotes.flatMap((q2) => (q2.rows ?? []).map((r) => ({ q: q2, r, tok: qlTokens(r.description) })));
+    const byId = new Map(allRows.map((x2) => [x2.r.id, x2]));
+    for (const e of Object.values(p.equipment)) if (e.rwRef?.rowId && byId.has(e.rwRef.rowId) && e.origin !== "quote") take(byId.get(e.rwRef.rowId).r);
+    for (const e of Object.values(p.equipment)) {
+      if (e.removed || e.origin === "quote" || e.rwRef?.icode || e.rwRef?.quote || !e.legacy?.deviceId) continue;
+      const d = file.devices?.[e.legacy.deviceId];
+      const g = file.gearProfiles?.[e.profileId] ?? {};
+      const tok = qlTokens(`${g.name ?? ""} ${g.model ?? ""} ${d?.label ?? e.name ?? ""}`);
+      const cands = allRows.map((x2) => ({ ...x2, s: qlScore(tok, x2.tok) })).filter((x2) => x2.s >= 4 && x2.r.role !== "container").sort((a, b) => b.s - a.s || Number(!!a.r.spare) - Number(!!b.r.spare) || a.tok.size - b.tok.size || (a.r.seq ?? 0) - (b.r.seq ?? 0));
+      if (!cands.length) continue;
+      const best = cands[0].s;
+      const top = cands.filter((x2) => x2.s === best);
+      const codes = new Set(top.filter((x2) => x2.tok.size === top[0].tok.size).map((x2) => x2.r.code || x2.r.description));
+      if (codes.size > 1) continue;
+      const code = top[0].r.code || top[0].r.description;
+      const pick2 = cands.find((x2) => (x2.r.code || x2.r.description) === code && left(x2.r) > 0);
+      if (!pick2) continue;
+      take(pick2.r);
+      e.rwRef = { ...pick2.r.code ? { icode: pick2.r.code } : {}, quote: pick2.q.quoteNo ?? pick2.q.id, rowId: pick2.r.id, auto: true };
+      report3.linked++;
+    }
+    const existing = new Map(Object.values(p.equipment).filter((e) => e.quoteKey).map((e) => [e.quoteKey, e]));
+    const agg = /* @__PURE__ */ new Map();
+    for (const { q: q2, r } of allRows) {
+      const parent = r.parentId ? byId.get(r.parentId)?.r : null;
+      if (parent?.parentId) continue;
+      if (parent?.role === "container") continue;
+      const qty = left(r);
+      report3.lines++;
+      if (qty <= 0) continue;
+      let T2 = quoteTarget(file, q2, r.system || r.section);
+      if (T2?.makeShared) {
+        const s = addSystem(file, "screens", { name: "Shared screen equipment", type: "shared", origin: "migration" });
+        T2 = { ...T2, systems: [s] };
+      }
+      if (!T2 || !T2.systems.length) {
+        report3.unmatched++;
+        continue;
+      }
+      const role = qlRole(r, !parent, T2.dept);
+      const key2 = `${q2.quoteNo ?? q2.id}|${T2.systems.map((s) => s.id).join("+")}|${r.code || r.description}|${role}`;
+      const a = agg.get(key2) ?? { q: q2, T: T2, role, rows: [], qty: 0, r };
+      a.rows.push(r.id);
+      a.qty += qty;
+      agg.set(key2, a);
+    }
+    for (const [key2, a] of agg) {
+      const had = existing.get(key2);
+      if (had) {
+        if (!had.removed && had.status !== "confirmed" && !had.override && had.qty !== a.qty) {
+          had.qty = a.qty;
+          had.updatedAt = at;
+          report3.updated++;
+        }
+        continue;
+      }
+      const [first, ...rest] = a.T.systems;
+      const sec = a.r.section && a.r.section !== a.r.system ? ` \u203A ${a.r.section}` : "";
+      const e = makeItem({
+        name: a.r.description,
+        category: a.r.category || a.r.type || "",
+        role: a.role,
+        qty: a.qty,
+        ownerDept: a.T.dept,
+        ownerSystem: first.id,
+        associated: rest.map((s) => ({ dept: a.T.dept, systemId: s.id })),
+        supply: "company",
+        origin: "quote",
+        status: "unconfirmed",
+        rwRef: { ...a.r.code ? { icode: a.r.code } : {}, quote: a.q.quoteNo ?? a.q.id, rowId: a.rows[0], rows: a.rows },
+        notes: `Quote ${a.q.quoteNo ?? ""} \xB7 ${a.r.system || a.r.section || ""}${sec}${rest.length ? ` \xB7 shared by ${a.T.systems.map((s) => s.name).join(" and ")}` : ""}`
+      });
+      e.quoteKey = key2;
+      p.equipment[e.id] = e;
+      report3.added++;
+    }
+    p.quoteLink = report3;
+    log(file, "link-quotes", `${report3.linked} linked \xB7 ${report3.added} added \xB7 ${report3.unmatched} unmatched`);
+    return report3;
+  }
+  function unlinkQuotes(file) {
+    const p = file.production;
+    if (!p) return { removed: 0, kept: 0, unlinked: 0 };
+    const out = { removed: 0, kept: 0, unlinked: 0 };
+    for (const [id, e] of Object.entries(p.equipment)) {
+      if (e.origin === "quote") {
+        if (e.status === "confirmed" || e.caseId) {
+          out.kept++;
+          continue;
+        }
+        delete p.equipment[id];
+        for (const [k, a] of Object.entries(p.allocations ?? {})) if (a.equipmentId === id) delete p.allocations[k];
+        out.removed++;
+      } else if (e.rwRef?.auto && e.status !== "confirmed") {
+        e.rwRef = null;
+        out.unlinked++;
+      }
+    }
+    delete p.quoteLink;
+    log(file, "unlink-quotes", `${out.removed} removed \xB7 ${out.unlinked} unlinked`);
+    return out;
+  }
+
+  // src/production/migrate.js
   var LEGACY_DEPT = { led: "screens", rig: "rigging", srv: "servers", server: "servers", servers: "servers", ppu: "engineering", cam: "cameras", camera: "cameras", switch: "switching", eng: "engineering", video: "engineering" };
   function needsMigration(file) {
     return !file?.production || (file.production.schemaVersion ?? 0) < SCHEMA_VERSION;
@@ -3339,6 +3545,13 @@
     var _a;
     if (!needsMigration(file)) return null;
     if (file.production && file.production.schemaVersion < SCHEMA_VERSION) {
+      file.production = clone(file.production);
+      try {
+        assignWallDevices(file);
+        linkQuotes(file, { at });
+      } catch (e) {
+        console.error("GENLOCK scope upgrade: quote and screen linking skipped", e);
+      }
       file.production.schemaVersion = SCHEMA_VERSION;
       return { upgraded: true };
     }
@@ -3380,6 +3593,12 @@
     for (const c of file.truck?.cases ?? []) {
       const d = LEGACY_DEPT[c.dept];
       if (d && isActive(file, d)) p.caseAssignments[c.id] = { dept: d };
+    }
+    try {
+      assignWallDevices(file);
+      linkQuotes(file, { at });
+    } catch (e) {
+      console.error("GENLOCK migration: quote and screen linking skipped", e);
     }
     p.migration = {
       at,
@@ -7597,10 +7816,11 @@ ${xref}
     LABEL: () => LABEL,
     LAYER: () => LAYER
   });
-  var BUNDLE = "v381";
-  var LAYER = "2.0.0-rc.2";
+  var BUNDLE = "v382";
+  var LAYER = "2.0.0-rc.3";
   var LABEL = `GENLOCK ${BUNDLE} \xB7 production/engineering ${LAYER}`;
   var CHANGELOG = [
+    { v: "2.0.0-rc.3", date: "2026-12-15", notes: ["Readiness reads the same everywhere: crew release lists open warnings and untested cables instead of saying nothing blocks, the Cables section shows physical prep as Pending until cables have test records, and section counts keep cable tests apart from checks", "Installing the built-in Goosemas show no longer publishes its binder by itself", "LED processors get their SDI, HDMI and reference inputs as ports, and the path trace runs through the processor: a wall with nothing feeding its processor is a blocking gap, a missing reference is a warning", "New Home checks: show times not set, signal package not published", "RentalWorks: quote sections map to production systems, quote lines become equipment records with I-Codes, gear already in the show takes the I-Code of its line; link, re-link and remove from the RentalWorks page", "Screen-mounted gear (XDs, homeruns) is listed on its own screen instead of Shared screen equipment"] },
     { v: "2.0.0-rc.2", date: "2026-12-14", notes: ["Trello shortcuts for the GENLOCK Show Build board: a Trello group in the GENLOCK menu, a Trello button in each section bar and on every GENLOCK check", "Follow-up and configuration-recipe drafts (screen, rack, camera/PPU package, loom) with show, revision, discipline, status, record id and GENLOCK link; edited, then copied and pasted into Trello. No Trello connection: GENLOCK never creates cards and stores no Trello credential", "Workflow card links can be saved per device; card links a person records after creating a card warn before a duplicate", "GENLOCK menu headings Production, Engineering, Show operations and Trello fold and unfold"] },
     { v: "2.0.0-rc.1", date: "2026-12-14", notes: ["Spec section 20 acceptance: all 20 steps pass on a new show in a real browser, plus rename/length propagation, delete impact, undo/redo, reload, backup/restore and existing-show checks (npm run e2e:accept)", "Demo show completed: two looms in cable caddies, cable and equipment cases from the Truck pack import, racks placed in the venue and the truck packed by the Truck pack"] },
     { v: "2.0.0-alpha.7", date: "2026-12-14", notes: ["Crew patch page for phones: one card per cable with ends, connectors, route, case, crew and verification; large buttons; filters by status, crew, location, rack, signal, loom and case", "Crew move cables PLANNED \u2192 ASSIGNED \u2192 PACKED \u2192 PULLED \u2192 PATCHED, test pass verifies, test fail marks FAULT and files a report; every step records who and when", "Field issues (missing, wrong length, damaged, wrong connector, wrong patch, failed test, moved equipment, replacement) go to the PM workspace for review; issued revisions never change; cards changed since the crew revision are marked"] },
@@ -12548,10 +12768,26 @@ tr[data-skip]{opacity:.45}
     const f = useFile();
     const quotes = Object.values(f.quoteImports ?? {});
     const linked2 = Object.values(f.production.equipment).filter((e) => counts(f, e) && (e.rwRef?.icode || e.rwRef?.quote));
-    const screenNames = new Map(systemsOf(f, "screens").map((s) => [s.name.toLowerCase(), s]));
+    const fromQuote = Object.values(f.production.equipment).filter((e) => counts(f, e) && e.origin === "quote").length;
+    const QL = f.production.quoteLink;
+    const runLink = () => {
+      const r = commit("Link quote lines to the production scope", (x2) => linkQuotes(x2));
+      r.ok && toast(`${r.result.linked} existing item${r.result.linked === 1 ? "" : "s"} linked \xB7 ${r.result.added} line${r.result.added === 1 ? "" : "s"} added${r.result.unmatched ? ` \xB7 ${r.result.unmatched} not matched` : ""}`);
+    };
+    const runUnlink = () => {
+      const r = commit("Remove quote-linked lines from the production scope", (x2) => unlinkQuotes(x2));
+      r.ok && toast(`${r.result.removed} line${r.result.removed === 1 ? "" : "s"} removed${r.result.kept ? ` \xB7 ${r.result.kept} confirmed or cased line${r.result.kept === 1 ? "" : "s"} kept` : ""}`);
+    };
     return F2(
       h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Show operations"), h("h2", null, "RentalWorks")), h("span", { className: "glp-sp" }), h(LinkBtn, { to: href("planning", "packages") }, "Equipment planning (quotes)")),
       h("p", { className: "glp-dim" }, "Imported RentalWorks quotes and order lines stay exactly as imported. Confirmations, serials, shortages and returns keep coming from RentalWorks through the shared show connection (GENLOCK pill \u2192 Pull lines), unchanged by the production scope."),
+      quotes.length > 0 && h(
+        "div",
+        { className: "glp-panel" },
+        h("div", { className: "glp-row" }, h("h3", null, "Quote lines in the production scope"), h("span", { className: "glp-sp" }), h(Btn, { small: true, primary: true, onClick: runLink }, fromQuote || QL ? "Re-link quote lines" : "Link quote lines to scope"), (fromQuote > 0 || linked2.some((e) => e.rwRef?.auto)) && h(Btn, { small: true, onClick: runUnlink }, "Remove quote-linked lines")),
+        h("p", { className: "glp-dim" }, "Each top-level quote line and its direct parts becomes one equipment record on the system its quote section maps to, carrying the I-Code. Gear already in the show (rack units, processors, distribution) takes the I-Code of its line instead of being added twice. Kit contents below that level stay on the quote. Confirmed records keep their quantity and status."),
+        QL ? h("div", { className: "glp-faint" }, `Last linked ${String(QL.at ?? "").replace("T", " ").slice(0, 16)} \xB7 ${QL.linked} existing item${QL.linked === 1 ? "" : "s"} given an I-Code \xB7 ${QL.added} line${QL.added === 1 ? "" : "s"} added${QL.updated ? ` \xB7 ${QL.updated} quantity update${QL.updated === 1 ? "" : "s"}` : ""}${QL.unmatched ? ` \xB7 ${QL.unmatched} with no matching system` : ""} \xB7 ${fromQuote} quote line${fromQuote === 1 ? "" : "s"} in scope now`) : h("div", { className: "glp-faint" }, "Not linked yet.")
+      ),
       quotes.length ? quotes.map((q2) => {
         var _a;
         const bySys = {};
@@ -12566,8 +12802,9 @@ tr[data-skip]{opacity:.45}
             { className: "glp-table" },
             h("thead", null, h("tr", null, ["System on quote", "Lines", "Production system"].map((x2) => h("th", { key: x2 }, x2)))),
             h("tbody", null, Object.entries(bySys).map(([s, rs]) => {
-              const m = screenNames.get(s.toLowerCase());
-              return h("tr", { key: s }, h("td", null, s), h("td", { className: "glp-num" }, rs.length), h("td", null, m ? h(Link, { to: deptHref("screens"), className: "glp-link" }, `Screens \xB7 ${m.name}`) : h("span", { className: "glp-faint" }, "show-level / not matched")));
+              const T2 = quoteTarget(f, q2, s);
+              const dn = T2 ? getDept(T2.dept)?.name ?? T2.dept : "";
+              return h("tr", { key: s }, h("td", null, s), h("td", { className: "glp-num" }, rs.length), h("td", null, T2 && T2.systems.length ? h(Link, { to: deptHref(T2.dept), className: "glp-link" }, `${dn} \xB7 ${T2.systems.map((x2) => x2.name).join(" + ")}`) : T2 ? h("span", { className: "glp-faint" }, `${dn} \xB7 shared (made on link)`) : h("span", { className: "glp-faint" }, "not matched: add the department to the scope")));
             }))
           )
         );
@@ -12649,7 +12886,7 @@ tr[data-skip]{opacity:.45}
     });
     return [
       ["", [base("home"), base("planning")].filter(Boolean)],
-      ["Show overview", [it("glp-info", "Show information", P("info")), it("glp-scope", "Production scope", P("scope"))]],
+      ["Show overview", [it("glp-info", "Show information", P("info")), it("glp-scope", "Production scope", P("scope"))], FOLD],
       ["Production", [...prodItems, { key: "glp-add", label: "+ Add department", href: P("scope") + "?add=1", color: "#7FD6CF" }], FOLD],
       ["Engineering", [it("glp-pm", "PM workspace", P("pm")), it("glp-add", "+ Add to show", P("add")), it("glp-rack", "Rack builder", P("rack")), it("glp-cabling", "Show cabling", P("cabling")), it("glp-flow", "Signal flow", P("flow")), it("glp-looms", "Routing, looms & cases", P("looms")), it("glp-exports", "Exports & labels", P("exports")), it("glp-crew", "Crew patch", P("crew")), it("glp-trace", "Signal trace", P("trace")), it("glp-validation", "Validation", P("validation")), it("glp-revisions", "Revisions", P("revisions"))], FOLD],
       ["Show operations", [

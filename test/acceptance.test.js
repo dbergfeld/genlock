@@ -228,7 +228,7 @@ test('24/25 legacy Goosemas show migrates; legacy records untouched', () => {
   assert.equal(M.systemsOf(out, 'screens').filter((s) => s.links.ledWallId).length, 3);
   const devCount = Object.values(legacy.devices).filter((d) => d.profileId || !Object.values(legacy.ledWalls).some((w) => w.name === d.label)).length;
   assert.equal(Object.values(production.equipment).filter((e) => e.legacy).length, devCount, 'one record per device, none dropped');
-  assert.ok(Object.values(production.equipment).every((e) => e.qty === 1));
+  assert.ok(Object.values(production.equipment).filter((e) => e.origin !== 'quote').every((e) => e.qty === 1));
   assert.equal(production.migration.report.cases, legacy.truck.cases.length);
 });
 
