@@ -9,6 +9,8 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 
+const OCPP = readFileSync(new URL('./ui/ocpp.js', import.meta.url), 'utf8').replace(/^\/\*[\s\S]*?\*\/\s*/, '');
+
 const appPath = process.argv[2] ?? new URL('../app.js', import.meta.url).pathname;
 const B = '`';
 
@@ -30,6 +32,28 @@ const CSS = [
   '.ocsev[data-sev=fail]:before{background:var(--status-fail)}.ocsev[data-sev=warn]:before{background:var(--status-marginal)}',
   '.ocsec-h{display:flex;align-items:center;gap:8px;min-width:0}',
   '.ochr-h .octog{font:inherit}',
+  // Screens › Cabling: Pixel & Patch power and data report
+  '.ocpp{border:1px solid var(--color-border);border-radius:var(--radius-panel);background:var(--color-panel);padding:12px 14px;display:flex;flex-direction:column;gap:8px;margin-top:12px;min-width:0}',
+  '.ocpp-h{margin:0;display:flex;align-items:center;gap:8px;font:600 14px var(--font-heading)}',
+  '.ocpp-h small{font:500 10px var(--font-mono);letter-spacing:.08em;color:var(--color-text-dim);text-transform:uppercase;margin-right:auto}',
+  '.ocpp-seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--color-text-muted)}',
+  '.ocpp-seg button{min-height:30px;padding:0 10px;border:1px solid var(--color-control);border-radius:8px;background:transparent;color:var(--color-text-soft);font:500 12px var(--font-body);cursor:pointer}',
+  '.ocpp-seg button:disabled{opacity:.5;cursor:default}',
+  '.ocpp-seg button[aria-pressed=true]{border-color:var(--tool-led);color:var(--color-text);background:color-mix(in srgb,var(--tool-led) 14%,transparent)}',
+  '.ocpp-seg select,.ocpp-seg input{height:30px;border:1px solid var(--color-control);border-radius:8px;background:var(--color-bg-deep);color:var(--color-text);font:500 12px var(--font-mono);padding:0 6px}',
+  '.ocpp-row{border-top:1px solid var(--color-border);padding-top:4px}',
+  '.ocpp-row>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:4px 0;min-height:36px}',
+  '.ocpp-row>summary::-webkit-details-marker{display:none}',
+  '.ocpp-k{font:500 10.5px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-dim);display:flex;justify-content:space-between}',
+  '.ocpp-k:after{content:"▾";letter-spacing:0}.ocpp-row[open]>summary .ocpp-k:after{content:"▴"}',
+  '.ocpp-v{font-size:12.5px;color:var(--color-text);line-height:1.4}',
+  '.ocpp-v[data-sev=warn]{color:var(--status-marginal)}.ocpp-v[data-sev=fail]{color:var(--status-fail)}',
+  '.ocpp-b{font-size:12px;color:var(--color-text-soft);display:flex;flex-direction:column;gap:6px;padding:4px 0 8px;overflow-x:auto}',
+  '.ocpp-t{width:100%;border-collapse:collapse;font:500 11.5px var(--font-mono)}',
+  '.ocpp-t th{font-weight:500;color:var(--color-text-dim);text-align:right;padding:3px 4px;border-bottom:1px solid var(--color-border);white-space:nowrap}',
+  '.ocpp-t td{text-align:right;padding:3px 4px;color:var(--color-text-soft);white-space:nowrap}',
+  '.ocpp-t th:first-child,.ocpp-t td:first-child{text-align:left}',
+  '.ocpp-note{margin:0;font-size:11.5px;color:var(--color-text-muted)}',
   // Venue view: scene pills in one row across the top, camera tools bottom-right, camera popover
   '@media (min-width:761px){.ocvl{flex-direction:row!important;flex-wrap:wrap;align-items:flex-start;height:auto!important;max-height:none!important;overflow:visible!important;top:12px!important;right:12px}',
   '.ocvl>.ocvcf{position:relative!important}.ocvl>.ocvcf[data-open]{min-height:0!important}',
@@ -264,6 +288,17 @@ const UI = [
     name: 'rack-cables-frame',
     find: 'function ZW({racks:e,orbit:t,selected:n,onSelect:r,pick:i,label:a}){let o=$h(Tne(e.map(e=>e.rack)),t.cam,KW.w,KW.h,44)',
     replace: 'function ZW({racks:e,orbit:t,selected:n,onSelect:r,pick:i,label:a}){let o=$h(/*glu:rack-cables-frame*/(b=>{try{let f=O.getState().file,ids=new Set(e.map(x=>x.rack.id)),rk=id=>f.devices?.[id]?.rack?.rackId;if(Object.values(f.cables??{}).some(c=>{let a=rk(f.ports?.[c.source_port_id]?.deviceId),d=rk(f.ports?.[c.destination_port_id]?.deviceId);return(ids.has(a)||ids.has(d))&&a!==d}))b[2]=Math.min(b[2],-(zW.depth/2)-62),b[0]-=18,b[1]+=18}catch{}return b})(Tne(e.map(e=>e.rack))),t.cam,KW.w,KW.h,44)',
+  },
+  {
+    name: 'ocpp-fn',
+    find: 'function ocNavAreas(){',
+    replace: `/*glu:ocpp-fn*/${OCPP}\nfunction ocNavAreas(){`,
+  },
+  {
+    // the Power and Data cards in Screens › Cabling get the Pixel & Patch report under them
+    name: 'ocpp',
+    find: 'function XU({d:e,side:t}){',
+    replace: 'function XU(P){/*glu:ocpp*/return _a.createElement(_a.Fragment,null,XU0(P),_a.createElement(OcPPReport,{key:`ocpp`,d:P.d,side:P.side}))}function XU0({d:e,side:t}){',
   },
 ];
 
