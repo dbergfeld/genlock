@@ -7622,9 +7622,13 @@ ${xref}
     FTYPE: () => FTYPE,
     TRUCK_NOTE: () => TRUCK_NOTE,
     cart3D: () => cart3D,
+    cartSpec: () => cartSpec,
     isPreRig: () => isPreRig,
     migrateFile: () => migrateFile,
     needsMigration: () => needsMigration2,
+    quoteCart: () => quoteCart,
+    sectionFeet: () => sectionFeet,
+    sectionSize: () => sectionSize,
     venue3D: () => venue3D
   });
   var FTYPE = {
@@ -7651,8 +7655,54 @@ ${xref}
     // exactly three across a trailer (100" inside) and not four, as the crew packs them.
     cartWidthIn: 30,
     maxStack: 2,
-    acrossTrailer: 3
+    acrossTrailer: 3,
+    // the two section lengths GENLOCK knows. 8′ is the Goosemas section (Fuse order 374230; same
+    // length as the Christie F-type and the HOF MLT THREE 8′ kit Dave linked). 10′ is the HOF MLT
+    // THREE 10′ length (120″); its cart weight is scaled from the 8′ travel weight, so it is an estimate.
+    sections: {
+      8: { cartIn: 96, panelIn: 94, lb: 212, est: false },
+      10: { cartIn: 120, panelIn: 118, lb: 265, est: true }
+    }
   };
+  function sectionFeet(text) {
+    const t = String(text ?? "");
+    if (/(^|[^\d.])10\s*(?:′|'|’|ft\b|foot|feet|-foot)/i.test(t)) return 10;
+    if (/(^|[^\d.])8\s*(?:′|'|’|ft\b|foot|feet|-foot)/i.test(t)) return 8;
+    return null;
+  }
+  function sectionSize(text) {
+    const m = String(text ?? "").match(/(\d{2})\s*(?:″|"|in)?\s*[x×]\s*(\d{2})\s*(?:″|"|in)?/i);
+    const w = m ? +m[1] : FTYPE.sectionWidthIn;
+    const h2 = m ? +m[2] : FTYPE.sectionHeightIn;
+    return w >= 12 && w <= 36 && h2 >= 8 && h2 <= 36 ? { w, h: h2 } : { w: FTYPE.sectionWidthIn, h: FTYPE.sectionHeightIn };
+  }
+  function cartSpec(ft = 8) {
+    const S = FTYPE.sections[ft] ?? FTYPE.sections[8];
+    return {
+      kind: "truss",
+      d: S.cartIn,
+      w: FTYPE.cartWidthIn,
+      h: FTYPE.travelHeightIn,
+      lb: S.lb,
+      label: "PRE-RIG TRUSS",
+      maxStack: FTYPE.maxStack,
+      ...S.est ? { est: true } : {}
+    };
+  }
+  function quoteCart(row) {
+    const t = `${row?.description ?? ""}`;
+    if (!/pre-?\s?rig|f-?\s?type/i.test(t) || !/truss/i.test(t)) return void 0;
+    if (/\b(pins?|gates?|grapples?|adapters?|bars?|carts?|dolly|dollies|bolts?|clamps?|braces?)\b/i.test(t)) return void 0;
+    const ft = sectionFeet(t);
+    if (!ft) return void 0;
+    const c = cartSpec(ft);
+    return {
+      ...c,
+      dept: "trs",
+      name: `Pre-rig truss cart \xB7 ${ft}\u2032 \xB7 ${t}`.slice(0, 80),
+      note: `One ${ft}\u2032 pre-rig section on its cart: ${c.d}\u2033 \xD7 ${c.w}\u2033, ${c.h}\u2033 travel height, stacks 2 high, 3 across.${c.est ? " Weight estimated from the 8\u2032 travel weight." : ""}`
+    };
+  }
   var RX = /pre-?\s?rig|f-?\s?type/i;
   function isPreRig(o) {
     if (!o || typeof o !== "object") return false;
@@ -7701,14 +7751,14 @@ ${xref}
       }
     };
   }
-  function addTruss(K, P, L, W, H, zb, body) {
+  function addTruss(K, P, L, W, H, zb, body, panelIn = FTYPE.sectionLengthIn) {
     const m = body ? { ...mats(K), truss: body } : mats(K);
     const c = 2;
     const yS = W / 2 - c / 2;
     const zB = zb + c / 2;
     const zT = zb + H - c / 2;
     for (const sy of [-1, 1]) for (const z of [zB, zT]) P.box(L, c, c, m.truss, 0, sy * yS, z);
-    const nSec = Math.max(1, Math.round(L / FTYPE.sectionLengthIn));
+    const nSec = Math.max(1, Math.round(L / panelIn));
     const secL = L / nSec;
     const bays = 4;
     const bayL = secL / bays;
@@ -7748,12 +7798,12 @@ ${xref}
     P.cyl(2, 1.6, mt.wheel, x2, y, ch - 3.6, "y");
   }
   var protos = /* @__PURE__ */ new Map();
-  function buildCart(K, L, W, H, col) {
+  function buildCart(K, L, W, H, col, sz = { w: FTYPE.sectionWidthIn, h: FTYPE.sectionHeightIn }) {
     const m = mats(K);
     const P = kitParts(K);
     const ch = 5.6;
-    const tH = Math.min(FTYPE.sectionHeightIn, H * 0.4);
-    const tW = Math.min(FTYPE.sectionWidthIn, W - 2);
+    const tH = Math.min(sz.h, H * 0.4);
+    const tW = Math.min(sz.w, W - 2);
     const zc = H - tH;
     const cw = W - 1;
     const r = 1.6;
@@ -7767,17 +7817,18 @@ ${xref}
     }
     for (const sy of [-1, 1]) P.box(L - 3, 1.1, 1.1, m.cart, 0, sy * (cw / 2 - 0.7), ch + (zc - ch) * 0.55);
     for (const x2 of [-(L / 2 - 4), 0, L / 2 - 4]) for (const sy of [-1, 1]) caster(K, P, x2, sy * (cw / 2 - 3.5), ch);
-    addTruss(K, P, Math.min(L - 2, FTYPE.sectionLengthIn * Math.max(1, Math.round(L / FTYPE.overallLengthIn))), tW, tH, zc);
+    addTruss(K, P, L - 2, tW, tH, zc, null, L - 2);
     if (col) P.box(9, 0.12, 1.4, K.tape(col), -L / 2 + 8, cw / 2 + 0.05, ch + r * 0.7);
     const G2 = P.group();
     return G2;
   }
-  function cart3D(K, w, h2, d, col) {
+  function cart3D(K, w, h2, d, col, name) {
     const across = d > w;
     const L = Math.max(w, d);
     const W = Math.min(w, d);
-    const key2 = `ft|${L}|${W}|${h2}|${col ?? ""}`;
-    if (!protos.has(key2)) protos.set(key2, buildCart(K, L, W, h2, col));
+    const sz = sectionSize(name);
+    const key2 = `ft|${L}|${W}|${h2}|${col ?? ""}|${sz.w}x${sz.h}`;
+    if (!protos.has(key2)) protos.set(key2, buildCart(K, L, W, h2, col, sz));
     const body = protos.get(key2).clone();
     if (across) body.rotation.z = Math.PI / 2;
     const mid = new K.T.Group();
@@ -7793,10 +7844,11 @@ ${xref}
     const L = Math.max(1, (p.w ?? 8) * 12);
     const W = Math.max(6, (p.d ?? 2) * 12);
     const H = Math.max(6, (p.h ?? 1.17) * 12);
-    const key2 = `fv|${L}|${W}|${H}`;
+    const panel = (FTYPE.sections[sectionFeet(p.name)] ?? FTYPE.sections[8]).panelIn;
+    const key2 = `fv|${L}|${W}|${H}|${panel}`;
     if (!protos.has(key2)) {
       const P = kitParts(K);
-      addTruss(K, P, L, W, H, 0, ft.venue);
+      addTruss(K, P, L, W, H, 0, ft.venue, panel);
       protos.set(key2, P.group());
     }
     const G2 = protos.get(key2).clone();

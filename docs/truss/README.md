@@ -19,6 +19,18 @@ Source: Christie Lites, F Type (Track) Blk 7′10″ truss
 | Cart footprint | 96″ × 30″ | 30″ is set so three go across a 100″ trailer and four do not (Christie lists the truss at 24″) |
 | Stacking | 2 high, 3 across | Dave, 2026-12-15 |
 
+## 8′ and 10′ sections
+
+Both lengths are kept for use in any show (Dave, 2026-12-15). Goosemas uses 8′.
+
+| Section | Cart | Weight | Notes |
+|---|---|---|---|
+| 8′ | 96″ × 30″ × 45″ | 212 lb | Christie F-type travel weight. Also the HOF MLT THREE 8′ kit (ProX XTH-MLT3KIT8FTFD, 108 lb per truss section) |
+| 10′ | 120″ × 30″ × 45″ | 265 lb, estimated | HOF MLT THREE 10′ is 120″ long, 22″ × 12″ section; weight scaled from the 8′ |
+
+- The section length is read from the name (8′, 8', 8 ft, 10-foot…), the section size from a "24″×14″" or "22″ x 12″" in the name (default 24 × 14).
+- Truck import (`truss-import` hook): a quote line for pre-rig truss sections allocated to the truck comes in as one pre-rig cart per section at the right length. Pins, gates, grapples, adapters, bars and the carts themselves are not sections.
+
 ## What changed
 
 - `src/production/truss.js`: spec, `isPreRig()`, the 3D models (`cart3D` for the truck, `venue3D` for the room) and `migrateFile()`.

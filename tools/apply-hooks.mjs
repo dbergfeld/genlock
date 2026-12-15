@@ -184,6 +184,12 @@ const HOOKS = [
     replace: 'let n=qo(e),r=(window.GLProd?.truss?.isPreRig(n)/*glp:truss-pack*/?[[Math.max(n.d,n.w),Math.min(n.d,n.w)]]:[[n.d,n.w],[n.w,n.d]]).filter(e=>e[1]<=t.W);',
   },
   {
+    // truck import: a quote line of 8′ or 10′ pre-rig truss sections comes in as pre-rig carts, not generic cases
+    name: 'truss-import',
+    find: ',est:!0,quoteRow:r.id},`Quote lines`)',
+    replace: ',est:!0,quoteRow:r.id,/*glp:truss-import*/...window.GLProd?.truss?.quoteCart?.(r)},`Quote lines`)',
+  },
+  {
     // venue 3D: a truss piece named pre-rig / F-type is drawn as F-type 24″ × 14″ track truss (src/production/truss.js)
     name: 'truss-venue3d',
     find: 'else if(kind===`truss`){for(let sy of[-1,1])',
@@ -193,12 +199,12 @@ const HOOKS = [
     // truck pack 3D: pre-rig truss carts are drawn as the truss on its rolling cart, not as an LED frame cart
     name: 'truss-truck3d',
     find: 'g=vt?K.vcart(t.d,u.h,t.w,vt,c)',
-    replace: 'g=window.GLProd?.truss?.isPreRig(u)?/*glp:truss-truck3d*/window.GLProd.truss.cart3D(K,t.d,u.h,t.w,c):vt?K.vcart(t.d,u.h,t.w,vt,c)',
+    replace: 'g=window.GLProd?.truss?.isPreRig(u)?/*glp:truss-truck3d*/window.GLProd.truss.cart3D(K,t.d,u.h,t.w,c,u.name):vt?K.vcart(t.d,u.h,t.w,vt,c)',
   },
   {
     name: 'truss-eng3d',
     find: 'g=vt?K.vcart(c.d,c.h,c.w,vt,null)',
-    replace: 'g=window.GLProd?.truss?.isPreRig(c)?/*glp:truss-eng3d*/window.GLProd.truss.cart3D(K,c.d,c.h,c.w,null):vt?K.vcart(c.d,c.h,c.w,vt,null)',
+    replace: 'g=window.GLProd?.truss?.isPreRig(c)?/*glp:truss-eng3d*/window.GLProd.truss.cart3D(K,c.d,c.h,c.w,null,c.name):vt?K.vcart(c.d,c.h,c.w,vt,null)',
   },
   {
     // the truck view's notes say what the pre-rig carts are drawn from

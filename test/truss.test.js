@@ -35,3 +35,25 @@ test('three carts fit across a 53′ trailer and four do not; two high clears th
   assert.ok(3 * FTYPE.cartWidthIn <= 100 && 4 * FTYPE.cartWidthIn > 100);
   assert.ok(2 * FTYPE.travelHeightIn <= 102);
 });
+
+import { sectionFeet, sectionSize, cartSpec, quoteCart } from '../src/production/truss.js';
+
+test('8′ and 10′ pre-rig sections: lengths, sizes and carts', () => {
+  assert.equal(sectionFeet(`24"x 14" Fuse Pre Rig Truss (Square Tube) 8'`), 8);
+  assert.equal(sectionFeet('HOF MLT THREE 10 Foot Pre Rig Truss Segment'), 10);
+  assert.equal(sectionFeet('Pre-rig truss cart 3 · 24″×14″ × 8′'), 8);
+  assert.equal(sectionFeet('Pre-rig truss 108 lb'), null);
+  assert.deepEqual(sectionSize('MLT THREE 22" x 12" pre-rig'), { w: 22, h: 12 });
+  assert.deepEqual(sectionSize('Pre-rig truss cart'), { w: 24, h: 14 });
+  assert.deepEqual([cartSpec(8).d, cartSpec(8).lb, cartSpec(8).est], [96, 212, undefined]);
+  assert.deepEqual([cartSpec(10).d, cartSpec(10).h, cartSpec(10).maxStack, cartSpec(10).est], [120, 45, 2, true]);
+});
+
+test('truck import: pre-rig section quote lines become carts; pins, gates and carts do not', () => {
+  const c8 = quoteCart({ description: `24"x 14" Fuse Pre Rig Truss (Square Tube) 8'` });
+  assert.equal(c8.d, 96);
+  assert.ok(isPreRig(c8));
+  assert.equal(quoteCart({ description: 'HOF MLT THREE 10ft pre-rig truss' }).d, 120);
+  for (const d of ['Pre Rig Truss Pin (Tyler GT/Fuse Pre Rig)', "Fuse Pre Rig Truss Cart 8'", 'Total Structures Pre Rig Gate 15 Degree Gate', '12″ box truss 10′', 'Fuse Pre Rig Truss Hanging Point Grapple Bar'])
+    assert.equal(quoteCart({ description: d }), undefined, d);
+});
