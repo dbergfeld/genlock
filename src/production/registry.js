@@ -28,6 +28,7 @@ export const ORIGINS = {
   manual: 'Manual',
   template: 'Template',
   migrated: 'Migrated from legacy show',
+  quote: 'RentalWorks quote',
 };
 
 export const DEPENDENCY_STATES = [

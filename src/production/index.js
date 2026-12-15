@@ -12,6 +12,7 @@ import * as migrateMod from './migrate.js';
 import * as exportsMod from './exports.js';
 import * as eng from './eng/index.js';
 import * as version from './version.js';
+import * as truss from './truss.js';
 
 templates.CALCS.cameras = calc.cameraCalc;
 templates.CALCS.switching = calc.switchingCalc;
@@ -65,6 +66,15 @@ export const hooks = {
     }
     return out;
   },
+  /** ov() (the bundle's truck normaliser): pre-rig truss carts and the pre-rig venue truss at the F-type size. */
+  trussData(file) {
+    try {
+      return truss.migrateFile(file);
+    } catch (e) {
+      console.error('GENLOCK pre-rig truss update failed; show left unchanged', e);
+      return file;
+    }
+  },
   /** qd(): scope-aware plan list and readiness on top of GENLOCK's own derivation. */
   qd(file, d) {
     if (!file?.production || !d) return d;
@@ -115,6 +125,7 @@ export const GLProd = {
   exports: exportsMod,
   hooks,
   eng,
+  truss,
   version,
   api,
   ensure,

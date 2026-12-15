@@ -8,7 +8,7 @@
 
 import { BY_ID, getDept, normalizeSelection } from './registry.js';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export function uid() {
   const c = globalThis.crypto;
@@ -50,7 +50,7 @@ export function prod(file) {
   return p;
 }
 
-function log(file, action, detail) {
+export function log(file, action, detail) {
   const p = prod(file);
   p.log.push({ at: now(), action, detail });
   if (p.log.length > 200) p.log.splice(0, p.log.length - 200);

@@ -98,6 +98,9 @@ await check('TR3', 'A check on Home gets a Trello button; the draft has show, re
 
 await check('TR4', 'Next actions and the binder pending checks carry the same button', async () => {
   await go('#/');
+  // Next actions starts folded on Home (it repeats Top issues); open it first
+  const fold = page.locator('section.ochr h3 button.octog');
+  if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') { await fold.click(); await page.waitForTimeout(300); }
   const n = await page.locator('.ochr-list button.glp-trello-btn').count();
   assert(n > 3, `only ${n} Trello buttons on Home`);
   await go('#/binder');

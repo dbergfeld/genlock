@@ -1757,7 +1757,8 @@
     package: "Equipment package",
     manual: "Manual",
     template: "Template",
-    migrated: "Migrated from legacy show"
+    migrated: "Migrated from legacy show",
+    quote: "RentalWorks quote"
   };
   var DEPENDENCY_STATES = [
     { id: "outstanding", name: "Outstanding" },
@@ -1999,6 +2000,7 @@
     isEmptyScope: () => isEmptyScope,
     isPopulated: () => isPopulated,
     liveEquipment: () => liveEquipment,
+    log: () => log,
     markReviewed: () => markReviewed,
     needsReview: () => needsReview,
     now: () => now,
@@ -2015,7 +2017,7 @@
     uniqueName: () => uniqueName,
     updateSystem: () => updateSystem
   });
-  var SCHEMA_VERSION = 1;
+  var SCHEMA_VERSION = 2;
   function uid() {
     const c = globalThis.crypto;
     if (c?.randomUUID) return c.randomUUID();
@@ -3252,15 +3254,219 @@
   // src/production/migrate.js
   var migrate_exports = {};
   __export(migrate_exports, {
+    assignWallDevices: () => assignWallDevices,
     detectLegacy: () => detectLegacy,
     deviceOwner: () => deviceOwner,
     deviceText: () => deviceText,
+    linkQuotes: () => linkQuotes,
     migrate: () => migrate,
     needsMigration: () => needsMigration,
+    quoteTarget: () => quoteTarget,
     reidentify: () => reidentify,
     syncLegacy: () => syncLegacy,
+    unlinkQuotes: () => unlinkQuotes,
     wallConfigured: () => wallConfigured
   });
+
+  // src/production/quotelink.js
+  function wallOfDevice(file, d) {
+    if (!d || d.rack?.rackId) return null;
+    const ports = file.ports ?? {};
+    const walls = /* @__PURE__ */ new Set();
+    for (const c of Object.values(file.cables ?? {})) {
+      const m = /^led:([^:]+):/.exec(String(c.origin ?? ""));
+      if (!m) continue;
+      if (ports[c.source_port_id]?.deviceId === d.id || ports[c.destination_port_id]?.deviceId === d.id) walls.add(m[1]);
+      if (walls.size > 1) return null;
+    }
+    return walls.size === 1 ? [...walls][0] : null;
+  }
+  function assignWallDevices(file) {
+    const p = file.production;
+    if (!p || !isActive(file, "screens")) return 0;
+    const screens = systemsOf(file, "screens");
+    const byWall = new Map(screens.filter((s) => s.links?.ledWallId).map((s) => [s.links.ledWallId, s]));
+    const shared = screens.find((s) => s.type === "shared");
+    let n = 0;
+    for (const e of Object.values(p.equipment)) {
+      if (e.ownerDept !== "screens" || !e.legacy?.deviceId || e.removed) continue;
+      if (e.ownerSystem && (!shared || e.ownerSystem !== shared.id)) continue;
+      const wid = wallOfDevice(file, file.devices?.[e.legacy.deviceId]);
+      const sys = wid ? byWall.get(wid) : null;
+      if (!sys) continue;
+      e.ownerSystem = sys.id;
+      n++;
+    }
+    if (n) log(file, "assign-wall-devices", String(n));
+    return n;
+  }
+  var QL_SYN = { receiver: "rx", transmitter: "tx", fibre: "fiber" };
+  function qlTokens(s) {
+    const t = String(s ?? "").toLowerCase().replace(/[×]/g, "x").replace(/(\d)\s+ru\b/g, "$1ru").replace(/[^a-z0-9+.-]+/g, " ").split(" ").map((x2) => x2.replace(/^[.+-]+|[.+-]+$/g, "")).filter((x2) => x2.length > 1 || /\d/.test(x2));
+    return new Set(t.map((x2) => QL_SYN[x2] ?? x2));
+  }
+  function qlScore(a, b) {
+    let score = 0;
+    let shared = 0;
+    for (const t of a) {
+      if (!b.has(t)) continue;
+      shared++;
+      score += /\d/.test(t) && /[a-z]/.test(t) ? 3 : 1;
+    }
+    return shared >= 2 ? score : 0;
+  }
+  function quoteDept(file, q2) {
+    const rows = q2.rows ?? [];
+    const title = `${q2.meta?.title ?? ""} ${q2.source?.name ?? ""}`;
+    if (/rigging/i.test(title) && !/\bled\b/i.test(title)) return "rigging";
+    const led = rows.filter((r) => /led/i.test(r.type ?? "")).length;
+    if (led || /\bled\b|screen|video wall/i.test(title)) return "screens";
+    return suggestDept(title) ?? null;
+  }
+  function quoteTarget(file, q2, sysName) {
+    const dept = quoteDept(file, q2);
+    const name = String(sysName ?? "").trim();
+    const screens = isActive(file, "screens") ? systemsOf(file, "screens") : [];
+    const walls = screens.filter((s) => s.type !== "shared");
+    const exact = walls.find((s) => s.name.toLowerCase() === name.toLowerCase());
+    if (exact) return { dept: "screens", systems: [exact], how: "name" };
+    if (dept === "screens" && walls.length) {
+      if (/side|i-?mag|wing/i.test(name)) {
+        const side = walls.filter((s) => /i-?mag|side|wing|\bsl\b|\bsr\b|left|right/i.test(s.name));
+        if (side.length) return { dept: "screens", systems: side, how: "side screens" };
+      }
+      const shared = screens.find((s) => s.type === "shared");
+      if (shared) return { dept: "screens", systems: [shared], how: "show-level" };
+      return { dept: "screens", systems: [], how: "show-level", makeShared: true };
+    }
+    if (dept && dept !== "screens" && isActive(file, dept)) {
+      const sys = systemsOf(file, dept);
+      const hit = sys.find((s) => s.name.toLowerCase() === name.toLowerCase()) ?? sys[0];
+      if (hit) return { dept, systems: [hit], how: hit.name.toLowerCase() === name.toLowerCase() ? "name" : "department" };
+    }
+    return null;
+  }
+  function qlRole(r, top, dept) {
+    const text = `${r.type ?? ""} ${r.category ?? ""} ${r.description ?? ""}`;
+    if (r.spare) return "spare";
+    if (/\bcases?\b|cadd(y|ys|ies)|doll(y|ies)|\bcart\b|\btrunk\b|slam lid|road ?case/i.test(text)) return "case";
+    if (/\bcable|socapex|\bsoca\b|ethercon|feeder|camlock|jumper|breakout|power cord|\b2fer\b|coupler/i.test(text)) return "support";
+    if (!top) return "accessory";
+    if (dept === "screens" && /rigging|hanging|shackle|wire rope|chain|turnbuckle|clamp/i.test(text)) return "support";
+    return "primary";
+  }
+  function linkQuotes(file, { at = now() } = {}) {
+    const p = file.production;
+    const quotes = Object.values(file.quoteImports ?? {}).filter((q2) => (q2.rows ?? []).length);
+    const report3 = { at, quotes: quotes.length, linked: 0, added: 0, updated: 0, unmatched: 0, lines: 0 };
+    if (!p || !quotes.length) return report3;
+    const used = /* @__PURE__ */ new Map();
+    const take = (r) => used.set(r.id, (used.get(r.id) ?? 0) + 1);
+    const left = (r) => (Number(r.qty) || 0) - (used.get(r.id) ?? 0);
+    const allRows = quotes.flatMap((q2) => (q2.rows ?? []).map((r) => ({ q: q2, r, tok: qlTokens(r.description) })));
+    const byId = new Map(allRows.map((x2) => [x2.r.id, x2]));
+    for (const e of Object.values(p.equipment)) if (e.rwRef?.rowId && byId.has(e.rwRef.rowId) && e.origin !== "quote") take(byId.get(e.rwRef.rowId).r);
+    for (const e of Object.values(p.equipment)) {
+      if (e.removed || e.origin === "quote" || e.rwRef?.icode || e.rwRef?.quote || !e.legacy?.deviceId) continue;
+      const d = file.devices?.[e.legacy.deviceId];
+      const g = file.gearProfiles?.[e.profileId] ?? {};
+      const tok = qlTokens(`${g.name ?? ""} ${g.model ?? ""} ${d?.label ?? e.name ?? ""}`);
+      const cands = allRows.map((x2) => ({ ...x2, s: qlScore(tok, x2.tok) })).filter((x2) => x2.s >= 4 && x2.r.role !== "container").sort((a, b) => b.s - a.s || Number(!!a.r.spare) - Number(!!b.r.spare) || a.tok.size - b.tok.size || (a.r.seq ?? 0) - (b.r.seq ?? 0));
+      if (!cands.length) continue;
+      const best = cands[0].s;
+      const top = cands.filter((x2) => x2.s === best);
+      const codes = new Set(top.filter((x2) => x2.tok.size === top[0].tok.size).map((x2) => x2.r.code || x2.r.description));
+      if (codes.size > 1) continue;
+      const code = top[0].r.code || top[0].r.description;
+      const pick2 = cands.find((x2) => (x2.r.code || x2.r.description) === code && left(x2.r) > 0);
+      if (!pick2) continue;
+      take(pick2.r);
+      e.rwRef = { ...pick2.r.code ? { icode: pick2.r.code } : {}, quote: pick2.q.quoteNo ?? pick2.q.id, rowId: pick2.r.id, auto: true };
+      report3.linked++;
+    }
+    const existing = new Map(Object.values(p.equipment).filter((e) => e.quoteKey).map((e) => [e.quoteKey, e]));
+    const agg = /* @__PURE__ */ new Map();
+    for (const { q: q2, r } of allRows) {
+      const parent = r.parentId ? byId.get(r.parentId)?.r : null;
+      if (parent?.parentId) continue;
+      if (parent?.role === "container") continue;
+      const qty = left(r);
+      report3.lines++;
+      if (qty <= 0) continue;
+      let T2 = quoteTarget(file, q2, r.system || r.section);
+      if (T2?.makeShared) {
+        const s = addSystem(file, "screens", { name: "Shared screen equipment", type: "shared", origin: "migration" });
+        T2 = { ...T2, systems: [s] };
+      }
+      if (!T2 || !T2.systems.length) {
+        report3.unmatched++;
+        continue;
+      }
+      const role = qlRole(r, !parent, T2.dept);
+      const key2 = `${q2.quoteNo ?? q2.id}|${T2.systems.map((s) => s.id).join("+")}|${r.code || r.description}|${role}`;
+      const a = agg.get(key2) ?? { q: q2, T: T2, role, rows: [], qty: 0, r };
+      a.rows.push(r.id);
+      a.qty += qty;
+      agg.set(key2, a);
+    }
+    for (const [key2, a] of agg) {
+      const had = existing.get(key2);
+      if (had) {
+        if (!had.removed && had.status !== "confirmed" && !had.override && had.qty !== a.qty) {
+          had.qty = a.qty;
+          had.updatedAt = at;
+          report3.updated++;
+        }
+        continue;
+      }
+      const [first, ...rest] = a.T.systems;
+      const sec = a.r.section && a.r.section !== a.r.system ? ` \u203A ${a.r.section}` : "";
+      const e = makeItem({
+        name: a.r.description,
+        category: a.r.category || a.r.type || "",
+        role: a.role,
+        qty: a.qty,
+        ownerDept: a.T.dept,
+        ownerSystem: first.id,
+        associated: rest.map((s) => ({ dept: a.T.dept, systemId: s.id })),
+        supply: "company",
+        origin: "quote",
+        status: "unconfirmed",
+        rwRef: { ...a.r.code ? { icode: a.r.code } : {}, quote: a.q.quoteNo ?? a.q.id, rowId: a.rows[0], rows: a.rows },
+        notes: `Quote ${a.q.quoteNo ?? ""} \xB7 ${a.r.system || a.r.section || ""}${sec}${rest.length ? ` \xB7 shared by ${a.T.systems.map((s) => s.name).join(" and ")}` : ""}`
+      });
+      e.quoteKey = key2;
+      p.equipment[e.id] = e;
+      report3.added++;
+    }
+    p.quoteLink = report3;
+    log(file, "link-quotes", `${report3.linked} linked \xB7 ${report3.added} added \xB7 ${report3.unmatched} unmatched`);
+    return report3;
+  }
+  function unlinkQuotes(file) {
+    const p = file.production;
+    if (!p) return { removed: 0, kept: 0, unlinked: 0 };
+    const out = { removed: 0, kept: 0, unlinked: 0 };
+    for (const [id, e] of Object.entries(p.equipment)) {
+      if (e.origin === "quote") {
+        if (e.status === "confirmed" || e.caseId) {
+          out.kept++;
+          continue;
+        }
+        delete p.equipment[id];
+        for (const [k, a] of Object.entries(p.allocations ?? {})) if (a.equipmentId === id) delete p.allocations[k];
+        out.removed++;
+      } else if (e.rwRef?.auto && e.status !== "confirmed") {
+        e.rwRef = null;
+        out.unlinked++;
+      }
+    }
+    delete p.quoteLink;
+    log(file, "unlink-quotes", `${out.removed} removed \xB7 ${out.unlinked} unlinked`);
+    return out;
+  }
+
+  // src/production/migrate.js
   var LEGACY_DEPT = { led: "screens", rig: "rigging", srv: "servers", server: "servers", servers: "servers", ppu: "engineering", cam: "cameras", camera: "cameras", switch: "switching", eng: "engineering", video: "engineering" };
   function needsMigration(file) {
     return !file?.production || (file.production.schemaVersion ?? 0) < SCHEMA_VERSION;
@@ -3339,6 +3545,13 @@
     var _a;
     if (!needsMigration(file)) return null;
     if (file.production && file.production.schemaVersion < SCHEMA_VERSION) {
+      file.production = clone(file.production);
+      try {
+        assignWallDevices(file);
+        linkQuotes(file, { at });
+      } catch (e) {
+        console.error("GENLOCK scope upgrade: quote and screen linking skipped", e);
+      }
       file.production.schemaVersion = SCHEMA_VERSION;
       return { upgraded: true };
     }
@@ -3380,6 +3593,12 @@
     for (const c of file.truck?.cases ?? []) {
       const d = LEGACY_DEPT[c.dept];
       if (d && isActive(file, d)) p.caseAssignments[c.id] = { dept: d };
+    }
+    try {
+      assignWallDevices(file);
+      linkQuotes(file, { at });
+    } catch (e) {
+      console.error("GENLOCK migration: quote and screen linking skipped", e);
     }
     p.migration = {
       at,
@@ -7597,10 +7816,14 @@ ${xref}
     LABEL: () => LABEL,
     LAYER: () => LAYER
   });
-  var BUNDLE = "v381";
-  var LAYER = "2.0.0-rc.2";
+  var BUNDLE = "v385";
+  var LAYER = "2.0.0";
   var LABEL = `GENLOCK ${BUNDLE} \xB7 production/engineering ${LAYER}`;
   var CHANGELOG = [
+    { v: "2.0.0", date: "2026-12-15", notes: ["One build with every line of work from 14\u201315 December: the live claude.ai build (RentalWorks quote linking, readiness fixes), pre-rig truss, the GENLOCK menu folds, and today's Home, Venue, Racks and Screens changes", "Venue: In the room in the top right corner; select several pieces with Ctrl/\u2318- or Shift-click, move them together, group and ungroup from the right-click menu", "Racks 3D: cables run to a strain-relief bar 2 RU from the top, rack-to-rack cables stay at that height, others drop to the floor; hidden stretches are dashed"] },
+    { v: "2.0.0-rc.5", date: "2026-12-15", notes: ["Venue 3D: racks built from the Rack builder unit by unit; XD boxes, cameras on tripods, FOH riser with tables, consoles and monitors, video world with tables, monitors and a multiviewer, stage deck with seams, skirt and stairs", "LED screens everywhere in 3D show lit content under a pixel grid with cabinet seams instead of a flat checkerboard", "Fix: the 3D render now sits under the venue pieces again (the Camera button icon had taken its place)"] },
+    { v: "2.0.0-rc.4", date: "2026-12-15", notes: ["Pre-rig F-type truss drawn and packed (8 and 10 ft sections), merged with the live build", "Home: explanations behind ? buttons, Needs a look and Next actions fold to one line of counts, readiness notes on hover", "Venue 3D: scene controls in one row, Camera popover with drag/scroll sensitivity, fine steps (Shift-click, or hold Alt while dragging), exact orbit and tilt, Lock camera and Reset view", "Racks open on the Rack builder 3D view of every rack, with the cables that leave each rack drawn to their looms or destinations", "Screens \u203A Cabling: Pixel & Patch power and data report (phase balance, service sizing, Socapex loading, port capacity by frame rate and bit depth, fibre strand plan, jumpers and spares)"] },
+    { v: "2.0.0-rc.3", date: "2026-12-15", notes: ["Readiness reads the same everywhere: crew release lists open warnings and untested cables instead of saying nothing blocks, the Cables section shows physical prep as Pending until cables have test records, and section counts keep cable tests apart from checks", "Installing the built-in Goosemas show no longer publishes its binder by itself", "LED processors get their SDI, HDMI and reference inputs as ports, and the path trace runs through the processor: a wall with nothing feeding its processor is a blocking gap, a missing reference is a warning", "New Home checks: show times not set, signal package not published", "RentalWorks: quote sections map to production systems, quote lines become equipment records with I-Codes, gear already in the show takes the I-Code of its line; link, re-link and remove from the RentalWorks page", "Screen-mounted gear (XDs, homeruns) is listed on its own screen instead of Shared screen equipment"] },
     { v: "2.0.0-rc.2", date: "2026-12-14", notes: ["Trello shortcuts for the GENLOCK Show Build board: a Trello group in the GENLOCK menu, a Trello button in each section bar and on every GENLOCK check", "Follow-up and configuration-recipe drafts (screen, rack, camera/PPU package, loom) with show, revision, discipline, status, record id and GENLOCK link; edited, then copied and pasted into Trello. No Trello connection: GENLOCK never creates cards and stores no Trello credential", "Workflow card links can be saved per device; card links a person records after creating a card warn before a duplicate", "GENLOCK menu headings Production, Engineering, Show operations and Trello fold and unfold"] },
     { v: "2.0.0-rc.1", date: "2026-12-14", notes: ["Spec section 20 acceptance: all 20 steps pass on a new show in a real browser, plus rename/length propagation, delete impact, undo/redo, reload, backup/restore and existing-show checks (npm run e2e:accept)", "Demo show completed: two looms in cable caddies, cable and equipment cases from the Truck pack import, racks placed in the venue and the truck packed by the Truck pack"] },
     { v: "2.0.0-alpha.7", date: "2026-12-14", notes: ["Crew patch page for phones: one card per cable with ends, connectors, route, case, crew and verification; large buttons; filters by status, crew, location, rack, signal, loom and case", "Crew move cables PLANNED \u2192 ASSIGNED \u2192 PACKED \u2192 PULLED \u2192 PATCHED, test pass verifies, test fail marks FAULT and files a report; every step records who and when", "Field issues (missing, wrong length, damaged, wrong connector, wrong patch, failed test, moved equipment, replacement) go to the PM workspace for review; issued revisions never change; cards changed since the crew revision are marked"] },
@@ -7614,6 +7837,283 @@ ${xref}
     { v: "v381", date: "2026-12-14", notes: ["GENLOCK bundle from the claude.ai artifact: adds the downloads bridge and the power distro / Socapex circuit work on top of v372"] },
     { v: "v372", date: "2026-12-13", notes: ["GENLOCK bundle baseline (exports save through the claude.ai downloads capability)"] }
   ];
+
+  // src/production/truss.js
+  var truss_exports = {};
+  __export(truss_exports, {
+    CART_NOTE: () => CART_NOTE,
+    FTYPE: () => FTYPE,
+    TRUCK_NOTE: () => TRUCK_NOTE,
+    cart3D: () => cart3D,
+    cartSpec: () => cartSpec,
+    isPreRig: () => isPreRig,
+    migrateFile: () => migrateFile,
+    needsMigration: () => needsMigration2,
+    quoteCart: () => quoteCart,
+    sectionFeet: () => sectionFeet,
+    sectionSize: () => sectionSize,
+    venue3D: () => venue3D
+  });
+  var FTYPE = {
+    name: "F-type pre-rig truss (track) \xB7 7\u203210\u2033",
+    source: "https://christielites.com/equipment/f-type-track-blk-7-10-truss/",
+    sectionWidthIn: 24,
+    // end view 2'-0"
+    sectionHeightIn: 14,
+    // end view 1'-2"
+    sectionLengthIn: 94,
+    // 7'-10" panel points (load table 22.915.02)
+    overallLengthIn: 96,
+    // "length 8 ft overall"
+    travelHeightIn: 45,
+    // on its cart
+    travelLb: 212,
+    // truss + cart
+    trussLb: 130,
+    // truss with 4 carriages and pins
+    carriagesPerSection: 4,
+    carriageRatingLb: 175,
+    sectionRatingLb: 720,
+    // Christie lists the truss at 24" wide. The cart footprint is set to 30" so the planner puts
+    // exactly three across a trailer (100" inside) and not four, as the crew packs them.
+    cartWidthIn: 30,
+    maxStack: 2,
+    acrossTrailer: 3,
+    // the two section lengths GENLOCK knows. 8′ is the Goosemas section (Fuse order 374230; same
+    // length as the Christie F-type and the HOF MLT THREE 8′ kit Dave linked). 10′ is the HOF MLT
+    // THREE 10′ length (120″); its cart weight is scaled from the 8′ travel weight, so it is an estimate.
+    sections: {
+      8: { cartIn: 96, panelIn: 94, lb: 212, est: false },
+      10: { cartIn: 120, panelIn: 118, lb: 265, est: true }
+    }
+  };
+  function sectionFeet(text) {
+    const t = String(text ?? "");
+    if (/(^|[^\d.])10\s*(?:′|'|’|ft\b|foot|feet|-foot)/i.test(t)) return 10;
+    if (/(^|[^\d.])8\s*(?:′|'|’|ft\b|foot|feet|-foot)/i.test(t)) return 8;
+    return null;
+  }
+  function sectionSize(text) {
+    const m = String(text ?? "").match(/(\d{2})\s*(?:″|"|in)?\s*[x×]\s*(\d{2})\s*(?:″|"|in)?/i);
+    const w = m ? +m[1] : FTYPE.sectionWidthIn;
+    const h2 = m ? +m[2] : FTYPE.sectionHeightIn;
+    return w >= 12 && w <= 36 && h2 >= 8 && h2 <= 36 ? { w, h: h2 } : { w: FTYPE.sectionWidthIn, h: FTYPE.sectionHeightIn };
+  }
+  function cartSpec(ft = 8) {
+    const S = FTYPE.sections[ft] ?? FTYPE.sections[8];
+    return {
+      kind: "truss",
+      d: S.cartIn,
+      w: FTYPE.cartWidthIn,
+      h: FTYPE.travelHeightIn,
+      lb: S.lb,
+      label: "PRE-RIG TRUSS",
+      maxStack: FTYPE.maxStack,
+      ...S.est ? { est: true } : {}
+    };
+  }
+  function quoteCart(row) {
+    const t = `${row?.description ?? ""}`;
+    if (!/pre-?\s?rig|f-?\s?type/i.test(t) || !/truss/i.test(t)) return void 0;
+    if (/\b(pins?|gates?|grapples?|adapters?|bars?|carts?|dolly|dollies|bolts?|clamps?|braces?)\b/i.test(t)) return void 0;
+    const ft = sectionFeet(t);
+    if (!ft) return void 0;
+    const c = cartSpec(ft);
+    return {
+      ...c,
+      dept: "trs",
+      name: `Pre-rig truss cart \xB7 ${ft}\u2032 \xB7 ${t}`.slice(0, 80),
+      note: `One ${ft}\u2032 pre-rig section on its cart: ${c.d}\u2033 \xD7 ${c.w}\u2033, ${c.h}\u2033 travel height, stacks 2 high, 3 across.${c.est ? " Weight estimated from the 8\u2032 travel weight." : ""}`
+    };
+  }
+  var RX = /pre-?\s?rig|f-?\s?type/i;
+  function isPreRig(o) {
+    if (!o || typeof o !== "object") return false;
+    const t = `${o.name ?? ""} ${o.label ?? ""}`;
+    return RX.test(t) && (o.kind === "truss" || /truss/i.test(o.name ?? ""));
+  }
+  function mats(K) {
+    return K.__ft ?? (K.__ft = {
+      truss: K.M({ color: 3422012, roughness: 0.5, metalness: 0.65 }),
+      plate: K.M({ color: 1710878, roughness: 0.55, metalness: 0.5 }),
+      track: K.M({ color: 5593439, roughness: 0.4, metalness: 0.8 }),
+      cart: K.M({ color: 10134450, roughness: 0.45, metalness: 0.7 }),
+      deck: K.M({ color: 13225686, roughness: 0.6, metalness: 0.4 })
+    });
+  }
+  function kitParts(K) {
+    const T2 = K.T;
+    const P = K.Parts();
+    const beams = /* @__PURE__ */ new Map();
+    const up = new T2.Vector3(1, 0, 0);
+    return {
+      box: P.box,
+      cyl: P.cyl,
+      /** a square tube of side s from a to b (any direction) */
+      beam(a, b, s, m) {
+        const A3 = new T2.Vector3(...a);
+        const B = new T2.Vector3(...b);
+        const dir = B.clone().sub(A3);
+        const len = dir.length();
+        if (len < 1e-6) return;
+        const g = new T2.BoxGeometry(len, s, s);
+        const q2 = new T2.Quaternion().setFromUnitVectors(up, dir.normalize());
+        g.applyMatrix4(new T2.Matrix4().makeRotationFromQuaternion(q2));
+        g.translate((A3.x + B.x) / 2, (A3.y + B.y) / 2, (A3.z + B.z) / 2);
+        beams.has(m) || beams.set(m, []);
+        beams.get(m).push(g);
+      },
+      group() {
+        const G2 = P.group();
+        for (const [m, gs] of beams) {
+          const o = new T2.Mesh(K.merge(gs), m);
+          o.castShadow = o.receiveShadow = true;
+          G2.add(o);
+        }
+        return G2;
+      }
+    };
+  }
+  function addTruss(K, P, L, W, H, zb, body, panelIn = FTYPE.sectionLengthIn) {
+    const m = body ? { ...mats(K), truss: body } : mats(K);
+    const c = 2;
+    const yS = W / 2 - c / 2;
+    const zB = zb + c / 2;
+    const zT = zb + H - c / 2;
+    for (const sy of [-1, 1]) for (const z of [zB, zT]) P.box(L, c, c, m.truss, 0, sy * yS, z);
+    const nSec = Math.max(1, Math.round(L / panelIn));
+    const secL = L / nSec;
+    const bays = 4;
+    const bayL = secL / bays;
+    for (let s = 0; s < nSec; s++) {
+      const x0 = -L / 2 + s * secL;
+      for (let b = 0; b <= bays; b++) {
+        const x2 = Math.min(L / 2 - 0.6, Math.max(-L / 2 + 0.6, x0 + b * bayL));
+        const end = b === 0 || b === bays;
+        for (const sy of [-1, 1]) P.box(end ? 2 : 1.2, end ? 2 : 1, H - c * 2, end ? m.plate : m.truss, x2, sy * yS, zb + H / 2);
+        P.cyl(1, W - c, m.truss, x2, 0, zT, "y");
+        P.box(1.2, W - c, 1, m.truss, x2, 0, zB);
+        if (end) {
+          const sx = b === 0 ? -1 : 1;
+          for (const sy of [-1, 1]) P.box(0.6, 4, H - 1, m.plate, x2, sy * (W / 2 - 2), zb + H / 2);
+          for (const sy of [-1, 1]) for (const z of [zB, zT]) P.box(2.2, 1.6, 2.6, m.plate, x2 + sx * 1.1, sy * yS, z);
+        }
+        if (b < bays) {
+          const xa = x0 + b * bayL + 1;
+          const xb = x0 + (b + 1) * bayL - 1;
+          const rise = b % 2 === 0;
+          for (const sy of [-1, 1]) P.beam([xa, sy * yS, rise ? zB + 1 : zT - 1], [xb, sy * yS, rise ? zT - 1 : zB + 1], 1, m.truss);
+        }
+      }
+      P.box(secL - 2, 3, 1.6, m.track, x0 + secL / 2, 0, zb + 0.4);
+      for (let k = 0; k < FTYPE.carriagesPerSection; k++) {
+        const x2 = x0 + (k + 0.5) * (secL / FTYPE.carriagesPerSection);
+        P.box(4, 4.2, 1.8, m.plate, x2, 0, zb - 1);
+        P.cyl(0.7, 2.4, m.track, x2, 0, zb - 2.6, "z");
+      }
+    }
+  }
+  function caster(K, P, x2, y, ch) {
+    const mt = K.mats;
+    P.box(4.2, 4.2, 0.4, mt.zinc, x2, y, ch - 0.2);
+    P.box(2.6, 0.5, 2.8, mt.zinc, x2, y - 1.2, ch - 1.8);
+    P.box(2.6, 0.5, 2.8, mt.zinc, x2, y + 1.2, ch - 1.8);
+    P.cyl(2, 1.6, mt.wheel, x2, y, ch - 3.6, "y");
+  }
+  var protos = /* @__PURE__ */ new Map();
+  function buildCart(K, L, W, H, col, sz = { w: FTYPE.sectionWidthIn, h: FTYPE.sectionHeightIn }) {
+    const m = mats(K);
+    const P = kitParts(K);
+    const ch = 5.6;
+    const tH = Math.min(sz.h, H * 0.4);
+    const tW = Math.min(sz.w, W - 2);
+    const zc = H - tH;
+    const cw = W - 1;
+    const r = 1.6;
+    for (const sy of [-1, 1]) P.box(L - 2, r, r * 1.4, m.cart, 0, sy * (cw / 2 - r / 2), ch + r * 0.7);
+    for (const x2 of [-(L / 2 - 1.8), -L / 6, L / 6, L / 2 - 1.8]) P.box(r, cw, r, m.cart, x2, 0, ch + r / 2);
+    P.box(L - 5, cw - 4, 0.3, m.deck, 0, 0, ch + 0.4);
+    const posts = [-(L / 2 - 2), -L / 6, L / 6, L / 2 - 2];
+    for (const x2 of posts) {
+      for (const sy of [-1, 1]) P.box(1.4, 1.4, zc - ch - r, m.cart, x2, sy * (cw / 2 - 0.7), (zc + ch + r) / 2);
+      P.box(1.6, cw, 1.4, m.cart, x2, 0, zc - 0.7);
+    }
+    for (const sy of [-1, 1]) P.box(L - 3, 1.1, 1.1, m.cart, 0, sy * (cw / 2 - 0.7), ch + (zc - ch) * 0.55);
+    for (const x2 of [-(L / 2 - 4), 0, L / 2 - 4]) for (const sy of [-1, 1]) caster(K, P, x2, sy * (cw / 2 - 3.5), ch);
+    addTruss(K, P, L - 2, tW, tH, zc, null, L - 2);
+    if (col) P.box(9, 0.12, 1.4, K.tape(col), -L / 2 + 8, cw / 2 + 0.05, ch + r * 0.7);
+    const G2 = P.group();
+    return G2;
+  }
+  function cart3D(K, w, h2, d, col, name) {
+    const across = d > w;
+    const L = Math.max(w, d);
+    const W = Math.min(w, d);
+    const sz = sectionSize(name);
+    const key2 = `ft|${L}|${W}|${h2}|${col ?? ""}|${sz.w}x${sz.h}`;
+    if (!protos.has(key2)) protos.set(key2, buildCart(K, L, W, h2, col, sz));
+    const body = protos.get(key2).clone();
+    if (across) body.rotation.z = Math.PI / 2;
+    const mid = new K.T.Group();
+    mid.rotation.x = -Math.PI / 2;
+    mid.add(body);
+    const out = new K.T.Group();
+    out.add(mid);
+    return out;
+  }
+  function venue3D(K, p) {
+    const ft = mats(K);
+    ft.venue ?? (ft.venue = K.M({ color: 9278364, roughness: 0.45, metalness: 0.6 }));
+    const L = Math.max(1, (p.w ?? 8) * 12);
+    const W = Math.max(6, (p.d ?? 2) * 12);
+    const H = Math.max(6, (p.h ?? 1.17) * 12);
+    const panel = (FTYPE.sections[sectionFeet(p.name)] ?? FTYPE.sections[8]).panelIn;
+    const key2 = `fv|${L}|${W}|${H}|${panel}`;
+    if (!protos.has(key2)) {
+      const P = kitParts(K);
+      addTruss(K, P, L, W, H, 0, ft.venue, panel);
+      protos.set(key2, P.group());
+    }
+    const G2 = protos.get(key2).clone();
+    G2.scale.setScalar(1 / 12);
+    G2.position.z = p.z ?? 0;
+    return G2;
+  }
+  var TRUCK_NOTE = "Pre-rig truss carts are drawn as F-type 24\u2033 \xD7 14\u2033 truss on its rolling cart (Christie Lites F-type spec): 8\u2032 long, 45\u2033 travel height, 212 lb, two high and three across a trailer.";
+  var OLD = { d: 100, w: 30, h: 40, lb: 700 };
+  var NOTE_OLD = "Weight estimated; size from the order.";
+  var CART_NOTE = "Size and weight from the F-type pre-rig spec (Christie Lites): 8\u2032 cart, 45\u2033 travel height, 212 lb, stacks 2 high, 3 across.";
+  function needsMigration2(file) {
+    const cs = file?.truck?.cases;
+    const ps = file?.venue?.pieces;
+    return Array.isArray(cs) && cs.some((c) => isPreRig(c) && c.d === OLD.d && c.w === OLD.w && c.h === OLD.h && c.lb === OLD.lb) || Array.isArray(ps) && ps.some((p) => p?.kind === "truss" && isPreRig(p) && p.d === 1.2 && p.h === 2);
+  }
+  function migrateFile(file) {
+    if (!needsMigration2(file)) return file;
+    const out = { ...file };
+    if (Array.isArray(file.truck?.cases)) {
+      out.truck = {
+        ...file.truck,
+        cases: file.truck.cases.map((c) => {
+          if (!(isPreRig(c) && c.d === OLD.d && c.w === OLD.w && c.h === OLD.h && c.lb === OLD.lb)) return c;
+          const n = { ...c, d: FTYPE.overallLengthIn, w: FTYPE.cartWidthIn, h: FTYPE.travelHeightIn, lb: FTYPE.travelLb, maxStack: FTYPE.maxStack };
+          delete n.est;
+          const rest = String(c.note ?? "").replace(NOTE_OLD, "").trim();
+          n.note = `${rest ? `${rest} ` : ""}${CART_NOTE}`;
+          return n;
+        })
+      };
+    }
+    if (Array.isArray(file.venue?.pieces)) {
+      out.venue = {
+        ...file.venue,
+        pieces: file.venue.pieces.map(
+          (p) => p?.kind === "truss" && isPreRig(p) && p.d === 1.2 && p.h === 2 ? { ...p, d: FTYPE.sectionWidthIn / 12, h: Math.round(FTYPE.sectionHeightIn / 12 * 100) / 100 } : p
+        )
+      };
+    }
+    return out;
+  }
 
   // src/production/index.js
   CALCS.cameras = cameraCalc;
@@ -7663,6 +8163,15 @@ ${xref}
       }
       return out;
     },
+    /** ov() (the bundle's truck normaliser): pre-rig truss carts and the pre-rig venue truss at the F-type size. */
+    trussData(file) {
+      try {
+        return migrateFile(file);
+      } catch (e) {
+        console.error("GENLOCK pre-rig truss update failed; show left unchanged", e);
+        return file;
+      }
+    },
     /** qd(): scope-aware plan list and readiness on top of GENLOCK's own derivation. */
     qd(file, d) {
       if (!file?.production || !d) return d;
@@ -7711,6 +8220,7 @@ ${xref}
     exports: exports_exports,
     hooks,
     eng: eng_exports,
+    truss: truss_exports,
     version: version_exports,
     api,
     ensure
@@ -12261,10 +12771,26 @@ tr[data-skip]{opacity:.45}
     const f = useFile();
     const quotes = Object.values(f.quoteImports ?? {});
     const linked2 = Object.values(f.production.equipment).filter((e) => counts(f, e) && (e.rwRef?.icode || e.rwRef?.quote));
-    const screenNames = new Map(systemsOf(f, "screens").map((s) => [s.name.toLowerCase(), s]));
+    const fromQuote = Object.values(f.production.equipment).filter((e) => counts(f, e) && e.origin === "quote").length;
+    const QL = f.production.quoteLink;
+    const runLink = () => {
+      const r = commit("Link quote lines to the production scope", (x2) => linkQuotes(x2));
+      r.ok && toast(`${r.result.linked} existing item${r.result.linked === 1 ? "" : "s"} linked \xB7 ${r.result.added} line${r.result.added === 1 ? "" : "s"} added${r.result.unmatched ? ` \xB7 ${r.result.unmatched} not matched` : ""}`);
+    };
+    const runUnlink = () => {
+      const r = commit("Remove quote-linked lines from the production scope", (x2) => unlinkQuotes(x2));
+      r.ok && toast(`${r.result.removed} line${r.result.removed === 1 ? "" : "s"} removed${r.result.kept ? ` \xB7 ${r.result.kept} confirmed or cased line${r.result.kept === 1 ? "" : "s"} kept` : ""}`);
+    };
     return F2(
       h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Show operations"), h("h2", null, "RentalWorks")), h("span", { className: "glp-sp" }), h(LinkBtn, { to: href("planning", "packages") }, "Equipment planning (quotes)")),
       h("p", { className: "glp-dim" }, "Imported RentalWorks quotes and order lines stay exactly as imported. Confirmations, serials, shortages and returns keep coming from RentalWorks through the shared show connection (GENLOCK pill \u2192 Pull lines), unchanged by the production scope."),
+      quotes.length > 0 && h(
+        "div",
+        { className: "glp-panel" },
+        h("div", { className: "glp-row" }, h("h3", null, "Quote lines in the production scope"), h("span", { className: "glp-sp" }), h(Btn, { small: true, primary: true, onClick: runLink }, fromQuote || QL ? "Re-link quote lines" : "Link quote lines to scope"), (fromQuote > 0 || linked2.some((e) => e.rwRef?.auto)) && h(Btn, { small: true, onClick: runUnlink }, "Remove quote-linked lines")),
+        h("p", { className: "glp-dim" }, "Each top-level quote line and its direct parts becomes one equipment record on the system its quote section maps to, carrying the I-Code. Gear already in the show (rack units, processors, distribution) takes the I-Code of its line instead of being added twice. Kit contents below that level stay on the quote. Confirmed records keep their quantity and status."),
+        QL ? h("div", { className: "glp-faint" }, `Last linked ${String(QL.at ?? "").replace("T", " ").slice(0, 16)} \xB7 ${QL.linked} existing item${QL.linked === 1 ? "" : "s"} given an I-Code \xB7 ${QL.added} line${QL.added === 1 ? "" : "s"} added${QL.updated ? ` \xB7 ${QL.updated} quantity update${QL.updated === 1 ? "" : "s"}` : ""}${QL.unmatched ? ` \xB7 ${QL.unmatched} with no matching system` : ""} \xB7 ${fromQuote} quote line${fromQuote === 1 ? "" : "s"} in scope now`) : h("div", { className: "glp-faint" }, "Not linked yet.")
+      ),
       quotes.length ? quotes.map((q2) => {
         var _a;
         const bySys = {};
@@ -12279,8 +12805,9 @@ tr[data-skip]{opacity:.45}
             { className: "glp-table" },
             h("thead", null, h("tr", null, ["System on quote", "Lines", "Production system"].map((x2) => h("th", { key: x2 }, x2)))),
             h("tbody", null, Object.entries(bySys).map(([s, rs]) => {
-              const m = screenNames.get(s.toLowerCase());
-              return h("tr", { key: s }, h("td", null, s), h("td", { className: "glp-num" }, rs.length), h("td", null, m ? h(Link, { to: deptHref("screens"), className: "glp-link" }, `Screens \xB7 ${m.name}`) : h("span", { className: "glp-faint" }, "show-level / not matched")));
+              const T2 = quoteTarget(f, q2, s);
+              const dn = T2 ? getDept(T2.dept)?.name ?? T2.dept : "";
+              return h("tr", { key: s }, h("td", null, s), h("td", { className: "glp-num" }, rs.length), h("td", null, T2 && T2.systems.length ? h(Link, { to: deptHref(T2.dept), className: "glp-link" }, `${dn} \xB7 ${T2.systems.map((x2) => x2.name).join(" + ")}`) : T2 ? h("span", { className: "glp-faint" }, `${dn} \xB7 shared (made on link)`) : h("span", { className: "glp-faint" }, "not matched: add the department to the scope")));
             }))
           )
         );
@@ -12362,7 +12889,7 @@ tr[data-skip]{opacity:.45}
     });
     return [
       ["", [base("home"), base("planning")].filter(Boolean)],
-      ["Show overview", [it("glp-info", "Show information", P("info")), it("glp-scope", "Production scope", P("scope"))]],
+      ["Show overview", [it("glp-info", "Show information", P("info")), it("glp-scope", "Production scope", P("scope"))], FOLD],
       ["Production", [...prodItems, { key: "glp-add", label: "+ Add department", href: P("scope") + "?add=1", color: "#7FD6CF" }], FOLD],
       ["Engineering", [it("glp-pm", "PM workspace", P("pm")), it("glp-add", "+ Add to show", P("add")), it("glp-rack", "Rack builder", P("rack")), it("glp-cabling", "Show cabling", P("cabling")), it("glp-flow", "Signal flow", P("flow")), it("glp-looms", "Routing, looms & cases", P("looms")), it("glp-exports", "Exports & labels", P("exports")), it("glp-crew", "Crew patch", P("crew")), it("glp-trace", "Signal trace", P("trace")), it("glp-validation", "Validation", P("validation")), it("glp-revisions", "Revisions", P("revisions"))], FOLD],
       ["Show operations", [
