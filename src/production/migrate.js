@@ -14,6 +14,8 @@
 import { SCHEMA_VERSION, emptyProduction, prod, uid, now, clone, isActive, addDepartment, addSystem, systemsOf } from './model.js';
 import { makeItem, OWNER_UNASSIGNED, OWNER_SHARED } from './equipment.js';
 import { suggestDept } from './registry.js';
+import { assignWallDevices, linkQuotes } from './quotelink.js';
+export { assignWallDevices, linkQuotes, unlinkQuotes, quoteTarget } from './quotelink.js';
 
 const LEGACY_DEPT = { led: 'screens', rig: 'rigging', srv: 'servers', server: 'servers', servers: 'servers', ppu: 'engineering', cam: 'cameras', camera: 'cameras', switch: 'switching', eng: 'engineering', video: 'engineering' };
 
@@ -114,6 +116,13 @@ export function migrate(file, { at = now() } = {}) {
   if (!needsMigration(file)) return null;
   if (file.production && file.production.schemaVersion < SCHEMA_VERSION) {
     // future schema steps go here, one `if (v < N)` block each, never rewriting history
+    file.production = clone(file.production);
+    try {
+      assignWallDevices(file);
+      linkQuotes(file, { at });
+    } catch (e) {
+      console.error('GENLOCK scope upgrade: quote and screen linking skipped', e);
+    }
     file.production.schemaVersion = SCHEMA_VERSION;
     return { upgraded: true };
   }
@@ -159,6 +168,12 @@ export function migrate(file, { at = now() } = {}) {
   for (const c of file.truck?.cases ?? []) {
     const d = LEGACY_DEPT[c.dept];
     if (d && isActive(file, d)) p.caseAssignments[c.id] = { dept: d };
+  }
+  try {
+    assignWallDevices(file);
+    linkQuotes(file, { at });
+  } catch (e) {
+    console.error('GENLOCK migration: quote and screen linking skipped', e);
   }
   p.migration = {
     at,

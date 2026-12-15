@@ -171,6 +171,63 @@ const HOOKS = [
     find: 'E(OcEqButton,null),',
     replace: 'E(OcEqButton,null),/*glp:secacts-trello*/glh("secActs",null),',
   },
+  {
+    // Venue: the "In the room" list sits at the top right of the view, with a wider pop-up (artifact comment)
+    name: 'venue-room',
+    find: ",_a.createElement(OcVenueFloat,{id:`room`,label:`In the room · ${n.pieces.length}`},(0,W.jsx)(NC,{title:`In the room · ${n.pieces.length}`,children:(0,W.jsx)(`ul`,{className:MZ.outline,children:n.pieces.map(e=>(0,W.jsx)(`li`,{children:(0,W.jsxs)(`button`,{type:`button`,\"aria-pressed\":a===e.id,onClick:()=>o(e.id),children:[(0,W.jsx)(`span`,{style:{background:Sg[e.kind]?.color},\"aria-hidden\":`true`}),(0,W.jsx)(`span`,{children:e.locked?`🔒 ${e.name}`:e.name}),(0,W.jsx)(`span`,{children:xg(e)})]})},e.id))})})),_a.createElement(OcVenueCableFloat,{file:e,Card:NC,cls:MZ})),",
+    replace: ",_a.createElement(OcVenueCableFloat,{file:e,Card:NC,cls:MZ})),/*glp:venue-room*/_a.createElement(`div`,{key:`ocvr`,className:`ocvr`},_a.createElement(`style`,null,\".ocvr{position:absolute;top:60px;right:12px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;max-width:calc(100% - 24px);max-height:calc(100% - 72px);pointer-events:none}.ocvr>*{pointer-events:auto}.ocvr .ocvcf{position:static;display:flex;flex-direction:column;align-items:flex-end;max-width:100%;max-height:100%}.ocvr .ocvcf[data-open] .ocvcf-panel,.ocvr .ocvcf-panel{width:min(500px,calc(100vw - 48px));max-height:calc(100vh - 240px);overflow-y:auto}@media (width<=720px){.ocvr .ocvcf[data-open] .ocvcf-panel{position:fixed;left:8px;right:8px;bottom:8px;width:auto;max-height:52vh;z-index:900;border:1px solid #3FBF7F66}}\"),_a.createElement(OcVenueFloat,{id:`room`,label:`In the room · ${n.pieces.length}`},(0,W.jsx)(NC,{title:`In the room · ${n.pieces.length}`,children:(0,W.jsx)(`ul`,{className:MZ.outline,children:n.pieces.map(e=>(0,W.jsx)(`li`,{children:(0,W.jsxs)(`button`,{type:`button`,\"aria-pressed\":a===e.id,onClick:()=>o(e.id),children:[(0,W.jsx)(`span`,{style:{background:Sg[e.kind]?.color},\"aria-hidden\":`true`}),(0,W.jsx)(`span`,{children:e.locked?`🔒 ${e.name}`:e.name}),(0,W.jsx)(`span`,{children:xg(e)})]})},e.id))})}))),",
+  },  {
+    // pre-rig truss carts / venue truss saved before the F-type spec: bring them to the spec (GLProd.hooks.trussData)
+    name: 'truss-data',
+    find: 'function ov(e){e=ocBwhGoose(ov0(e));',
+    replace: 'function ov(e){/*glp:truss-data*/let r=ov9(e);return glh("trussData",r,r)}function ov9(e){e=ocBwhGoose(ov0(e));',
+  },
+  {
+    // auto-pack: pre-rig truss carts go in lengthwise only, so they pack three across and two high
+    name: 'truss-pack',
+    find: 'let n=qo(e),r=[[n.d,n.w],[n.w,n.d]].filter(e=>e[1]<=t.W);',
+    replace: 'let n=qo(e),r=(window.GLProd?.truss?.isPreRig(n)/*glp:truss-pack*/?[[Math.max(n.d,n.w),Math.min(n.d,n.w)]]:[[n.d,n.w],[n.w,n.d]]).filter(e=>e[1]<=t.W);',
+  },
+  {
+    // truck import: a quote line of 8′ or 10′ pre-rig truss sections comes in as pre-rig carts, not generic cases
+    name: 'truss-import',
+    find: ',est:!0,quoteRow:r.id},`Quote lines`)',
+    replace: ',est:!0,quoteRow:r.id,/*glp:truss-import*/...window.GLProd?.truss?.quoteCart?.(r)},`Quote lines`)',
+  },
+  {
+    // venue 3D: a truss piece named pre-rig / F-type is drawn as F-type 24″ × 14″ track truss (src/production/truss.js)
+    name: 'truss-venue3d',
+    find: 'else if(kind===`truss`){for(let sy of[-1,1])',
+    replace: 'else if(kind===`truss`&&window.GLProd?.truss?.isPreRig(p))/*glp:truss-venue3d*/G.add(window.GLProd.truss.venue3D(K,p));else if(kind===`truss`){for(let sy of[-1,1])',
+  },
+  {
+    // truck pack 3D: pre-rig truss carts are drawn as the truss on its rolling cart, not as an LED frame cart
+    name: 'truss-truck3d',
+    find: 'g=vt?K.vcart(t.d,u.h,t.w,vt,c)',
+    replace: 'g=window.GLProd?.truss?.isPreRig(u)?/*glp:truss-truck3d*/window.GLProd.truss.cart3D(K,t.d,u.h,t.w,c,u.name):vt?K.vcart(t.d,u.h,t.w,vt,c)',
+  },
+  {
+    name: 'truss-eng3d',
+    find: 'g=vt?K.vcart(c.d,c.h,c.w,vt,null)',
+    replace: 'g=window.GLProd?.truss?.isPreRig(c)?/*glp:truss-eng3d*/window.GLProd.truss.cart3D(K,c.d,c.h,c.w,null,c.name):vt?K.vcart(c.d,c.h,c.w,vt,null)',
+  },
+  {
+    // the truck view's notes say what the pre-rig carts are drawn from
+    name: 'truss-truck-note',
+    find: 'notes.push(`Trailer floor and walls are generic',
+    replace: '/*glp:truss-truck-note*/window.GLProd?.truss&&stacks.some(t=>t.stack.units.some(u=>window.GLProd.truss.isPreRig(u)))&&notes.push(window.GLProd.truss.TRUCK_NOTE);notes.push(`Trailer floor and walls are generic',
+  },
+  {
+    // Goosemas 2026 builder: pre-rig carts at the F-type size (8′ × 30″, 45″ high, 212 lb, two high)
+    name: 'truss-goose-carts',
+    find: 'for(let i=1;i<=7;i++)cs(`rig`,`Pre-rig truss cart ${i} · 24″×14″ × 8′`,`PRE-RIG TRUSS`,`truss`,[100,30,40,700,1]',
+    replace: 'for(let i=1;i<=7;i++)/*glp:truss-goose-carts*/cs(`rig`,`Pre-rig truss cart ${i} · 24″×14″ × 8′`,`PRE-RIG TRUSS`,`truss`,[96,30,45,212,2]',
+  },
+  {
+    name: 'truss-goose-venue',
+    find: 'pc({kind:`truss`,name:`US · Fuse pre-rig truss 24″×14″ · 7 × 8′ curved (order 374230)`,x:0,y:1.2,z:34,w:56,d:1.2,h:2,rot:0})',
+    replace: '/*glp:truss-goose-venue*/pc({kind:`truss`,name:`US · Fuse pre-rig truss 24″×14″ · 7 × 8′ curved (order 374230)`,x:0,y:1.2,z:34,w:56,d:2,h:1.17,rot:0})',
+  },
 ];
 
 const LOADER = {

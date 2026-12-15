@@ -8,6 +8,7 @@ import * as C from '../connections.js';
 import * as RD from '../readiness.js';
 import * as T from '../templates.js';
 import * as X from '../exports.js';
+import { linkQuotes, unlinkQuotes, quoteTarget } from '../quotelink.js';
 import { DeptWorkspace, GearTable, TemplateApplyModal } from './workspace.js';
 import { openAddDepartment, openRemoval, DependencyControl, deptHref, AddDepartmentModal } from './scope.js';
 import { makeWall } from './walls.js';
@@ -294,16 +295,29 @@ function RentalWorksView() {
   const f = useFile();
   const quotes = Object.values(f.quoteImports ?? {});
   const linked = Object.values(f.production.equipment).filter((e) => E.counts(f, e) && (e.rwRef?.icode || e.rwRef?.quote));
-  const screenNames = new Map(M.systemsOf(f, 'screens').map((s) => [s.name.toLowerCase(), s]));
+  const fromQuote = Object.values(f.production.equipment).filter((e) => E.counts(f, e) && e.origin === 'quote').length;
+  const QL = f.production.quoteLink;
+  const runLink = () => {
+    const r = commit('Link quote lines to the production scope', (x) => linkQuotes(x));
+    r.ok && toast(`${r.result.linked} existing item${r.result.linked === 1 ? '' : 's'} linked · ${r.result.added} line${r.result.added === 1 ? '' : 's'} added${r.result.unmatched ? ` · ${r.result.unmatched} not matched` : ''}`);
+  };
+  const runUnlink = () => {
+    const r = commit('Remove quote-linked lines from the production scope', (x) => unlinkQuotes(x));
+    r.ok && toast(`${r.result.removed} line${r.result.removed === 1 ? '' : 's'} removed${r.result.kept ? ` · ${r.result.kept} confirmed or cased line${r.result.kept === 1 ? '' : 's'} kept` : ''}`);
+  };
   return F(
     h('div', { className: 'glp-head' }, h('div', null, h('span', { className: 'glp-cap' }, 'Show operations'), h('h2', null, 'RentalWorks')), h('span', { className: 'glp-sp' }), h(LinkBtn, { to: href('planning', 'packages') }, 'Equipment planning (quotes)')),
     h('p', { className: 'glp-dim' }, 'Imported RentalWorks quotes and order lines stay exactly as imported. Confirmations, serials, shortages and returns keep coming from RentalWorks through the shared show connection (GENLOCK pill → Pull lines), unchanged by the production scope.'),
+    quotes.length > 0 && h('div', { className: 'glp-panel' },
+      h('div', { className: 'glp-row' }, h('h3', null, 'Quote lines in the production scope'), h('span', { className: 'glp-sp' }), h(Btn, { small: true, primary: true, onClick: runLink }, fromQuote || QL ? 'Re-link quote lines' : 'Link quote lines to scope'), (fromQuote > 0 || linked.some((e) => e.rwRef?.auto)) && h(Btn, { small: true, onClick: runUnlink }, 'Remove quote-linked lines')),
+      h('p', { className: 'glp-dim' }, 'Each top-level quote line and its direct parts becomes one equipment record on the system its quote section maps to, carrying the I-Code. Gear already in the show (rack units, processors, distribution) takes the I-Code of its line instead of being added twice. Kit contents below that level stay on the quote. Confirmed records keep their quantity and status.'),
+      QL ? h('div', { className: 'glp-faint' }, `Last linked ${String(QL.at ?? '').replace('T', ' ').slice(0, 16)} · ${QL.linked} existing item${QL.linked === 1 ? '' : 's'} given an I-Code · ${QL.added} line${QL.added === 1 ? '' : 's'} added${QL.updated ? ` · ${QL.updated} quantity update${QL.updated === 1 ? '' : 's'}` : ''}${QL.unmatched ? ` · ${QL.unmatched} with no matching system` : ''} · ${fromQuote} quote line${fromQuote === 1 ? '' : 's'} in scope now`) : h('div', { className: 'glp-faint' }, 'Not linked yet.')),
     quotes.length ? quotes.map((q) => {
       const bySys = {};
       for (const r of q.rows ?? []) (bySys[r.system || r.section || '—'] ??= []).push(r);
       return h('div', { key: q.id, className: 'glp-panel' }, h('h3', null, `Quote ${q.quoteNo} · ${q.meta?.title ?? ''}`), h('div', { className: 'glp-faint' }, `${(q.rows ?? []).length} lines · ${q.status ?? ''}`),
         h('table', { className: 'glp-table' }, h('thead', null, h('tr', null, ['System on quote', 'Lines', 'Production system'].map((x) => h('th', { key: x }, x)))),
-          h('tbody', null, Object.entries(bySys).map(([s, rs]) => { const m = screenNames.get(s.toLowerCase()); return h('tr', { key: s }, h('td', null, s), h('td', { className: 'glp-num' }, rs.length), h('td', null, m ? h(Link, { to: deptHref('screens'), className: 'glp-link' }, `Screens · ${m.name}`) : h('span', { className: 'glp-faint' }, 'show-level / not matched'))); }))));
+          h('tbody', null, Object.entries(bySys).map(([s, rs]) => { const T = quoteTarget(f, q, s); const dn = T ? getDept(T.dept)?.name ?? T.dept : ''; return h('tr', { key: s }, h('td', null, s), h('td', { className: 'glp-num' }, rs.length), h('td', null, T && T.systems.length ? h(Link, { to: deptHref(T.dept), className: 'glp-link' }, `${dn} · ${T.systems.map((x) => x.name).join(' + ')}`) : T ? h('span', { className: 'glp-faint' }, `${dn} · shared (made on link)`) : h('span', { className: 'glp-faint' }, 'not matched: add the department to the scope'))); }))));
     }) : h('p', { className: 'glp-faint' }, 'No RentalWorks quote imported for this show.'),
     h('div', { className: 'glp-panel' }, h('h3', null, `Equipment with RentalWorks references · ${linked.length}`), h(GearTable, { rows: linked, showOwner: true })),
   );
@@ -363,7 +377,7 @@ export function menuGroups(file, ctx, dflt) {
   const prodItems = M.activeDepts(file).map((d) => { const D = getDept(d); return it(`glp-${d}`, D.parent ? `PPU · ${D.name}` : D.name, P(d), D.color); });
   return [
     ['', [base('home'), base('planning')].filter(Boolean)],
-    ['Show overview', [it('glp-info', 'Show information', P('info')), it('glp-scope', 'Production scope', P('scope'))]],
+    ['Show overview', [it('glp-info', 'Show information', P('info')), it('glp-scope', 'Production scope', P('scope'))], FOLD],
     ['Production', [...prodItems, { key: 'glp-add', label: '+ Add department', href: P('scope') + '?add=1', color: '#7FD6CF' }], FOLD],
     ['Engineering', [it('glp-pm', 'PM workspace', P('pm')), it('glp-add', '+ Add to show', P('add')), it('glp-rack', 'Rack builder', P('rack')), it('glp-cabling', 'Show cabling', P('cabling')), it('glp-flow', 'Signal flow', P('flow')), it('glp-looms', 'Routing, looms & cases', P('looms')), it('glp-exports', 'Exports & labels', P('exports')), it('glp-crew', 'Crew patch', P('crew')), it('glp-trace', 'Signal trace', P('trace')), it('glp-validation', 'Validation', P('validation')), it('glp-revisions', 'Revisions', P('revisions'))], FOLD],
     ['Show operations', [
