@@ -7,6 +7,7 @@ import { SIGNAL_BY_ID, portSignal } from './ports.js';
 import { latest, compare } from './revisions.js';
 import { xmlEsc as x } from './files.js';
 import { occupancy, span, rackWeight, rackPower } from './racks.js';
+import { TAPE_BY_ID } from './cablephys.js';
 
 // ---------------------------------------------------------------- tables (header row first)
 
@@ -53,7 +54,7 @@ export function cableLabel(file, c, end = 'A') {
     id: c.id,
     code: c.cable_tag,
     line1: `${c.cable_tag}${d.signalName ? ' | ' + d.signalName : ''}`,
-    here: `HERE: ${portLocation(file, here)}`,
+    here: `HERE: ${portLocation(file, here)}${file.ports?.[here]?.tape && TAPE_BY_ID[file.ports[here].tape] ? ` · ${TAPE_BY_ID[file.ports[here].tape].name.toUpperCase()} TAPE` : ''}`,
     to: `TO:   ${portLocation(file, there)}`,
     spec: [SIGNAL_BY_ID[d.signal]?.name ?? '', d.m != null ? `${d.m} m` : '', route].filter(Boolean).join(' | '),
     end,
@@ -153,6 +154,7 @@ export function rackPackage(file, rack) {
     { heading: 'Internal cable schedule', html: tableHtml(cableRows(file, cab.internal)) },
     { heading: 'External connection schedule', html: tableHtml(cableRows(file, cab.external)) },
     ...panels.flatMap((p) => [{ heading: `Patch panel ${p.code} · front and rear`, html: panelSvg(file, p, 'front') + panelSvg(file, p, 'rear') }, { heading: `Patch panel ${p.code} · termination schedule`, html: tableHtml(panelRows(file, p)) }]),
+    ...(tapeRows(file, devs).length > 1 ? [{ heading: 'Jack names and tape colours', html: tableHtml(tapeRows(file, devs)) }] : []),
     { heading: 'Equipment inventory', html: tableHtml(inventoryRows(file, devs)) },
     { heading: 'Network assignments', html: tableHtml(networkRows(file, devs)) },
     { heading: 'Power', html: tableHtml([['Device', 'U', 'Definition W'], ...devs.map((d) => [d.label, d.rack.ru, profileOf(file, d)?.w ?? 'unknown'])]) },
@@ -161,6 +163,13 @@ export function rackPackage(file, rack) {
     { heading: 'Revision history', html: revs.length ? tableHtml([['Rev', 'Label', 'Kind', 'Issued', 'By'], ...revs.map((r) => [r.no, r.label, r.kind, new Date(r.issuedAt).toLocaleString(), r.issuedBy])]) : '<p>No engineering revision issued yet. This is a working copy.</p>' },
   ];
   return htmlDoc(file, `Rack ${rackCode(rack)} documentation`, pages);
+}
+
+/** Jacks with a tape colour, for the rack package and the patch sheet. */
+export function tapeRows(file, devices) {
+  const ids = new Set(devices.map((d) => d.id));
+  const idx = cableIndex(file);
+  return [['Device', 'Jack', 'Connector', 'Tape', 'Cable'], ...vals(file.ports).filter((p) => ids.has(p.deviceId) && p.tape).map((p) => [file.devices[p.deviceId].label, p.label, p.connector ?? '', TAPE_BY_ID[p.tape]?.name ?? p.tape, (idx.get(p.id) ?? []).map((c) => c.cable_tag).join(' ')])];
 }
 
 export function rackWorkbookSheets(file, rack) {
@@ -173,6 +182,7 @@ export function rackWorkbookSheets(file, rack) {
     { name: 'Inventory', rows: inventoryRows(file, devs) },
     { name: 'Network', rows: networkRows(file, devs) },
     { name: 'Labels', rows: labelRows(file, [...cab.internal, ...cab.external]) },
+    ...(tapeRows(file, devs).length > 1 ? [{ name: 'Tape', rows: tapeRows(file, devs) }] : []),
     ...panels.map((p) => ({ name: p.code, rows: panelRows(file, p) })),
   ];
 }

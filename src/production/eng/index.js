@@ -26,3 +26,4 @@ export * as pdf from './pdf.js';
 export * as labels from './labels.js';
 export * as exports from './exports.js';
 export * as crew from './crew.js';
+export * as cablephys from './cablephys.js';

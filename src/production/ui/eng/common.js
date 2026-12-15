@@ -19,6 +19,11 @@ export function hrefFor(file, links = {}) {
   if (links.prod) return prodHref(links.prod);
   if (links.tool) return '#' + A().Ku(links.tool, links.view ?? '');
   if (links.panel) return q('patch', { p: links.panel });
+  if (links.port) {
+    const pt = file.ports?.[links.port];
+    const d = pt ? file.devices?.[pt.deviceId] : null;
+    if (d?.rack?.rackId) return q('rack', { r: d.rack.rackId, tab: G.cablephys.jackSide(file, pt), p: pt.id });
+  }
   if (links.cable) {
     const c = file.cables?.[links.cable];
     if (c) {

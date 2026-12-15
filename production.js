@@ -3792,6 +3792,7 @@
   __export(eng_exports, {
     addto: () => addto_exports,
     autopatch: () => autopatch_exports,
+    cablephys: () => cablephys_exports,
     cases: () => cases_exports,
     crew: () => crew_exports,
     demo: () => demo_exports,
@@ -4710,12 +4711,12 @@
       else e.watts += w;
     }
     return [...by.values()].map((e) => {
-      const dist = e.from ? file.devices[e.from] : null;
-      const volts = dist?.power?.volts ?? null;
-      const ratingA = dist?.power?.ratingA ?? null;
+      const dist2 = e.from ? file.devices[e.from] : null;
+      const volts = dist2?.power?.volts ?? null;
+      const ratingA = dist2?.power?.ratingA ?? null;
       const amps = volts ? Math.round(e.watts / volts * 10) / 10 : null;
       const pct3 = amps != null && ratingA ? Math.round(amps / ratingA * 100) : null;
-      return { ...e, name: dist ? dist.label : `Circuit ${e.circuit}`, rack: dist?.rack?.rackId ?? null, volts, ratingA, amps, pct: pct3, atLeast: e.unknown > 0 };
+      return { ...e, name: dist2 ? dist2.label : `Circuit ${e.circuit}`, rack: dist2?.rack?.rackId ?? null, volts, ratingA, amps, pct: pct3, atLeast: e.unknown > 0 };
     });
   }
   var LOAD_ASSUMPTION = "Each power supply is counted at the device\u2019s full wattage (a dual-supply device must survive losing one feed). Wattage comes from the equipment definitions only.";
@@ -5121,7 +5122,7 @@
       if (k.kind === "external" && !c.case_id && !c.loomId) out.push(F("case", "warning", `${c.cable_tag}: not in a case or loom`, "External cable has no case or loom assignment.", "Assign it to a loom or cable case.", { cable: c.id }));
       if (c.route_need_ft && lengthFt(c) != null && lengthFt(c) < c.route_need_ft) out.push(F("short", "critical", `${c.cable_tag}: too short for its route`, `Route needs ${c.route_need_ft} ft, cable is ${lengthFt(c)} ft.`, "Select a longer stock length or re-route.", { cable: c.id }));
     }
-    for (const [pid, cs] of idx) if (cs.length > 1 && file.ports?.[pid]) out.push(F("dup", "critical", `${portName(file, pid)} has ${cs.length} cables`, `Cables ${cs.map((c) => c.cable_tag).join(", ")} all land on this port.`, "Move all but one cable to free ports.", { key: pid, cable: cs[0].id }));
+    for (const [pid, cs] of idx) if (cs.length > 1 && file.ports?.[pid]) out.push(F("dup", "critical", `${portName(file, pid)} has ${cs.length} cables`, `Cables ${cs.map((c) => c.cable_tag).join(", ")} all land on this port.`, "Move all but one cable to free ports.", { key: pid, port: pid, cable: cs[0].id }));
     const byTag = /* @__PURE__ */ new Map();
     for (const c of cables) byTag.set(c.cable_tag, [...byTag.get(c.cable_tag) ?? [], c]);
     for (const [tag, cs] of byTag) if (tag && cs.length > 1) out.push(F("dup-id", "blocking", `Cable ID ${tag} is used ${cs.length} times`, "Labels and crew sheets cannot tell these apart.", "Renumber one of them.", { cable: cs[1].id, key: tag }));
@@ -5163,7 +5164,7 @@
     }
     for (const d of vals(file.devices)) {
       const refs = vals(file.ports).filter((p) => p.deviceId === d.id && p.dir !== "out" && /ref|genlock|sync/i.test(p.label));
-      if (refs.length && !refs.some((p) => idx.has(p.id)) && vals(file.ports).some((p) => p.deviceId === d.id && idx.has(p.id))) out.push(F("ref", "info", `${d.label}: reference input not connected`, refs.map((p) => p.label).join(", "), "Connect reference, or note that it runs free.", { device: d.id }));
+      if (refs.length && !refs.some((p) => idx.has(p.id)) && vals(file.ports).some((p) => p.deviceId === d.id && idx.has(p.id))) out.push(F("ref", "info", `${d.label}: reference input not connected`, refs.map((p) => p.label).join(", "), "Connect reference, or note that it runs free.", { device: d.id, port: refs[0].id }));
     }
     const last = (file.engineering?.revisions ?? []).at(-1);
     if (last) {
@@ -5958,40 +5959,40 @@
     ids.main = addDevice(file, { profileId: "demo-screen", label: "MAIN LED", zone: "upstage" }).id;
     ids.imagL = addDevice(file, { profileId: "demo-screen", label: "IMAG SL", zone: "stageLeft" }).id;
     ids.imagR = addDevice(file, { profileId: "demo-screen", label: "IMAG SR", zone: "stageRight" }).id;
-    const P = (devId, label2) => Object.values(file.ports).find((p) => p.deviceId === devId && p.label === label2)?.id;
+    const P2 = (devId, label2) => Object.values(file.ports).find((p) => p.deviceId === devId && p.label === label2)?.id;
     const panelPort = (panelId, side, key2) => {
       const x2 = file.patchPanels[panelId].connectors.find((c2) => c2.key === key2);
       return side === "front" ? x2.front : x2.rear;
     };
-    ids.P = P;
+    ids.P = P2;
     const c = (from, to, spec, lengthM, signalName) => {
       const r = connect(file, { from, to, spec, lengthM, signalName });
       if (r.error) throw new Error(r.error);
       return r.id;
     };
-    ids.cA1 = c(P(ids.serverA, "OUT 1"), panelPort(pp1.id, "rear", "01"), "3G-SDI coax", 1, "PLAYBACK MAIN");
-    ids.cB1 = c(P(ids.serverB, "OUT 1"), panelPort(pp1.id, "rear", "02"), "3G-SDI coax", 1, "PLAYBACK BACKUP");
-    ids.cNA = c(P(ids.serverA, "NIC 1"), P(ids.net1, "Port 01"), "Cat6", 0.5, "SERVER A NET");
-    ids.cNB = c(P(ids.serverB, "NIC 1"), P(ids.net1, "Port 02"), "Cat6", 0.5, "SERVER B NET");
-    ids.cS5 = c(panelPort(pp2.id, "rear", "01"), P(ids.switcher, "Input 05"), "3G-SDI coax", 1, "PLAYBACK MAIN");
-    ids.cS6 = c(panelPort(pp2.id, "rear", "02"), P(ids.switcher, "Input 06"), "3G-SDI coax", 1, "PLAYBACK BACKUP");
-    ids.cRef = c(P(ids.sync, "Tri 1"), P(ids.switcher, "Ref In"), "3G-SDI coax", 1, "REF TRI 1");
-    ids.cCcu = c(P(ids.ccu, "SDI 1"), P(ids.switcher, "Input 01"), "3G-SDI coax", 1, "CAM 1");
+    ids.cA1 = c(P2(ids.serverA, "OUT 1"), panelPort(pp1.id, "rear", "01"), "3G-SDI coax", 1, "PLAYBACK MAIN");
+    ids.cB1 = c(P2(ids.serverB, "OUT 1"), panelPort(pp1.id, "rear", "02"), "3G-SDI coax", 1, "PLAYBACK BACKUP");
+    ids.cNA = c(P2(ids.serverA, "NIC 1"), P2(ids.net1, "Port 01"), "Cat6", 0.5, "SERVER A NET");
+    ids.cNB = c(P2(ids.serverB, "NIC 1"), P2(ids.net1, "Port 02"), "Cat6", 0.5, "SERVER B NET");
+    ids.cS5 = c(panelPort(pp2.id, "rear", "01"), P2(ids.switcher, "Input 05"), "3G-SDI coax", 1, "PLAYBACK MAIN");
+    ids.cS6 = c(panelPort(pp2.id, "rear", "02"), P2(ids.switcher, "Input 06"), "3G-SDI coax", 1, "PLAYBACK BACKUP");
+    ids.cRef = c(P2(ids.sync, "Tri 1"), P2(ids.switcher, "Ref In"), "3G-SDI coax", 1, "REF TRI 1");
+    ids.cCcu = c(P2(ids.ccu, "SDI 1"), P2(ids.switcher, "Input 01"), "3G-SDI coax", 1, "CAM 1");
     ids.x1 = c(panelPort(pp1.id, "front", "01"), panelPort(pp2.id, "front", "01"), "3G-SDI coax", 15, "PLAYBACK MAIN");
     ids.x2 = c(panelPort(pp1.id, "front", "02"), panelPort(pp2.id, "front", "02"), "3G-SDI coax", 20, "PLAYBACK BACKUP");
-    ids.x3 = c(P(ids.switcher, "PGM 1"), P(ids.proc, "SDI In 1"), "3G-SDI coax", 10, "PGM MAIN");
-    ids.x4 = c(P(ids.switcher, "PGM 2"), P(ids.procB, "SDI In 1"), "3G-SDI coax", 10, "PGM BACKUP");
-    ids.x5 = c(P(ids.proc, "Data A"), P(ids.main, "Data A"), "etherCON Cat6", 50, "MAIN DATA A");
-    ids.x6 = c(P(ids.procB, "Data A"), P(ids.main, "Data B"), "etherCON Cat6", 50, "MAIN DATA B");
-    ids.x7 = c(P(ids.proc, "Data B"), P(ids.imagL, "Data A"), "etherCON Cat6", 60, "IMAG SL DATA");
-    ids.x8 = c(P(ids.proc, "Data C"), P(ids.imagR, "Data A"), "etherCON Cat6", 60, "IMAG SR DATA");
-    ids.x9 = c(P(ids.cam1, "SMPTE"), P(ids.ccu, "Camera"), "SMPTE 311 hybrid fiber", 100, "CAM 1");
-    ids.x10 = c(P(ids.sync, "Tri 2"), P(ids.proc, "Ref In"), "3G-SDI coax", 10, "REF TRI 2");
-    ids.x11 = c(P(ids.net1, "Port 24"), P(ids.net2, "Port 24"), "Cat6", 30, "NETWORK TRUNK");
+    ids.x3 = c(P2(ids.switcher, "PGM 1"), P2(ids.proc, "SDI In 1"), "3G-SDI coax", 10, "PGM MAIN");
+    ids.x4 = c(P2(ids.switcher, "PGM 2"), P2(ids.procB, "SDI In 1"), "3G-SDI coax", 10, "PGM BACKUP");
+    ids.x5 = c(P2(ids.proc, "Data A"), P2(ids.main, "Data A"), "etherCON Cat6", 50, "MAIN DATA A");
+    ids.x6 = c(P2(ids.procB, "Data A"), P2(ids.main, "Data B"), "etherCON Cat6", 50, "MAIN DATA B");
+    ids.x7 = c(P2(ids.proc, "Data B"), P2(ids.imagL, "Data A"), "etherCON Cat6", 60, "IMAG SL DATA");
+    ids.x8 = c(P2(ids.proc, "Data C"), P2(ids.imagR, "Data A"), "etherCON Cat6", 60, "IMAG SR DATA");
+    ids.x9 = c(P2(ids.cam1, "SMPTE"), P2(ids.ccu, "Camera"), "SMPTE 311 hybrid fiber", 100, "CAM 1");
+    ids.x10 = c(P2(ids.sync, "Tri 2"), P2(ids.proc, "Ref In"), "3G-SDI coax", 10, "REF TRI 2");
+    ids.x11 = c(P2(ids.net1, "Port 24"), P2(ids.net2, "Port 24"), "Cat6", 30, "NETWORK TRUNK");
     ids.xd = addDevice(file, { profileId: "demo-xd", label: "XD 1", zone: "upstage" }).id;
     ids.tiles = addDevice(file, { profileId: "demo-tiles", label: "MAIN LED TILES", zone: "upstage" }).id;
-    ids.xdRuns = [1, 2, 3, 4].map((n) => c(P(ids.xd, `Out ${n}`), P(ids.tiles, `Chain ${n}`), "etherCON Cat6", 3, `MAIN CHAIN ${n}`));
-    file.routes[P(ids.switcher, "PGM 1")] = P(ids.switcher, "Input 05");
+    ids.xdRuns = [1, 2, 3, 4].map((n) => c(P2(ids.xd, `Out ${n}`), P2(ids.tiles, `Chain ${n}`), "etherCON Cat6", 3, `MAIN CHAIN ${n}`));
+    file.routes[P2(ids.switcher, "PGM 1")] = P2(ids.switcher, "Input 05");
     if (full) completeDemo(file, ids);
     return ids;
   }
@@ -6209,8 +6210,463 @@
     portsOf: () => portsOf,
     rackPackage: () => rackPackage,
     rackSvg: () => rackSvg,
-    rackWorkbookSheets: () => rackWorkbookSheets
+    rackWorkbookSheets: () => rackWorkbookSheets,
+    tapeRows: () => tapeRows
   });
+
+  // src/production/eng/cablephys.js
+  var cablephys_exports = {};
+  __export(cablephys_exports, {
+    FLOOR_IN: () => FLOOR_IN,
+    LANE_IN: () => LANE_IN,
+    MAX_SLACK_IN: () => MAX_SLACK_IN,
+    RACK_W_IN: () => RACK_W_IN,
+    RAIL_IN: () => RAIL_IN,
+    RU_IN: () => RU_IN,
+    STOCK_M: () => STOCK_M,
+    TAPES: () => TAPES,
+    TAPE_BY_ID: () => TAPE_BY_ID,
+    cableDiameter: () => cableDiameter,
+    catenary: () => catenary,
+    deviceJacks: () => deviceJacks,
+    dress: () => dress,
+    glyphOf: () => glyphOf,
+    hang: () => hang,
+    jackSide: () => jackSide,
+    landing: () => landing,
+    makeRope: () => makeRope,
+    pointAt: () => pointAt,
+    polyLength: () => polyLength,
+    portSignal: () => portSignal,
+    rackFace: () => rackFace,
+    reach: () => reach,
+    roundCorners: () => roundCorners,
+    setJack: () => setJack,
+    smoothPath: () => smoothPath,
+    stepRope: () => stepRope,
+    suggestLengthM: () => suggestLengthM,
+    suggestSpec: () => suggestSpec
+  });
+  var RU_IN = 1.75;
+  var RACK_W_IN = 19;
+  var RAIL_IN = 0.625;
+  var LANE_IN = 1.6;
+  var FLOOR_IN = 3.2;
+  var MAX_SLACK_IN = 16;
+  var GLYPH = {
+    BNC: [0.62, 0.62, 0.24],
+    "HD-BNC": [0.42, 0.42, 0.16],
+    "Mini BNC": [0.36, 0.36, 0.13],
+    "XLR 3": [0.95, 0.95, 0.25],
+    "XLR 5": [0.95, 0.95, 0.28],
+    RJ45: [0.62, 0.55, 0.24],
+    etherCON: [0.95, 0.95, 0.27],
+    "opticalCON DUO": [1, 1, 0.22],
+    "opticalCON QUAD": [1, 1, 0.26],
+    LC: [0.55, 0.32, 0.12],
+    SC: [0.62, 0.42, 0.12],
+    ST: [0.42, 0.42, 0.12],
+    MPO: [0.6, 0.28, 0.14],
+    "SMPTE 311": [1.15, 1.15, 0.36],
+    HDMI: [0.62, 0.3, 0.28],
+    DisplayPort: [0.62, 0.32, 0.26],
+    USB: [0.5, 0.25, 0.18],
+    "D-sub": [1.25, 0.5, 0.3],
+    Multipin: [1.3, 1.3, 0.55],
+    "powerCON TRUE1": [1.1, 1.1, 0.38],
+    powerCON: [1.1, 1.1, 0.36],
+    Socapex: [1.75, 1.75, 0.85],
+    "IEC C13": [0.95, 0.7, 0.3],
+    "IEC C14": [0.95, 0.7, 0.3],
+    Edison: [1, 1, 0.33],
+    Camlock: [1.3, 1.3, 0.75],
+    Custom: [0.55, 0.55, 0.22]
+  };
+  function glyphOf(connector) {
+    const c = normConnector(connector) || "Custom";
+    const g = GLYPH[c] ?? GLYPH.Custom;
+    return { family: GLYPH[c] ? c : "Custom", w: g[0], h: g[1], dia: g[2] };
+  }
+  var GROUP_ORDER = ["SMPTE 311", "BNC", "HD-BNC", "Mini BNC", "opticalCON DUO", "opticalCON QUAD", "LC", "SC", "ST", "MPO", "HDMI", "DisplayPort", "etherCON", "RJ45", "XLR 3", "XLR 5", "D-sub", "Multipin", "USB", "Custom", "Edison", "powerCON", "powerCON TRUE1", "IEC C13", "IEC C14", "Socapex", "Camlock"];
+  var groupRank = (fam) => {
+    const i = GROUP_ORDER.indexOf(fam);
+    return i < 0 ? GROUP_ORDER.length : i;
+  };
+  function cableDiameter(spec, connector, signal) {
+    const s = String(spec ?? "").toLowerCase();
+    if (/soca|19-?pin/.test(s)) return 0.85;
+    if (/camlock|feeder|4\/0|2\/0/.test(s)) return 0.75;
+    if (/smpte|hybrid fib/.test(s)) return 0.36;
+    if (/powercon|true1|iec|edison|power|16\/3|14\/3|12\/3/.test(s)) return 0.34;
+    if (/12g|rg-?6|1694/.test(s)) return 0.27;
+    if (/mini|1855|hd-?bnc/.test(s)) return 0.16;
+    if (/sdi|coax|bnc|rg-?59/.test(s)) return 0.24;
+    if (/cat ?6a|cat ?7/.test(s)) return 0.29;
+    if (/cat|ethercon|rj-?45|network/.test(s)) return 0.24;
+    if (/fib|om\d|os\d|lc|opticalcon|mpo/.test(s)) return 0.13;
+    if (/hdmi|displayport|\bdp\b/.test(s)) return 0.28;
+    if (/xlr|mic|aes|audio|dmx/.test(s)) return 0.25;
+    if (/usb/.test(s)) return 0.18;
+    if (connector) return glyphOf(connector).dia;
+    return { POWER: 0.34, FIBER: 0.13, NETWORK: 0.24, AUDIO: 0.25 }[signal] ?? 0.24;
+  }
+  function suggestSpec(connA, connB, signal, labels = "") {
+    const a = normConnector(connA);
+    const b = normConnector(connB);
+    const has = (x2) => a === x2 || b === x2;
+    if (has("Socapex")) return "Socapex 19-pin";
+    if (has("powerCON TRUE1")) return "powerCON TRUE1 jumper";
+    if (has("powerCON")) return "powerCON jumper";
+    if (has("IEC C13") || has("IEC C14")) return "IEC C13 power";
+    if (has("SMPTE 311")) return "SMPTE 311 hybrid fiber";
+    if (has("opticalCON QUAD")) return "opticalCON QUAD fiber";
+    if (has("opticalCON DUO")) return "opticalCON DUO fiber";
+    if (has("LC")) return "OM3 LC-LC duplex";
+    if (has("HD-BNC") || has("Mini BNC")) return "12G-SDI mini coax";
+    if (has("BNC")) return /12g/i.test(labels) ? "12G-SDI coax" : "3G-SDI coax";
+    if (has("etherCON") || has("RJ45")) return "Cat6";
+    if (has("XLR 5")) return "DMX 5-pin";
+    if (has("XLR 3")) return signal === "TC" ? "XLR timecode" : "XLR mic cable";
+    if (has("HDMI")) return "HDMI";
+    if (has("DisplayPort")) return "DisplayPort";
+    if (has("USB")) return "USB";
+    return "";
+  }
+  var STOCK_M = [0.3, 0.5, 1, 1.5, 2, 3, 5, 10, 15, 20, 25, 30, 50, 75, 100];
+  function suggestLengthM(inches) {
+    const need = (inches * 1.15 + 8) * 0.0254;
+    return STOCK_M.find((m) => m >= need) ?? Math.ceil(need);
+  }
+  var TAPES = [
+    { id: "red", name: "Red", hex: "#E5484D" },
+    { id: "orange", name: "Orange", hex: "#F76B15" },
+    { id: "yellow", name: "Yellow", hex: "#FFE629" },
+    { id: "green", name: "Green", hex: "#30A46C" },
+    { id: "blue", name: "Blue", hex: "#0090FF" },
+    { id: "violet", name: "Violet", hex: "#8E4EC6" },
+    { id: "white", name: "White", hex: "#F4F4F5" },
+    { id: "grey", name: "Grey", hex: "#8B8D98" },
+    { id: "black", name: "Black", hex: "#1C1C1F" },
+    { id: "brown", name: "Brown", hex: "#8A5A3C" }
+  ];
+  var TAPE_BY_ID = Object.fromEntries(TAPES.map((t) => [t.id, t]));
+  function setJack(file, portId, { label: label2, tape, signal, face, px, py, connector } = {}) {
+    const p = file.ports?.[portId];
+    if (!p) return { error: "That jack is no longer in the show." };
+    if (label2 !== void 0) {
+      const t = String(label2).trim();
+      if (!t) return { error: "A jack needs a name." };
+      if (portsOf(file, p.deviceId).some((o) => o.id !== p.id && o.label === t)) return { error: `${t} is already used on this device.` };
+      p.label = t;
+    }
+    if (connector !== void 0) p.connector = normConnector(connector) || "Custom";
+    if (tape !== void 0) tape && TAPE_BY_ID[tape] ? p.tape = tape : delete p.tape;
+    if (signal !== void 0) signal ? p.signal = signal : delete p.signal;
+    if (face !== void 0) face === "front" || face === "rear" ? p.face = face : delete p.face;
+    if (px !== void 0 || py !== void 0) {
+      if (px == null || py == null) {
+        delete p.px;
+        delete p.py;
+      } else {
+        p.px = Math.round(px * 100) / 100;
+        p.py = Math.round(py * 100) / 100;
+      }
+    }
+    return { id: p.id };
+  }
+  function jackSide(file, port) {
+    const dev = file.devices?.[port?.deviceId];
+    const mount = dev?.rack?.side ?? "front";
+    const other = mount === "front" ? "rear" : "front";
+    let own = port?.face;
+    if (!own && dev?.eng?.panelId) {
+      const pp = file.patchPanels?.[dev.eng.panelId];
+      const x2 = pp?.connectors?.find((c) => c.front === port.id || c.rear === port.id || Array.isArray(c.rear) && c.rear.includes(port.id));
+      if (x2) own = x2.front === port.id ? "front" : "rear";
+    }
+    if (!own) return "rear";
+    return own === "front" ? mount : other;
+  }
+  function deviceJacks(file, dev, side, { units = 1 } = {}) {
+    const prof2 = profileOf(file, dev);
+    const ports = portsOf(file, dev.id).filter((p) => jackSide(file, p) === side);
+    const H = units * RU_IN;
+    const x0 = RAIL_IN + 0.35;
+    const x1 = RACK_W_IN - RAIL_IN - 0.3;
+    const top = H > 2 ? 0.42 : 0.3;
+    const out = [];
+    const auto = [];
+    for (const p of ports) {
+      const g = glyphOf(p.connector);
+      const fixed = p.px != null && p.py != null ? [p.px, p.py] : Array.isArray(prof2?.panel?.[p.label]) ? prof2.panel[p.label] : null;
+      if (fixed) out.push({ port: p, x: fixed[0], y: fixed[1], w: g.w, h: g.h, family: g.family, fixed: true });
+      else auto.push({ port: p, g });
+    }
+    if (!auto.length) return out;
+    const groups = /* @__PURE__ */ new Map();
+    for (const a of auto.sort((p, q2) => groupRank(p.g.family) - groupRank(q2.g.family) || natural2(p.port.label, q2.port.label))) {
+      if (!groups.has(a.g.family)) groups.set(a.g.family, []);
+      groups.get(a.g.family).push(a);
+    }
+    const avail = H - top - 0.12;
+    const plan = (k2) => {
+      let width = 0;
+      const cols = [];
+      for (const [, list] of groups) {
+        const gw = list[0].g.w * k2;
+        const gh = list[0].g.h * k2;
+        const pitchY = gh + 0.1 * k2;
+        const rows = Math.max(1, Math.floor((avail + 0.1 * k2) / pitchY));
+        const ncol = Math.ceil(list.length / rows);
+        const pitchX = gw + 0.12 * k2;
+        cols.push({ list, rows, ncol, pitchX, pitchY, gw, gh, start: width });
+        width += ncol * pitchX + 0.28;
+      }
+      return { cols, width: width - 0.28 };
+    };
+    let k = 1;
+    let pl = plan(k);
+    while (pl.width > x1 - x0 && k > 0.45) {
+      k -= 0.05;
+      pl = plan(k);
+    }
+    const shift = x0 + Math.max(0, (x1 - x0 - pl.width) * 0.5) * 0.6;
+    for (const c of pl.cols) {
+      const usedRows = Math.min(c.rows, c.list.length);
+      const blockH = usedRows * c.pitchY - 0.1 * k;
+      const yStart = top + Math.max(0, (avail - blockH) / 2);
+      c.list.forEach((a, i) => {
+        const col = Math.floor(i / c.rows);
+        const row = i % c.rows;
+        out.push({ port: a.port, x: shift + c.start + col * c.pitchX + c.gw / 2, y: yStart + row * c.pitchY + c.gh / 2, w: c.gw, h: c.gh, family: a.g.family, fixed: false, clipped: shift + c.start + col * c.pitchX + c.gw > x1 + 0.01 });
+      });
+    }
+    return out;
+  }
+  function natural2(a, b) {
+    return String(a).localeCompare(String(b), void 0, { numeric: true });
+  }
+  function rackFace(file, rack, side, spanOf) {
+    const H = rack.ru * RU_IN;
+    const units = [];
+    const jacks = /* @__PURE__ */ new Map();
+    for (const d of vals(file.devices).filter((x2) => x2.rack?.rackId === rack.id)) {
+      const n = Math.max(1, spanOf(d));
+      const mount = d.rack.side ?? "front";
+      const js = deviceJacks(file, d, side, { units: n });
+      if (mount !== side && !js.length) continue;
+      const y = H - (d.rack.ru + n - 1) * RU_IN;
+      const u = { device: d, n, y, h: n * RU_IN, mount, seenFromBack: mount !== side };
+      units.push(u);
+      for (const j of js) jacks.set(j.port.id, { ...j, ax: j.x, ay: y + j.y, unit: u });
+    }
+    return { H, units: units.sort((a, b) => a.y - b.y), jacks };
+  }
+  var dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+  function solveZ(r) {
+    if (r <= 1) return 1e-6;
+    let lo = 1e-6;
+    let hi = 1;
+    while (Math.sinh(hi) / hi < r && hi < 60) hi *= 2;
+    for (let i = 0; i < 80; i++) {
+      const mid = (lo + hi) / 2;
+      if (Math.sinh(mid) / mid < r) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+  function catenary(a, b, L, { n = 40, floorY = Infinity } = {}) {
+    const chord = dist(a, b);
+    if (!(L > chord * 1.0005)) {
+      const pts2 = Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + (b.x - a.x) * i / n, y: a.y + (b.y - a.y) * i / n }));
+      return { pts: pts2, taut: true, short: L != null && L < chord * 0.995, lowest: Math.max(a.y, b.y) };
+    }
+    let p = a;
+    let q2 = b;
+    if (q2.x < p.x) [p, q2] = [q2, p];
+    let h2 = q2.x - p.x;
+    const minH = Math.min(0.9, L * 0.08);
+    let cx = 0;
+    if (h2 < minH) {
+      cx = (minH - h2) / 2;
+      h2 = minH;
+    }
+    const P2 = { x: p.x - cx, y: -p.y };
+    const Q = { x: q2.x + cx, y: -q2.y };
+    const v = Q.y - P2.y;
+    const Lh = Math.sqrt(Math.max(L * L - v * v, h2 * h2 * 1.000001));
+    const z = solveZ(Lh / h2);
+    const A3 = h2 / (2 * z);
+    const x0 = (P2.x + Q.x) / 2 - A3 * Math.atanh(Math.max(-0.999999, Math.min(0.999999, v / L)));
+    const C = P2.y - A3 * Math.cosh((P2.x - x0) / A3);
+    const pts = [];
+    let lowest = -Infinity;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      const x2 = P2.x + h2 * t;
+      let y = -(A3 * Math.cosh((x2 - x0) / A3) + C);
+      if (y > floorY) y = floorY;
+      lowest = Math.max(lowest, y);
+      pts.push({ x: x2, y });
+    }
+    if (p !== a) pts.reverse();
+    pts[0] = { ...a };
+    pts[pts.length - 1] = { ...b };
+    return { pts, taut: false, short: false, lowest };
+  }
+  function polyLength(pts) {
+    let s = 0;
+    for (let i = 1; i < pts.length; i++) s += dist(pts[i - 1], pts[i]);
+    return s;
+  }
+  function pointAt(pts, s) {
+    let acc = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const d = dist(pts[i - 1], pts[i]);
+      if (acc + d >= s || i === pts.length - 1) {
+        const t = d ? Math.min(1, Math.max(0, (s - acc) / d)) : 0;
+        const a = pts[i - 1];
+        const b = pts[i];
+        return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, tx: d ? (b.x - a.x) / d : 0, ty: d ? (b.y - a.y) / d : 1 };
+      }
+      acc += d;
+    }
+    return { ...pts[0], tx: 0, ty: 1 };
+  }
+  function hang(a, b, lengthIn, { floorY = Infinity, n = 40, sway = 0 } = {}) {
+    const chord = dist(a, b);
+    const known = Number.isFinite(lengthIn) && lengthIn > 0;
+    const L = known ? lengthIn : chord * 1.08 + 4;
+    const slack = L - chord;
+    const coilIn = slack > MAX_SLACK_IN ? slack - MAX_SLACK_IN : 0;
+    const drawn = (coilIn ? chord + MAX_SLACK_IN : L) * (1 + sway);
+    const r = catenary(a, b, drawn, { n, floorY });
+    return { ...r, lengthIn: L, known, chord, slack, coilIn, onFloor: Number.isFinite(floorY) && r.lowest >= floorY - 1e-6 };
+  }
+  function dress(a, b, { aBottom, bBottom, left, right, lane = 0, pitch = 0.3 }) {
+    const mid = (a.x + b.x) / 2;
+    const goLeft = mid - left < right - mid;
+    const cx = goLeft ? left + lane * pitch : right - lane * pitch;
+    const ya = Math.max(a.y + 0.25, aBottom - 0.12 - lane * 0.05);
+    const yb = Math.max(b.y + 0.25, bBottom - 0.12 - lane * 0.05);
+    if (Math.abs(a.y - b.y) < 0.01 && Math.abs(a.x - b.x) < 6) {
+      const y = Math.max(ya, yb);
+      return { pts: [a, { x: a.x, y }, { x: b.x, y }, b], side: null };
+    }
+    return { pts: [a, { x: a.x, y: ya }, { x: cx, y: ya }, { x: cx, y: yb }, { x: b.x, y: yb }, b], side: goLeft ? "left" : "right" };
+  }
+  function roundCorners(pts, r = 0.25, steps = 5) {
+    if (pts.length < 3) return pts;
+    const out = [pts[0]];
+    for (let i = 1; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const d1 = dist(p0, p1);
+      const d2 = dist(p1, p2);
+      const rr = Math.min(r, d1 / 2, d2 / 2);
+      if (rr < 1e-3) {
+        out.push(p1);
+        continue;
+      }
+      const a = { x: p1.x + (p0.x - p1.x) * rr / d1, y: p1.y + (p0.y - p1.y) * rr / d1 };
+      const c = { x: p1.x + (p2.x - p1.x) * rr / d2, y: p1.y + (p2.y - p1.y) * rr / d2 };
+      for (let k = 0; k <= steps; k++) {
+        const t = k / steps;
+        out.push({ x: (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * p1.x + t * t * c.x, y: (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * p1.y + t * t * c.y });
+      }
+    }
+    out.push(pts[pts.length - 1]);
+    return out;
+  }
+  function makeRope(a, b, L, n = 16) {
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      pts.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t + Math.sin(Math.PI * t) * 0.01 });
+    }
+    return { pts, prev: pts.map((p) => ({ ...p })), seg: L / n, n };
+  }
+  function stepRope(rope, a, b, { dt = 1 / 60, gravity = 386, damping = 0.985, iters = 14, floorY = Infinity, minX = -Infinity, maxX = Infinity } = {}) {
+    const { pts, prev, seg } = rope;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const p = pts[i];
+      const q2 = prev[i];
+      const vx = (p.x - q2.x) * damping;
+      const vy = (p.y - q2.y) * damping;
+      q2.x = p.x;
+      q2.y = p.y;
+      p.x += vx;
+      p.y += vy + gravity * dt * dt;
+    }
+    for (let k = 0; k < iters; k++) {
+      pts[0].x = a.x;
+      pts[0].y = a.y;
+      pts[pts.length - 1].x = b.x;
+      pts[pts.length - 1].y = b.y;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p = pts[i];
+        const q2 = pts[i + 1];
+        const dx = q2.x - p.x;
+        const dy = q2.y - p.y;
+        const d = Math.hypot(dx, dy) || 1e-9;
+        if (d <= seg) continue;
+        const diff = (d - seg) / d;
+        const wp = i === 0 ? 0 : 0.5;
+        const wq = i + 1 === pts.length - 1 ? 0 : 0.5;
+        const s = wp + wq || 1;
+        p.x += dx * diff * wp / s;
+        p.y += dy * diff * wp / s;
+        q2.x -= dx * diff * wq / s;
+        q2.y -= dy * diff * wq / s;
+      }
+      for (let i = 1; i < pts.length - 1; i++) {
+        const p = pts[i];
+        if (p.y > floorY) p.y = floorY;
+        if (p.x < minX) p.x = minX;
+        if (p.x > maxX) p.x = maxX;
+      }
+    }
+    pts[0].x = a.x;
+    pts[0].y = a.y;
+    pts[pts.length - 1].x = b.x;
+    pts[pts.length - 1].y = b.y;
+    return rope;
+  }
+  function reach(fixed, want, L) {
+    if (!(L > 0)) return { ...want, limited: false };
+    const d = dist(fixed, want);
+    if (d <= L) return { ...want, limited: false };
+    return { x: fixed.x + (want.x - fixed.x) * L / d, y: fixed.y + (want.y - fixed.y) * L / d, limited: true };
+  }
+  function smoothPath(pts, k = 1) {
+    if (!pts.length) return "";
+    const P2 = pts.map((p) => [p.x * k, p.y * k]);
+    const f = (v) => Math.round(v * 1e3) / 1e3;
+    let d = `M${f(P2[0][0])},${f(P2[0][1])}`;
+    if (P2.length === 2) return d + `L${f(P2[1][0])},${f(P2[1][1])}`;
+    for (let i = 0; i < P2.length - 1; i++) {
+      const p0 = P2[i - 1] ?? P2[i];
+      const p1 = P2[i];
+      const p2 = P2[i + 1];
+      const p3 = P2[i + 2] ?? p2;
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += `C${f(c1[0])},${f(c1[1])} ${f(c2[0])},${f(c2[1])} ${f(p2[0])},${f(p2[1])}`;
+    }
+    return d;
+  }
+  function landing(file, fromPortId, candidates, check, { ignoreCableId = null } = {}) {
+    const out = /* @__PURE__ */ new Map();
+    for (const pid of candidates) {
+      if (pid === fromPortId) continue;
+      const r = check(file, fromPortId, pid, { ignoreCableId });
+      out.set(pid, r.errs.length ? { state: "bad", why: r.errs[0] } : r.warns.length ? { state: "warn", why: r.warns[0] } : { state: "ok", why: "" });
+    }
+    return out;
+  }
+
+  // src/production/eng/docs.js
   function cableRows(file, cables) {
     const head = ["Cable ID", "Kind", "Rack", "From", "To", "Signal name", "Signal type", "Connector A", "Connector B", "Cable type", "Length m", "Length ft", "Colour", "Loom", "Case", "Status", "Verification", "Revision", "Notes"];
     const rows = cables.map((c) => describe(file, c)).sort((a, b) => a.code.localeCompare(b.code, void 0, { numeric: true })).map((d) => [
@@ -6265,7 +6721,7 @@
       id: c.id,
       code: c.cable_tag,
       line1: `${c.cable_tag}${d.signalName ? " | " + d.signalName : ""}`,
-      here: `HERE: ${portLocation(file, here)}`,
+      here: `HERE: ${portLocation(file, here)}${file.ports?.[here]?.tape && TAPE_BY_ID[file.ports[here].tape] ? ` \xB7 ${TAPE_BY_ID[file.ports[here].tape].name.toUpperCase()} TAPE` : ""}`,
       to: `TO:   ${portLocation(file, there)}`,
       spec: [SIGNAL_BY_ID[d.signal]?.name ?? "", d.m != null ? `${d.m} m` : "", route].filter(Boolean).join(" | "),
       end
@@ -6352,6 +6808,7 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
       { heading: "Internal cable schedule", html: tableHtml(cableRows(file, cab.internal)) },
       { heading: "External connection schedule", html: tableHtml(cableRows(file, cab.external)) },
       ...panels.flatMap((p) => [{ heading: `Patch panel ${p.code} \xB7 front and rear`, html: panelSvg(file, p, "front") + panelSvg(file, p, "rear") }, { heading: `Patch panel ${p.code} \xB7 termination schedule`, html: tableHtml(panelRows(file, p)) }]),
+      ...tapeRows(file, devs).length > 1 ? [{ heading: "Jack names and tape colours", html: tableHtml(tapeRows(file, devs)) }] : [],
       { heading: "Equipment inventory", html: tableHtml(inventoryRows(file, devs)) },
       { heading: "Network assignments", html: tableHtml(networkRows(file, devs)) },
       { heading: "Power", html: tableHtml([["Device", "U", "Definition W"], ...devs.map((d) => [d.label, d.rack.ru, profileOf(file, d)?.w ?? "unknown"])]) },
@@ -6360,6 +6817,11 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
       { heading: "Revision history", html: revs.length ? tableHtml([["Rev", "Label", "Kind", "Issued", "By"], ...revs.map((r) => [r.no, r.label, r.kind, new Date(r.issuedAt).toLocaleString(), r.issuedBy])]) : "<p>No engineering revision issued yet. This is a working copy.</p>" }
     ];
     return htmlDoc(file, `Rack ${rackCode(rack)} documentation`, pages);
+  }
+  function tapeRows(file, devices) {
+    const ids = new Set(devices.map((d) => d.id));
+    const idx = cableIndex(file);
+    return [["Device", "Jack", "Connector", "Tape", "Cable"], ...vals(file.ports).filter((p) => ids.has(p.deviceId) && p.tape).map((p) => [file.devices[p.deviceId].label, p.label, p.connector ?? "", TAPE_BY_ID[p.tape]?.name ?? p.tape, (idx.get(p.id) ?? []).map((c) => c.cable_tag).join(" ")])];
   }
   function rackWorkbookSheets(file, rack) {
     const devs = vals(file.devices).filter((d) => d.rack?.rackId === rack.id);
@@ -6371,6 +6833,7 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
       { name: "Inventory", rows: inventoryRows(file, devs) },
       { name: "Network", rows: networkRows(file, devs) },
       { name: "Labels", rows: labelRows(file, [...cab.internal, ...cab.external]) },
+      ...tapeRows(file, devs).length > 1 ? [{ name: "Tape", rows: tapeRows(file, devs) }] : [],
       ...panels.map((p) => ({ name: p.code, rows: panelRows(file, p) }))
     ];
   }
@@ -6913,20 +7376,20 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
   var WALLISH = /* @__PURE__ */ new Set(["led", "imag", "delay"]);
   function placeOf(f, dev) {
     if (!dev) return null;
-    const P = f.venue?.pieces ?? [];
+    const P2 = f.venue?.pieces ?? [];
     const rack = dev.rack?.rackId ? f.racks?.[dev.rack.rackId] : null;
     if (rack) {
-      const p = P.find((x2) => x2.rackId === rack.id);
+      const p = P2.find((x2) => x2.rackId === rack.id);
       if (p) return { piece: p, how: "rack", estimate: false, name: p.name ?? rack.name };
     }
-    const own = P.find((x2) => x2.deviceId === dev.id);
+    const own = P2.find((x2) => x2.deviceId === dev.id);
     if (own) return { piece: own, how: "device", estimate: false, name: own.name ?? dev.label };
     const wall = vals(f.ledWalls).find((w) => w.name === dev.label);
-    const wp = wall ? P.find((x2) => x2.wallId === wall.id) : null;
+    const wp = wall ? P2.find((x2) => x2.wallId === wall.id) : null;
     if (wp) return { piece: wp, how: "wall", estimate: false, name: wp.name ?? wall.name };
     const zone = dev.zone ?? rack?.zone ?? null;
     if (zone) {
-      const zp = P.find((x2) => x2.zone === zone);
+      const zp = P2.find((x2) => x2.zone === zone);
       if (zp) return { piece: zp, how: "zone", estimate: true, name: `${zp.name ?? zone} (zone)` };
       const z = f.venue?.zones?.[zone];
       if (z && Number.isFinite(z.x) && Number.isFinite(z.y)) return { piece: { id: `zone:${zone}`, kind: "zone", x: z.x, y: z.y, z: 0, h: 4 }, how: "zone", estimate: true, name: `${zone} (zone)` };
@@ -7000,9 +7463,9 @@ ${pages.map((p, i) => `<section class="page"><header><span><b>${xmlEsc(m.show)}<
     const L = loomOf(f, c.id);
     const lr = L ? f.venue?.loomRoutes?.[`${L.id}|${venueKey(f)}`] : null;
     if (lr) {
-      const P = f.venue?.pieces ?? [];
-      const pa = lr.start ? P.find((p) => p.id === lr.start) : a?.piece;
-      const pz = lr.end ? P.find((p) => p.id === lr.end) : b?.piece;
+      const P2 = f.venue?.pieces ?? [];
+      const pa = lr.start ? P2.find((p) => p.id === lr.start) : a?.piece;
+      const pz = lr.end ? P2.find((p) => p.id === lr.end) : b?.piece;
       if (Number.isFinite(lr.measured?.end)) return { ...out, source: "loom", loom: L.code, routeFt: lr.measured.end, estimate: false };
       if (pa && pz) {
         const g2 = polyline(endPoint(pa), endPoint(pz, true), (lr.pts ?? []).filter((q2) => q2.x != null && q2.y != null), lr.mode ?? "floor", lr.h);
@@ -7943,12 +8406,12 @@ ${xref}
   }
   function kitParts(K) {
     const T2 = K.T;
-    const P = K.Parts();
+    const P2 = K.Parts();
     const beams = /* @__PURE__ */ new Map();
     const up = new T2.Vector3(1, 0, 0);
     return {
-      box: P.box,
-      cyl: P.cyl,
+      box: P2.box,
+      cyl: P2.cyl,
       /** a square tube of side s from a to b (any direction) */
       beam(a, b, s, m) {
         const A3 = new T2.Vector3(...a);
@@ -7964,7 +8427,7 @@ ${xref}
         beams.get(m).push(g);
       },
       group() {
-        const G2 = P.group();
+        const G2 = P2.group();
         for (const [m, gs] of beams) {
           const o = new T2.Mesh(K.merge(gs), m);
           o.castShadow = o.receiveShadow = true;
@@ -7974,13 +8437,13 @@ ${xref}
       }
     };
   }
-  function addTruss(K, P, L, W, H, zb, body, panelIn = FTYPE.sectionLengthIn) {
+  function addTruss(K, P2, L, W, H, zb, body, panelIn = FTYPE.sectionLengthIn) {
     const m = body ? { ...mats(K), truss: body } : mats(K);
     const c = 2;
     const yS = W / 2 - c / 2;
     const zB = zb + c / 2;
     const zT = zb + H - c / 2;
-    for (const sy of [-1, 1]) for (const z of [zB, zT]) P.box(L, c, c, m.truss, 0, sy * yS, z);
+    for (const sy of [-1, 1]) for (const z of [zB, zT]) P2.box(L, c, c, m.truss, 0, sy * yS, z);
     const nSec = Math.max(1, Math.round(L / panelIn));
     const secL = L / nSec;
     const bays = 4;
@@ -7990,59 +8453,59 @@ ${xref}
       for (let b = 0; b <= bays; b++) {
         const x2 = Math.min(L / 2 - 0.6, Math.max(-L / 2 + 0.6, x0 + b * bayL));
         const end = b === 0 || b === bays;
-        for (const sy of [-1, 1]) P.box(end ? 2 : 1.2, end ? 2 : 1, H - c * 2, end ? m.plate : m.truss, x2, sy * yS, zb + H / 2);
-        P.cyl(1, W - c, m.truss, x2, 0, zT, "y");
-        P.box(1.2, W - c, 1, m.truss, x2, 0, zB);
+        for (const sy of [-1, 1]) P2.box(end ? 2 : 1.2, end ? 2 : 1, H - c * 2, end ? m.plate : m.truss, x2, sy * yS, zb + H / 2);
+        P2.cyl(1, W - c, m.truss, x2, 0, zT, "y");
+        P2.box(1.2, W - c, 1, m.truss, x2, 0, zB);
         if (end) {
           const sx = b === 0 ? -1 : 1;
-          for (const sy of [-1, 1]) P.box(0.6, 4, H - 1, m.plate, x2, sy * (W / 2 - 2), zb + H / 2);
-          for (const sy of [-1, 1]) for (const z of [zB, zT]) P.box(2.2, 1.6, 2.6, m.plate, x2 + sx * 1.1, sy * yS, z);
+          for (const sy of [-1, 1]) P2.box(0.6, 4, H - 1, m.plate, x2, sy * (W / 2 - 2), zb + H / 2);
+          for (const sy of [-1, 1]) for (const z of [zB, zT]) P2.box(2.2, 1.6, 2.6, m.plate, x2 + sx * 1.1, sy * yS, z);
         }
         if (b < bays) {
           const xa = x0 + b * bayL + 1;
           const xb = x0 + (b + 1) * bayL - 1;
           const rise = b % 2 === 0;
-          for (const sy of [-1, 1]) P.beam([xa, sy * yS, rise ? zB + 1 : zT - 1], [xb, sy * yS, rise ? zT - 1 : zB + 1], 1, m.truss);
+          for (const sy of [-1, 1]) P2.beam([xa, sy * yS, rise ? zB + 1 : zT - 1], [xb, sy * yS, rise ? zT - 1 : zB + 1], 1, m.truss);
         }
       }
-      P.box(secL - 2, 3, 1.6, m.track, x0 + secL / 2, 0, zb + 0.4);
+      P2.box(secL - 2, 3, 1.6, m.track, x0 + secL / 2, 0, zb + 0.4);
       for (let k = 0; k < FTYPE.carriagesPerSection; k++) {
         const x2 = x0 + (k + 0.5) * (secL / FTYPE.carriagesPerSection);
-        P.box(4, 4.2, 1.8, m.plate, x2, 0, zb - 1);
-        P.cyl(0.7, 2.4, m.track, x2, 0, zb - 2.6, "z");
+        P2.box(4, 4.2, 1.8, m.plate, x2, 0, zb - 1);
+        P2.cyl(0.7, 2.4, m.track, x2, 0, zb - 2.6, "z");
       }
     }
   }
-  function caster(K, P, x2, y, ch) {
+  function caster(K, P2, x2, y, ch) {
     const mt = K.mats;
-    P.box(4.2, 4.2, 0.4, mt.zinc, x2, y, ch - 0.2);
-    P.box(2.6, 0.5, 2.8, mt.zinc, x2, y - 1.2, ch - 1.8);
-    P.box(2.6, 0.5, 2.8, mt.zinc, x2, y + 1.2, ch - 1.8);
-    P.cyl(2, 1.6, mt.wheel, x2, y, ch - 3.6, "y");
+    P2.box(4.2, 4.2, 0.4, mt.zinc, x2, y, ch - 0.2);
+    P2.box(2.6, 0.5, 2.8, mt.zinc, x2, y - 1.2, ch - 1.8);
+    P2.box(2.6, 0.5, 2.8, mt.zinc, x2, y + 1.2, ch - 1.8);
+    P2.cyl(2, 1.6, mt.wheel, x2, y, ch - 3.6, "y");
   }
   var protos = /* @__PURE__ */ new Map();
   function buildCart(K, L, W, H, col, sz = { w: FTYPE.sectionWidthIn, h: FTYPE.sectionHeightIn }) {
     const m = mats(K);
-    const P = kitParts(K);
+    const P2 = kitParts(K);
     const ch = 5.6;
     const tH = Math.min(sz.h, H * 0.4);
     const tW = Math.min(sz.w, W - 2);
     const zc = H - tH;
     const cw = W - 1;
     const r = 1.6;
-    for (const sy of [-1, 1]) P.box(L - 2, r, r * 1.4, m.cart, 0, sy * (cw / 2 - r / 2), ch + r * 0.7);
-    for (const x2 of [-(L / 2 - 1.8), -L / 6, L / 6, L / 2 - 1.8]) P.box(r, cw, r, m.cart, x2, 0, ch + r / 2);
-    P.box(L - 5, cw - 4, 0.3, m.deck, 0, 0, ch + 0.4);
+    for (const sy of [-1, 1]) P2.box(L - 2, r, r * 1.4, m.cart, 0, sy * (cw / 2 - r / 2), ch + r * 0.7);
+    for (const x2 of [-(L / 2 - 1.8), -L / 6, L / 6, L / 2 - 1.8]) P2.box(r, cw, r, m.cart, x2, 0, ch + r / 2);
+    P2.box(L - 5, cw - 4, 0.3, m.deck, 0, 0, ch + 0.4);
     const posts = [-(L / 2 - 2), -L / 6, L / 6, L / 2 - 2];
     for (const x2 of posts) {
-      for (const sy of [-1, 1]) P.box(1.4, 1.4, zc - ch - r, m.cart, x2, sy * (cw / 2 - 0.7), (zc + ch + r) / 2);
-      P.box(1.6, cw, 1.4, m.cart, x2, 0, zc - 0.7);
+      for (const sy of [-1, 1]) P2.box(1.4, 1.4, zc - ch - r, m.cart, x2, sy * (cw / 2 - 0.7), (zc + ch + r) / 2);
+      P2.box(1.6, cw, 1.4, m.cart, x2, 0, zc - 0.7);
     }
-    for (const sy of [-1, 1]) P.box(L - 3, 1.1, 1.1, m.cart, 0, sy * (cw / 2 - 0.7), ch + (zc - ch) * 0.55);
-    for (const x2 of [-(L / 2 - 4), 0, L / 2 - 4]) for (const sy of [-1, 1]) caster(K, P, x2, sy * (cw / 2 - 3.5), ch);
-    addTruss(K, P, L - 2, tW, tH, zc, null, L - 2);
-    if (col) P.box(9, 0.12, 1.4, K.tape(col), -L / 2 + 8, cw / 2 + 0.05, ch + r * 0.7);
-    const G2 = P.group();
+    for (const sy of [-1, 1]) P2.box(L - 3, 1.1, 1.1, m.cart, 0, sy * (cw / 2 - 0.7), ch + (zc - ch) * 0.55);
+    for (const x2 of [-(L / 2 - 4), 0, L / 2 - 4]) for (const sy of [-1, 1]) caster(K, P2, x2, sy * (cw / 2 - 3.5), ch);
+    addTruss(K, P2, L - 2, tW, tH, zc, null, L - 2);
+    if (col) P2.box(9, 0.12, 1.4, K.tape(col), -L / 2 + 8, cw / 2 + 0.05, ch + r * 0.7);
+    const G2 = P2.group();
     return G2;
   }
   function cart3D(K, w, h2, d, col, name) {
@@ -8070,9 +8533,9 @@ ${xref}
     const panel = (FTYPE.sections[sectionFeet(p.name)] ?? FTYPE.sections[8]).panelIn;
     const key2 = `fv|${L}|${W}|${H}|${panel}`;
     if (!protos.has(key2)) {
-      const P = kitParts(K);
-      addTruss(K, P, L, W, H, 0, ft.venue, panel);
-      protos.set(key2, P.group());
+      const P2 = kitParts(K);
+      addTruss(K, P2, L, W, H, 0, ft.venue, panel);
+      protos.set(key2, P2.group());
     }
     const G2 = protos.get(key2).clone();
     G2.scale.setScalar(1 / 12);
@@ -8462,6 +8925,53 @@ tr[data-skip]{opacity:.45}
 .occk:has(>.glp-trello-btn){grid-template-columns:1fr auto auto!important}
 .glp-trello-btn{background:none;cursor:pointer;font:inherit;color:var(--color-text-soft);opacity:.85}
 .glp-trello-btn:hover{opacity:1}
+.grf-modes{margin-bottom:8px}
+.grf-wrap{display:grid;grid-template-columns:minmax(0,auto) minmax(280px,360px);gap:14px;align-items:start}
+.grf-canvas{max-height:78vh;touch-action:none}
+.grf{display:block;user-select:none;-webkit-user-select:none}
+.grf-hint{min-height:18px;margin:4px 0 6px}.grf-path{color:var(--color-text-soft);font-family:var(--font-mono);font-size:11px}
+.grf-case{fill:#07090c;stroke:#2a313b;stroke-width:.05}
+.grf-bay{fill:#0b0e12;stroke:#39424e;stroke-width:.05}
+.grf-lane rect{fill:#0d1116;stroke:#232a33;stroke-width:.03}.grf-lane line{stroke:#2c343f;stroke-width:.09;stroke-linecap:round}
+.grf-uline{stroke:#161c23;stroke-width:.02}
+.grf-un{fill:var(--color-text-dim);font:.26px var(--font-mono)}
+.grf-floor{stroke:#39424e;stroke-width:.05;stroke-dasharray:.2 .12}
+.grf-plate{fill:#1b2028;stroke:#3a434f;stroke-width:.03}.grf-panelplate{fill:#1a2326}
+.grf-unit{cursor:pointer}.grf-unit[data-sel] .grf-plate{stroke:var(--color-focus);stroke-width:.06}.grf-unit[data-back] .grf-plate{fill:#161a20}
+.grf-screw{fill:#8a929d;stroke:#4a525c;stroke-width:.02}
+.grf-name{fill:var(--color-text);font:600 .22px var(--font-body)}.grf-sub{fill:var(--color-text-dim);font:.18px var(--font-mono)}
+.grf-jl{fill:#aab3bf;font:.15px var(--font-mono)}
+.grf-q{fill:#aab3bf;font:.2px var(--font-mono)}
+.grf-jack[data-dim]{opacity:.35}
+.grf-jack[data-land=ok] .grf-halo{fill:rgba(63,191,127,.28);stroke:#3fbf7f;stroke-width:.05}
+.grf-jack[data-land=warn] .grf-halo{fill:rgba(240,180,60,.22);stroke:#f0b43c;stroke-width:.05}
+.grf-jack[data-land=bad]{opacity:.28}.grf-jack[data-land=bad] .grf-halo{display:none}
+.grf-spot{fill:none;stroke:#7fd6cf;stroke-width:.07;animation:grf-pulse 1.4s ease-in-out infinite}
+@keyframes grf-pulse{50%{stroke-opacity:.25;stroke-width:.16}}
+.grf-jackhit{fill:transparent;cursor:crosshair}.grf-jackhit[data-busy]{cursor:grab}.grf-jackhit:focus{outline:none;stroke:var(--color-focus);stroke-width:.05}
+.grf-cable{cursor:pointer}
+.grf-hit{fill:none;stroke:transparent}
+.grf-out{fill:none;stroke:#040507;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.grf-body{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.grf-sheen{fill:none;stroke:#fff;stroke-opacity:.32;stroke-linecap:round}
+.grf-shortline{fill:none;stroke:#ff4d4f;stroke-dasharray:.25 .15}
+.grf-cable[data-dim],.grf-plug[data-dim],.grf-flag[data-dim],.grf-exit[data-dim]{opacity:.16}
+.grf-cable[data-lit] .grf-out{stroke:#fff;stroke-opacity:.55}
+.grf-cable[data-kind=wrap] .grf-body{stroke-opacity:.7}
+.grf-cable:focus{outline:none}.grf-cable:focus .grf-out{stroke:var(--color-focus)}
+.grf-shell{fill:#252a31;stroke-width:.06}
+.grf-boot{opacity:.95}
+.grf-flag rect{fill:#f4f4f2;stroke:#9aa1ab;stroke-width:.015}.grf-flag text{fill:#111;font:600 .15px var(--font-mono)}.grf-flagline{stroke:#9aa1ab;stroke-width:.02}
+.grf-exit{fill:var(--color-text-soft);font:.16px var(--font-mono)}
+.grf-len{fill:var(--color-text);font:.17px var(--font-mono);paint-order:stroke;stroke:#07090c;stroke-width:.06px}.grf-len[data-short]{fill:#ff6b6b}
+.grf-velcro{fill:#1c1f24;stroke:#5b626d;stroke-width:.02}
+.grf-rope[data-far] .grf-body{stroke-dasharray:.3 .15}
+.grf-legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px;font-size:12px}
+.grf-tapes{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.grf-swatch{width:22px;height:22px;border-radius:4px;border:1px solid var(--color-control-strong);cursor:pointer;padding:0;color:var(--color-text-dim);background:var(--color-panel-raised);font-size:12px}
+.grf-swatch[aria-checked=true]{outline:2px solid var(--color-focus);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){.grf-spot{animation:none}}
+@media (width<=900px){.grf-wrap{grid-template-columns:1fr}}
 `;
   function injectCss() {
     if (typeof document === "undefined" || document.getElementById("glp-css")) return;
@@ -9410,6 +9920,11 @@ tr[data-skip]{opacity:.45}
     if (links.prod) return prodHref(links.prod);
     if (links.tool) return "#" + A().Ku(links.tool, links.view ?? "");
     if (links.panel) return q("patch", { p: links.panel });
+    if (links.port) {
+      const pt = file.ports?.[links.port];
+      const d = pt ? file.devices?.[pt.deviceId] : null;
+      if (d?.rack?.rackId) return q("rack", { r: d.rack.rackId, tab: cablephys_exports.jackSide(file, pt), p: pt.id });
+    }
     if (links.cable) {
       const c = file.cables?.[links.cable];
       if (c) {
@@ -9771,14 +10286,14 @@ tr[data-skip]{opacity:.45}
   }
 
   // src/production/ui/eng/cables.js
-  function ConnectForm2({ from, to, onDone }) {
+  function ConnectForm2({ from, to, onDone, initial = null }) {
     const f = useFile();
     const chk = eng_exports.wiring.checkConnection(f, from, to);
     const pa = f.ports[from];
     const sig = eng_exports.ports.portSignal(pa) !== "UNASSIGNED" ? eng_exports.ports.portSignal(pa) : eng_exports.ports.portSignal(f.ports[to]);
     const kind = eng_exports.model.cableKind(f, { source_port_id: from, destination_port_id: to });
     const auto = eng_exports.ids.nextCode(f, kind.kind, kind.rackId ? { rack: eng_exports.model.rackCode(f.racks[kind.rackId]) } : {});
-    const [v, setV] = useState({ spec: "", lengthM: "", signalName: "", signalType: sig, code: "", color: "#FFFFFF", notes: "" });
+    const [v, setV] = useState({ spec: "", lengthM: "", signalName: "", signalType: sig, code: "", color: "#FFFFFF", notes: "", ...initial ?? {} });
     const specs = useMemo(() => [...new Set(Object.values(f.cables).map((c) => c.cable_type_model).filter(Boolean))].sort(), [f.cables]);
     const lens = [0.3, 0.5, 1, 1.5, 2, 3, 5, 10, 15, 20, 25, 30, 50, 75, 100];
     const save4 = () => {
@@ -10355,6 +10870,703 @@ tr[data-skip]{opacity:.45}
     );
   }
 
+  // src/production/ui/eng/rackface.js
+  var P = () => eng_exports.cablephys;
+  var ZOOMS = [["24", "Small"], ["32", "Normal"], ["44", "Large"]];
+  var ML = 0.95;
+  var MT = 0.45;
+  var MB = 0.6;
+  var useRef = (v) => R2().useRef(v);
+  var reduceMotion = () => {
+    try {
+      return matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch {
+      return false;
+    }
+  };
+  var pref = (k, d) => {
+    try {
+      return localStorage.getItem("genlock.rackface." + k) ?? d;
+    } catch {
+      return d;
+    }
+  };
+  var savePref = (k, v) => {
+    try {
+      localStorage.setItem("genlock.rackface." + k, v);
+    } catch {
+    }
+  };
+  var METAL = "#c3c8d0";
+  var DARK = "#15181d";
+  var SHELL = "#2a2f37";
+  var EDGE = "#6b7380";
+  var GOLD = "#d9b44a";
+  function Glyph({ fam, w, hh, dir }) {
+    const r = Math.min(w, hh) / 2;
+    const male = dir === "out";
+    const pins = (pts, rad = r * 0.1) => pts.map(([x2, y], i) => h("circle", { key: i, cx: x2, cy: y, r: rad, fill: male ? GOLD : "#050608", stroke: male ? "none" : "#3a404a", strokeWidth: 0.015 }));
+    switch (fam) {
+      case "BNC":
+      case "HD-BNC":
+      case "Mini BNC":
+        return F2(
+          h("circle", { r, fill: METAL, stroke: "#7d848f", strokeWidth: 0.03 }),
+          h("rect", { x: -r * 1.08, y: -r * 0.12, width: r * 2.16, height: r * 0.24, fill: "#9aa1ab" }),
+          h("circle", { r: r * 0.62, fill: "#e3e6ea", stroke: "#7d848f", strokeWidth: 0.02 }),
+          h("circle", { r: r * 0.36, fill: "#f4efe0" }),
+          h("circle", { r: r * 0.1, fill: GOLD })
+        );
+      case "XLR 3":
+      case "XLR 5":
+      case "etherCON": {
+        const kids = [h("circle", { key: "o", r, fill: SHELL, stroke: EDGE, strokeWidth: 0.03 }), h("circle", { key: "i", r: r * 0.72, fill: DARK })];
+        if (fam === "etherCON") kids.push(h("rect", { key: "p", x: -r * 0.42, y: -r * 0.32, width: r * 0.84, height: r * 0.62, rx: 0.02, fill: "#050608", stroke: "#4b525d", strokeWidth: 0.02 }), h("rect", { key: "n", x: -r * 0.16, y: r * 0.18, width: r * 0.32, height: r * 0.12, fill: "#4b525d" }));
+        else if (fam === "XLR 3") kids.push(...pins([[-r * 0.3, -r * 0.18], [r * 0.3, -r * 0.18], [0, r * 0.32]]));
+        else kids.push(...pins([[-r * 0.4, -r * 0.05], [-r * 0.2, -r * 0.35], [r * 0.2, -r * 0.35], [r * 0.4, -r * 0.05], [0, r * 0.3]], r * 0.08));
+        if (!male) kids.push(h("rect", { key: "l", x: -r * 0.16, y: -r * 1.02, width: r * 0.32, height: r * 0.2, fill: METAL }));
+        return F2(...kids);
+      }
+      case "RJ45":
+        return F2(
+          h("rect", { x: -w / 2, y: -hh / 2, width: w, height: hh, rx: 0.03, fill: "#0a0c0f", stroke: "#8b939e", strokeWidth: 0.03 }),
+          h("rect", { x: -w * 0.18, y: hh * 0.22, width: w * 0.36, height: hh * 0.22, fill: "#2b3038" }),
+          h("circle", { cx: -w * 0.36, cy: -hh * 0.36, r: 0.035, fill: "#36d27a" }),
+          h("circle", { cx: w * 0.36, cy: -hh * 0.36, r: 0.035, fill: "#f0b43c" })
+        );
+      case "opticalCON DUO":
+      case "opticalCON QUAD":
+      case "SMPTE 311":
+        return F2(
+          h("circle", { r, fill: SHELL, stroke: fam === "SMPTE 311" ? "#b8bec7" : "#4e6a8f", strokeWidth: 0.06 }),
+          h("circle", { r: r * 0.6, fill: DARK }),
+          ...fam === "SMPTE 311" ? [h("circle", { key: "k", cy: -r * 0.78, r: r * 0.09, fill: "#e5484d" }), ...pins([[-r * 0.25, 0], [r * 0.25, 0], [0, r * 0.3], [0, -r * 0.3]], r * 0.07)] : (fam === "opticalCON QUAD" ? [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]] : [[-0.22, 0], [0.22, 0]]).map(([x2, y], i) => h("circle", { key: i, cx: x2 * r, cy: y * r, r: r * 0.1, fill: "#5fd0c8" }))
+        );
+      case "LC":
+      case "SC":
+      case "MPO":
+        return F2(
+          h("rect", { x: -w / 2, y: -hh / 2, width: w, height: hh, rx: 0.02, fill: "#202630", stroke: "#5fd0c8", strokeWidth: 0.025 }),
+          ...fam === "MPO" ? [h("rect", { key: "m", x: -w * 0.3, y: -hh * 0.15, width: w * 0.6, height: hh * 0.3, fill: "#5fd0c8", opacity: 0.6 })] : [-1, 1].map((s) => h("rect", { key: s, x: s * w * 0.24 - w * 0.17, y: -hh * 0.3, width: w * 0.34, height: hh * 0.6, fill: fam === "SC" ? "#3b82f6" : "#5fd0c8", opacity: 0.75 }))
+        );
+      case "ST":
+        return F2(h("circle", { r, fill: METAL, stroke: "#7d848f", strokeWidth: 0.02 }), h("circle", { r: r * 0.4, fill: "#5fd0c8" }));
+      case "HDMI":
+      case "DisplayPort":
+      case "USB": {
+        const d = fam === "HDMI" ? `M${-w / 2},${-hh / 2}H${w / 2}V${hh * 0.1}L${w * 0.36},${hh / 2}H${-w * 0.36}L${-w / 2},${hh * 0.1}Z` : fam === "DisplayPort" ? `M${-w / 2},${-hh / 2}H${w / 2}V${hh / 2}H${-w * 0.36}L${-w / 2},${hh * 0.2}Z` : `M${-w / 2},${-hh / 2}H${w / 2}V${hh / 2}H${-w / 2}Z`;
+        return F2(h("path", { d, fill: "#0a0c0f", stroke: METAL, strokeWidth: 0.03 }), h("rect", { x: -w * 0.32, y: -hh * 0.12, width: w * 0.64, height: hh * 0.24, fill: "#3a404a" }));
+      }
+      case "D-sub":
+        return F2(
+          h("path", { d: `M${-w / 2},${-hh / 2}H${w / 2}L${w * 0.42},${hh / 2}H${-w * 0.42}Z`, fill: METAL, stroke: "#7d848f", strokeWidth: 0.02 }),
+          ...[-1, 1].map((s) => h("circle", { key: s, cx: s * w * 0.62, r: 0.07, fill: METAL, stroke: "#7d848f", strokeWidth: 0.02 })),
+          ...Array.from({ length: 9 }, (_, i) => h("circle", { key: "p" + i, cx: -w * 0.32 + i % 5 * w * 0.16 + (i > 4 ? w * 0.08 : 0), cy: i > 4 ? hh * 0.12 : -hh * 0.14, r: 0.03, fill: "#050608" }))
+        );
+      case "Multipin":
+      case "Socapex":
+        return F2(
+          h("circle", { r, fill: METAL, stroke: "#7d848f", strokeWidth: 0.04 }),
+          h("circle", { r: r * 0.74, fill: "#1b1f25" }),
+          ...Array.from({ length: fam === "Socapex" ? 19 : 12 }, (_, i, A3) => {
+            const ring = i < 6 ? 0.25 : 0.52;
+            const n = i < 6 ? 6 : A3.length - 6;
+            const k = i < 6 ? i : i - 6;
+            const a = k / n * Math.PI * 2;
+            return h("circle", { key: i, cx: Math.cos(a) * r * ring, cy: Math.sin(a) * r * ring, r: r * 0.06, fill: male ? GOLD : "#050608" });
+          })
+        );
+      case "powerCON":
+      case "powerCON TRUE1": {
+        const ring = fam === "powerCON TRUE1" ? "#f5d547" : dir === "in" ? "#2f6fd6" : "#a7aeb8";
+        return F2(h("circle", { r, fill: SHELL, stroke: ring, strokeWidth: r * 0.14 }), h("circle", { r: r * 0.55, fill: DARK }), h("rect", { x: -r * 0.08, y: -r * 0.55, width: r * 0.16, height: r * 0.32, fill: ring }));
+      }
+      case "IEC C13":
+      case "IEC C14":
+      case "Edison":
+        return F2(
+          h("path", { d: fam === "Edison" ? `M${-w / 2},${-hh / 2}H${w / 2}V${hh / 2}H${-w / 2}Z` : `M${-w / 2},${-hh / 2}H${w / 2}V${hh * 0.1}L${w * 0.3},${hh / 2}H${-w * 0.3}L${-w / 2},${hh * 0.1}Z`, fill: "#0c0e11", stroke: "#5b626d", strokeWidth: 0.03 }),
+          ...fam === "Edison" ? [[-0.2, -0.08], [0.2, -0.08]].map(([x2, y], i) => h("rect", { key: i, x: x2 * w - 0.03, y: y * hh - 0.1, width: 0.06, height: 0.2, fill: "#050608", stroke: "#3a404a", strokeWidth: 0.01 })).concat(h("circle", { key: "g", cy: hh * 0.25, r: 0.07, fill: "#050608" })) : [[-0.25, 0], [0, -0.2], [0.25, 0]].map(([x2, y], i) => h("rect", { key: i, x: x2 * w - 0.035, y: y * hh - 0.08, width: 0.07, height: 0.16, fill: fam === "IEC C14" ? METAL : "#050608" }))
+        );
+      case "Camlock":
+        return F2(h("circle", { r, fill: "#e1b12c", stroke: "#7d848f", strokeWidth: 0.04 }), h("circle", { r: r * 0.4, fill: METAL }));
+      default:
+        return F2(h("rect", { x: -w / 2, y: -hh / 2, width: w, height: hh, rx: 0.06, fill: SHELL, stroke: EDGE, strokeWidth: 0.03 }), h("text", { y: 0.06, textAnchor: "middle", className: "grf-q" }, "?"));
+    }
+  }
+  function useFace(rack, side) {
+    const f = useFile();
+    return useMemo(() => {
+      const face = P().rackFace(f, rack, side, (d) => eng_exports.racks.span(f, d));
+      const W = P().RACK_W_IN;
+      const L = P().LANE_IN;
+      const floorY = face.H + P().FLOOR_IN - 0.35;
+      const idx = eng_exports.model.cableIndex(f);
+      const seen = /* @__PURE__ */ new Set();
+      const cables = [];
+      for (const [pid] of face.jacks) for (const c of idx.get(pid) ?? []) if (!seen.has(c.id)) {
+        seen.add(c.id);
+        cables.push(c);
+      }
+      return { f, face, W, L, floorY, cables, idx, left: -L / 2, right: W + L / 2 };
+    }, [f, rack.id, rack.ru, side]);
+  }
+  function cableShapes(F0, mode, anim, now3) {
+    const { f, face, floorY, cables, left, right, W } = F0;
+    const lanes = { left: 0, right: 0 };
+    const out = [];
+    const ordered = [...cables].sort((a, b) => (eng_exports.wiring.lengthFt(a) ?? 0) - (eng_exports.wiring.lengthFt(b) ?? 0));
+    for (const c of ordered) {
+      const d = eng_exports.wiring.describe(f, c);
+      const ja = face.jacks.get(c.source_port_id);
+      const jb = face.jacks.get(c.destination_port_id);
+      const sig = eng_exports.ports.SIGNAL_BY_ID[d.signal] ?? eng_exports.ports.SIGNAL_BY_ID.UNASSIGNED;
+      const dia = P().cableDiameter(d.spec, d.connA || d.connB, d.signal);
+      const lengthIn = d.ft != null ? d.ft * 12 : null;
+      const base = { c, d, sig, dia, ja, jb, color: sig.color, boot: d.color && !/^#?f{6}$/i.test(d.color) ? d.color : sig.color };
+      if (ja && jb) {
+        const a = { x: ja.ax, y: ja.ay };
+        const b = { x: jb.ax, y: jb.ay };
+        if (mode === "tidy") {
+          const r = P().dress(a, b, { aBottom: ja.unit.y + ja.unit.h, bBottom: jb.unit.y + jb.unit.h, left, right, lane: 0 });
+          const lane = r.side ? lanes[r.side]++ : 0;
+          const r2 = lane ? P().dress(a, b, { aBottom: ja.unit.y + ja.unit.h, bBottom: jb.unit.y + jb.unit.h, left, right, lane, pitch: Math.max(0.22, dia + 0.06) }) : r;
+          const pts = P().roundCorners(r2.pts, 0.3);
+          out.push({ ...base, kind: "both", pts, mid: P().pointAt(pts, P().polyLength(pts) / 2), short: lengthIn != null && lengthIn < P().polyLength(r2.pts) - 0.01, need: P().polyLength(r2.pts) });
+        } else {
+          const t0 = anim.get(c.id);
+          const t = t0 != null ? now3 - t0 : Infinity;
+          const sway = t < 1100 ? 0.07 * Math.exp(-t / 300) * Math.sin(t / 75) : 0;
+          const r = P().hang(a, b, lengthIn, { floorY, sway });
+          out.push({ ...base, kind: "both", pts: r.pts, coilIn: r.coilIn, short: r.short, onFloor: r.onFloor, need: r.chord, mid: P().pointAt(r.pts, P().polyLength(r.pts) / 2) });
+        }
+      } else {
+        const j = ja ?? jb;
+        const farId = ja ? c.destination_port_id : c.source_port_id;
+        const farDev = eng_exports.model.deviceOfPort(f, farId);
+        const sameRack = farDev?.rack?.rackId === j.unit.device.rack.rackId;
+        const goLeft = j.ax < W / 2;
+        const exit = { x: goLeft ? left : right, y: floorY + 0.25 };
+        const a = { x: j.ax, y: j.ay };
+        const pts = mode === "tidy" ? P().roundCorners([a, { x: a.x, y: Math.max(a.y + 0.25, j.unit.y + j.unit.h - 0.12) }, { x: exit.x, y: Math.max(a.y + 0.25, j.unit.y + j.unit.h - 0.12) }, exit], 0.3) : P().hang(a, exit, null, { floorY: floorY + 0.25 }).pts;
+        if (!ja) pts.reverse();
+        out.push({ ...base, kind: sameRack ? "wrap" : "tail", pts, exit, farId, farText: sameRack ? `other face: ${eng_exports.model.portName(f, farId)}` : eng_exports.model.portLocation(f, farId) });
+      }
+    }
+    return out;
+  }
+  function RackFace({ rack, side, sel, setSel, mode, focusPort, focusCable, Aside }) {
+    const F0 = useFace(rack, side);
+    const { f, face, W, L, floorY, idx } = F0;
+    const [zoom, setZoom0] = useState(pref("zoom", "32"));
+    const setZoom = (v) => {
+      setZoom0(v);
+      savePref("zoom", v);
+    };
+    const [show, setShow0] = useState(() => ({ labels: pref("labels", "1") === "1", lengths: pref("lengths", "0") === "1", faces: pref("faces", "1") === "1" }));
+    const setShow = (k, v) => {
+      setShow0((s) => ({ ...s, [k]: v }));
+      savePref(k, v ? "1" : "0");
+    };
+    const [signal, setSignal] = useState("");
+    const [arrange, setArrange] = useState(false);
+    const [selPort, setSelPort] = useState(focusPort || null);
+    const [hover, setHover] = useState(null);
+    const [pair, setPair] = useState(null);
+    const [, setTick] = useState(0);
+    const anim = useRef(/* @__PURE__ */ new Map()).current;
+    const keys = useRef(/* @__PURE__ */ new Map()).current;
+    const drag = useRef(null);
+    const svg = useRef(null);
+    const raf = useRef(0);
+    const S = +zoom;
+    useEffect(() => {
+      if (focusPort) setSelPort(focusPort);
+    }, [focusPort]);
+    const now3 = performance.now();
+    if (!reduceMotion()) {
+      for (const c of F0.cables) {
+        const k = `${c.source_port_id}|${c.destination_port_id}|${c.length_feet}`;
+        const was = keys.get(c.id);
+        if (was !== void 0 && was !== k) anim.set(c.id, now3);
+        if (was === void 0 && keys.size && keys.has("_ready")) anim.set(c.id, now3);
+        keys.set(c.id, k);
+      }
+      keys.set("_ready", 1);
+    }
+    const animating = [...anim.values()].some((t) => now3 - t < 1100);
+    useEffect(() => {
+      if (!animating) return void 0;
+      const id = requestAnimationFrame(() => setTick((t) => t + 1));
+      return () => cancelAnimationFrame(id);
+    });
+    const shapes = useMemo(() => cableShapes(F0, mode, anim, now3), [F0, mode, animating ? now3 : 0]);
+    const lit = useMemo(() => {
+      const target = hover ?? (focusCable ? { kind: "cable", id: focusCable } : null);
+      if (!target) return null;
+      const start = target.kind === "cable" ? { cableId: target.id } : { portId: target.id };
+      const cs = /* @__PURE__ */ new Set();
+      const ps = /* @__PURE__ */ new Set();
+      let text = "";
+      let off = 0;
+      for (const dir of ["down", "up"]) {
+        const t = eng_exports.trace.trace(f, start, { dir });
+        for (const p of t.paths) {
+          for (const s of p.segments) {
+            if (s.type === "cable") cs.add(s.cable.id);
+            ps.add(s.from);
+            ps.add(s.to);
+          }
+        }
+        const best = t.paths.sort((a, b) => b.segments.length - a.segments.length)[0];
+        if (best && dir === "down") text = eng_exports.trace.pathText(f, best, start.portId).join(" \u2192 ");
+      }
+      if (target.kind === "port") ps.add(target.id);
+      if (target.kind === "cable") cs.add(target.id);
+      for (const id of cs) if (!shapes.some((s) => s.c.id === id)) off++;
+      return { cs, ps, text, off };
+    }, [hover, focusCable, f, shapes]);
+    const toIn = (e) => {
+      const el = svg.current;
+      const m = el?.querySelector(".grf-root")?.getScreenCTM();
+      if (!m) return { x: 0, y: 0 };
+      const pt = el.createSVGPoint();
+      pt.x = e.clientX;
+      pt.y = e.clientY;
+      const r = pt.matrixTransform(m.inverse());
+      return { x: r.x, y: r.y };
+    };
+    const loop = () => {
+      const d = drag.current;
+      if (!d?.active) return;
+      if (d.rope) {
+        P().stepRope(d.rope, d.fixed, d.end, { floorY: floorY + 0.25, minX: -L, maxX: W + L, dt: 1 / 60 });
+        P().stepRope(d.rope, d.fixed, d.end, { floorY: floorY + 0.25, minX: -L, maxX: W + L, dt: 1 / 60 });
+      }
+      setTick((t) => t + 1);
+      raf.current = requestAnimationFrame(loop);
+    };
+    const begin = (e, portId) => {
+      if (e.button != null && e.button !== 0) return;
+      e.stopPropagation();
+      const j = face.jacks.get(portId);
+      const busy = idx.get(portId) ?? [];
+      const cable = busy[0] ?? null;
+      drag.current = { portId, x0: e.clientX, y0: e.clientY, active: false, cable, jack: j };
+      try {
+        svg.current.setPointerCapture(e.pointerId);
+      } catch {
+      }
+    };
+    const activate = (d, at) => {
+      d.active = true;
+      if (arrange) {
+        d.kind = "arrange";
+        return;
+      }
+      const fileNow = getFile();
+      let fixedPort = d.portId;
+      let L0 = null;
+      if (d.cable) {
+        d.kind = "move";
+        fixedPort = d.cable.source_port_id === d.portId ? d.cable.destination_port_id : d.cable.source_port_id;
+        d.endKey = d.cable.source_port_id === d.portId ? "from" : "to";
+        const lf = eng_exports.wiring.lengthFt(d.cable);
+        L0 = lf != null ? lf * 12 : null;
+      } else d.kind = "new";
+      d.fixedPort = fixedPort;
+      const fj = face.jacks.get(fixedPort);
+      const sh = shapes.find((s) => s.c.id === d.cable?.id);
+      d.fixed = fj ? { x: fj.ax, y: fj.ay } : sh?.exit ? { ...sh.exit } : { x: d.jack.ax, y: d.jack.ay };
+      d.lengthIn = L0;
+      const cand = [...face.jacks.keys()];
+      d.land = P().landing(fileNow, fixedPort, cand, eng_exports.wiring.checkConnection, { ignoreCableId: d.cable?.id ?? null });
+      const dd = Math.hypot(at.x - d.fixed.x, at.y - d.fixed.y);
+      d.ropeL = L0 ?? dd * 1.15 + 5;
+      d.end = { ...at };
+      d.rope = P().makeRope(d.fixed, d.end, d.ropeL, 20);
+      raf.current = requestAnimationFrame(loop);
+    };
+    const move = (e) => {
+      const d = drag.current;
+      if (!d) return;
+      if (!d.active && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 4) return;
+      const at = toIn(e);
+      if (!d.active) activate(d, at);
+      if (d.kind === "arrange") {
+        d.end = at;
+        setTick((t) => t + 1);
+        return;
+      }
+      let snap = null;
+      let best = 0.75;
+      for (const [pid, st] of d.land) {
+        if (st.state === "bad") continue;
+        const j = face.jacks.get(pid);
+        const dd = Math.hypot(j.ax - at.x, j.ay - at.y);
+        if (dd < best) {
+          best = dd;
+          snap = pid;
+        }
+      }
+      let want = snap ? { x: face.jacks.get(snap).ax, y: face.jacks.get(snap).ay } : at;
+      if (d.lengthIn == null) d.ropeL = Math.max(d.ropeL, Math.hypot(want.x - d.fixed.x, want.y - d.fixed.y) * 1.12 + 3);
+      const rr = P().reach(d.fixed, want, d.lengthIn ?? Infinity);
+      d.tooFar = rr.limited;
+      if (rr.limited) snap = null;
+      d.snap = snap;
+      d.end = { x: rr.x, y: rr.y };
+      if (d.rope && d.lengthIn == null) d.rope.seg = d.ropeL / d.rope.n;
+    };
+    const end = (e) => {
+      const d = drag.current;
+      drag.current = null;
+      cancelAnimationFrame(raf.current);
+      if (!d) return;
+      if (!d.active) {
+        setSelPort(d.portId);
+        return;
+      }
+      if (d.kind === "arrange") {
+        const j = d.jack;
+        const u = j.unit;
+        const x2 = Math.min(P().RACK_W_IN - P().RAIL_IN - j.w / 2, Math.max(P().RAIL_IN + j.w / 2, d.end.x));
+        const y = Math.min(u.h - j.h / 2, Math.max(j.h / 2, d.end.y - u.y));
+        commit(`Move jack ${eng_exports.model.portName(f, d.portId)}`, (x0) => P().setJack(x0, d.portId, { px: x2, py: y }), ["racks", "binder"]);
+        setTick((t) => t + 1);
+        return;
+      }
+      if (!d.snap) {
+        if (d.tooFar) toast(`That cable is ${fmtLen(d.lengthIn / 12)}: it does not reach.`, true);
+        setTick((t) => t + 1);
+        return;
+      }
+      const st = d.land.get(d.snap);
+      if (d.kind === "new") {
+        const ja = face.jacks.get(d.fixedPort);
+        const jb = face.jacks.get(d.snap);
+        const run = Math.hypot(jb.ax - ja.ax, jb.ay - ja.ay);
+        const pa = f.ports[d.fixedPort];
+        const pb = f.ports[d.snap];
+        const sig = eng_exports.ports.portSignal(pa) !== "UNASSIGNED" ? eng_exports.ports.portSignal(pa) : eng_exports.ports.portSignal(pb);
+        setPair({ from: d.fixedPort, to: d.snap, initial: { lengthM: String(P().suggestLengthM(run)), spec: P().suggestSpec(pa.connector, pb.connector, sig, `${pa.label} ${pb.label}`) } });
+      } else {
+        const r = commit(`Re-patch ${d.cable.cable_tag} to ${eng_exports.model.portName(f, d.snap)}`, (x2) => eng_exports.wiring.updateConnection(x2, d.cable.id, { [d.endKey]: d.snap }), ["signal", "racks", "binder"]);
+        if (r.ok && r.result?.error) toast(r.result.error, true);
+        else if (r.ok) toast(`${d.cable.cable_tag} moved to ${eng_exports.model.portName(getFile(), d.snap)}.${st?.state === "warn" ? " " + st.why : ""}`, st?.state === "warn");
+      }
+      setTick((t) => t + 1);
+    };
+    useEffect(() => {
+      const k = (e) => {
+        if (e.key === "Escape" && drag.current) {
+          drag.current = null;
+          cancelAnimationFrame(raf.current);
+          setTick((t) => t + 1);
+        }
+      };
+      window.addEventListener("keydown", k);
+      return () => {
+        window.removeEventListener("keydown", k);
+        cancelAnimationFrame(raf.current);
+      };
+    }, []);
+    const totalW = ML + L + W + L + 0.35;
+    const totalH = MT + face.H + P().FLOOR_IN + MB;
+    const dg = drag.current?.active ? drag.current : null;
+    const sigs = new Set(shapes.map((s) => s.d.signal));
+    const vis = (s) => !signal || s.d.signal === signal;
+    const isLit = (s) => !lit || lit.cs.has(s.c.id);
+    const tapeOf = (p) => p?.tape ? P().TAPE_BY_ID[p.tape] : null;
+    const units = face.units.map((u) => {
+      const d = u.device;
+      const isPanel2 = !!d.eng?.panelId;
+      return h(
+        "g",
+        { key: d.id, className: "grf-unit", "data-sel": sel === d.id || void 0, "data-back": u.seenFromBack || void 0, onClick: () => {
+          setSel(d.id);
+          setSelPort(null);
+        } },
+        h("rect", { x: 0.02, y: u.y + 0.015, width: W - 0.04, height: u.h - 0.03, rx: 0.05, className: isPanel2 ? "grf-plate grf-panelplate" : "grf-plate" }),
+        ...[0.31, W - 0.31].flatMap((x2) => (u.n > 1 ? [0.33, u.h - 0.33] : [u.h / 2]).map((y) => h("circle", { key: `${x2}${y}`, cx: x2, cy: u.y + y, r: 0.11, className: "grf-screw" }))),
+        h("text", { x: 0.62, y: u.y + 0.27, className: "grf-name" }, d.label),
+        h("text", { x: W - 0.62, y: u.y + 0.27, className: "grf-sub", textAnchor: "end" }, u.seenFromBack ? `${eng_exports.model.profileOf(f, d)?.name ?? ""} \xB7 mounted ${u.mount}` : eng_exports.model.profileOf(f, d)?.name ?? "")
+      );
+    });
+    const jacks = [...face.jacks.values()].map((j) => {
+      const p = j.port;
+      const busy = idx.has(p.id);
+      const st = dg?.land?.get(p.id);
+      const tape = tapeOf(p);
+      const spot = selPort === p.id;
+      const dim = lit && !lit.ps.has(p.id);
+      const pos = dg?.kind === "arrange" && dg.portId === p.id ? dg.end : { x: j.ax, y: j.ay };
+      return h(
+        "g",
+        { key: p.id, className: "grf-jack", transform: `translate(${pos.x},${pos.y})`, "data-land": st?.state, "data-busy": busy || void 0, "data-spot": spot || void 0, "data-dim": dim || void 0, pointerEvents: "none" },
+        st && h("circle", { r: Math.max(j.w, j.h) / 2 + 0.16, className: "grf-halo" }),
+        h(Glyph, { fam: j.family, w: j.w, hh: j.h, dir: p.dir }),
+        tape && h("rect", { x: -j.w / 2, y: j.h / 2 + 0.05, width: j.w, height: 0.1, rx: 0.02, fill: tape.hex, className: "grf-tape" }),
+        show.faces && h("text", { y: -j.h / 2 - 0.06, textAnchor: "middle", className: "grf-jl" }, p.label.length > 10 ? p.label.slice(0, 9) + "\u2026" : p.label),
+        spot && h("circle", { r: Math.max(j.w, j.h) / 2 + 0.22, className: "grf-spot" })
+      );
+    });
+    const hits = [...face.jacks.values()].map((j) => {
+      const p = j.port;
+      const busy = idx.has(p.id);
+      const tape = tapeOf(p);
+      return h(
+        "circle",
+        {
+          key: p.id,
+          cx: j.ax,
+          cy: j.ay,
+          r: Math.max(j.w, j.h) / 2 + 0.06,
+          className: "grf-jackhit",
+          "data-busy": busy || void 0,
+          role: "button",
+          tabIndex: 0,
+          "aria-label": `${j.unit.device.label} jack ${p.label}`,
+          onPointerDown: (e) => begin(e, p.id),
+          onPointerEnter: () => !drag.current && setHover({ kind: busy ? "cable" : "port", id: busy ? idx.get(p.id)[0].id : p.id }),
+          onPointerLeave: () => setHover(null),
+          onKeyDown: (e) => e.key === "Enter" && setSelPort(p.id)
+        },
+        h("title", null, `${p.label} \xB7 ${p.dir} \xB7 ${p.connector} \xB7 ${eng_exports.ports.SIGNAL_BY_ID[eng_exports.ports.portSignal(p)]?.name ?? ""}${tape ? ` \xB7 ${tape.name} tape` : ""}${busy ? " \xB7 drag the plug to re-patch" : " \xB7 drag to connect"}`)
+      );
+    });
+    const bodies = [];
+    const plugs = [];
+    const flags = [];
+    const flagBoxes = [];
+    const flagAt = (x2, y, w) => {
+      let yy = y;
+      for (let k = 0; k < 12 && flagBoxes.some((b) => Math.abs(b.x - x2) < (b.w + w) / 2 && Math.abs(b.y - yy) < 0.3); k++) yy += 0.32;
+      flagBoxes.push({ x: x2, y: yy, w });
+      return yy;
+    };
+    for (const s of shapes) {
+      if (!vis(s)) continue;
+      if (dg?.kind === "move" && dg.cable?.id === s.c.id) continue;
+      const on = isLit(s);
+      const path2 = P().smoothPath(s.pts);
+      const fade = lit && !on;
+      bodies.push(h(
+        "g",
+        {
+          key: s.c.id,
+          className: "grf-cable",
+          "data-kind": s.kind,
+          "data-lit": lit && on ? "1" : void 0,
+          "data-dim": fade || void 0,
+          "data-short": s.short || void 0,
+          role: "button",
+          tabIndex: 0,
+          "aria-label": `${s.c.cable_tag} ${s.d.from} to ${s.d.to}`,
+          onPointerEnter: () => !drag.current && setHover({ kind: "cable", id: s.c.id }),
+          onPointerLeave: () => setHover(null),
+          onClick: () => openTrace({ cableId: s.c.id })
+        },
+        h("path", { d: path2, className: "grf-hit", strokeWidth: Math.max(0.35, s.dia * 2) }),
+        h("path", { d: path2, className: "grf-out", strokeWidth: s.dia + 0.07 }),
+        h("path", { d: path2, className: "grf-body", stroke: s.color, strokeWidth: s.dia }),
+        h("path", { d: path2, className: "grf-sheen", strokeWidth: s.dia * 0.28, strokeDasharray: s.sig.dash ? s.sig.dash.split(" ").map((v) => +v * 0.06).join(" ") : void 0 }),
+        s.short && h("path", { d: path2, className: "grf-shortline", strokeWidth: s.dia * 0.5 }),
+        s.coilIn > 0 && h(Coil, { pts: s.pts, dia: s.dia, color: s.color, coilIn: s.coilIn }),
+        h("title", null, `${s.c.cable_tag} \xB7 ${s.d.from} \u2192 ${s.d.to} \xB7 ${s.d.spec || "no type"} \xB7 ${s.d.ft != null ? fmtLen(s.d.ft) : "no length"}${s.short ? " \xB7 TOO SHORT for this run" : ""}${s.coilIn ? ` \xB7 ${fmtLen(s.coilIn / 12)} coiled` : ""}`)
+      ));
+      const ends = s.kind === "both" ? [[s.ja, 0], [s.jb, 1]] : [[s.ja ?? s.jb, s.ja ? 0 : 1]];
+      for (const [j, which] of ends) {
+        const pts = which === 0 ? s.pts : [...s.pts].reverse();
+        const t = P().pointAt(pts, 0.55);
+        const r = Math.max(j.w, j.h) / 2;
+        plugs.push(h(
+          "g",
+          { key: s.c.id + which, className: "grf-plug", "data-dim": fade || void 0, pointerEvents: "none" },
+          h("line", { x1: j.ax, y1: j.ay, x2: t.x, y2: t.y, stroke: s.boot, strokeWidth: Math.max(s.dia * 1.9, 0.22), strokeLinecap: "round", className: "grf-boot" }),
+          /RJ45|LC|SC|MPO|HDMI|DisplayPort|USB|IEC|Edison|D-sub/.test(j.family) ? h("rect", { x: j.ax - j.w * 0.52, y: j.ay - j.h * 0.52, width: j.w * 1.04, height: j.h * 1.04, rx: 0.05, className: "grf-shell", stroke: s.boot }) : h("circle", { cx: j.ax, cy: j.ay, r: r * 0.96, className: "grf-shell", stroke: s.boot }),
+          h("circle", { cx: j.ax, cy: j.ay, r: Math.min(0.12, r * 0.3), fill: s.boot, opacity: 0.85 })
+        ));
+        if (show.labels || lit && on) {
+          const at = P().pointAt(pts, Math.min(1.25, P().polyLength(pts) * 0.3));
+          const txt = s.c.cable_tag;
+          const w = txt.length * 0.105 + 0.18;
+          const y = flagAt(at.x + w / 2 + 0.1, at.y, w);
+          flags.push(h(
+            "g",
+            { key: "f" + s.c.id + which, className: "grf-flag", "data-dim": fade || void 0, pointerEvents: "none" },
+            h("line", { x1: at.x, y1: at.y, x2: at.x + 0.12, y2: y, className: "grf-flagline" }),
+            h("rect", { x: at.x + 0.1, y: y - 0.13, width: w, height: 0.26, rx: 0.03 }),
+            h("text", { x: at.x + 0.1 + w / 2, y: y + 0.07, textAnchor: "middle" }, txt)
+          ));
+        }
+      }
+      if (s.kind !== "both") {
+        const txt = `${s.c.cable_tag} \u2192 ${s.farText}`;
+        flags.push(h("text", { key: "x" + s.c.id, x: s.exit.x, y: flagAt(s.exit.x, s.exit.y + 0.45, txt.length * 0.1), className: "grf-exit", textAnchor: s.exit.x < W / 2 ? "start" : "end", "data-dim": lit && !on || void 0 }, txt));
+      }
+      if (show.lengths && s.kind === "both") {
+        const txt = s.d.ft != null ? `${s.d.m} m` : "length?";
+        flags.push(h("text", { key: "l" + s.c.id, x: s.mid.x, y: s.mid.y + s.dia + 0.25, className: "grf-len", textAnchor: "middle", "data-short": s.short || void 0 }, s.short ? `${txt} \xB7 too short` : txt));
+      }
+    }
+    let rope = null;
+    if (dg && dg.kind !== "arrange" && dg.rope) {
+      const pts = dg.rope.pts;
+      const pa = f.ports[dg.fixedPort];
+      const sig = eng_exports.ports.SIGNAL_BY_ID[eng_exports.ports.portSignal(pa)] ?? eng_exports.ports.SIGNAL_BY_ID.UNASSIGNED;
+      const dia = dg.cable ? P().cableDiameter(dg.cable.cable_type_model, pa?.connector, sig.id) : P().glyphOf(pa?.connector).dia;
+      const path2 = P().smoothPath(pts);
+      rope = h(
+        "g",
+        { className: "grf-rope", "data-far": dg.tooFar || void 0, pointerEvents: "none" },
+        h("path", { d: path2, className: "grf-out", strokeWidth: dia + 0.07 }),
+        h("path", { d: path2, className: "grf-body", stroke: sig.color, strokeWidth: dia }),
+        h("path", { d: path2, className: "grf-sheen", strokeWidth: dia * 0.28 }),
+        h("circle", { cx: dg.end.x, cy: dg.end.y, r: 0.3, className: "grf-shell", stroke: sig.color }),
+        dg.tooFar && h("text", { x: dg.end.x + 0.4, y: dg.end.y, className: "grf-exit" }, `${fmtLen(dg.lengthIn / 12)}: will not reach`)
+      );
+    }
+    const lanes = [-L, W].map((x2, i) => h(
+      "g",
+      { key: i, className: "grf-lane" },
+      h("rect", { x: x2, y: 0, width: L, height: face.H + P().FLOOR_IN - 0.2, rx: 0.08 }),
+      Array.from({ length: rack.ru }, (_, k) => h("line", { key: k, x1: x2 + 0.25, x2: x2 + L - 0.25, y1: k * P().RU_IN + 0.875, y2: k * P().RU_IN + 0.875 }))
+    ));
+    const selP = selPort ? f.ports[selPort] : null;
+    return h(
+      "div",
+      { className: "grf-wrap" },
+      h(
+        "div",
+        null,
+        h(
+          "div",
+          { className: "glp-row gle-tools" },
+          h("label", { className: "glp-faint" }, h("input", { type: "checkbox", checked: show.labels, onChange: (e) => setShow("labels", e.target.checked) }), " Cable labels"),
+          h("label", { className: "glp-faint" }, h("input", { type: "checkbox", checked: show.lengths, onChange: (e) => setShow("lengths", e.target.checked) }), " Lengths"),
+          h("label", { className: "glp-faint" }, h("input", { type: "checkbox", checked: show.faces, onChange: (e) => setShow("faces", e.target.checked) }), " Jack names"),
+          h("label", { className: "glp-faint" }, h("input", { type: "checkbox", checked: arrange, onChange: (e) => setArrange(e.target.checked) }), " Arrange jacks"),
+          h(Select, { value: signal, onChange: setSignal, options: [["", "All signals"], ...eng_exports.ports.SIGNALS.filter((s) => sigs.has(s.id)).map((s) => [s.id, s.name])], "aria-label": "Signal type" }),
+          h(Select, { value: zoom, onChange: setZoom, options: ZOOMS, "aria-label": "Zoom" })
+        ),
+        h("p", { className: "glp-faint grf-hint" }, arrange ? "Drag a jack to where it sits on the real panel. Positions are saved per jack." : lit?.text ? h("span", { className: "grf-path" }, lit.text, lit.off ? ` \xB7 ${lit.off} more cable${lit.off > 1 ? "s" : ""} off this face` : "") : "Drag from a jack to pull a cable to another jack. Drag a plug to re-patch it. Click a jack to name it or tape it. Hover a cable to light its whole path."),
+        h(
+          "div",
+          { className: "gle-canvas grf-canvas" },
+          h(
+            "svg",
+            { ref: svg, className: "grf", "data-lit": lit ? "1" : void 0, viewBox: `0 0 ${totalW} ${totalH}`, width: totalW * S, height: totalH * S, role: "img", "aria-label": `${rack.name} ${side} face with cables`, onPointerMove: move, onPointerUp: end, onPointerCancel: () => {
+              drag.current = null;
+              cancelAnimationFrame(raf.current);
+              setTick((t) => t + 1);
+            } },
+            h(
+              "g",
+              { className: "grf-root", transform: `translate(${ML + L},${MT})` },
+              h("rect", { x: -L - 0.1, y: -0.2, width: W + 2 * L + 0.2, height: face.H + P().FLOOR_IN + 0.1, rx: 0.15, className: "grf-case" }),
+              lanes,
+              h("rect", { x: 0, y: 0, width: W, height: face.H, className: "grf-bay" }),
+              Array.from({ length: rack.ru }, (_, i) => {
+                const u = i + 1;
+                const y = face.H - u * P().RU_IN;
+                return h("g", { key: u }, h("line", { x1: 0, x2: W, y1: y, y2: y, className: "grf-uline" }), h("text", { x: -L - 0.18, y: y + P().RU_IN * 0.62, className: "grf-un", textAnchor: "end" }, u));
+              }),
+              h("line", { x1: -L, x2: W + L, y1: floorY + 0.3, y2: floorY + 0.3, className: "grf-floor" }),
+              h("text", { x: W / 2, y: floorY + 0.62, className: "grf-sub", textAnchor: "middle" }, `${side === "rear" ? "Rear" : "Front"} of rack \xB7 floor`),
+              units,
+              jacks,
+              bodies,
+              plugs,
+              flags,
+              hits,
+              rope
+            )
+          )
+        ),
+        h(
+          "div",
+          { className: "grf-legend" },
+          eng_exports.ports.SIGNALS.filter((s) => sigs.has(s.id)).map((s) => h(SignalTag, { key: s.id, id: s.id })),
+          shapes.some((s) => s.short) && h("span", { className: "glp-bad" }, `${shapes.filter((s) => s.short).length} cable(s) too short for their run`),
+          shapes.some((s) => s.coilIn) && h("span", { className: "glp-faint" }, "Loops at the low point are excess length coiled as a service loop.")
+        )
+      ),
+      selP ? h(JackInspector, { port: selP, rack, side, onClose: () => setSelPort(null), onGo: setSelPort }) : Aside,
+      pair && h(Modal, { title: "New connection", onClose: () => setPair(null) }, h(ConnectForm2, { from: pair.from, to: pair.to, initial: pair.initial, onDone: () => setPair(null) }))
+    );
+  }
+  function Coil({ pts, dia, color, coilIn }) {
+    let lo = pts[0];
+    for (const p of pts) if (p.y > lo.y) lo = p;
+    const loops = Math.min(4, 1 + Math.floor(coilIn / 24));
+    return h(
+      "g",
+      { className: "grf-coil" },
+      Array.from({ length: loops }, (_, i) => h("ellipse", { key: i, cx: lo.x + (i - (loops - 1) / 2) * 0.16, cy: lo.y - 0.32, rx: 0.75, ry: 0.36, fill: "none", stroke: color, strokeWidth: dia, className: "grf-coilring" })),
+      h("rect", { x: lo.x - 0.1, y: lo.y - 0.75, width: 0.2, height: 0.86, rx: 0.04, className: "grf-velcro" }),
+      h("text", { x: lo.x + 0.95, y: lo.y - 0.25, className: "grf-sub" }, `+${eng_exports.model.ftToM(coilIn / 12)} m coiled`)
+    );
+  }
+  function JackInspector({ port, rack, side, onClose, onGo }) {
+    const f = useFile();
+    const dev = f.devices[port.deviceId];
+    const cs = eng_exports.model.cableIndex(f).get(port.id) ?? [];
+    const tape = port.tape ? P().TAPE_BY_ID[port.tape] : null;
+    const act2 = (label2, patch) => {
+      const r = commit(label2, (x2) => P().setJack(x2, port.id, patch), ["racks", "signal", "binder"]);
+      if (r.ok && r.result?.error) toast(r.result.error, true);
+    };
+    const mount = dev?.rack?.side ?? "front";
+    const flip = side === "rear" ? "front" : "rear";
+    const goFar = (farId) => {
+      const fd = eng_exports.model.deviceOfPort(f, farId);
+      const fp = f.ports[farId];
+      if (fd?.rack?.rackId === rack.id && eng_exports.cablephys.jackSide(f, fp) === side) return onGo(farId);
+      if (fd?.rack?.rackId) location.hash = q("rack", { r: fd.rack.rackId, tab: eng_exports.cablephys.jackSide(f, fp), p: farId });
+      else openTrace({ portId: farId });
+    };
+    return h(
+      "aside",
+      { className: "glp-panel gle-insp grf-insp" },
+      h("div", { className: "glp-row" }, h("div", { className: "glp-cap" }, "Jack"), h("span", { className: "glp-sp" }), h(Btn, { small: true, onClick: onClose, "aria-label": "Close jack" }, "\xD7")),
+      h("div", { className: "glp-faint" }, `${dev?.label ?? "?"} \xB7 ${port.dir} \xB7 ${port.connector}`),
+      h("label", { className: "glp-f" }, "Name", h("input", { key: port.id + port.label, defaultValue: port.label, "aria-label": "Jack name", onBlur: (e) => e.target.value.trim() && e.target.value.trim() !== port.label && act2("Rename jack", { label: e.target.value }), onKeyDown: (e) => e.key === "Enter" && e.target.blur() })),
+      h(
+        "div",
+        { className: "glp-f" },
+        "Tape",
+        h(
+          "div",
+          { className: "grf-tapes", role: "radiogroup", "aria-label": "Tape colour" },
+          h("button", { type: "button", className: "grf-swatch", "data-none": true, role: "radio", "aria-checked": !tape, title: "No tape", onClick: () => act2("Remove tape", { tape: null }) }, "\u2205"),
+          P().TAPES.map((t) => h("button", { key: t.id, type: "button", className: "grf-swatch", role: "radio", "aria-checked": port.tape === t.id, "aria-label": `${t.name} tape`, title: t.name, style: { background: t.hex }, onClick: () => act2(`${t.name} tape on ${port.label}`, { tape: t.id }) }))
+        )
+      ),
+      h("label", { className: "glp-f" }, "Signal", h(Select, { value: eng_exports.ports.portSignal(port), onChange: (v) => act2("Jack signal", { signal: v }), options: eng_exports.ports.SIGNALS.map((s) => [s.id, s.name]) })),
+      h("label", { className: "glp-f" }, "Connector", h(Select, { value: eng_exports.ports.normConnector(port.connector) || "Custom", onChange: (v) => act2("Jack connector", { connector: v }), options: eng_exports.ports.CONNECTORS.map((c) => [c.id, c.name]) })),
+      h("div", { className: "glp-cap" }, cs.length ? "Connected to" : "Not connected"),
+      cs.length ? h("ul", { className: "gle-list" }, cs.map((c) => {
+        const far = c.source_port_id === port.id ? c.destination_port_id : c.source_port_id;
+        return h(
+          "li",
+          { key: c.id },
+          h("b", null, c.cable_tag),
+          " ",
+          eng_exports.model.portLocation(f, far),
+          h("div", { className: "glp-faint" }, `${c.cable_type_model || "no type"} \xB7 ${eng_exports.wiring.lengthFt(c) != null ? fmtLen(eng_exports.wiring.lengthFt(c)) : "no length"}`),
+          h("div", { className: "glp-row" }, h(Btn, { small: true, onClick: () => goFar(far) }, "Go to far end"), h(Btn, { small: true, onClick: () => openTrace({ cableId: c.id }) }, "Trace"))
+        );
+      })) : h("p", { className: "glp-faint" }, "Drag from this jack to another one to add a cable."),
+      h(
+        "div",
+        { className: "glp-row" },
+        h(Btn, { small: true, onClick: () => act2(`Move ${port.label} to the rack ${flip}`, { face: flip === mount ? "front" : "rear" }) }, `Move jack to the ${flip}`),
+        port.px != null && h(Btn, { small: true, onClick: () => act2("Reset jack position", { px: null, py: null }) }, "Reset position")
+      )
+    );
+  }
+
   // src/production/ui/eng/rack.js
   var TABS = [["overview", "Overview"], ["front", "Front"], ["rear", "Rear"], ["wiring", "Internal wiring"], ["panels", "Patch panels"], ["external", "External"], ["power", "Power"], ["network", "Network"], ["inventory", "Inventory"], ["docs", "Documentation"], ["verify", "Verification"], ["history", "Revisions"]];
   var U = 22;
@@ -10453,7 +11665,7 @@ tr[data-skip]{opacity:.45}
         "div",
         { className: "gle-tab" },
         tab === "overview" && h(Overview, { rack }),
-        (tab === "front" || tab === "rear") && h(Elevation, { rack, side: tab, sel, setSel }),
+        (tab === "front" || tab === "rear") && h(FaceTab, { key: tab, rack, side: tab, sel, setSel, focusPort: Q.get("p"), focusCable: Q.get("c") }),
         tab === "wiring" && h(Wiring, { rack, sel, setSel, focus: Q.get("c") }),
         tab === "panels" && h(Panels, { rack }),
         tab === "external" && h(External, { rack }),
@@ -10561,6 +11773,32 @@ tr[data-skip]{opacity:.45}
         F0.length ? h("ul", { className: "gle-list" }, F0.slice(0, 15).map((x2) => h("li", { key: x2.id }, h(Pill, { tone: x2.severity === "critical" || x2.severity === "blocking" ? "bad" : "warn" }, x2.severity), " ", hrefFor(f, x2.links) ? h(Link, { to: hrefFor(f, x2.links), className: "glp-link" }, x2.title) : x2.title))) : h("p", { className: "glp-dim" }, "No findings for this rack.")
       )
     );
+  }
+  var FACE_MODES = [["real", "Real"], ["tidy", "Tidy"], ["simple", "Simple"]];
+  function FaceTab({ rack, side, sel, setSel, focusPort, focusCable }) {
+    const [mode, setMode0] = useState(() => {
+      try {
+        return localStorage.getItem("genlock.rackface.mode") || "real";
+      } catch {
+        return "real";
+      }
+    });
+    const setMode = (m) => {
+      setMode0(m);
+      try {
+        localStorage.setItem("genlock.rackface.mode", m);
+      } catch {
+      }
+    };
+    const bar = h(
+      "div",
+      { className: "glp-row grf-modes", role: "radiogroup", "aria-label": "Cable drawing" },
+      h("span", { className: "glp-cap" }, "Cables"),
+      FACE_MODES.map(([k, n]) => h("button", { key: k, type: "button", role: "radio", "aria-checked": mode === k, className: "glp-btn", "data-small": true, "data-primary": mode === k || void 0, onClick: () => setMode(k) }, n)),
+      h("span", { className: "glp-faint" }, mode === "real" ? "Cables hang by their real length." : mode === "tidy" ? "Cables dressed along the side lacing channels." : "Units only.")
+    );
+    if (mode === "simple") return F2(bar, h(Elevation, { rack, side, sel, setSel }));
+    return F2(bar, h(RackFace, { rack, side, sel, setSel, mode, focusPort, focusCable, Aside: h(DeviceSide, { rack, side, sel, setSel }) }));
   }
   function Elevation({ rack, side, sel, setSel }) {
     const f = useFile();
@@ -10737,7 +11975,7 @@ tr[data-skip]{opacity:.45}
       eng_exports.model.portsOf(f, d.id).forEach((p, j) => pos.set(p.id, { x: 180 + j * CHIP + CHIP / 2, y: i * ROWH + 38 }));
     });
     const H = devs.length * ROWH + 20;
-    const placed = [...pos.values()].map((P) => ({ x: P.x, cy: P.y - 2, w: CHIP - 6, h: 20 }));
+    const placed = [...pos.values()].map((P2) => ({ x: P2.x, cy: P2.y - 2, w: CHIP - 6, h: 20 }));
     const spot = (x2, y, w) => {
       const hit = (yy2) => placed.some((b) => Math.abs(b.x - x2) < (b.w + w) / 2 && Math.abs(b.cy - (yy2 - 3)) < (b.h + 10) / 2);
       let yy = y;
@@ -10776,7 +12014,7 @@ tr[data-skip]{opacity:.45}
           h("text", { x: 12, y: i * ROWH + 24, className: "gle-devname" }, d.label),
           h("text", { x: 12, y: i * ROWH + 40, className: "gle-faint" }, `U${d.rack.ru} ${d.rack.side ?? "front"}`),
           eng_exports.model.portsOf(f, d.id).map((p) => {
-            const P = pos.get(p.id);
+            const P2 = pos.get(p.id);
             const s = eng_exports.ports.SIGNAL_BY_ID[eng_exports.ports.portSignal(p)];
             return h(
               "g",
@@ -10797,8 +12035,8 @@ tr[data-skip]{opacity:.45}
                   setDrag(null);
                 }
               },
-              h("rect", { x: P.x - CHIP / 2 + 3, y: P.y - 12, width: CHIP - 6, height: 20, rx: 3, style: { stroke: s?.color } }),
-              h("text", { x: P.x, y: P.y + 2, textAnchor: "middle" }, p.label.length > 9 ? p.label.slice(0, 8) + "\u2026" : p.label),
+              h("rect", { x: P2.x - CHIP / 2 + 3, y: P2.y - 12, width: CHIP - 6, height: 20, rx: 3, style: { stroke: s?.color } }),
+              h("text", { x: P2.x, y: P2.y + 2, textAnchor: "middle" }, p.label.length > 9 ? p.label.slice(0, 8) + "\u2026" : p.label),
               h("title", null, `${p.label} \xB7 ${p.dir} \xB7 ${p.connector} \xB7 ${s?.name}`)
             );
           })
@@ -10835,11 +12073,11 @@ tr[data-skip]{opacity:.45}
   }
   function PowerTab({ rack }) {
     const f = useFile();
-    const P = eng_exports.rackpower;
+    const P2 = eng_exports.rackpower;
     const devs = Object.values(f.devices).filter((d) => d.rack?.rackId === rack.id).sort((a, b) => b.rack.ru - a.rack.ru);
-    const dist = P.distros(f);
-    const mine = devs.filter((d) => P.isDistro(f, d));
-    const loads2 = P.loads(f);
+    const dist2 = P2.distros(f);
+    const mine = devs.filter((d) => P2.isDistro(f, d));
+    const loads2 = P2.loads(f);
     const total = eng_exports.racks.rackPower(f, rack.id);
     const act2 = (label2, fn) => {
       const r = commit(label2, fn, ["racks", "binder"]);
@@ -10854,14 +12092,14 @@ tr[data-skip]{opacity:.45}
         h(Select, {
           value: val,
           "aria-label": `${d.label} feed ${"AB"[idx]}`,
-          onChange: (v) => act2(`Feed ${d.label}`, (x2) => P.setFeed(x2, d.id, idx, v === "__c" ? { circuit: fd.circuit || "Circuit" } : { from: v || null })),
-          options: [["", "\u2014"], ...dist.filter((x2) => x2.id !== d.id).map((x2) => [x2.id, `${x2.label}${x2.rack?.rackId && x2.rack.rackId !== rack.id ? ` (${eng_exports.model.rackCode(f.racks[x2.rack.rackId])})` : ""}`]), ["__c", "Venue circuit\u2026"]]
+          onChange: (v) => act2(`Feed ${d.label}`, (x2) => P2.setFeed(x2, d.id, idx, v === "__c" ? { circuit: fd.circuit || "Circuit" } : { from: v || null })),
+          options: [["", "\u2014"], ...dist2.filter((x2) => x2.id !== d.id).map((x2) => [x2.id, `${x2.label}${x2.rack?.rackId && x2.rack.rackId !== rack.id ? ` (${eng_exports.model.rackCode(f.racks[x2.rack.rackId])})` : ""}`]), ["__c", "Venue circuit\u2026"]]
         }),
-        fd.from ? h("input", { key: `o${fd.outlet}`, defaultValue: fd.outlet ?? "", placeholder: "outlet", "aria-label": `${d.label} feed ${"AB"[idx]} outlet`, style: { width: 56 }, onBlur: (e) => e.target.value !== String(fd.outlet ?? "") && act2(`Outlet for ${d.label}`, (x2) => P.setFeed(x2, d.id, idx, { from: fd.from, outlet: e.target.value })) }) : null,
-        !fd.from && val === "__c" ? h("input", { key: `c${fd.circuit}`, defaultValue: fd.circuit, placeholder: "circuit", "aria-label": `${d.label} feed ${"AB"[idx]} circuit`, style: { width: 110 }, onBlur: (e) => e.target.value !== fd.circuit && act2(`Circuit for ${d.label}`, (x2) => P.setFeed(x2, d.id, idx, { circuit: e.target.value })) }) : null
+        fd.from ? h("input", { key: `o${fd.outlet}`, defaultValue: fd.outlet ?? "", placeholder: "outlet", "aria-label": `${d.label} feed ${"AB"[idx]} outlet`, style: { width: 56 }, onBlur: (e) => e.target.value !== String(fd.outlet ?? "") && act2(`Outlet for ${d.label}`, (x2) => P2.setFeed(x2, d.id, idx, { from: fd.from, outlet: e.target.value })) }) : null,
+        !fd.from && val === "__c" ? h("input", { key: `c${fd.circuit}`, defaultValue: fd.circuit, placeholder: "circuit", "aria-label": `${d.label} feed ${"AB"[idx]} circuit`, style: { width: 110 }, onBlur: (e) => e.target.value !== fd.circuit && act2(`Circuit for ${d.label}`, (x2) => P2.setFeed(x2, d.id, idx, { circuit: e.target.value })) }) : null
       );
     };
-    const num = (d, k, label2, w = 56) => h("input", { key: `${k}${d.power?.[k]}`, defaultValue: d.power?.[k] ?? "", placeholder: label2, "aria-label": `${d.label} ${label2}`, style: { width: w }, onBlur: (e) => e.target.value !== String(d.power?.[k] ?? "") && act2(`${d.label} ${label2}`, (x2) => P.setDistro(x2, d.id, { [k]: e.target.value })) });
+    const num = (d, k, label2, w = 56) => h("input", { key: `${k}${d.power?.[k]}`, defaultValue: d.power?.[k] ?? "", placeholder: label2, "aria-label": `${d.label} ${label2}`, style: { width: w }, onBlur: (e) => e.target.value !== String(d.power?.[k] ?? "") && act2(`${d.label} ${label2}`, (x2) => P2.setDistro(x2, d.id, { [k]: e.target.value })) });
     return F2(
       h("p", null, h("b", null, `${total.w} W`), " known draw in this rack", total.unknown ? h("span", { className: "glp-warn" }, ` \xB7 ${total.unknown} device(s) have no wattage in their definition (shown as unknown, not guessed)`) : null),
       h("h3", { className: "gle-h" }, "Feeds"),
@@ -10870,9 +12108,9 @@ tr[data-skip]{opacity:.45}
         { className: "glp-table" },
         h("thead", null, h("tr", null, ["U", "Device", "Draw", "Supplies", "Feed A", "Feed B", ""].map((x2) => h("th", { key: x2 }, x2)))),
         h("tbody", null, devs.map((d) => {
-          const w = P.wattsOf(f, d);
-          const n = P.psuCount(f, d);
-          const isD = P.isDistro(f, d);
+          const w = P2.wattsOf(f, d);
+          const n = P2.psuCount(f, d);
+          const isD = P2.isDistro(f, d);
           return h(
             "tr",
             { key: d.id },
@@ -10887,8 +12125,8 @@ tr[data-skip]{opacity:.45}
               }),
               options: [["", n ? `${n} (definition)` : "unknown"], ["1", "1"], ["2", "2"]]
             })),
-            h("td", null, P.isPassive(f, d) && !d.power?.feeds?.length ? h("span", { className: "glp-faint" }, "passive") : feedCell(d, 0)),
-            h("td", null, !P.isPassive(f, d) && (n === 2 || d.power?.feeds?.[1]) ? feedCell(d, 1) : h("span", { className: "glp-faint" }, "\u2014")),
+            h("td", null, P2.isPassive(f, d) && !d.power?.feeds?.length ? h("span", { className: "glp-faint" }, "passive") : feedCell(d, 0)),
+            h("td", null, !P2.isPassive(f, d) && (n === 2 || d.power?.feeds?.[1]) ? feedCell(d, 1) : h("span", { className: "glp-faint" }, "\u2014")),
             h("td", null, h("label", { className: "glp-faint", title: "Treat this device as power distribution (PDU/UPS) so other gear can be fed from it" }, h("input", { type: "checkbox", checked: isD, onChange: (e) => act2(`${d.label} distribution`, (x2) => {
               x2.devices[d.id].power = { ...x2.devices[d.id].power ?? {}, distro: e.target.checked };
             }) }), " PDU"))
@@ -10915,20 +12153,20 @@ tr[data-skip]{opacity:.45}
         }))
       ) : h("p", { className: "glp-dim" }, 'No PDU or UPS in this rack. Add one from the library, or tick "PDU" on a device that distributes power.'),
       loads2.some((L) => !L.from && L.devices.some((x2) => f.devices[x2.id]?.rack?.rackId === rack.id)) && h("p", { className: "glp-faint" }, "Venue circuits: ", loads2.filter((L) => !L.from).map((L) => `${L.circuit} (${L.watts} W${L.unknown ? ` + ${L.unknown} unknown` : ""})`).join(", ")),
-      h("p", { className: "glp-faint" }, P.LOAD_ASSUMPTION, " Show power, distro and LED circuits stay in the Distro and LED power tools.")
+      h("p", { className: "glp-faint" }, P2.LOAD_ASSUMPTION, " Show power, distro and LED circuits stay in the Distro and LED power tools.")
     );
   }
   function NetworkTab({ rack }) {
     const f = useFile();
-    const P = eng_exports.rackpower;
-    const rows = P.networkPlan(f, rack.id);
+    const P2 = eng_exports.rackpower;
+    const rows = P2.networkPlan(f, rack.id);
     const setNet = (pid, k, v) => commit("Network assignment", (x2) => {
       x2.ports[pid].net = { ...x2.ports[pid].net ?? {}, [k]: v };
     }, ["signal", "binder"]);
     const ips = /* @__PURE__ */ new Map();
     for (const p of Object.values(f.ports)) if (p.net?.ip) ips.set(p.net.ip, (ips.get(p.net.ip) ?? 0) + 1);
     const cell = (r, k, w, bad) => h("td", null, h("input", { key: `${k}${r[k]}`, defaultValue: r[k], "aria-label": `${r.device} ${r.port} ${k}`, "aria-invalid": bad || void 0, style: { width: w }, onBlur: (e) => e.target.value.trim() !== r[k] && setNet(r.portId, k, e.target.value.trim()) }));
-    const csvRows = [["Rack", "Device", "Port", "IP", "VLAN", "Hostname", "Cable", "Far end"], ...P.networkPlan(f).map((r) => [r.rack, r.device, r.port, r.ip, r.vlan, r.host, r.cable, r.far])];
+    const csvRows = [["Rack", "Device", "Port", "IP", "VLAN", "Hostname", "Cable", "Far end"], ...P2.networkPlan(f).map((r) => [r.rack, r.device, r.port, r.ip, r.vlan, r.host, r.cable, r.far])];
     if (!rows.length) return h("p", { className: "glp-dim" }, "No network ports on the gear in this rack.");
     return F2(
       h(
@@ -10943,14 +12181,14 @@ tr[data-skip]{opacity:.45}
         { className: "glp-table" },
         h("thead", null, h("tr", null, ["Device", "Port", "IP", "VLAN", "Hostname", "Cable", "Lands on"].map((x2) => h("th", { key: x2 }, x2)))),
         h("tbody", null, rows.map((r) => {
-          const badIp = r.ip && (!P.ipValid(r.ip) || ips.get(r.ip) > 1);
+          const badIp = r.ip && (!P2.ipValid(r.ip) || ips.get(r.ip) > 1);
           return h(
             "tr",
             { key: r.portId },
             h("td", null, r.device),
             h("td", null, r.port),
             cell(r, "ip", 120, badIp),
-            cell(r, "vlan", 60, !P.vlanValid(r.vlan)),
+            cell(r, "vlan", 60, !P2.vlanValid(r.vlan)),
             cell(r, "host", 140),
             h("td", null, r.cable || "\u2014"),
             h("td", null, r.far || h("span", { className: "glp-faint" }, "not patched")),
@@ -11797,10 +13035,10 @@ tr[data-skip]{opacity:.45}
   }
   var prodHref2 = (slug, p) => q(slug, p);
   function VenueMini({ f, row, adding, onAdd }) {
-    const P = f.venue?.pieces ?? [];
+    const P2 = f.venue?.pieces ?? [];
     const pts3 = row.m.pts3 ?? [];
-    const xs = [...P.flatMap((p) => [p.x - (p.w ?? 2) / 2, p.x + (p.w ?? 2) / 2]), ...pts3.map((p) => p[0])];
-    const ys = [...P.flatMap((p) => [p.y - (p.d ?? 2) / 2, p.y + (p.d ?? 2) / 2]), ...pts3.map((p) => p[1])];
+    const xs = [...P2.flatMap((p) => [p.x - (p.w ?? 2) / 2, p.x + (p.w ?? 2) / 2]), ...pts3.map((p) => p[0])];
+    const ys = [...P2.flatMap((p) => [p.y - (p.d ?? 2) / 2, p.y + (p.d ?? 2) / 2]), ...pts3.map((p) => p[1])];
     if (!xs.length) return h("p", { className: "glp-faint" }, "The venue plan has nothing in it yet.");
     const pad2 = 10;
     const x0 = Math.min(...xs) - pad2, x1 = Math.max(...xs) + pad2, y0 = Math.min(...ys) - pad2, y1 = Math.max(...ys) + pad2;
@@ -11819,7 +13057,7 @@ tr[data-skip]{opacity:.45}
     return h(
       "svg",
       { className: "gle-venue", width: W, height: (y1 - y0) * k, viewBox: `0 0 ${W} ${(y1 - y0) * k}`, onClick: click, "data-adding": adding || void 0, role: "img", "aria-label": `Venue plan with the route of ${row.tag}` },
-      P.map((p) => h(
+      P2.map((p) => h(
         "g",
         { key: p.id, "data-end": ends.has(p.id) || void 0 },
         h("rect", { x: X(p.x - (p.w ?? 2) / 2), y: Y(p.y - (p.d ?? 2) / 2), width: Math.max(3, (p.w ?? 2) * k), height: Math.max(3, (p.d ?? 2) * k), rx: 2 }),
@@ -12432,8 +13670,8 @@ tr[data-skip]{opacity:.45}
   ].map(([slug, name]) => ({ id: `glp-${slug}`, slug, name, board: "", summary: "" }));
   function View({ slug }) {
     if (getDept(slug)) return h(DeptWorkspace, { dept: slug });
-    const P = { overview: Overview2, scope: ScopeView, info: InfoView, shared: SharedView, equipment: EquipmentView, connections: ConnectionsView, power: PowerView, rentalworks: RentalWorksView, readiness: ReadinessView, templates: TemplatesView, pm: PMView, rack: RackView, patch: PatchView, cabling: CablingView, trace: TraceView, validation: ValidationView, revisions: RevisionsView, add: AddView, flow: FlowView, looms: LoomsView, exports: ExportsView, scan: ScanView, crew: CrewView }[slug] ?? Overview2;
-    return h("div", { className: "glp glp-page" }, h(ModalHost), h(P));
+    const P2 = { overview: Overview2, scope: ScopeView, info: InfoView, shared: SharedView, equipment: EquipmentView, connections: ConnectionsView, power: PowerView, rentalworks: RentalWorksView, readiness: ReadinessView, templates: TemplatesView, pm: PMView, rack: RackView, patch: PatchView, cabling: CablingView, trace: TraceView, validation: ValidationView, revisions: RevisionsView, add: AddView, flow: FlowView, looms: LoomsView, exports: ExportsView, scan: ScanView, crew: CrewView }[slug] ?? Overview2;
+    return h("div", { className: "glp glp-page" }, h(ModalHost), h(P2));
   }
   function Dashboard() {
     const f = useFile();
@@ -12879,28 +14117,28 @@ tr[data-skip]{opacity:.45}
     if (!file?.production) return dflt;
     const hash = location.hash.replace(/^#/, "");
     const cur = (p) => hash === p || hash.startsWith(p + "/") || hash.startsWith(p + "?");
-    const P = (slug) => A().Ku("production", slug);
+    const P2 = (slug) => A().Ku("production", slug);
     const it = (key2, label2, to, color) => ({ key: key2, label: label2, href: to, current: cur(to), color });
     const base = (k) => ctx2.items.find((x2) => x2.key === k);
     const showFile = dflt[dflt.length - 1];
     const prodItems = activeDepts(file).map((d) => {
       const D2 = getDept(d);
-      return it(`glp-${d}`, D2.parent ? `PPU \xB7 ${D2.name}` : D2.name, P(d), D2.color);
+      return it(`glp-${d}`, D2.parent ? `PPU \xB7 ${D2.name}` : D2.name, P2(d), D2.color);
     });
     return [
       ["", [base("home"), base("planning")].filter(Boolean)],
-      ["Show overview", [it("glp-info", "Show information", P("info")), it("glp-scope", "Production scope", P("scope"))], FOLD],
-      ["Production", [...prodItems, { key: "glp-add", label: "+ Add department", href: P("scope") + "?add=1", color: "#7FD6CF" }], FOLD],
-      ["Engineering", [it("glp-pm", "PM workspace", P("pm")), it("glp-add", "+ Add to show", P("add")), it("glp-rack", "Rack builder", P("rack")), it("glp-cabling", "Show cabling", P("cabling")), it("glp-flow", "Signal flow", P("flow")), it("glp-looms", "Routing, looms & cases", P("looms")), it("glp-exports", "Exports & labels", P("exports")), it("glp-crew", "Crew patch", P("crew")), it("glp-trace", "Signal trace", P("trace")), it("glp-validation", "Validation", P("validation")), it("glp-revisions", "Revisions", P("revisions"))], FOLD],
+      ["Show overview", [it("glp-info", "Show information", P2("info")), it("glp-scope", "Production scope", P2("scope"))], FOLD],
+      ["Production", [...prodItems, { key: "glp-add", label: "+ Add department", href: P2("scope") + "?add=1", color: "#7FD6CF" }], FOLD],
+      ["Engineering", [it("glp-pm", "PM workspace", P2("pm")), it("glp-add", "+ Add to show", P2("add")), it("glp-rack", "Rack builder", P2("rack")), it("glp-cabling", "Show cabling", P2("cabling")), it("glp-flow", "Signal flow", P2("flow")), it("glp-looms", "Routing, looms & cases", P2("looms")), it("glp-exports", "Exports & labels", P2("exports")), it("glp-crew", "Crew patch", P2("crew")), it("glp-trace", "Signal trace", P2("trace")), it("glp-validation", "Validation", P2("validation")), it("glp-revisions", "Revisions", P2("revisions"))], FOLD],
       ["Show operations", [
-        it("glp-eq", "Equipment summary", P("equipment")),
+        it("glp-eq", "Equipment summary", P2("equipment")),
         { ...base("signal") ?? it("signal", "Cables", A().Ku("signal", "cables")), label: "Signal flow & patch" },
         ...Object.keys(file.racks ?? {}).length || ["engineering", "servers", "switching", "screens"].some((d) => isActive(file, d)) ? [{ ...base("racks") ?? it("racks", "Racks", A().Ku("racks")), label: "Racks" }] : [],
-        it("glp-power", "Power summary", P("power")),
+        it("glp-power", "Power summary", P2("power")),
         ...base("venue") ? [base("venue")] : [],
         { ...base("truck") ?? it("truck", "Truck pack", A().Ku("truck")), label: "Cases & truck pack" },
-        it("glp-rw", "RentalWorks", P("rentalworks")),
-        it("glp-ready", "Readiness & release", P("readiness")),
+        it("glp-rw", "RentalWorks", P2("rentalworks")),
+        it("glp-ready", "Readiness & release", P2("readiness")),
         ...base("binder") ? [base("binder")] : []
       ], FOLD],
       showFile
@@ -13175,8 +14413,8 @@ tr[data-skip]{opacity:.45}
   };
   var uniq = (a) => [...new Set(a.filter(Boolean))];
   function recipeSources(f) {
-    const P = f.production ?? {};
-    const pk = vals(P.systems).filter((s) => !s.removed && !s.archived && ["cameras", "switching", "engineering", "servers"].includes(s.dept));
+    const P2 = f.production ?? {};
+    const pk = vals(P2.systems).filter((s) => !s.removed && !s.archived && ["cameras", "switching", "engineering", "servers"].includes(s.dept));
     return [
       ...vals(f.ledWalls).map((w) => ({ kind: "screen", id: w.id, label: `Screen \xB7 ${w.name}` })),
       ...vals(f.racks).map((r) => ({ kind: "rack", id: r.id, label: `Rack \xB7 ${rackCode(r)} ${r.name ?? ""}`.trim() })),
@@ -13212,9 +14450,9 @@ tr[data-skip]{opacity:.45}
       return `${d.label} (${[d.mount ? `${d.mount} mount` : null, d.zone ?? null, d.rack ? `rack ${rackCode(f.racks?.[d.rack.rackId] ?? {})} U${d.rack.ru}` : null].filter(Boolean).join(", ") || "placement not recorded"})`;
     });
     L.push(xdPlace.length ? `XD placement: ${xdPlace.join("; ")}` : `XD placement: ${NR}`);
-    const P = w.power ?? {};
-    const hr = (P.breakouts ?? []).map((b) => `${b.homerunTag ?? "?"}${b.distroPortId ? ` \u2192 ${portName2(f, b.distroPortId) ?? "distro port"}` : " (distro port not set)"}`);
-    L.push(P.circuits?.length || hr.length ? `Power: ${P.circuits?.length ?? "?"} circuits${P.tilesPerCircuit ? ` \xB7 ${P.tilesPerCircuit} cabinets per circuit` : ""}${P.volts ? ` \xB7 ${P.volts} V` : ""}${P.breakerAmps ? ` \xB7 ${P.breakerAmps} A breakers` : ""}${hr.length ? ` \xB7 homeruns ${hr.join(", ")}` : ""}` : `Power: ${NR}`);
+    const P2 = w.power ?? {};
+    const hr = (P2.breakouts ?? []).map((b) => `${b.homerunTag ?? "?"}${b.distroPortId ? ` \u2192 ${portName2(f, b.distroPortId) ?? "distro port"}` : " (distro port not set)"}`);
+    L.push(P2.circuits?.length || hr.length ? `Power: ${P2.circuits?.length ?? "?"} circuits${P2.tilesPerCircuit ? ` \xB7 ${P2.tilesPerCircuit} cabinets per circuit` : ""}${P2.volts ? ` \xB7 ${P2.volts} V` : ""}${P2.breakerAmps ? ` \xB7 ${P2.breakerAmps} A breakers` : ""}${hr.length ? ` \xB7 homeruns ${hr.join(", ")}` : ""}` : `Power: ${NR}`);
     const looms = vals(f.looms).filter((l) => l.scope?.wallId === w.id).map((l) => l.code);
     if (looms.length) L.push(`Looms: ${looms.join(", ")}`);
     if (p && (p.w || p.lb)) L.push(`Per cabinet (library${p.est ? ", estimated" : ""}): ${p.w ? `${p.w} W max` : ""}${p.w && p.lb ? " \xB7 " : ""}${p.lb ? `${p.lb} lb` : ""}`);

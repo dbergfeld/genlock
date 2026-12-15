@@ -211,6 +211,37 @@ Page: `/production/exports` (Engineering › Exports & labels). Scan page: `/pro
       intact and the original untouched; the sample show still opens and renders; no browser pop-ups. Results are
       written to docs/screenshots/acceptance-results.json.
 
+## Rack face cables (2026-12-15)
+
+Physical cables in the rack builder, after reviewing how iemrig.com draws rear panels and cables.
+Domain code `src/production/eng/cablephys.js` (GLProd.eng.cablephys), screen `src/production/ui/eng/rackface.js`.
+
+- [x] Front and Rear tabs show the real rack face: every jack on that face drawn as its connector (BNC, XLR, etherCON,
+      opticalCON, LC, SMPTE, HDMI/DP/USB, D-sub, powerCON/TRUE1, IEC, Socapex, ...), grouped automatically like real
+      gear (power at the far end). `port.px/py` or `profile.panel[label]` override the layout ("Arrange jacks").
+- [x] Which face a jack is on: `port.face` (relative to the device), else patch panel front/rear, else the rear.
+- [x] Real mode: each cable hangs as a catenary of its real length, rests on the rack floor, and length beyond 16 in of
+      slack is coiled at the low point as a service loop. Plug shell and boot in the signal colour at each end,
+      diameter from the cable type, wrap label with the cable ID near each end. Cables with one end off the face
+      leave through the floor with the far end named. A cable shorter than its run is drawn taut and flagged.
+- [x] Tidy mode: cables dressed down, along the unit and up the nearer side lacing channel, one lane per cable.
+      Simple mode keeps the old elevation.
+- [x] Drag from a free jack: a live verlet rope follows the pointer, jacks that can take it glow (green ok, amber
+      warning, faded not allowed), drop opens the connection form with a suggested cable type and stock length.
+      Drag a plug to re-patch; a cable of known length cannot be dragged past its reach. New or changed cables sway
+      briefly as they settle (off with reduced motion).
+- [x] Jack inspector: rename, tape colour (10 colours), signal, connector, move to the other face, reset position,
+      what it connects to with Go to far end and Trace. Tape shows on the panel, on cable labels ("RED TAPE") and in
+      the rack package and workbook (Jack names and tape colours / Tape).
+- [x] Hover a cable or jack: the whole traced path lights up (both directions), everything else dims, and the path is
+      written above the drawing with a count of cables off this face.
+- [x] Findings for a doubled port or a loose reference input carry `links.port`; links open the right face with the
+      jack spotlighted (`?p=`).
+- [ ] 3D rack cables: left to the artifact's `glu:rack-cables` work (other chat); `GLProd.eng.cablephys.hang`
+      gives the same curves for reuse.
+
+Tests: `test/cablephys.test.js` (13), `npm run e2e:rackface` (8 browser checks).
+
 ## Tests
 
 - `npm test`: 103 unit tests (19 engineering, 10 add-to-show, 5 rack power/network, 7 signal flow/auto-patch,
@@ -218,4 +249,5 @@ Page: `/production/exports` (Engineering › Exports & labels). Scan page: `/pro
 - `npm run e2e`: 7 existing browser checks.
 - `npm run e2e:eng`: 30 engineering browser checks (10 phase 1, 6 phase 2, 3 phase 3, 3 phase 4, 3 phase 5, 3 phase 6,
   2 phase 7). It sets `genlock.eng.demo=base` so the phase checks build looms and cases themselves.
+- `npm run e2e:rackface`: 8 rack face checks (jacks, cables, hover, drag, re-patch, inspector, modes, spotlight, arrange).
 - `npm run e2e:accept`: the 20 acceptance steps plus 8 cross-cutting checks (about 3 minutes).
