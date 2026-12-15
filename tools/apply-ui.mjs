@@ -9,6 +9,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 
+const V3D = readFileSync(new URL('./ui/venue3d.js', import.meta.url), 'utf8').replace(/^\/\*[\s\S]*?\*\/\s*/, '');
 const OCPP = readFileSync(new URL('./ui/ocpp.js', import.meta.url), 'utf8').replace(/^\/\*[\s\S]*?\*\/\s*/, '');
 
 const appPath = process.argv[2] ?? new URL('../app.js', import.meta.url).pathname;
@@ -101,7 +102,7 @@ const CAM =
   `B=(t,lab,fn)=>h(${B}button${B},{type:${B}button${B},"aria-label":lab,title:lab+${B} (Shift-click for a fine step)${B},onClick:fn},t),` +
   `num=(lab,v,set)=>h(${B}label${B},null,lab,h(${B}input${B},{type:${B}number${B},step:1,value:Math.round(v),onChange:e=>{let n=parseFloat(e.target.value);isFinite(n)&&set(n)}}));` +
   `return h(${B}details${B},{className:${B}octip occam octip-up octip-end${B},onKeyDown:e=>{e.key!==${B}Escape${B}&&e.stopPropagation()},onPointerDown:e=>e.stopPropagation(),onWheel:e=>e.stopPropagation()},` +
-  `h(${B}summary${B},{"aria-label":${B}Camera controls${B},title:${B}Camera: sensitivity, fine steps, exact angle${B}},h(${B}svg${B},{width:15,height:15,viewBox:${B}0 0 24 24${B},fill:${B}none${B},stroke:${B}currentColor${B},strokeWidth:1.8,"aria-hidden":${B}true${B}},h(${B}path${B},{d:${B}M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1${B}}),h(${B}circle${B},{cx:15,cy:6,r:2}),h(${B}circle${B},{cx:9,cy:12,r:2}),h(${B}circle${B},{cx:17,cy:18,r:2})),${B}Camera${B}),` +
+  `h(${B}summary${B},{"aria-label":${B}Camera controls${B},title:${B}Camera: sensitivity, fine steps, exact angle${B}},${B}Camera ▾${B}),` +
   `h(${B}div${B},{className:${B}octip-body${B}},` +
   `h(${B}h4${B},null,${B}Camera${B},h(${B}button${B},{type:${B}button${B},className:${B}occam-fine${B},"aria-pressed":fine,onClick:()=>setFine(!fine),title:${B}Fine steps for the buttons below (or hold Shift while clicking)${B}},${B}⇧ Fine${B})),` +
   `h(${B}label${B},null,h(${B}span${B},{style:{display:${B}flex${B},justifyContent:${B}space-between${B}}},${B}Drag and scroll sensitivity${B},h(${B}b${B},{className:${B}mono${B},style:{color:${B}var(--color-text)${B}}},sens.toFixed(2)+${B}×${B})),h(${B}input${B},{type:${B}range${B},min:.25,max:2,step:.05,value:sens,onChange:e=>{let v=+e.target.value;setSens(v);try{localStorage.setItem(${B}oc.view.sens${B},String(v))}catch{}}}),h(${B}span${B},{className:${B}occam-ends${B}},h(${B}span${B},null,${B}Precise${B}),h(${B}span${B},null,${B}Fast${B}))),` +
@@ -299,6 +300,53 @@ const UI = [
     name: 'ocpp',
     find: 'function XU({d:e,side:t}){',
     replace: 'function XU(P){/*glu:ocpp*/return _a.createElement(_a.Fragment,null,XU0(P),_a.createElement(OcPPReport,{key:`ocpp`,d:P.d,side:P.side}))}function XU0({d:e,side:t}){',
+  },
+  {
+    name: 'venue3d-fn',
+    find: 'function ocNavAreas(){',
+    replace: `/*glu:venue3d-fn*/${V3D}\nfunction ocNavAreas(){`,
+  },
+  {
+    // LED faces: lit content in the screen's colour under a pixel grid, instead of a flat checkerboard
+    name: 'led-face',
+    find: "hs.forEach((hh,ri)=>{for(let i=0;i<spec.cols;i++){g.fillStyle=(ri+i)%2?c2:c1;g.fillRect(i*u,y,u,hh);g.strokeStyle=`rgba(0,0,0,.55)`;g.lineWidth=2;g.strokeRect(i*u+1,y+1,u-2,hh-2)}y+=hh});",
+    replace: "/*glu:led-face*/ocR3LedFace(g,cv.width,H,c1,c2,hs,u,spec.cols);",
+  },
+  {
+    name: 'venue-deck',
+    find: "else if(kind===`deck`){P.box(w,d,h,K.deck??=K.M({color:0x0c0d0f,roughness:.5,metalness:.2}),0,0,z+h/2);P.box(w+.3,d+.3,.3,m.dark,0,0,z+h+.05)}",
+    replace: "else if(kind===`deck`)/*glu:venue-deck*/G.add(ocR3VenueDeck(K,p));",
+  },
+  {
+    name: 'venue-foh',
+    find: "else if(kind===`foh`){P.box(w,d,h,m.tube,0,0,z+h/2);P.box(w*.6,4,3.2,m.body,0,d*.15,z+h+1.6);P.box(w*.56,3.4,.25,K.glow??=K.M({color:0x0c2233,emissive:0x1b4b78,emissiveIntensity:.7}),0,d*.15,z+h+3.3)}",
+    replace: "else if(kind===`foh`)/*glu:venue-foh*/G.add(ocR3VenueFoh(K,p));",
+  },
+  {
+    name: 'venue-vworld',
+    find: "else if(kind===`vworld`){let dr=K.drape??=K.M({color:0x0b0b0d,roughness:.95,side:T.DoubleSide});P.box(w,d,.15,m.body,0,0,z+.08);P.box(.2,d,h,dr,-w/2,0,z+h/2);P.box(.2,d,h,dr,w/2,0,z+h/2);P.box(w,.2,h,dr,0,d/2,z+h/2)}",
+    replace: "else if(kind===`vworld`)/*glu:venue-vworld*/G.add(ocR3VenueVw(K,T,p));",
+  },
+  {
+    name: 'venue-cam',
+    find: "else if(kind===`cam`){P.box(w,d,Math.max(.3,h),m.tube,0,0,z+h/2);P.cyl(.12,4.6,m.zinc,0,0,z+h+2.3,`z`);P.box(1.1,2.6,1.2,m.body,0,-.3,z+h+5.1);P.cyl(.4,1.2,m.dark,0,-2,z+h+5.1,`y`)}",
+    replace: "else if(kind===`cam`)/*glu:venue-cam*/G.add(ocR3VenueCam(K,p));",
+  },
+  {
+    // racks are built from the Rack builder (shell, rails, each unit at its RU); placed boxes such as XDs get their own model
+    name: 'venue-rack',
+    find: "else if(kind===`rack`){let g=K.roadCase(w*12,h*12,d*12,`${p.name??``}`.toUpperCase().slice(0,18),null);g.scale.setScalar(1/12);g.rotation.x=Math.PI/2;g.position.z=z;G.add(g)}",
+    replace: "else if(kind===`rack`){/*glu:venue-rack*/let g0=null;try{g0=ocR3VenueRack(K,file,p)}catch(e){console.error(`GENLOCK venue rack`,e)}if(g0)G.add(g0);else{let g=K.roadCase(w*12,h*12,d*12,`${p.name??``}`.toUpperCase().slice(0,18),null);g.scale.setScalar(1/12);g.rotation.x=Math.PI/2;g.position.z=z;G.add(g)}}",
+  },
+  {
+    name: 'venue-rack-note',
+    find: "pieces.some(p=>p.kind===`rack`)&&notes.push(`Racks use a typical case shape at the size set here.`);",
+    replace: "/*glu:venue-rack-note*/pieces.some(p=>p.kind===`rack`)&&notes.push(`Racks are built from the Rack builder, unit by unit; the case shell is a typical slam-lid case.`);",
+  },
+  {
+    name: 'led-face-mix',
+    find: "for(let c of cells){let[a,b,w,h]=px(c);g.fillStyle=c[4]?c2:c1;g.fillRect(a,b,w,h);g.strokeStyle=`rgba(0,0,0,.55)`;g.lineWidth=2;g.strokeRect(a+1,b+1,w-2,h-2)}",
+    replace: "/*glu:led-face-mix*/ocR3LedFaceCells(g,cv.width,cv.height,c1,c2,cells.map(px));",
   },
 ];
 
