@@ -60,6 +60,7 @@ const CSS = [
   '.ocvl>.ocvcf{position:relative!important}.ocvl>.ocvcf[data-open]{min-height:0!important}',
   '.ocvl .ocvcf[data-open] .ocvcf-panel{position:absolute!important;top:38px;left:0;right:auto;bottom:auto;width:min(380px,calc(100vw - 48px))!important;max-height:min(60vh,520px)!important;overflow-y:auto!important;z-index:20;border:1px solid #3FBF7F66}',
   '[data-vmode] [class*=_roomBar_]{top:auto!important;bottom:10px;right:10px}}',
+  '@media (min-width:761px){[data-vmode] .ocvr{top:25px!important}.ocvl{right:170px!important}}',
   '.occam>summary{width:auto;height:32px;border-radius:8px;padding:0 10px;gap:6px;display:inline-flex;align-items:center;font:500 12.5px var(--font-body);color:var(--color-text-soft);background:transparent}',
   '.occam .octip-body{width:300px;max-width:min(300px,86vw);display:flex;flex-direction:column;gap:12px;padding:14px}',
   '.occam h4{margin:0;font:600 14px var(--font-heading);color:var(--color-text);display:flex;align-items:center;gap:8px}',
