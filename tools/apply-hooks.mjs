@@ -171,6 +171,12 @@ const HOOKS = [
     find: 'E(OcEqButton,null),',
     replace: 'E(OcEqButton,null),/*glp:secacts-trello*/glh("secActs",null),',
   },
+  {
+    // Venue: the "In the room" list sits at the top right of the view, with a wider pop-up (artifact comment)
+    name: 'venue-room',
+    find: ",_a.createElement(OcVenueFloat,{id:`room`,label:`In the room · ${n.pieces.length}`},(0,W.jsx)(NC,{title:`In the room · ${n.pieces.length}`,children:(0,W.jsx)(`ul`,{className:MZ.outline,children:n.pieces.map(e=>(0,W.jsx)(`li`,{children:(0,W.jsxs)(`button`,{type:`button`,\"aria-pressed\":a===e.id,onClick:()=>o(e.id),children:[(0,W.jsx)(`span`,{style:{background:Sg[e.kind]?.color},\"aria-hidden\":`true`}),(0,W.jsx)(`span`,{children:e.locked?`🔒 ${e.name}`:e.name}),(0,W.jsx)(`span`,{children:xg(e)})]})},e.id))})})),_a.createElement(OcVenueCableFloat,{file:e,Card:NC,cls:MZ})),",
+    replace: ",_a.createElement(OcVenueCableFloat,{file:e,Card:NC,cls:MZ})),/*glp:venue-room*/_a.createElement(`div`,{key:`ocvr`,className:`ocvr`},_a.createElement(`style`,null,\".ocvr{position:absolute;top:60px;right:12px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;max-width:calc(100% - 24px);max-height:calc(100% - 72px);pointer-events:none}.ocvr>*{pointer-events:auto}.ocvr .ocvcf{position:static;display:flex;flex-direction:column;align-items:flex-end;max-width:100%;max-height:100%}.ocvr .ocvcf[data-open] .ocvcf-panel,.ocvr .ocvcf-panel{width:min(500px,calc(100vw - 48px));max-height:calc(100vh - 240px);overflow-y:auto}@media (width<=720px){.ocvr .ocvcf[data-open] .ocvcf-panel{position:fixed;left:8px;right:8px;bottom:8px;width:auto;max-height:52vh;z-index:900;border:1px solid #3FBF7F66}}\"),_a.createElement(OcVenueFloat,{id:`room`,label:`In the room · ${n.pieces.length}`},(0,W.jsx)(NC,{title:`In the room · ${n.pieces.length}`,children:(0,W.jsx)(`ul`,{className:MZ.outline,children:n.pieces.map(e=>(0,W.jsx)(`li`,{children:(0,W.jsxs)(`button`,{type:`button`,\"aria-pressed\":a===e.id,onClick:()=>o(e.id),children:[(0,W.jsx)(`span`,{style:{background:Sg[e.kind]?.color},\"aria-hidden\":`true`}),(0,W.jsx)(`span`,{children:e.locked?`🔒 ${e.name}`:e.name}),(0,W.jsx)(`span`,{children:xg(e)})]})},e.id))})}))),",
+  },
 ];
 
 const LOADER = {
