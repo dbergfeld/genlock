@@ -10,6 +10,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const V3D = readFileSync(new URL('./ui/venue3d.js', import.meta.url), 'utf8').replace(/^\/\*[\s\S]*?\*\/\s*/, '');
+const VGRP = readFileSync(new URL('./ui/venuegroup.js', import.meta.url), 'utf8').replace(/^\/\*[\s\S]*?\*\/\s*/, '');
 const OCPP = readFileSync(new URL('./ui/ocpp.js', import.meta.url), 'utf8').replace(/^\/\*[\s\S]*?\*\/\s*/, '');
 
 const appPath = process.argv[2] ?? new URL('../app.js', import.meta.url).pathname;
@@ -329,6 +330,53 @@ const UI = [
     name: 'led-face-mix',
     find: "for(let c of cells){let[a,b,w,h]=px(c);g.fillStyle=c[4]?c2:c1;g.fillRect(a,b,w,h);g.strokeStyle=`rgba(0,0,0,.55)`;g.lineWidth=2;g.strokeRect(a+1,b+1,w-2,h-2)}",
     replace: "/*glu:led-face-mix*/ocR3LedFaceCells(g,cv.width,cv.height,c1,c2,cells.map(px));",
+  },
+  {
+    name: 'vgroup-fn',
+    find: 'function ocNavAreas(){',
+    replace: `/*glu:vgroup-fn*/${VGRP}\nfunction ocNavAreas(){`,
+  },
+  {
+    // Venue multi-select: re-render on selection changes
+    name: 'vgroup-sub',
+    find: 'function Pne(){let ocVM=useOcVMode(),',
+    replace: 'function Pne(){/*glu:vgroup-sub*/let ocMS0=useOcMS(),ocVM=useOcVMode(),',
+  },
+  {
+    // Ctrl/⌘/Shift-click adds or removes a piece; a plain click keeps the selection or selects the piece's group
+    name: 'vgroup-click',
+    find: 'ce=(e,t)=>{if(e.button!==0||s||OcVMode.m===`pan`)return;',
+    replace: 'ce=(e,t)=>{if(e.button!==0||s||OcVMode.m===`pan`)return;/*glu:vgroup-click*/if(e.shiftKey||e.metaKey||e.ctrlKey){e.stopPropagation();OcMS.toggle(t.id,a);o(t.id);return}OcMS.pick(t.id);',
+  },
+  {
+    name: 'vgroup-drop',
+    find: 're=()=>{s&&(aS(s.id,s),c(null))}',
+    replace: 're=()=>{/*glu:vgroup-drop*/s&&(OcMS.moveWith(s)||aS(s.id,s),c(null))}',
+  },
+  {
+    name: 'vgroup-live',
+    find: 'x=n.pieces.map(e=>s&&s.id===e.id?{...e,x:s.x,y:s.y,rot:s.rot,z:s.z??e.z}:e)',
+    replace: 'x=n.pieces.map(e=>s&&s.id===e.id?{...e,x:s.x,y:s.y,rot:s.rot,z:s.z??e.z}:/*glu:vgroup-live*/OcMS.live(e,s,n.pieces))',
+  },
+  {
+    name: 'vgroup-hilite',
+    find: 'let u=n||r;return(0,W.jsxs)(`g`,{role:`button`',
+    replace: 'let u=n||r||/*glu:vgroup-hilite*/OcMS.has(e.id);return(0,W.jsxs)(`g`,{role:`button`',
+  },
+  {
+    name: 'vgroup-clear',
+    find: 's?re():o(null)}',
+    replace: 's?re():(o(null),/*glu:vgroup-clear*/OcMS.clear())}',
+  },
+  {
+    name: 'vgroup-menu',
+    find: '...ocVenueLockItems(menu,()=>setMenu(null),h)',
+    replace: '/*glu:vgroup-menu*/...ocVenueGroupItems(menu,()=>setMenu(null),h),...ocVenueLockItems(menu,()=>setMenu(null),h)',
+  },
+  {
+    name: 'vgroup-hint',
+    find: 'className:MZ.rowHint,role:`status`,children:s?s.dragged?',
+    replace: 'className:MZ.rowHint,role:`status`,children:/*glu:vgroup-hint*/OcMS.size()>1&&(!s||s.dragged)?`${OcMS.size()} pieces selected · drag any of them to move them together · right-click to group · Ctrl/⌘- or Shift-click to add or remove`:s?s.dragged?',
   },
 ];
 
