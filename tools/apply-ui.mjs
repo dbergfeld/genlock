@@ -115,26 +115,7 @@ const CAM =
   `h(${B}div${B},{className:${B}occam-row${B}},h(${B}button${B},{type:${B}button${B},"aria-pressed":lock,style:{flex:1},title:${B}Drag and scroll stop moving the camera; pieces can still be moved${B},onClick:()=>{let v=!lock;setLock(v);window.__ocLock=v;try{localStorage.setItem(${B}oc.view.lock${B},v?${B}1${B}:${B}0${B})}catch{}}},lock?${B}Camera locked${B}:${B}Lock camera${B}),` +
   `h(${B}button${B},{type:${B}button${B},style:{flex:1},onClick:()=>setCam(()=>({yaw:32,pitch:28,zoom:1,panX:0,panY:0}))},${B}Reset view${B}))))}`;
 
-const RACKCAB =
-  `function OcRackCables({cam:o,racks:R,note}){let h=_a.createElement,f=O(e=>e.file);` +
-  `let L=_a.useMemo(()=>{try{let at=new Map();` +
-  `for(let{rack,units,index}of R){let H=VW(rack);for(let u of units){if(u.kind!==${B}device${B})continue;let b=Cne(u,index).box,z=b.z+b.h/2,ry=-(zW.depth/2)-1.5;` +
-  `at.set(u.id,{rack,index,H,p:[b.x,u.side===${B}front${B}?b.y-b.d/2:b.y+b.d/2,z],ex:[b.x,ry,z],top:[b.x,ry,H+3]})}}` +
-  `let groups=new Map(),inter=[],seen=new Set();` +
-  `for(let c of Object.values(f.cables??{})){let sp=f.ports?.[c.source_port_id],dp=f.ports?.[c.destination_port_id],A=sp&&at.get(sp.deviceId),Bq=dp&&at.get(dp.deviceId);if(!A&&!Bq)continue;` +
-  `if(A&&Bq){if(A.rack.id===Bq.rack.id)continue;let k=[sp.deviceId,dp.deviceId].sort().join(${B}|${B});if(seen.has(k)){inter.find(x=>x.k===k).n++;continue}seen.add(k);inter.push({k,a:A,b:Bq,n:1,col:c.cable_color_hex||null});continue}` +
-  `let ins=A||Bq,far=A?dp:sp,d=far?f.devices?.[far.deviceId]:null,key=c.loom||(d?${B}\${d.zone?d.zone.toUpperCase()+${B} · ${B}:${B}${B}}\${d.label}${B}:${B}Far end not patched${B}),g=groups.get(key);` +
-  `g||groups.set(key,g={key,loom:!!c.loom,n:0,col:c.cable_color_hex||null,dests:new Set(),from:new Map()});g.n++;d&&g.dests.add(d.label);let fk=A?sp.deviceId:dp.deviceId;g.from.set(fk,{s:ins,n:(g.from.get(fk)?.n??0)+1})}` +
-  `return{G:[...groups.values()].sort((a,b)=>b.n-a.n||a.key.localeCompare(b.key)),inter}}catch(e){console.error(${B}rack cables 3D${B},e);return{G:[],inter:[]}}},[f,R]);` +
-  `let total=L.G.reduce((a,g)=>a+g.n,0)+L.inter.reduce((a,x)=>a+x.n,0);if(!total)return null;` +
-  `let x0=OcBX(0)-26,x1=OcBX(Math.max(0,R.length-1))+26,ty=-(zW.depth/2)-46,n=L.G.length,` +
-  `T=L.G.map((g,i)=>({...g,pt:[n===1?(x0+x1)/2:x0+(x1-x0)*i/(n-1),ty-(i%3)*12,0]})),w=k=>Math.min(4.5,1.4+k*.45);` +
-  `return h(${B}g${B},{pointerEvents:${B}none${B},role:${B}img${B},"aria-label":${B}External cables: \${total} leave the racks\${L.G.length?${B}, to \${L.G.map(g=>g.key).join(${B}, ${B})}${B}:${B}${B}}${B}},` +
-  `L.inter.map(x=>{let m=Math.max(x.a.H,x.b.H)+16;return h(${B}path${B},{key:x.k,d:ng(o,[x.a.p,x.a.ex,x.a.top,[(x.a.top[0]+x.b.top[0])/2,x.a.top[1],m],x.b.top,x.b.ex,x.b.p]),fill:${B}none${B},stroke:x.col||${B}#A47BFF${B},strokeWidth:w(x.n),strokeOpacity:.9,strokeLinejoin:${B}round${B},strokeDasharray:${B}6 4${B}})}),` +
-  `T.map(g=>[...g.from.values()].map(({s,n},i)=>h(${B}path${B},{key:g.key+i,d:ng(o,[s.p,s.ex,s.top,[g.pt[0],g.pt[1],Math.max(8,s.H*.5)],g.pt]),fill:${B}none${B},stroke:g.col||${B}#7FD6CF${B},strokeWidth:w(n),strokeOpacity:.85,strokeLinejoin:${B}round${B}}))),` +
-  `T.map(g=>{let[x,y]=o.P(...g.pt),ds=[...g.dests];return h(${B}g${B},{key:${B}t${B}+g.key,pointerEvents:${B}auto${B}},h(${B}title${B},null,${B}\${g.key} · \${g.n} cable\${g.n===1?${B}${B}:${B}s${B}}\${ds.length?${B} → \${ds.join(${B}, ${B})}${B}:${B}${B}}${B}),h(${B}circle${B},{cx:x,cy:y,r:5,fill:g.col||${B}#7FD6CF${B},stroke:${B}#0B0E13${B},strokeWidth:2}),` +
-  `h(${B}text${B},{x:x,y:y-10,textAnchor:${B}middle${B},fill:${B}#E7ECF2${B},fontSize:11.5,fontWeight:600,style:{paintOrder:${B}stroke${B},stroke:${B}#0B0E13${B},strokeWidth:4}},${B}\${g.key} · \${g.n}${B}))}),` +
-  `h(${B}text${B},{x:14,y:KW.h-34,className:note},${B}EXTERNAL CABLES · \${total} · LEAVING EACH RACK AT THE REAR${B}))}`;
+const RACKCAB = readFileSync(new URL('./ui/rackcables.js', import.meta.url), 'utf8').replace(/^\/\*[\s\S]*?\*\/\s*/, '');
 
 const UI = [
   {
