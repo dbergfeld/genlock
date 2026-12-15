@@ -42,7 +42,7 @@ export function validate(file) {
   }
 
   // --- ports used twice
-  for (const [pid, cs] of idx) if (cs.length > 1 && file.ports?.[pid]) out.push(F('dup', 'critical', `${portName(file, pid)} has ${cs.length} cables`, `Cables ${cs.map((c) => c.cable_tag).join(', ')} all land on this port.`, 'Move all but one cable to free ports.', { key: pid, cable: cs[0].id }));
+  for (const [pid, cs] of idx) if (cs.length > 1 && file.ports?.[pid]) out.push(F('dup', 'critical', `${portName(file, pid)} has ${cs.length} cables`, `Cables ${cs.map((c) => c.cable_tag).join(', ')} all land on this port.`, 'Move all but one cable to free ports.', { key: pid, port: pid, cable: cs[0].id }));
 
   // --- duplicate cable IDs and asset ids
   const byTag = new Map();
@@ -96,7 +96,7 @@ export function validate(file) {
   // --- reference: devices that need reference but have no cable on a ref port
   for (const d of vals(file.devices)) {
     const refs = vals(file.ports).filter((p) => p.deviceId === d.id && p.dir !== 'out' && /ref|genlock|sync/i.test(p.label));
-    if (refs.length && !refs.some((p) => idx.has(p.id)) && vals(file.ports).some((p) => p.deviceId === d.id && idx.has(p.id))) out.push(F('ref', 'info', `${d.label}: reference input not connected`, refs.map((p) => p.label).join(', '), 'Connect reference, or note that it runs free.', { device: d.id }));
+    if (refs.length && !refs.some((p) => idx.has(p.id)) && vals(file.ports).some((p) => p.deviceId === d.id && idx.has(p.id))) out.push(F('ref', 'info', `${d.label}: reference input not connected`, refs.map((p) => p.label).join(', '), 'Connect reference, or note that it runs free.', { device: d.id, port: refs[0].id }));
   }
 
   // --- documentation outdated vs last issued revision

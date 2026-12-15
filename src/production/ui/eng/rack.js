@@ -8,6 +8,7 @@ import { G, DemoButton, useQuery, q, hrefFor, SignalTag, fmtLen, whoAmI } from '
 import { ConnectForm, CableTable, TraceModal, openTrace } from './cables.js';
 import { PanelDesigner } from './patch.js';
 import { rackDocs } from './docs.js';
+import { RackFace } from './rackface.js';
 
 const TABS = [['overview', 'Overview'], ['front', 'Front'], ['rear', 'Rear'], ['wiring', 'Internal wiring'], ['panels', 'Patch panels'], ['external', 'External'], ['power', 'Power'], ['network', 'Network'], ['inventory', 'Inventory'], ['docs', 'Documentation'], ['verify', 'Verification'], ['history', 'Revisions']];
 const U = 22; // px per rack unit
@@ -86,7 +87,7 @@ export function RackView() {
     h('div', { className: 'glp-tabs', role: 'tablist' }, TABS.map(([k, n]) => h('button', { key: k, role: 'tab', className: 'glp-tab', 'aria-selected': tab === k, onClick: () => setTab(k) }, n))),
     h('div', { className: 'gle-tab' },
       tab === 'overview' && h(Overview, { rack }),
-      (tab === 'front' || tab === 'rear') && h(Elevation, { rack, side: tab, sel, setSel }),
+      (tab === 'front' || tab === 'rear') && h(FaceTab, { key: tab, rack, side: tab, sel, setSel, focusPort: Q.get('p'), focusCable: Q.get('c') }),
       tab === 'wiring' && h(Wiring, { rack, sel, setSel, focus: Q.get('c') }),
       tab === 'panels' && h(Panels, { rack }),
       tab === 'external' && h(External, { rack }),
@@ -154,6 +155,19 @@ function Overview({ rack }) {
 }
 
 // ---------------------------------------------------------------- elevation
+
+const FACE_MODES = [['real', 'Real'], ['tidy', 'Tidy'], ['simple', 'Simple']];
+/** Front / rear tab: the physical face with cables (real or tidy), or the simple elevation. */
+function FaceTab({ rack, side, sel, setSel, focusPort, focusCable }) {
+  const [mode, setMode0] = useState(() => { try { return localStorage.getItem('genlock.rackface.mode') || 'real'; } catch { return 'real'; } });
+  const setMode = (m) => { setMode0(m); try { localStorage.setItem('genlock.rackface.mode', m); } catch {} };
+  const bar = h('div', { className: 'glp-row grf-modes', role: 'radiogroup', 'aria-label': 'Cable drawing' },
+    h('span', { className: 'glp-cap' }, 'Cables'),
+    FACE_MODES.map(([k, n]) => h('button', { key: k, type: 'button', role: 'radio', 'aria-checked': mode === k, className: 'glp-btn', 'data-small': true, 'data-primary': mode === k || undefined, onClick: () => setMode(k) }, n)),
+    h('span', { className: 'glp-faint' }, mode === 'real' ? 'Cables hang by their real length.' : mode === 'tidy' ? 'Cables dressed along the side lacing channels.' : 'Units only.'));
+  if (mode === 'simple') return F(bar, h(Elevation, { rack, side, sel, setSel }));
+  return F(bar, h(RackFace, { rack, side, sel, setSel, mode, focusPort, focusCable, Aside: h(DeviceSide, { rack, side, sel, setSel }) }));
+}
 
 function Elevation({ rack, side, sel, setSel }) {
   const f = useFile();

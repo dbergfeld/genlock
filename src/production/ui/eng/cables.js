@@ -5,14 +5,14 @@ import { G, q, hrefFor, SignalTag, fmtLen, whoAmI } from './common.js';
 
 // ---------------------------------------------------------------- connection form
 
-export function ConnectForm({ from, to, onDone }) {
+export function ConnectForm({ from, to, onDone, initial = null }) {
   const f = useFile();
   const chk = G.wiring.checkConnection(f, from, to);
   const pa = f.ports[from];
   const sig = G.ports.portSignal(pa) !== 'UNASSIGNED' ? G.ports.portSignal(pa) : G.ports.portSignal(f.ports[to]);
   const kind = G.model.cableKind(f, { source_port_id: from, destination_port_id: to });
   const auto = G.ids.nextCode(f, kind.kind, kind.rackId ? { rack: G.model.rackCode(f.racks[kind.rackId]) } : {});
-  const [v, setV] = useState({ spec: '', lengthM: '', signalName: '', signalType: sig, code: '', color: '#FFFFFF', notes: '' });
+  const [v, setV] = useState({ spec: '', lengthM: '', signalName: '', signalType: sig, code: '', color: '#FFFFFF', notes: '', ...(initial ?? {}) });
   const specs = useMemo(() => [...new Set(Object.values(f.cables).map((c) => c.cable_type_model).filter(Boolean))].sort(), [f.cables]);
   const lens = [0.3, 0.5, 1, 1.5, 2, 3, 5, 10, 15, 20, 25, 30, 50, 75, 100];
   const save = () => {
