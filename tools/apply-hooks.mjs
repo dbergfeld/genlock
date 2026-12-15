@@ -171,6 +171,52 @@ const HOOKS = [
     find: 'E(OcEqButton,null),',
     replace: 'E(OcEqButton,null),/*glp:secacts-trello*/glh("secActs",null),',
   },
+  {
+    // pre-rig truss carts / venue truss saved before the F-type spec: bring them to the spec (GLProd.hooks.trussData)
+    name: 'truss-data',
+    find: 'function ov(e){e=ocBwhGoose(ov0(e));',
+    replace: 'function ov(e){/*glp:truss-data*/let r=ov9(e);return glh("trussData",r,r)}function ov9(e){e=ocBwhGoose(ov0(e));',
+  },
+  {
+    // auto-pack: pre-rig truss carts go in lengthwise only, so they pack three across and two high
+    name: 'truss-pack',
+    find: 'let n=qo(e),r=[[n.d,n.w],[n.w,n.d]].filter(e=>e[1]<=t.W);',
+    replace: 'let n=qo(e),r=(window.GLProd?.truss?.isPreRig(n)/*glp:truss-pack*/?[[Math.max(n.d,n.w),Math.min(n.d,n.w)]]:[[n.d,n.w],[n.w,n.d]]).filter(e=>e[1]<=t.W);',
+  },
+  {
+    // venue 3D: a truss piece named pre-rig / F-type is drawn as F-type 24″ × 14″ track truss (src/production/truss.js)
+    name: 'truss-venue3d',
+    find: 'else if(kind===`truss`){for(let sy of[-1,1])',
+    replace: 'else if(kind===`truss`&&window.GLProd?.truss?.isPreRig(p))/*glp:truss-venue3d*/G.add(window.GLProd.truss.venue3D(K,p));else if(kind===`truss`){for(let sy of[-1,1])',
+  },
+  {
+    // truck pack 3D: pre-rig truss carts are drawn as the truss on its rolling cart, not as an LED frame cart
+    name: 'truss-truck3d',
+    find: 'g=vt?K.vcart(t.d,u.h,t.w,vt,c)',
+    replace: 'g=window.GLProd?.truss?.isPreRig(u)?/*glp:truss-truck3d*/window.GLProd.truss.cart3D(K,t.d,u.h,t.w,c):vt?K.vcart(t.d,u.h,t.w,vt,c)',
+  },
+  {
+    name: 'truss-eng3d',
+    find: 'g=vt?K.vcart(c.d,c.h,c.w,vt,null)',
+    replace: 'g=window.GLProd?.truss?.isPreRig(c)?/*glp:truss-eng3d*/window.GLProd.truss.cart3D(K,c.d,c.h,c.w,null):vt?K.vcart(c.d,c.h,c.w,vt,null)',
+  },
+  {
+    // the truck view's notes say what the pre-rig carts are drawn from
+    name: 'truss-truck-note',
+    find: 'notes.push(`Trailer floor and walls are generic',
+    replace: '/*glp:truss-truck-note*/window.GLProd?.truss&&stacks.some(t=>t.stack.units.some(u=>window.GLProd.truss.isPreRig(u)))&&notes.push(window.GLProd.truss.TRUCK_NOTE);notes.push(`Trailer floor and walls are generic',
+  },
+  {
+    // Goosemas 2026 builder: pre-rig carts at the F-type size (8′ × 30″, 45″ high, 212 lb, two high)
+    name: 'truss-goose-carts',
+    find: 'for(let i=1;i<=7;i++)cs(`rig`,`Pre-rig truss cart ${i} · 24″×14″ × 8′`,`PRE-RIG TRUSS`,`truss`,[100,30,40,700,1]',
+    replace: 'for(let i=1;i<=7;i++)/*glp:truss-goose-carts*/cs(`rig`,`Pre-rig truss cart ${i} · 24″×14″ × 8′`,`PRE-RIG TRUSS`,`truss`,[96,30,45,212,2]',
+  },
+  {
+    name: 'truss-goose-venue',
+    find: 'pc({kind:`truss`,name:`US · Fuse pre-rig truss 24″×14″ · 7 × 8′ curved (order 374230)`,x:0,y:1.2,z:34,w:56,d:1.2,h:2,rot:0})',
+    replace: '/*glp:truss-goose-venue*/pc({kind:`truss`,name:`US · Fuse pre-rig truss 24″×14″ · 7 × 8′ curved (order 374230)`,x:0,y:1.2,z:34,w:56,d:2,h:1.17,rot:0})',
+  },
 ];
 
 const LOADER = {

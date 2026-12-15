@@ -7615,6 +7615,231 @@ ${xref}
     { v: "v372", date: "2026-12-13", notes: ["GENLOCK bundle baseline (exports save through the claude.ai downloads capability)"] }
   ];
 
+  // src/production/truss.js
+  var truss_exports = {};
+  __export(truss_exports, {
+    CART_NOTE: () => CART_NOTE,
+    FTYPE: () => FTYPE,
+    TRUCK_NOTE: () => TRUCK_NOTE,
+    cart3D: () => cart3D,
+    isPreRig: () => isPreRig,
+    migrateFile: () => migrateFile,
+    needsMigration: () => needsMigration2,
+    venue3D: () => venue3D
+  });
+  var FTYPE = {
+    name: "F-type pre-rig truss (track) \xB7 7\u203210\u2033",
+    source: "https://christielites.com/equipment/f-type-track-blk-7-10-truss/",
+    sectionWidthIn: 24,
+    // end view 2'-0"
+    sectionHeightIn: 14,
+    // end view 1'-2"
+    sectionLengthIn: 94,
+    // 7'-10" panel points (load table 22.915.02)
+    overallLengthIn: 96,
+    // "length 8 ft overall"
+    travelHeightIn: 45,
+    // on its cart
+    travelLb: 212,
+    // truss + cart
+    trussLb: 130,
+    // truss with 4 carriages and pins
+    carriagesPerSection: 4,
+    carriageRatingLb: 175,
+    sectionRatingLb: 720,
+    // Christie lists the truss at 24" wide. The cart footprint is set to 30" so the planner puts
+    // exactly three across a trailer (100" inside) and not four, as the crew packs them.
+    cartWidthIn: 30,
+    maxStack: 2,
+    acrossTrailer: 3
+  };
+  var RX = /pre-?\s?rig|f-?\s?type/i;
+  function isPreRig(o) {
+    if (!o || typeof o !== "object") return false;
+    const t = `${o.name ?? ""} ${o.label ?? ""}`;
+    return RX.test(t) && (o.kind === "truss" || /truss/i.test(o.name ?? ""));
+  }
+  function mats(K) {
+    return K.__ft ?? (K.__ft = {
+      truss: K.M({ color: 3422012, roughness: 0.5, metalness: 0.65 }),
+      plate: K.M({ color: 1710878, roughness: 0.55, metalness: 0.5 }),
+      track: K.M({ color: 5593439, roughness: 0.4, metalness: 0.8 }),
+      cart: K.M({ color: 10134450, roughness: 0.45, metalness: 0.7 }),
+      deck: K.M({ color: 13225686, roughness: 0.6, metalness: 0.4 })
+    });
+  }
+  function kitParts(K) {
+    const T2 = K.T;
+    const P = K.Parts();
+    const beams = /* @__PURE__ */ new Map();
+    const up = new T2.Vector3(1, 0, 0);
+    return {
+      box: P.box,
+      cyl: P.cyl,
+      /** a square tube of side s from a to b (any direction) */
+      beam(a, b, s, m) {
+        const A3 = new T2.Vector3(...a);
+        const B = new T2.Vector3(...b);
+        const dir = B.clone().sub(A3);
+        const len = dir.length();
+        if (len < 1e-6) return;
+        const g = new T2.BoxGeometry(len, s, s);
+        const q2 = new T2.Quaternion().setFromUnitVectors(up, dir.normalize());
+        g.applyMatrix4(new T2.Matrix4().makeRotationFromQuaternion(q2));
+        g.translate((A3.x + B.x) / 2, (A3.y + B.y) / 2, (A3.z + B.z) / 2);
+        beams.has(m) || beams.set(m, []);
+        beams.get(m).push(g);
+      },
+      group() {
+        const G2 = P.group();
+        for (const [m, gs] of beams) {
+          const o = new T2.Mesh(K.merge(gs), m);
+          o.castShadow = o.receiveShadow = true;
+          G2.add(o);
+        }
+        return G2;
+      }
+    };
+  }
+  function addTruss(K, P, L, W, H, zb, body) {
+    const m = body ? { ...mats(K), truss: body } : mats(K);
+    const c = 2;
+    const yS = W / 2 - c / 2;
+    const zB = zb + c / 2;
+    const zT = zb + H - c / 2;
+    for (const sy of [-1, 1]) for (const z of [zB, zT]) P.box(L, c, c, m.truss, 0, sy * yS, z);
+    const nSec = Math.max(1, Math.round(L / FTYPE.sectionLengthIn));
+    const secL = L / nSec;
+    const bays = 4;
+    const bayL = secL / bays;
+    for (let s = 0; s < nSec; s++) {
+      const x0 = -L / 2 + s * secL;
+      for (let b = 0; b <= bays; b++) {
+        const x2 = Math.min(L / 2 - 0.6, Math.max(-L / 2 + 0.6, x0 + b * bayL));
+        const end = b === 0 || b === bays;
+        for (const sy of [-1, 1]) P.box(end ? 2 : 1.2, end ? 2 : 1, H - c * 2, end ? m.plate : m.truss, x2, sy * yS, zb + H / 2);
+        P.cyl(1, W - c, m.truss, x2, 0, zT, "y");
+        P.box(1.2, W - c, 1, m.truss, x2, 0, zB);
+        if (end) {
+          const sx = b === 0 ? -1 : 1;
+          for (const sy of [-1, 1]) P.box(0.6, 4, H - 1, m.plate, x2, sy * (W / 2 - 2), zb + H / 2);
+          for (const sy of [-1, 1]) for (const z of [zB, zT]) P.box(2.2, 1.6, 2.6, m.plate, x2 + sx * 1.1, sy * yS, z);
+        }
+        if (b < bays) {
+          const xa = x0 + b * bayL + 1;
+          const xb = x0 + (b + 1) * bayL - 1;
+          const rise = b % 2 === 0;
+          for (const sy of [-1, 1]) P.beam([xa, sy * yS, rise ? zB + 1 : zT - 1], [xb, sy * yS, rise ? zT - 1 : zB + 1], 1, m.truss);
+        }
+      }
+      P.box(secL - 2, 3, 1.6, m.track, x0 + secL / 2, 0, zb + 0.4);
+      for (let k = 0; k < FTYPE.carriagesPerSection; k++) {
+        const x2 = x0 + (k + 0.5) * (secL / FTYPE.carriagesPerSection);
+        P.box(4, 4.2, 1.8, m.plate, x2, 0, zb - 1);
+        P.cyl(0.7, 2.4, m.track, x2, 0, zb - 2.6, "z");
+      }
+    }
+  }
+  function caster(K, P, x2, y, ch) {
+    const mt = K.mats;
+    P.box(4.2, 4.2, 0.4, mt.zinc, x2, y, ch - 0.2);
+    P.box(2.6, 0.5, 2.8, mt.zinc, x2, y - 1.2, ch - 1.8);
+    P.box(2.6, 0.5, 2.8, mt.zinc, x2, y + 1.2, ch - 1.8);
+    P.cyl(2, 1.6, mt.wheel, x2, y, ch - 3.6, "y");
+  }
+  var protos = /* @__PURE__ */ new Map();
+  function buildCart(K, L, W, H, col) {
+    const m = mats(K);
+    const P = kitParts(K);
+    const ch = 5.6;
+    const tH = Math.min(FTYPE.sectionHeightIn, H * 0.4);
+    const tW = Math.min(FTYPE.sectionWidthIn, W - 2);
+    const zc = H - tH;
+    const cw = W - 1;
+    const r = 1.6;
+    for (const sy of [-1, 1]) P.box(L - 2, r, r * 1.4, m.cart, 0, sy * (cw / 2 - r / 2), ch + r * 0.7);
+    for (const x2 of [-(L / 2 - 1.8), -L / 6, L / 6, L / 2 - 1.8]) P.box(r, cw, r, m.cart, x2, 0, ch + r / 2);
+    P.box(L - 5, cw - 4, 0.3, m.deck, 0, 0, ch + 0.4);
+    const posts = [-(L / 2 - 2), -L / 6, L / 6, L / 2 - 2];
+    for (const x2 of posts) {
+      for (const sy of [-1, 1]) P.box(1.4, 1.4, zc - ch - r, m.cart, x2, sy * (cw / 2 - 0.7), (zc + ch + r) / 2);
+      P.box(1.6, cw, 1.4, m.cart, x2, 0, zc - 0.7);
+    }
+    for (const sy of [-1, 1]) P.box(L - 3, 1.1, 1.1, m.cart, 0, sy * (cw / 2 - 0.7), ch + (zc - ch) * 0.55);
+    for (const x2 of [-(L / 2 - 4), 0, L / 2 - 4]) for (const sy of [-1, 1]) caster(K, P, x2, sy * (cw / 2 - 3.5), ch);
+    addTruss(K, P, Math.min(L - 2, FTYPE.sectionLengthIn * Math.max(1, Math.round(L / FTYPE.overallLengthIn))), tW, tH, zc);
+    if (col) P.box(9, 0.12, 1.4, K.tape(col), -L / 2 + 8, cw / 2 + 0.05, ch + r * 0.7);
+    const G2 = P.group();
+    return G2;
+  }
+  function cart3D(K, w, h2, d, col) {
+    const across = d > w;
+    const L = Math.max(w, d);
+    const W = Math.min(w, d);
+    const key2 = `ft|${L}|${W}|${h2}|${col ?? ""}`;
+    if (!protos.has(key2)) protos.set(key2, buildCart(K, L, W, h2, col));
+    const body = protos.get(key2).clone();
+    if (across) body.rotation.z = Math.PI / 2;
+    const mid = new K.T.Group();
+    mid.rotation.x = -Math.PI / 2;
+    mid.add(body);
+    const out = new K.T.Group();
+    out.add(mid);
+    return out;
+  }
+  function venue3D(K, p) {
+    const ft = mats(K);
+    ft.venue ?? (ft.venue = K.M({ color: 9278364, roughness: 0.45, metalness: 0.6 }));
+    const L = Math.max(1, (p.w ?? 8) * 12);
+    const W = Math.max(6, (p.d ?? 2) * 12);
+    const H = Math.max(6, (p.h ?? 1.17) * 12);
+    const key2 = `fv|${L}|${W}|${H}`;
+    if (!protos.has(key2)) {
+      const P = kitParts(K);
+      addTruss(K, P, L, W, H, 0, ft.venue);
+      protos.set(key2, P.group());
+    }
+    const G2 = protos.get(key2).clone();
+    G2.scale.setScalar(1 / 12);
+    G2.position.z = p.z ?? 0;
+    return G2;
+  }
+  var TRUCK_NOTE = "Pre-rig truss carts are drawn as F-type 24\u2033 \xD7 14\u2033 truss on its rolling cart (Christie Lites F-type spec): 8\u2032 long, 45\u2033 travel height, 212 lb, two high and three across a trailer.";
+  var OLD = { d: 100, w: 30, h: 40, lb: 700 };
+  var NOTE_OLD = "Weight estimated; size from the order.";
+  var CART_NOTE = "Size and weight from the F-type pre-rig spec (Christie Lites): 8\u2032 cart, 45\u2033 travel height, 212 lb, stacks 2 high, 3 across.";
+  function needsMigration2(file) {
+    const cs = file?.truck?.cases;
+    const ps = file?.venue?.pieces;
+    return Array.isArray(cs) && cs.some((c) => isPreRig(c) && c.d === OLD.d && c.w === OLD.w && c.h === OLD.h && c.lb === OLD.lb) || Array.isArray(ps) && ps.some((p) => p?.kind === "truss" && isPreRig(p) && p.d === 1.2 && p.h === 2);
+  }
+  function migrateFile(file) {
+    if (!needsMigration2(file)) return file;
+    const out = { ...file };
+    if (Array.isArray(file.truck?.cases)) {
+      out.truck = {
+        ...file.truck,
+        cases: file.truck.cases.map((c) => {
+          if (!(isPreRig(c) && c.d === OLD.d && c.w === OLD.w && c.h === OLD.h && c.lb === OLD.lb)) return c;
+          const n = { ...c, d: FTYPE.overallLengthIn, w: FTYPE.cartWidthIn, h: FTYPE.travelHeightIn, lb: FTYPE.travelLb, maxStack: FTYPE.maxStack };
+          delete n.est;
+          const rest = String(c.note ?? "").replace(NOTE_OLD, "").trim();
+          n.note = `${rest ? `${rest} ` : ""}${CART_NOTE}`;
+          return n;
+        })
+      };
+    }
+    if (Array.isArray(file.venue?.pieces)) {
+      out.venue = {
+        ...file.venue,
+        pieces: file.venue.pieces.map(
+          (p) => p?.kind === "truss" && isPreRig(p) && p.d === 1.2 && p.h === 2 ? { ...p, d: FTYPE.sectionWidthIn / 12, h: Math.round(FTYPE.sectionHeightIn / 12 * 100) / 100 } : p
+        )
+      };
+    }
+    return out;
+  }
+
   // src/production/index.js
   CALCS.cameras = cameraCalc;
   CALCS.switching = switchingCalc;
@@ -7662,6 +7887,15 @@ ${xref}
         return file;
       }
       return out;
+    },
+    /** ov() (the bundle's truck normaliser): pre-rig truss carts and the pre-rig venue truss at the F-type size. */
+    trussData(file) {
+      try {
+        return migrateFile(file);
+      } catch (e) {
+        console.error("GENLOCK pre-rig truss update failed; show left unchanged", e);
+        return file;
+      }
     },
     /** qd(): scope-aware plan list and readiness on top of GENLOCK's own derivation. */
     qd(file, d) {
@@ -7711,6 +7945,7 @@ ${xref}
     exports: exports_exports,
     hooks,
     eng: eng_exports,
+    truss: truss_exports,
     version: version_exports,
     api,
     ensure
