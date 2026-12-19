@@ -1,4 +1,4 @@
-/* GENLOCK production layer: generated from src/production by tools/build.mjs. Do not edit by hand. Includes qrcode-generator (c) Kazuhiko Arase, MIT licence. */
+/* GENLOCK production layer: generated from src/production by tools/build.mjs, then extended by production/build.mjs (automation: production/auto). Do not edit by hand. Includes qrcode-generator (c) Kazuhiko Arase, MIT licence. */
 (() => {
   var __create = Object.create;
   var __defProp = Object.defineProperty;
@@ -1758,7 +1758,8 @@
     manual: "Manual",
     template: "Template",
     migrated: "Migrated from legacy show",
-    quote: "RentalWorks quote"
+    quote: "RentalWorks quote",
+    link: "Shared record (rack or case)"
   };
   var DEPENDENCY_STATES = [
     { id: "outstanding", name: "Outstanding" },
@@ -1838,7 +1839,8 @@
       color: "#4C8DFF",
       icon: "ppu",
       container: true,
-      children: ["cameras", "switching", "engineering"],
+      /* build by system: Cameras is its own workspace and section; PPU keeps switching and engineering */
+      children: ["switching", "engineering"],
       systemTypes: [],
       equipmentCategories: []
     }),
@@ -1846,17 +1848,23 @@
       id: "cameras",
       name: "Cameras",
       short: "Cameras",
-      parent: "ppu",
-      color: "#4C8DFF",
+      parent: null,
+      formerParent: "ppu",
+      color: "#22C3A6",
       icon: "ppu",
       systemNoun: "camera chain",
       systemTypes: [
-        { id: "hard", name: "Hard camera" },
+        { id: "hard", name: "Broadcast (hard) camera" },
+        { id: "longlens", name: "Long-lens broadcast camera" },
         { id: "handheld", name: "Handheld camera" },
-        { id: "robotic", name: "Robotic camera" },
+        { id: "robotic", name: "PTZ / robotic camera" },
         { id: "pov", name: "POV camera" },
-        { id: "specialty", name: "Specialty camera" }
+        { id: "wireless", name: "Wireless camera" },
+        { id: "specialty", name: "Specialty camera" },
+        { id: "external", name: "External or house camera feed" },
+        { id: "camera-rack", name: "Camera rack" }
       ],
+      packageFields: ["Camera body", "Lens", "Camera type", "Camera ID", "Tripod, pedestal or mount", "Viewfinder", "CCU", "ROP / shading", "Camera control", "Fiber connection", "Power", "Return video", "Tally", "Intercom", "Signal format", "Venue position", "Cables", "Accessories", "Transport case", "Touring or local supply"],
       equipmentCategories: ["Camera bodies", "Lenses", "Tripods", "Pedestals", "Robotic heads", "CCUs", "Remote panels", "Viewfinders", "Camera returns", "Zoom demands", "Focus demands", "Camera fiber", "Camera cabling", "Accessories"],
       chainParts: ["Camera body", "Lens", "Support (tripod/pedestal/robotic head)", "CCU", "RCP", "Viewfinder", "Zoom demand", "Focus demand", "Camera fiber"],
       links: [
@@ -1875,7 +1883,11 @@
       systemNoun: "switching system",
       systemTypes: [
         { id: "switcher", name: "Production switcher" },
-        { id: "multiviewer", name: "Multiviewer & monitoring" }
+        { id: "multiviewer", name: "Multiviewer & monitoring" },
+        { id: "director", name: "Director workstation" },
+        { id: "switching-rack", name: "Switching rack" },
+        { id: "recording", name: "Recording system" },
+        { id: "comms", name: "Intercom & communications" }
       ],
       equipmentCategories: ["Switcher frames", "Control surfaces", "Multiviewers", "Monitors", "Converters", "Control network", "Cabling"],
       links: [{ label: "Switcher panels", tool: "racks", view: "switcher-panels" }],
@@ -1894,7 +1906,9 @@
         { id: "director-rack", name: "Director rack" },
         { id: "workstation", name: "Technical workstation" },
         { id: "routing", name: "Routing & distribution" },
-        { id: "fiber", name: "Fiber transport" }
+        { id: "fiber", name: "Fiber transport" },
+        { id: "rxtx-rack", name: "PPU RX/TX rack" },
+        { id: "reference", name: "Reference & synchronization" }
       ],
       equipmentCategories: ["Video routers", "Distribution amplifiers", "Reference & sync", "Monitoring", "Conversion", "Patch panels", "Network", "Fiber transport", "Test equipment"],
       links: [
@@ -1906,13 +1920,15 @@
     }),
     D({
       id: "servers",
-      name: "Servers",
-      short: "Servers",
+      name: "Media Servers",
+      short: "Media Servers",
       color: "#F472B6",
       icon: "servers",
       systemNoun: "server system",
       systemTypes: [
         { id: "media-server", name: "Media server system" },
+        { id: "server-pair", name: "Primary + backup servers" },
+        { id: "server-rack", name: "Server rack" },
         { id: "playback", name: "Playback system" }
       ],
       equipmentCategories: ["Media servers", "Playback", "Server hardware", "Network switches", "KVM", "Control workstations", "Monitors", "Output adapters", "Converters", "Fiber transport", "UPS", "Racks", "Cabling"],
@@ -1925,14 +1941,33 @@
     }),
     D({
       id: "additional",
-      name: "Additional Equipment",
-      short: "Additional",
+      /* build by system: the former Additional Equipment department, same id, now the shared infrastructure workspace */
+      name: "Utility & Support",
+      short: "Utility",
+      formerName: "Additional Equipment",
       color: "#D4B483",
       icon: "gear",
-      systemNoun: "equipment group",
-      systemTypes: [{ id: "group", name: "Equipment group" }],
-      equipmentCategories: ["General", "Power", "Network", "Comms", "Recording", "Expendables"],
-      reportSections: ["Additional equipment"]
+      systemNoun: "infrastructure group",
+      systemTypes: [
+        { id: "group", name: "Equipment group" },
+        { id: "stage-rxtx", name: "Shared stage RX/TX rack" },
+        { id: "foh-rxtx", name: "Shared FOH RX/TX rack" },
+        { id: "fiber", name: "Fiber transport" },
+        { id: "conversion", name: "Shared signal conversion" },
+        { id: "network", name: "Network infrastructure" },
+        { id: "reference", name: "Shared reference distribution" },
+        { id: "comms", name: "Shared communications" },
+        { id: "patch", name: "Patch panels" },
+        { id: "power", name: "Shared power distribution" },
+        { id: "ups", name: "UPS" },
+        { id: "furniture", name: "Workstations & furniture" },
+        { id: "test", name: "Test equipment" },
+        { id: "tools", name: "Tools" },
+        { id: "spares", name: "Spare equipment" },
+        { id: "field", name: "Field support" }
+      ],
+      equipmentCategories: ["General", "Fiber transport", "Signal conversion", "Network", "Reference", "Comms", "Patch panels", "Power", "UPS", "Workstations & furniture", "Test equipment", "Tools", "Spares", "Field support", "Recording", "Expendables"],
+      reportSections: ["Utility & support"]
     })
   ];
   var BY_ID = Object.fromEntries(DEPARTMENTS.map((d) => [d.id, d]));
@@ -1962,10 +1997,12 @@
   function deptForTool(tool, view) {
     if (tool === "led") return ["screens"];
     if (tool === "ppu") {
+      if (["library", "gear", "profiles", "kit-templates", "rack-templates", "kits", "cameras"].includes(view)) return null;
       if (view === "server-kit") return ["servers"];
+      if (view === "cameras" || view === "production-patch") return ["cameras"];
       return ["cameras", "switching", "engineering"];
     }
-    if (tool === "servers") return ["servers"];
+    if (tool === "servers") return ["calculators", "guides"].includes(view) ? null : ["servers"];
     return null;
   }
   var CATEGORY_HINTS = [
@@ -2017,7 +2054,7 @@
     uniqueName: () => uniqueName,
     updateSystem: () => updateSystem
   });
-  var SCHEMA_VERSION = 2;
+  var SCHEMA_VERSION = 7;
   function uid() {
     const c = globalThis.crypto;
     if (c?.randomUUID) return c.randomUUID();
@@ -2038,8 +2075,6 @@
       allocations: {},
       connections: {},
       dependencies: {},
-      rackAssignments: {},
-      caseAssignments: {},
       cableAssignments: {},
       packages: {},
       log: []
@@ -2131,8 +2166,8 @@
     );
     const connections = Object.values(p.connections).filter((c) => c.from?.dept === id || c.to?.dept === id);
     const cases = owned.filter((e) => e.caseId);
-    const legacyCases = Object.entries(p.caseAssignments).filter(([, a]) => a.dept === id).map(([k]) => k);
-    const racks = Object.entries(p.rackAssignments).filter(([, a]) => a.dept === id).map(([k]) => k);
+    const legacyCases = Object.entries(caseAssignMap(file)).filter(([, a]) => a.dept === id).map(([k]) => k);
+    const racks = Object.entries(rackAssignMap(file)).filter(([, a]) => a.dept === id).map(([k]) => k);
     const rentalworks = owned.filter((e) => e.rwRef?.icode || e.rwRef?.quote);
     const confirmed = owned.filter((e) => e.status === "confirmed");
     const deps = Object.values(p.dependencies).filter((d) => d.dept === id || d.fulfilledBy === id);
@@ -2571,6 +2606,7 @@
   }
   function counts(file, e) {
     if (e.removed || e.archived) return false;
+    if (e.kind === "rack" || e.kind === "case") return false;
     if (e.ownerDept === OWNER_SHARED || e.ownerDept === OWNER_UNASSIGNED) return true;
     return isActive(file, e.ownerDept);
   }
@@ -2709,10 +2745,15 @@
   }
   function assignRack(file, rackId, dept, systemId = null) {
     if (dept !== "shared" && !isActive(file, dept)) throw new Error(`${getDept(dept)?.name ?? dept} is not in scope.`);
-    prod(file).rackAssignments[rackId] = { dept, systemId };
+    const e = ensureRackRecord(file, rackId);
+    if (!e) return;
+    e.ownerDept = dept === "shared" ? OWNER_SHARED : dept;
+    e.ownerSystem = systemId && file.production.systems?.[systemId] ? systemId : null;
+    e.updatedAt = now();
   }
   function racksFor(file, dept) {
-    return Object.values(file.racks ?? {}).filter((r) => (file.production?.rackAssignments?.[r.id]?.dept ?? "shared") === dept);
+    const m = rackAssignMap(file);
+    return Object.values(file.racks ?? {}).filter((r) => (m[r.id]?.dept ?? "shared") === dept);
   }
 
   // src/production/calc.js
@@ -3152,7 +3193,12 @@
     writeUser(map);
   }
   function allTemplates() {
-    return [...BUILTIN.map((t) => ({ ...t, builtin: true })), ...userTemplates()];
+    try {
+      ltsInit();
+    } catch {
+    }
+    const local = userTemplates(), seen = new Set(local.map((t) => t.id));
+    return [...BUILTIN.map((t) => ({ ...t, builtin: true })), ...local, ...(typeof LTS !== "undefined" ? LTS.list : []).filter((t) => !seen.has(t.id))];
   }
   function byLevel(level) {
     return allTemplates().filter((t) => t.level === level);
@@ -3255,6 +3301,11 @@
   var migrate_exports = {};
   __export(migrate_exports, {
     assignWallDevices: () => assignWallDevices,
+    linkRecords: () => linkRecords,
+    needsLinks: () => needsLinks,
+    linkAudit: () => linkAudit,
+    schemaBackup: () => schemaBackup,
+    listSchemaBackups: () => listSchemaBackups,
     detectLegacy: () => detectLegacy,
     deviceOwner: () => deviceOwner,
     deviceText: () => deviceText,
@@ -3545,20 +3596,31 @@
     var _a;
     if (!needsMigration(file)) return null;
     if (file.production && file.production.schemaVersion < SCHEMA_VERSION) {
+      const from = file.production.schemaVersion ?? 0;
+      schemaBackup(file, from, at);
       file.production = clone(file.production);
-      try {
-        assignWallDevices(file);
-        linkQuotes(file, { at });
-      } catch (e) {
-        console.error("GENLOCK scope upgrade: quote and screen linking skipped", e);
+      if (from < 2) {
+        try {
+          assignWallDevices(file);
+          linkQuotes(file, { at });
+        } catch (e) {
+          console.error("GENLOCK scope upgrade: quote and screen linking skipped", e);
+        }
       }
+      try {
+        linkRecords(file, { at });
+      } catch (e) {
+        console.error("GENLOCK scope upgrade: shared record links skipped", e);
+      }
+      if (!file.production.lifecycle) file.production.lifecycle = { mode: "legacy", since: at, sections: {} };
       file.production.schemaVersion = SCHEMA_VERSION;
-      return { upgraded: true };
+      return { upgraded: true, from };
     }
     const det = detectLegacy(file);
     const legacyEmpty = !det.walls.length && !det.devices.length && !det.cases && !det.racks && !det.cables;
     file.production = emptyProduction(legacyEmpty ? "blank" : "migration");
     const p = file.production;
+    p.lifecycle = { mode: legacyEmpty ? "standard" : "legacy", since: at, sections: {} };
     for (const d of det.departments) {
       addDepartment(file, d);
       p.departments[d].migrated = true;
@@ -3588,11 +3650,11 @@
     }
     for (const r of Object.values(file.racks ?? {})) {
       const d = LEGACY_DEPT[r.rgo?.dept];
-      p.rackAssignments[r.id] = { dept: d && isActive(file, d) ? d : "shared", systemId: null };
+      (p.rackAssignments ??= {})[r.id] = { dept: d && isActive(file, d) ? d : "shared", systemId: null };
     }
     for (const c of file.truck?.cases ?? []) {
       const d = LEGACY_DEPT[c.dept];
-      if (d && isActive(file, d)) p.caseAssignments[c.id] = { dept: d };
+      if (d && isActive(file, d)) (p.caseAssignments ??= {})[c.id] = { dept: d };
     }
     try {
       assignWallDevices(file);
@@ -3694,12 +3756,4393 @@
       const id = uid();
       connections[id] = { ...c, id, from: ep(c.from), to: ep(c.to) };
     }
-    for (const r of Object.values(p.rackAssignments)) if (r.systemId) r.systemId = sysMap[r.systemId] ?? null;
+    for (const r of Object.values(p.rackAssignments ?? {})) if (r.systemId) r.systemId = sysMap[r.systemId] ?? null;
     return { ...p, systems, equipment, allocations, connections, origin: "copy", copiedAt: now(), log: [] };
   }
   function cap2(s) {
     return { screens: "Screens", rigging: "Rigging", cameras: "Cameras", switching: "Switching", engineering: "Engineering", servers: "Servers", additional: "Additional equipment" }[s] ?? s;
   }
+
+  // src/production/links.js
+  // Shared data model, step 2: every rack, truck case, wall, device and Venue piece points at one authoritative record.
+  // Links are made only from explicit identifiers already in the show. Name-only matches go to a review list and are never merged.
+  // Nothing reads these links yet; no existing field is moved or removed in this step.
+  var LINKS_VERSION = 5;
+  function linkSig(file) {
+    const p = file.production;
+    if (!p) return "";
+    const eq = p.equipment ?? {};
+    const sys = p.systems ?? {};
+    const ok = (id) => id ? eq[id] ? id : `${id}!` : "";
+    const parts = [
+      `v${LINKS_VERSION}`,
+      Object.values(file.racks ?? {}).map((r) => `${r.id}:${ok(r.equipmentId)}`).join(","),
+      (file.truck?.cases ?? []).map((c) => `${c.id}:${ok(c.equipmentId)}`).join(","),
+      Object.values(file.devices ?? {}).map((d) => `${d.id}:${ok(d.equipmentId)}`).join(","),
+      (file.venue?.pieces ?? []).map((x2) => `${x2.id}:${x2.rackId ?? ""}:${x2.deviceId ?? ""}:${x2.wallId ?? ""}:${ok(x2.equipmentId)}:${x2.systemId && !sys[x2.systemId] ? "!" : x2.systemId ?? ""}`).join(","),
+      Object.values(file.ledWalls ?? {}).map((w) => `${w.id}:${w.systemId && !sys[w.systemId] ? "!" : w.systemId ?? ""}`).join(","),
+      Object.values(sys).map((x2) => `${x2.id}:${x2.links?.ledWallId ?? ""}`).join(","),
+      String(Object.keys(eq).length),
+      Object.keys(p.departments ?? {}).map((d) => `${d}:${p.departments[d]?.status ?? ""}`).join(",")
+    ];
+    let hsh = 5381;
+    const str = parts.join("|");
+    for (let i = 0; i < str.length; i++) hsh = (hsh << 5) + hsh + str.charCodeAt(i) | 0;
+    return `${LINKS_VERSION}.${str.length}.${hsh}`;
+  }
+  function needsLinks(file) {
+    if (!file?.production) return false;
+    return file.production.links?.sig !== linkSig(file);
+  }
+  function linkOwner(file, dept) {
+    if (dept === OWNER_SHARED) return OWNER_SHARED;
+    return dept && getDept(dept) && isActive(file, dept) ? dept : OWNER_UNASSIGNED;
+  }
+  function linkRecords(file, { at = now() } = {}) {
+    if (!file.production) return null;
+    const p = file.production = clone(file.production);
+    const eq = p.equipment;
+    const report = { at, racks: 0, cases: 0, devices: 0, pieces: 0, walls: 0, created: 0, pruned: 0, review: 0 };
+    const review = [];
+    const prev = new Map((p.linkReview ?? []).map((r) => [r.id, r]));
+    const flag = (id, type, ref, name, reason, candidates = []) => {
+      const old = prev.get(id);
+      review.push({ id, type, ref, name, reason, candidates, state: old?.state === "dismissed" ? "dismissed" : "open", ...old?.by ? { by: old.by, at: old.at } : {} });
+    };
+    const sysByWall = new Map(Object.values(p.systems).filter((x2) => x2.links?.ledWallId).map((x2) => [x2.links.ledWallId, x2]));
+    // equipment kinds, and one record per device
+    const byDevice = /* @__PURE__ */ new Map();
+    const byRack = /* @__PURE__ */ new Map();
+    const byCase = /* @__PURE__ */ new Map();
+    for (const e of Object.values(eq)) {
+      if (e.legacy?.deviceId) {
+        if (byDevice.has(e.legacy.deviceId)) flag(`dup:${e.id}`, "device", { store: "equipment", id: e.id }, e.name, "Two equipment records point at the same device. Neither was changed.", [{ equipmentId: byDevice.get(e.legacy.deviceId).id, name: byDevice.get(e.legacy.deviceId).name, why: "same device" }]);
+        else byDevice.set(e.legacy.deviceId, e);
+      }
+      if (e.legacy?.rackId) byRack.set(e.legacy.rackId, e);
+      if (e.legacy?.caseId) byCase.set(e.legacy.caseId, e);
+      if (!e.kind) e.kind = e.legacy?.rackId ? "rack" : e.legacy?.caseId ? "case" : e.legacy?.deviceId ? "instance" : "line";
+    }
+    const devices = { ...file.devices ?? {} };
+    for (const d of Object.values(devices)) {
+      if (wallProxy(file, d)) continue;
+      let e = byDevice.get(d.id);
+      if (!e) {
+        const o = deviceOwner(file, d);
+        const owner = o === OWNER_SHARED ? OWNER_SHARED : o && isActive(file, o) ? o : OWNER_UNASSIGNED;
+        e = equipmentFromDevice(file, d, owner);
+        e.origin = "migrated";
+        e.fromTool = true;
+        e.kind = "instance";
+        e.id = `eq-dev-${d.id}`;
+        if (owner === OWNER_SHARED) e.shared = true;
+        eq[e.id] = e;
+        byDevice.set(d.id, e);
+        report.created++;
+      }
+      if (e.name !== d.label && d.label) flag(`name:${e.id}`, "device", { store: "devices", id: d.id }, d.label, `The device is labelled "${d.label}" but its record is named "${e.name}". Neither was changed. Rename either one and both will follow.`);
+      if (d.equipmentId !== e.id) devices[d.id] = { ...d, equipmentId: e.id };
+      report.devices++;
+    }
+    for (const e of Object.values(eq)) {
+      if (!e.legacy?.deviceId || devices[e.legacy.deviceId]) {
+        if (e.legacyGone && e.legacy?.deviceId) delete e.legacyGone;
+        continue;
+      }
+      if (e.status === "confirmed" || e.caseId || e.rwRef?.icode) {
+        e.legacyGone = true;
+        flag(`gone:${e.id}`, "device", { store: "equipment", id: e.id }, e.name, `This device is no longer in the show. Its record was kept because it ${e.status === "confirmed" ? "is confirmed" : e.rwRef?.icode ? "carries an I-Code" : "is assigned to a case"}.`);
+      } else {
+        delete eq[e.id];
+        report.pruned++;
+      }
+    }
+    // racks: one record each; the rack's truck case is the same physical item and shares it
+    const quoteLines = Object.values(eq).filter((e) => e.origin === "quote" && !e.removed);
+    const racks = { ...file.racks ?? {} };
+    for (const r of Object.values(racks)) {
+      let e = byRack.get(r.id);
+      const code = /#\s*(\d{3,})/.exec(String(r.caseProfile ?? ""))?.[1] ?? null;
+      if (!e) {
+        const a = p.rackAssignments?.[r.id] ?? {};
+        e = makeItem({ name: r.name, category: "Rack", role: "case", qty: 1, ownerDept: linkOwner(file, a.dept), ownerSystem: a.systemId && p.systems[a.systemId] ? a.systemId : null, supply: "company", origin: "link", status: "unconfirmed", notes: r.caseProfile ? `Rack case: ${r.caseProfile}` : "" });
+        e.kind = "rack";
+        e.id = `eq-rack-${r.id}`;
+        e.legacy = { rackId: r.id };
+        eq[e.id] = e;
+        byRack.set(r.id, e);
+        report.created++;
+      }
+      const ra = p.rackAssignments?.[r.id];
+      if (ra) {
+        e.ownerDept = linkOwner(file, ra.dept);
+        e.ownerSystem = ra.systemId && p.systems[ra.systemId] ? ra.systemId : null;
+      }
+      if (code && !e.rwRef?.icode) e.rwRef = { ...e.rwRef ?? {}, icode: code, from: "rack case profile", auto: true };
+      if (e.name !== r.name) flag(`name:${e.id}`, "rack", { store: "racks", id: r.id }, r.name, `The rack is named "${r.name}" but its record is named "${e.name}". Neither was changed. Rename either one and both will follow.`);
+      if (r.equipmentId !== e.id) racks[r.id] = { ...r, equipmentId: e.id };
+      report.racks++;
+      if (code) {
+        const same = quoteLines.filter((q2) => q2.rwRef?.icode === code);
+        if (same.length) flag(`rack:${r.id}`, "rack", { store: "racks", id: r.id }, r.name, `The rack case profile names I-Code ${code}, which is also on a quote line. They were not merged.`, same.map((q2) => ({ equipmentId: q2.id, name: `${q2.qty} × ${q2.name}`, why: `I-Code ${code}` })));
+      }
+    }
+    // truck cases
+    let cases = file.truck?.cases;
+    if (Array.isArray(cases)) {
+      const liveCase = new Set(cases.map((c) => c.id));
+      cases = cases.map((c) => {
+        let e = c.rackId ? byRack.get(c.rackId) : null;
+        if (!e) e = byCase.get(c.id);
+        if (!e) {
+          const wid = /^led:([^:]+):/.exec(String(c.origin ?? ""))?.[1];
+          const sys = wid ? sysByWall.get(wid) : null;
+          const dept = sys ? sys.dept : p.caseAssignments?.[c.id]?.dept;
+          e = makeItem({ name: c.name, category: c.kind === "cart" ? "Cart" : c.kind === "truss" ? "Truss cart" : "Case", role: "case", qty: 1, ownerDept: linkOwner(file, dept), ownerSystem: sys ? sys.id : null, supply: "company", origin: "link", status: "unconfirmed" });
+          e.kind = "case";
+          e.id = `eq-case-${c.id}`;
+          e.legacy = { caseId: c.id };
+          eq[e.id] = e;
+          byCase.set(c.id, e);
+          report.created++;
+          if (!c.rackId && !wid) {
+            const tok = qlTokens(c.name);
+            const cand = quoteLines.map((q2) => ({ q: q2, s: qlScore(tok, qlTokens(q2.name)) })).filter((x2) => x2.s >= 4).sort((a, b) => b.s - a.s).slice(0, 3);
+            if (cand.length) flag(`case:${c.id}`, "case", { store: "truck.cases", id: c.id }, c.name, "This case has no explicit link to a production record. A quote line has a similar name. They were not merged.", cand.map((x2) => ({ equipmentId: x2.q.id, name: `${x2.q.qty} × ${x2.q.name}`, why: "similar name only" })));
+          }
+        }
+        const ca = p.caseAssignments?.[c.id];
+        if (ca?.dept && e.kind === "case" && !e.ownerSystem) e.ownerDept = linkOwner(file, ca.dept);
+        if (!e.dims && (e.kind === "case" || e.kind === "rack")) takeSize(e, c);
+        if (e.kind === "rack") {
+          const x2 = (file.venue?.pieces ?? []).find((y) => y.rackId === c.rackId);
+          if (x2 && sizeDiffers(e.dims, x2)) flag(`size:${e.id}`, "rack", { store: "truck.cases", id: c.id }, c.name, `Its truck case is ${fmtDims(e.dims)}. Its Venue piece is drawn ${fmtDims({ d: Math.round(x2.d * 12), w: Math.round(x2.w * 12), h: Math.round(x2.h * 12) })}. Neither was changed.`);
+          const wt = rackWeight(file, c.rackId);
+          if (Number.isFinite(e.weightLb) && wt.lb > e.weightLb) flag(`weight:${e.id}`, "rack", { store: "truck.cases", id: c.id }, c.name, `Its truck weight is ${e.weightLb} lb, but the devices racked in it add up to ${wt.lb} lb before the rack itself.`);
+        }
+        report.cases++;
+        return c.equipmentId === e.id ? c : { ...c, equipmentId: e.id };
+      });
+      for (const e of Object.values(eq)) {
+        if (e.kind !== "case" || !e.legacy?.caseId || liveCase.has(e.legacy.caseId)) continue;
+        if (e.status === "confirmed") e.legacyGone = true;
+        else {
+          delete eq[e.id];
+          report.pruned++;
+        }
+      }
+      file.truck = { ...file.truck, cases };
+    }
+    for (const e of Object.values(eq)) {
+      if (e.kind !== "rack" || !e.legacy?.rackId || racks[e.legacy.rackId]) continue;
+      if (e.status === "confirmed") e.legacyGone = true;
+      else {
+        delete eq[e.id];
+        report.pruned++;
+      }
+    }
+    // walls point at their production system
+    const walls = { ...file.ledWalls ?? {} };
+    for (const w of Object.values(walls)) {
+      let sys = sysByWall.get(w.id);
+      /* build by system: a screen built in the Screens tool is a screen system; with Screens in scope it gets one, no second entry needed */
+      if (!sys && isActive(file, "screens")) {
+        try {
+          sys = addSystem(file, "screens", { name: w.name || "LED wall", type: "led-wall" });
+          sys.links = { ...sys.links ?? {}, ledWallId: w.id };
+          sys.origin = "screens-tool";
+          sysByWall.set(w.id, sys);
+          report.created++;
+        } catch (e) {
+          console.error("GENLOCK: screen system for a wall", e);
+        }
+      }
+      if (!sys) {
+        if (isActive(file, "screens")) flag(`wall:${w.id}`, "wall", { store: "ledWalls", id: w.id }, w.name, "This screen has no production system. Add it to the Screens scope.");
+        continue;
+      }
+      if (w.systemId !== sys.id) walls[w.id] = { ...w, systemId: sys.id };
+      report.walls++;
+    }
+    // Venue pieces
+    if (Array.isArray(file.venue?.pieces)) {
+      const rig = Object.values(eq).filter((e) => e.ownerDept === "rigging" && !e.removed && e.origin !== "link");
+      const pieces = file.venue.pieces.map((x2) => {
+        const n = { ...x2 };
+        let eid = null;
+        if (x2.rackId && byRack.get(x2.rackId)) eid = byRack.get(x2.rackId).id;
+        else if (x2.deviceId && byDevice.get(x2.deviceId)) eid = byDevice.get(x2.deviceId).id;
+        if (eid) {
+          n.equipmentId = eid;
+          const er = eq[eid];
+          if (er && er.deployment?.pieceId !== x2.id) er.deployment = { ...er.deployment ?? {}, pieceId: x2.id };
+        } else delete n.equipmentId;
+        const sys = x2.wallId ? sysByWall.get(x2.wallId) : null;
+        if (sys) n.systemId = sys.id;
+        else delete n.systemId;
+        if (eid || sys) report.pieces++;
+        else if (x2.rackId || x2.deviceId || x2.wallId) flag(`piece:${x2.id}`, "venue piece", { store: "venue.pieces", id: x2.id }, x2.name, "This Venue piece points at a rack, device or screen that is no longer in the show.");
+        else if (x2.kind === "truss") {
+          const tok = qlTokens(x2.name);
+          const cand = rig.map((q2) => ({ q: q2, s: qlScore(tok, qlTokens(q2.name)) })).filter((c) => c.s >= 2).sort((a, b) => b.s - a.s).slice(0, 3);
+          flag(`piece:${x2.id}`, "venue piece", { store: "venue.pieces", id: x2.id }, x2.name, "Drawn in Venue only. No production record is linked to it.", cand.map((c) => ({ equipmentId: c.q.id, name: `${c.q.qty} × ${c.q.name}`, why: "similar name only" })));
+        }
+        return n.equipmentId === x2.equipmentId && n.systemId === x2.systemId ? x2 : n;
+      });
+      file.venue = { ...file.venue, pieces };
+    }
+    const livePieces = new Set((file.venue?.pieces ?? []).map((x2) => x2.id));
+    for (const e of Object.values(eq)) if (e.deployment?.pieceId && !livePieces.has(e.deployment.pieceId)) {
+      const { pieceId, ...rest } = e.deployment;
+      if (Object.keys(rest).length) e.deployment = rest;
+      else delete e.deployment;
+    }
+    if (p.routeReview) for (const k of Object.keys(p.routeReview)) if (!livePieces.has(k)) delete p.routeReview[k];
+    file.devices = devices;
+    file.racks = racks;
+    file.ledWalls = walls;
+    delete p.rackAssignments;
+    delete p.caseAssignments;
+    // Shared data model, phase 2: the same I-Code on two or more live order lines for the same owner is flagged, never merged.
+    {
+      const g = /* @__PURE__ */ new Map();
+      for (const e of Object.values(eq)) {
+        if (e.removed || e.archived || e.kind !== "line" || !e.rwRef?.icode) continue;
+        const k = `${e.rwRef.icode}|${e.ownerSystem ?? e.ownerDept ?? ""}`;
+        if (!g.has(k)) g.set(k, []);
+        g.get(k).push(e);
+      }
+      for (const [k, L] of g) {
+        if (L.length < 2) continue;
+        const o = L[0].ownerSystem ? p.systems?.[L[0].ownerSystem]?.name ?? "one system" : L[0].ownerDept === "shared" ? "Shared resources" : L[0].ownerDept ?? "one owner";
+        flag(`dupline:${k}`, "order line", { store: "equipment", id: L[0].id }, L[0].name, `I-Code ${L[0].rwRef.icode} is on ${L.length} order lines for ${o}: ${L.map((e) => `${e.override?.qty ?? e.qty}`).join(" + ")}. Check that one is not a repeat from a second quote before the order goes out. Nothing was merged.`, L.slice(1).map((e) => ({ equipmentId: e.id, name: `${e.override?.qty ?? e.qty} \u00D7 ${e.name}`, why: "same I-Code, same owner" })));
+      }
+    }
+    report.review = review.filter((r) => r.state === "open").length;
+    p.linkReview = review;
+    p.links = { ...report, version: LINKS_VERSION, sig: "" };
+    p.links.sig = linkSig(file);
+    return report;
+  }
+  /** Read-only integrity check: every reference resolves, and no physical item has two authoritative records. */
+  function linkAudit(file) {
+    const p = file.production ?? {};
+    const eq = p.equipment ?? {};
+    const out2 = { orphans: [], duplicates: [], unlinked: [], counts: { racks: 0, cases: 0, devices: 0, walls: 0, pieces: 0, records: Object.keys(eq).length } };
+    const claim = /* @__PURE__ */ new Map();
+    for (const e of Object.values(eq)) {
+      for (const k of ["deviceId", "rackId", "caseId"]) {
+        const id = e.legacy?.[k];
+        if (!id) continue;
+        const key2 = `${k}:${id}`;
+        if (claim.has(key2)) out2.duplicates.push({ ref: key2, records: [claim.get(key2), e.id] });
+        else claim.set(key2, e.id);
+        const live = k === "deviceId" ? file.devices?.[id] : k === "rackId" ? file.racks?.[id] : (file.truck?.cases ?? []).some((c) => c.id === id);
+        if (!live && !e.legacyGone) out2.orphans.push({ store: "equipment", id: e.id, name: e.name, missing: key2 });
+      }
+      if (e.ownerSystem && !p.systems?.[e.ownerSystem]) out2.orphans.push({ store: "equipment", id: e.id, name: e.name, missing: `system:${e.ownerSystem}` });
+    }
+    const chk = (store, rec, name, need) => {
+      if (rec.equipmentId) {
+        if (!eq[rec.equipmentId]) out2.orphans.push({ store, id: rec.id, name, missing: `equipment:${rec.equipmentId}` });
+        return true;
+      }
+      if (need) out2.unlinked.push({ store, id: rec.id, name });
+      return false;
+    };
+    for (const r of Object.values(file.racks ?? {})) chk("racks", r, r.name, true) && out2.counts.racks++;
+    for (const c of file.truck?.cases ?? []) {
+      chk("truck.cases", c, c.name, true) && out2.counts.cases++;
+      if (c.rackId && !file.racks?.[c.rackId]) out2.orphans.push({ store: "truck.cases", id: c.id, name: c.name, missing: `rack:${c.rackId}` });
+    }
+    for (const d of Object.values(file.devices ?? {})) chk("devices", d, d.label, !wallProxy(file, d)) && out2.counts.devices++;
+    for (const w of Object.values(file.ledWalls ?? {})) {
+      if (w.systemId && p.systems?.[w.systemId]) out2.counts.walls++;
+      else if (w.systemId) out2.orphans.push({ store: "ledWalls", id: w.id, name: w.name, missing: `system:${w.systemId}` });
+      else if (isActive(file, "screens")) out2.unlinked.push({ store: "ledWalls", id: w.id, name: w.name });
+    }
+    for (const x2 of file.venue?.pieces ?? []) {
+      if (x2.rackId && !file.racks?.[x2.rackId]) out2.orphans.push({ store: "venue.pieces", id: x2.id, name: x2.name, missing: `rack:${x2.rackId}` });
+      if (x2.deviceId && !file.devices?.[x2.deviceId]) out2.orphans.push({ store: "venue.pieces", id: x2.id, name: x2.name, missing: `device:${x2.deviceId}` });
+      if (x2.wallId && !file.ledWalls?.[x2.wallId]) out2.orphans.push({ store: "venue.pieces", id: x2.id, name: x2.name, missing: `screen:${x2.wallId}` });
+      if (x2.equipmentId && !eq[x2.equipmentId]) out2.orphans.push({ store: "venue.pieces", id: x2.id, name: x2.name, missing: `equipment:${x2.equipmentId}` });
+      if (x2.equipmentId || x2.systemId) out2.counts.pieces++;
+    }
+    for (const c of Object.values(file.cables ?? {})) {
+      if (c.case_id && !(file.truck?.cases ?? []).some((k) => k.id === c.case_id)) out2.orphans.push({ store: "cables", id: c.id, name: c.cable_tag, missing: `case:${c.case_id}` });
+      for (const k of ["source_port_id", "destination_port_id"]) if (c[k] && !file.ports?.[c[k]]) out2.orphans.push({ store: "cables", id: c.id, name: c.cable_tag, missing: `port:${c[k]}` });
+    }
+    for (const q2 of Object.values(file.ports ?? {})) if (q2.deviceId && !file.devices?.[q2.deviceId]) out2.orphans.push({ store: "ports", id: q2.id, name: q2.label, missing: `device:${q2.deviceId}` });
+    for (const l of Object.values(file.looms ?? {})) if (l.caseId && !(file.truck?.cases ?? []).some((k) => k.id === l.caseId)) out2.orphans.push({ store: "looms", id: l.id, name: l.code, missing: `case:${l.caseId}` });
+    const caseIds = new Set((file.truck?.cases ?? []).map((c) => c.id));
+    const seenCase = /* @__PURE__ */ new Map();
+    for (const T of truckList(file)) for (const en of T.layout) for (const id of en.stack ?? []) {
+      if (!caseIds.has(id)) out2.orphans.push({ store: "truck floor plan", id, name: T.name, missing: `case:${id}` });
+      if (seenCase.has(id)) out2.duplicates.push({ ref: `case:${id}`, records: [seenCase.get(id), T.name] });
+      else seenCase.set(id, T.name);
+    }
+    for (const e of Object.values(eq)) if (e.caseId && !caseIds.has(e.caseId) && !e.removed) out2.orphans.push({ store: "equipment", id: e.id, name: e.name, missing: `case:${e.caseId}` });
+    out2.ok = !out2.orphans.length && !out2.duplicates.length && !out2.unlinked.length;
+    return out2;
+  }
+  // A full copy of the show as it was, taken once before each data-model step changes it. Kept in this browser.
+  var BACKUP_DB = "genlock-schema-backups";
+  function backupDb() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open(BACKUP_DB, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("shows", { keyPath: "key" });
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  var backupSeen = /* @__PURE__ */ new Set();
+  function schemaBackup(file, from, at = now()) {
+    try {
+      const showId = file.show?.id ?? "show";
+      const key2 = `${showId}|schema${from}`;
+      if (backupSeen.has(key2) || typeof indexedDB === "undefined") return;
+      backupSeen.add(key2);
+      const rec = { key: key2, showId, name: file.show?.name ?? "", from, at, json: JSON.stringify(file) };
+      backupDb().then((db) => {
+        const tx = db.transaction("shows", "readwrite");
+        tx.objectStore("shows").add(rec);
+        tx.onerror = (ev) => ev.preventDefault();
+        tx.onabort = () => {
+        };
+      }).catch((e) => console.error("GENLOCK: the pre-upgrade backup could not be saved", e));
+    } catch (e) {
+      console.error("GENLOCK: the pre-upgrade backup could not be saved", e);
+    }
+  }
+  function listSchemaBackups(showId) {
+    if (typeof indexedDB === "undefined") return Promise.resolve([]);
+    return backupDb().then((db) => new Promise((res) => {
+      const rq = db.transaction("shows").objectStore("shows").getAll();
+      rq.onsuccess = () => res((rq.result ?? []).filter((x2) => !showId || x2.showId === showId));
+      rq.onerror = () => res([]);
+    })).catch(() => []);
+  }
+
+  // src/production/size.js
+  // Shared data model, step 4: an item's size and weight live on its production record.
+  // Truck Pack edits write to the record; a record edit writes to the truck case. Transport checks run from the result.
+  var TRAILERS = { t53: { L: 630, W: 100, H: 108 }, t26: { L: 310, W: 96, H: 96 } };
+  var num = (v) => Number.isFinite(Number(v)) ? Number(v) : null;
+  function takeSize(e, c) {
+    e.dims = { d: num(c.d), w: num(c.w), h: num(c.h) };
+    e.weightLb = num(c.lb);
+    if (c.est) e.sizeEst = true;
+    else delete e.sizeEst;
+  }
+  function fmtDims(x2) {
+    return x2 ? `${x2.d ?? "?"} × ${x2.w ?? "?"} × ${x2.h ?? "?"} in` : "no size";
+  }
+  function sizeDiffers(dims, piece) {
+    if (!dims || !piece) return false;
+    const a = [dims.d, dims.w].map(Number).sort((x2, y) => x2 - y);
+    const b = [piece.d * 12, piece.w * 12].map(Number).sort((x2, y) => x2 - y);
+    if (a.some((v) => !Number.isFinite(v)) || b.some((v) => !Number.isFinite(v))) return false;
+    return Math.abs(a[0] - b[0]) > 2 || Math.abs(a[1] - b[1]) > 2 || Number.isFinite(piece.h) && Number.isFinite(Number(dims.h)) && Math.abs(piece.h * 12 - dims.h) > 3;
+  }
+  function sizeSame(e, c) {
+    return e.dims && num(e.dims.d) === num(c.d) && num(e.dims.w) === num(c.w) && num(e.dims.h) === num(c.h) && num(e.weightLb) === num(c.lb) && !!e.sizeEst === !!c.est;
+  }
+  function putSize(e, c) {
+    if (e.dims) {
+      for (const k of ["d", "w", "h"]) if (e.dims[k] != null && c[k] !== e.dims[k]) c[k] = e.dims[k];
+    }
+    if (e.weightLb != null && c.lb !== e.weightLb) c.lb = e.weightLb;
+    if (e.sizeEst) c.est = true;
+    else if (c.est) delete c.est;
+  }
+  function caseRecord(draft, c) {
+    const e = c.equipmentId ? draft.production?.equipment?.[c.equipmentId] : null;
+    if (!e) return null;
+    if (e.kind === "case" && e.legacy?.caseId === c.id) return e;
+    if (e.kind === "rack" && c.rackId && e.legacy?.rackId === c.rackId) return e;
+    return null;
+  }
+  function settleSize(draft, base) {
+    const beq = base.production?.equipment ?? {};
+    const bcase = new Map((base.truck?.cases ?? []).map((c) => [c.id, c]));
+    for (const c of draft.truck?.cases ?? []) {
+      const e = caseRecord(draft, c);
+      if (!e) continue;
+      if (!e.dims) {
+        takeSize(e, c);
+        continue;
+      }
+      if (sizeSame(e, c)) continue;
+      const bc = bcase.get(c.id);
+      const be = beq[e.id];
+      const caseEdited = bc && (bc.d !== c.d || bc.w !== c.w || bc.h !== c.h || bc.lb !== c.lb || !!bc.est !== !!c.est);
+      const recEdited = be && (JSON.stringify(be.dims ?? null) !== JSON.stringify(e.dims) || be.weightLb !== e.weightLb || !!be.sizeEst !== !!e.sizeEst);
+      if (recEdited && !caseEdited) putSize(e, c);
+      else takeSize(e, c);
+      e.updatedAt = now();
+    }
+  }
+  /** Floor and height checks for every packed truck, from the current sizes. Nothing is stored. */
+  function transportCheck(file) {
+    const out2 = [];
+    const t = file?.truck;
+    if (!t || !Array.isArray(t.cases)) return out2;
+    const by = new Map(t.cases.map((c) => [c.id, c]));
+    const trucks = [{ name: t.name || "Truck 1", key: t.truck, ft: t.trailerFt, layout: t.layout }, ...(t.fleet ?? []).map((x2, i) => ({ name: x2.name || `Truck ${i + 2}`, key: x2.truck, ft: x2.trailerFt, layout: x2.layout }))];
+    for (const T of trucks) {
+      if (!Array.isArray(T.layout) || !T.layout.length) continue;
+      const box = TRAILERS[T.key] ?? (Number(T.ft) ? { L: Number(T.ft) * 12 - 6, W: 100, H: 108 } : null);
+      const R3 = [];
+      for (const en of T.layout) {
+        const cs = (en.stack ?? []).map((id) => by.get(id)).filter(Boolean);
+        if (!cs.length || !cs.every((c) => [c.d, c.w, c.h].every((v) => Number.isFinite(Number(v))))) continue;
+        const turned = Math.round((Number(en.rot) || 0) / 90) % 2 !== 0;
+        const dx = Math.max(...cs.map((c) => turned ? Number(c.w) : Number(c.d)));
+        const dy = Math.max(...cs.map((c) => turned ? Number(c.d) : Number(c.w)));
+        R3.push({ x: Number(en.x) || 0, y: Number(en.y) || 0, dx, dy, h: cs.reduce((a, c) => a + Number(c.h), 0), name: cs[0].name, n: cs.length });
+      }
+      for (let i = 0; i < R3.length; i++) {
+        const a = R3[i];
+        if (box) {
+          if (a.x + a.dx > box.L + 1) out2.push({ truck: T.name, text: `${T.name}: ${a.name} runs ${Math.round(a.x + a.dx - box.L)} in past the trailer doors at its current size` });
+          if (a.y + a.dy > box.W + 1) out2.push({ truck: T.name, text: `${T.name}: ${a.name} is ${Math.round(a.y + a.dy - box.W)} in wider than the trailer where it is placed` });
+          if (a.h > box.H + 0.5) out2.push({ truck: T.name, text: `${T.name}: the stack on ${a.name} is ${Math.round(a.h)} in tall, ${Math.round(a.h - box.H)} in over the trailer height` });
+        }
+        for (let j = i + 1; j < R3.length; j++) {
+          const b = R3[j];
+          const ox = Math.min(a.x + a.dx, b.x + b.dx) - Math.max(a.x, b.x);
+          const oy = Math.min(a.y + a.dy, b.y + b.dy) - Math.max(a.y, b.y);
+          if (ox > 1 && oy > 1) out2.push({ truck: T.name, text: `${T.name}: ${a.name} and ${b.name} overlap by ${Math.round(Math.min(ox, oy))} in at their current sizes. Move one or repack` });
+        }
+      }
+    }
+    return out2;
+  }
+
+  // src/production/deploy.js
+  // Shared data model, step 5: where an item is deployed.
+  // Venue owns the position: it is stored once, on the Venue piece, and the production record points at that piece.
+  // Moving a linked piece lists the cables and loom routes that were measured for its old position.
+  var ZONE_NAMES = { upstage: "Upstage", videoWorld: "Video world", foh: "FOH", stageLeft: "Stage left", stageRight: "Stage right", downstage: "Downstage", dimmerBeach: "Dimmer beach", monitorWorld: "Monitor world" };
+  var zoneName = (z) => z ? ZONE_NAMES[z] ?? String(z).replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (c) => c.toUpperCase()) : "";
+  var MOVE_FT = 3;
+  function nearestZone(file, x, y) {
+    let best = null;
+    for (const [k, v] of Object.entries(file.venue?.zones ?? {})) {
+      if (!Number.isFinite(v?.x) || !Number.isFinite(v?.y)) continue;
+      const dist = Math.hypot(v.x - x, v.y - y);
+      if (!best || dist < best.dist) best = { zone: k, dist };
+    }
+    return best;
+  }
+  function facetZone(file, e) {
+    if (e.legacy?.rackId) return file.racks?.[e.legacy.rackId]?.zone ?? null;
+    if (e.legacy?.deviceId) {
+      const d = file.devices?.[e.legacy.deviceId];
+      if (d?.rack?.rackId && file.racks?.[d.rack.rackId]) return file.racks[d.rack.rackId].zone ?? d.zone ?? null;
+      return d?.zone ?? null;
+    }
+    return null;
+  }
+  /** Where an item is: its zone, and its position when it is placed in Venue. One answer for every workspace. */
+  function deploymentOf(file, ref) {
+    const e = recordFor(file, ref);
+    if (!e) return null;
+    const pieces = file.venue?.pieces ?? [];
+    let x2 = e.deployment?.pieceId ? pieces.find((y) => y.id === e.deployment.pieceId) : null;
+    let via = null;
+    if (!x2 && e.legacy?.deviceId) {
+      const d = file.devices?.[e.legacy.deviceId];
+      const rid = d?.rack?.rackId;
+      if (rid) {
+        x2 = pieces.find((y) => y.rackId === rid) ?? null;
+        via = file.racks?.[rid]?.name ?? null;
+      }
+    }
+    const zone = facetZone(file, e);
+    return { equipmentId: e.id, zone, zoneName: zoneName(zone), placed: !!x2, pieceId: x2?.id ?? null, x: x2?.x ?? null, y: x2?.y ?? null, z: x2?.z ?? null, rot: x2?.rot ?? null, inRack: via, notes: e.deployment?.notes ?? "" };
+  }
+  function deploymentText(file, ref) {
+    const D = deploymentOf(file, ref);
+    if (!D) return "";
+    const r1 = (v) => Math.round(v * 10) / 10;
+    const pos = D.placed ? `x ${r1(D.x)}, y ${r1(D.y)}${D.z ? `, z ${r1(D.z)}` : ""} ft${D.rot ? ` · turned ${D.rot}°` : ""}` : "not placed in Venue";
+    return [D.zoneName, D.inRack ? `in ${D.inRack}` : null, pos].filter(Boolean).join(" · ");
+  }
+  function affectedByPiece(file, x2) {
+    const ports = file.ports ?? {};
+    const devIds = /* @__PURE__ */ new Set();
+    if (x2.deviceId) devIds.add(x2.deviceId);
+    if (x2.rackId) for (const d of Object.values(file.devices ?? {})) if (d.rack?.rackId === x2.rackId) devIds.add(d.id);
+    const cables = [];
+    for (const c of Object.values(file.cables ?? {})) {
+      const hit = devIds.has(ports[c.source_port_id]?.deviceId) || devIds.has(ports[c.destination_port_id]?.deviceId) || x2.wallId && String(c.origin ?? "").startsWith(`led:${x2.wallId}:`);
+      if (hit) cables.push(c.id);
+    }
+    const looms = Object.entries(file.venue?.loomRoutes ?? {}).filter(([, r]) => r?.start === x2.id || r?.end === x2.id).map(([k]) => k);
+    return { cables, looms };
+  }
+  function settleDeploy(draft, base) {
+    const p = draft.production;
+    const eq = p.equipment;
+    const bpieces = new Map((base.venue?.pieces ?? []).map((x2) => [x2.id, x2]));
+    for (const x2 of draft.venue?.pieces ?? []) {
+      if (!x2.equipmentId && !x2.systemId) continue;
+      const b = bpieces.get(x2.id);
+      if (!b) continue;
+      const flat = Math.hypot((x2.x ?? 0) - (b.x ?? 0), (x2.y ?? 0) - (b.y ?? 0));
+      const up = Math.abs((x2.z ?? 0) - (b.z ?? 0));
+      if (flat === 0 && up === 0) continue;
+      const had = p.routeReview?.[x2.id];
+      const from = had?.from ?? { x: b.x ?? 0, y: b.y ?? 0, z: b.z ?? 0 };
+      const total = Math.hypot((x2.x ?? 0) - from.x, (x2.y ?? 0) - from.y);
+      const totalUp = Math.abs((x2.z ?? 0) - from.z);
+      if (total < 1 && totalUp < 1) {
+        if (had) {
+          if (had.zoneWas && x2.equipmentId && eq[x2.equipmentId]) {
+            const e0 = eq[x2.equipmentId];
+            const rk0 = e0.legacy?.rackId ? draft.racks?.[e0.legacy.rackId] : null;
+            const dv0 = e0.legacy?.deviceId ? draft.devices?.[e0.legacy.deviceId] : null;
+            if (rk0) {
+              rk0.zone = had.zoneWas;
+              for (const d of Object.values(draft.devices ?? {})) if (d.rack?.rackId === rk0.id) d.zone = had.zoneWas;
+            } else if (dv0) dv0.zone = had.zoneWas;
+          }
+          delete p.routeReview[x2.id];
+        }
+        continue;
+      }
+      if (total < MOVE_FT && totalUp < MOVE_FT) continue;
+      const A = affectedByPiece(draft, x2);
+      if (!A.cables.length && !A.looms.length) continue;
+      const e = x2.equipmentId ? eq[x2.equipmentId] : null;
+      let zone = e ? facetZone(draft, e) : x2.zone ?? null;
+      const near = nearestZone(draft, x2.x ?? 0, x2.y ?? 0);
+      let zoneWas = had?.zoneWas ?? null;
+      // the zone follows the piece when it has clearly left its old zone for another one
+      const own = zone && draft.venue?.zones?.[zone];
+      const zoneSetNow = e?.legacy?.rackId ? draft.racks?.[e.legacy.rackId]?.zone !== base.racks?.[e.legacy.rackId]?.zone : e?.legacy?.deviceId ? draft.devices?.[e.legacy.deviceId]?.zone !== base.devices?.[e.legacy.deviceId]?.zone : false;
+      if (e && !zoneSetNow && near && zone && near.zone !== zone && (!own || near.dist + 5 < Math.hypot(own.x - (x2.x ?? 0), own.y - (x2.y ?? 0)))) {
+        const rk = e.legacy?.rackId ? draft.racks?.[e.legacy.rackId] : null;
+        const dv = e.legacy?.deviceId ? draft.devices?.[e.legacy.deviceId] : null;
+        if (rk) {
+          zoneWas ??= zone;
+          rk.zone = near.zone;
+          for (const d of Object.values(draft.devices ?? {})) if (d.rack?.rackId === rk.id) d.zone = near.zone;
+          zone = near.zone;
+        } else if (dv && !dv.rack?.rackId && dv.mount !== "wall") {
+          zoneWas ??= zone;
+          dv.zone = near.zone;
+          zone = near.zone;
+        }
+      }
+      (p.routeReview ??= {})[x2.id] = {
+        pieceId: x2.id,
+        equipmentId: x2.equipmentId ?? null,
+        systemId: x2.systemId ?? null,
+        name: e?.name ?? x2.name,
+        at: now(),
+        from,
+        to: { x: x2.x ?? 0, y: x2.y ?? 0, z: x2.z ?? 0 },
+        movedFt: Math.round(Math.max(total, totalUp) * 10) / 10,
+        cables: A.cables,
+        looms: A.looms,
+        zone,
+        ...zoneWas && zoneWas !== zone ? { zoneWas } : {},
+        ...near && zone && near.zone !== zone ? { nearest: near.zone } : {}
+      };
+    }
+    // a rack's zone is also the zone of everything racked in it
+    for (const r of Object.values(draft.racks ?? {})) {
+      const was = base.racks?.[r.id]?.zone;
+      if (was === void 0 || r.zone === was) continue;
+      for (const d of Object.values(draft.devices ?? {})) if (d.rack?.rackId === r.id && d.zone !== r.zone) d.zone = r.zone;
+    }
+  }
+  /** Write a deployment through the shared layer: position on the Venue piece, zone on the rack or device. Call inside a commit. */
+  function setDeployment(file, equipmentId, patch = {}) {
+    const e = file.production?.equipment?.[equipmentId];
+    if (!e) throw new Error("That item is no longer in the show.");
+    const out2 = { class: "A", touched: [] };
+    const x2 = e.deployment?.pieceId ? (file.venue?.pieces ?? []).find((y) => y.id === e.deployment.pieceId) : null;
+    const pos = ["x", "y", "z", "rot"].filter((k) => patch[k] !== void 0 && Number.isFinite(Number(patch[k])));
+    if (pos.length) {
+      if (!x2) throw new Error(`${e.name} is not placed in Venue yet. Place it there first.`);
+      for (const k of pos) x2[k] = Number(patch[k]);
+      out2.touched.push("Venue piece");
+    }
+    if (patch.zone !== void 0 && patch.zone) {
+      if (file.venue?.zones && !file.venue.zones[patch.zone]) throw new Error(`${zoneName(patch.zone)} is not a zone in this venue.`);
+      if (e.legacy?.rackId && file.racks?.[e.legacy.rackId]) {
+        file.racks[e.legacy.rackId].zone = patch.zone;
+        for (const d of Object.values(file.devices ?? {})) if (d.rack?.rackId === e.legacy.rackId) d.zone = patch.zone;
+        out2.touched.push("rack zone", "racked devices");
+      } else if (e.legacy?.deviceId && file.devices?.[e.legacy.deviceId]) {
+        const d = file.devices[e.legacy.deviceId];
+        if (d.rack?.rackId) throw new Error(`${e.name} is racked. Move its rack instead.`);
+        d.zone = patch.zone;
+        out2.touched.push("device zone");
+      }
+    }
+    if (patch.notes !== void 0) {
+      e.deployment = { ...e.deployment ?? {}, notes: String(patch.notes ?? "") };
+      out2.touched.push("deployment notes");
+    }
+    e.updatedAt = now();
+    return out2;
+  }
+  function routeReviewList(file) {
+    return Object.values(file?.production?.routeReview ?? {});
+  }
+  function clearRouteReview(file, pieceId) {
+    if (file.production?.routeReview) delete file.production.routeReview[pieceId];
+  }
+
+  // src/production/transport.js
+  // Shared data model, step 6: which truck an item rides in and where.
+  // Truck Pack owns this. It is stored once, in the truck floor plans; records and other workspaces read it from there.
+  function truckList(file) {
+    const t = file?.truck;
+    if (!t) return [];
+    const fleet = Array.isArray(t.fleet) ? t.fleet : [];
+    const slot = Math.max(0, Math.min(Number(t.slot) || 0, fleet.length));
+    const cur = { name: t.name || "Truck 1", key: t.truck, layout: t.layout ?? [], active: true, ref: t };
+    const rest = fleet.map((x2, i) => ({ name: x2.name || `Truck ${i + 2}`, key: x2.truck, layout: x2.layout ?? [], active: false, ref: x2 }));
+    return [...rest.slice(0, slot), cur, ...rest.slice(slot)].map((x2, i) => ({ ...x2, index: i }));
+  }
+  function casesOf(file, e) {
+    return (file.truck?.cases ?? []).filter((c) => c.equipmentId === e.id && (e.kind === "case" && e.legacy?.caseId === c.id || e.kind === "rack" && c.rackId === e.legacy?.rackId));
+  }
+  function placeOfCase(file, caseId) {
+    for (const T of truckList(file)) {
+      const order = [...T.layout].sort((a, b) => (a.x ?? 0) - (b.x ?? 0) || (a.y ?? 0) - (b.y ?? 0));
+      for (const en of T.layout) {
+        const lv = (en.stack ?? []).indexOf(caseId);
+        if (lv < 0) continue;
+        return { truck: T.index, truckName: T.name, placed: true, x: en.x ?? 0, y: en.y ?? 0, rot: en.rot ?? 0, level: lv + 1, levels: en.stack.length, order: order.indexOf(en) + 1, stacks: T.layout.length };
+      }
+    }
+    return { truck: null, truckName: null, placed: false };
+  }
+  /** Which truck and where, for the item behind any rack, case or device. Devices answer through their rack or case. */
+  function transportOf(file, ref) {
+    let e = recordFor(file, ref);
+    if (!e) return null;
+    let via = null;
+    if (e.kind !== "case" && e.kind !== "rack") {
+      const d = e.legacy?.deviceId ? file.devices?.[e.legacy.deviceId] : null;
+      if (d?.rack?.rackId && rackRecord(file, d.rack.rackId)) {
+        via = file.racks?.[d.rack.rackId]?.name ?? null;
+        e = rackRecord(file, d.rack.rackId);
+      } else if (e.caseId) {
+        const c = (file.truck?.cases ?? []).find((x2) => x2.id === e.caseId);
+        if (!c) return { equipmentId: e.id, placed: false, truck: null, truckName: null, notes: e.transport?.notes ?? "" };
+        return { equipmentId: e.id, caseId: c.id, caseName: c.name, inCase: c.name, ...placeOfCase(file, c.id), notes: e.transport?.notes ?? "" };
+      } else return { equipmentId: e.id, placed: false, truck: null, truckName: null, notes: e.transport?.notes ?? "" };
+    }
+    const c = casesOf(file, e)[0];
+    if (!c) return { equipmentId: e.id, placed: false, truck: null, truckName: null, notes: e.transport?.notes ?? "" };
+    return { equipmentId: e.id, caseId: c.id, caseName: c.name, ...via ? { inCase: via } : {}, ...placeOfCase(file, c.id), notes: e.transport?.notes ?? "" };
+  }
+  function transportText(file, ref) {
+    const T = transportOf(file, ref);
+    if (!T) return "";
+    if (!T.caseId) return "no truck case";
+    if (!T.placed) return `${T.inCase ? `in ${T.inCase} · ` : ""}not on a truck yet`;
+    return [T.truckName, T.inCase ? `in ${T.inCase}` : null, `stack ${T.order} of ${T.stacks} from the nose`, T.levels > 1 ? `level ${T.level} of ${T.levels}` : null].filter(Boolean).join(" · ");
+  }
+  /** Move an item to a truck, or within one, through the shared layer. Call inside a commit. */
+  function setTransport(file, equipmentId, patch = {}) {
+    const e = file.production?.equipment?.[equipmentId];
+    if (!e) throw new Error("That item is no longer in the show.");
+    const out2 = { class: "A", touched: [] };
+    if (patch.notes !== void 0) {
+      e.transport = { ...e.transport ?? {}, notes: String(patch.notes ?? "") };
+      out2.touched.push("transport notes");
+    }
+    const wantsMove = patch.truck !== void 0 || patch.x !== void 0 || patch.y !== void 0 || patch.rot !== void 0;
+    if (!wantsMove) return out2;
+    const c = e.kind === "case" || e.kind === "rack" ? casesOf(file, e)[0] : null;
+    if (!c) throw new Error(`${e.name} has no truck case of its own. Move the rack or case it rides in.`);
+    const trucks = truckList(file);
+    const here = placeOfCase(file, c.id);
+    const target = patch.truck === void 0 || patch.truck === null ? here.truck : Number(patch.truck);
+    if (target === null || !trucks[target]) throw new Error("That truck is not in this show.");
+    const T = trucks[target];
+    if (!Array.isArray(T.ref.layout)) T.ref.layout = [];
+    let en = here.placed ? trucks[here.truck].ref.layout.find((x2) => (x2.stack ?? []).includes(c.id)) : null;
+    if (here.placed && here.truck === target && en) {
+      if (en.stack.length > 1 && (patch.x !== void 0 || patch.y !== void 0)) {
+        en.stack.splice(en.stack.indexOf(c.id), 1);
+        en = null;
+      }
+    } else if (en) {
+      en.stack.splice(en.stack.indexOf(c.id), 1);
+      if (!en.stack.length) {
+        const L = trucks[here.truck].ref.layout;
+        L.splice(L.indexOf(en), 1);
+      }
+      en = null;
+      out2.touched.push("truck assignment");
+    }
+    if (!en) {
+      const by = new Map((file.truck?.cases ?? []).map((k) => [k.id, k]));
+      const end = T.ref.layout.reduce((m, x2) => {
+        const b = by.get((x2.stack ?? [])[0]);
+        const turned = Math.round((Number(x2.rot) || 0) / 90) % 2 !== 0;
+        return Math.max(m, (x2.x ?? 0) + (b ? Number(turned ? b.w : b.d) || 0 : 0));
+      }, 0);
+      en = { stack: [c.id], x: Number.isFinite(Number(patch.x)) ? Number(patch.x) : end, y: Number.isFinite(Number(patch.y)) ? Number(patch.y) : 0, rot: Number.isFinite(Number(patch.rot)) ? Number(patch.rot) : 0 };
+      T.ref.layout.push(en);
+      if (!out2.touched.includes("truck assignment")) out2.touched.push(here.placed ? "load position" : "truck assignment");
+    } else {
+      for (const k of ["x", "y", "rot"]) if (patch[k] !== void 0 && Number.isFinite(Number(patch[k]))) en[k] = Number(patch[k]);
+      out2.touched.push("load position");
+    }
+    e.updatedAt = now();
+    return out2;
+  }
+
+  // src/production/shared.js
+  // Shared data model, step 3: one read and write path for an item's name, department and I-Code.
+  // The production record owns these. The app's tools still keep a working copy of a name on the rack, device,
+  // truck case and Venue piece; settle() runs inside every commit so those copies are never edited independently.
+  var REV_DEPT = { screens: "led", rigging: "rig", servers: "srv", cameras: "cam", switching: "switch", engineering: "eng" };
+  function rackRecord(file, rackId) {
+    const eq = file.production?.equipment ?? {};
+    const r = file.racks?.[rackId];
+    if (r?.equipmentId && eq[r.equipmentId]) return eq[r.equipmentId];
+    return Object.values(eq).find((e) => e.legacy?.rackId === rackId) ?? null;
+  }
+  function ensureRackRecord(file, rackId) {
+    const r = file.racks?.[rackId];
+    if (!r) return null;
+    let e = rackRecord(file, rackId);
+    if (!e) {
+      e = makeItem({ name: r.name, category: "Rack", role: "case", qty: 1, ownerDept: OWNER_SHARED, supply: "company", origin: "link", status: "unconfirmed" });
+      e.kind = "rack";
+      e.id = `eq-rack-${rackId}`;
+      e.legacy = { rackId };
+      prod(file).equipment[e.id] = e;
+    }
+    if (r.equipmentId !== e.id) r.equipmentId = e.id;
+    return e;
+  }
+  function rackAssignMap(file) {
+    const out2 = {};
+    for (const e of Object.values(file.production?.equipment ?? {})) {
+      if (e.kind !== "rack" || !e.legacy?.rackId || e.removed) continue;
+      out2[e.legacy.rackId] = { dept: e.ownerDept === OWNER_UNASSIGNED ? "shared" : e.ownerDept, systemId: e.ownerSystem ?? null };
+    }
+    return out2;
+  }
+  function caseAssignMap(file) {
+    const out2 = {};
+    for (const e of Object.values(file.production?.equipment ?? {})) {
+      if (e.kind !== "case" || !e.legacy?.caseId || e.removed || e.ownerDept === OWNER_UNASSIGNED) continue;
+      out2[e.legacy.caseId] = { dept: e.ownerDept };
+    }
+    return out2;
+  }
+  /** The one production record behind a rack, device, truck case or Venue piece. */
+  function recordFor(file, ref) {
+    const eq = file.production?.equipment ?? {};
+    if (!ref) return null;
+    if (ref.equipmentId) return eq[ref.equipmentId] ?? null;
+    if (ref.rackId) return rackRecord(file, ref.rackId);
+    if (ref.deviceId) {
+      const d = file.devices?.[ref.deviceId];
+      return d?.equipmentId && eq[d.equipmentId] || Object.values(eq).find((e) => e.legacy?.deviceId === ref.deviceId) || null;
+    }
+    if (ref.caseId) {
+      const c = (file.truck?.cases ?? []).find((x2) => x2.id === ref.caseId);
+      return c?.equipmentId && eq[c.equipmentId] || null;
+    }
+    if (ref.pieceId) {
+      const x2 = (file.venue?.pieces ?? []).find((y) => y.id === ref.pieceId);
+      return x2?.equipmentId && eq[x2.equipmentId] || null;
+    }
+    return null;
+  }
+  function relabel(text, oldName, newName) {
+    if (typeof text !== "string" || !oldName || oldName === newName) return null;
+    if (text === oldName) return newName;
+    if (text.startsWith(`${oldName} ·`)) return newName + text.slice(oldName.length);
+    return null;
+  }
+  /** Put a record's name on every working copy. Returns what was touched. */
+  function applyName(file, e, newName, oldName) {
+    const touched = [];
+    e.name = newName;
+    e.updatedAt = now();
+    const did = e.legacy?.deviceId;
+    const rid = e.legacy?.rackId;
+    const cid = e.legacy?.caseId;
+    if (did && file.devices?.[did] && file.devices[did].label !== newName) {
+      file.devices[did].label = newName;
+      touched.push("device");
+    }
+    if (rid && file.racks?.[rid] && file.racks[rid].name !== newName) {
+      file.racks[rid].name = newName;
+      touched.push("rack");
+    }
+    for (const c of file.truck?.cases ?? []) {
+      if (c.equipmentId !== e.id && !(rid && c.rackId === rid)) continue;
+      const n = cid && c.id === cid ? newName : relabel(c.name, oldName, newName);
+      if (n && n !== c.name) {
+        c.name = n;
+        touched.push("truck case");
+      }
+    }
+    for (const x2 of file.venue?.pieces ?? []) {
+      if (x2.equipmentId !== e.id && !(rid && x2.rackId === rid) && !(did && x2.deviceId === did)) continue;
+      const n = relabel(x2.name, oldName, newName);
+      if (n && n !== x2.name) {
+        x2.name = n;
+        touched.push("Venue piece");
+      }
+    }
+    return touched;
+  }
+  /** Write shared fields on a record. All tools should come through here. Call inside a commit. */
+  function setShared(file, equipmentId, patch = {}) {
+    const e = file.production?.equipment?.[equipmentId];
+    if (!e) throw new Error("That item is no longer in the show.");
+    const out2 = { class: "A", touched: [] };
+    if (typeof patch.name === "string" && patch.name.trim() && patch.name !== e.name) out2.touched.push(...applyName(file, e, patch.name.trim(), e.name));
+    if (patch.dept !== void 0 && patch.dept !== e.ownerDept) {
+      if (patch.dept !== OWNER_SHARED && patch.dept !== OWNER_UNASSIGNED && !isActive(file, patch.dept)) throw new Error(`${getDept(patch.dept)?.name ?? patch.dept} is not in scope.`);
+      e.ownerDept = patch.dept;
+      e.ownerSystem = patch.systemId && file.production.systems?.[patch.systemId] ? patch.systemId : null;
+      applyDept(file, e);
+      out2.touched.push("department");
+    } else if (patch.systemId !== void 0) e.ownerSystem = patch.systemId && file.production.systems?.[patch.systemId] ? patch.systemId : null;
+    if (patch.dims !== void 0 || patch.weightLb !== void 0 || patch.sizeEst !== void 0) {
+      const cs = (file.truck?.cases ?? []).filter((c) => caseRecord(file, c) === e);
+      if (patch.dims) e.dims = { ...e.dims ?? {}, ...Object.fromEntries(Object.entries(patch.dims).filter(([k, v]) => ["d", "w", "h"].includes(k) && num(v) != null && num(v) > 0).map(([k, v]) => [k, num(v)])) };
+      if (patch.weightLb !== void 0 && num(patch.weightLb) != null && num(patch.weightLb) >= 0) e.weightLb = num(patch.weightLb);
+      if (patch.sizeEst !== void 0) {
+        if (patch.sizeEst) e.sizeEst = true;
+        else delete e.sizeEst;
+      } else if (patch.dims || patch.weightLb !== void 0) delete e.sizeEst;
+      for (const c of cs) putSize(e, c);
+      out2.class = "B";
+      out2.touched.push(...cs.length ? ["truck case", "transport checks"] : ["size and weight"]);
+    }
+    if (patch.icode !== void 0) {
+      const code = String(patch.icode ?? "").trim();
+      if (code) e.rwRef = { ...e.rwRef ?? {}, icode: code };
+      else if (e.rwRef) {
+        const { icode, ...rest } = e.rwRef;
+        e.rwRef = Object.keys(rest).length ? rest : null;
+      }
+      out2.touched.push("I-Code");
+    }
+    e.updatedAt = now();
+    return out2;
+  }
+  function applyDept(file, e) {
+    const want = REV_DEPT[e.ownerDept];
+    if (!want) return;
+    const rid = e.legacy?.rackId;
+    if (rid && file.racks?.[rid]?.rgo && LEGACY_DEPT[file.racks[rid].rgo.dept] !== e.ownerDept) file.racks[rid].rgo.dept = want;
+    for (const c of file.truck?.cases ?? []) {
+      if (c.equipmentId !== e.id) continue;
+      if (LEGACY_DEPT[c.dept] !== e.ownerDept) c.dept = want;
+    }
+  }
+  /** Runs inside every commit. An edit made on a working copy is written to the record; a record edit is written to its copies. */
+  // src/production/binderdocs.js
+  // Which Binder blocks are generated from the show's records, and which are typed text that does not follow a change.
+  var BINDER_GENERATED = /* @__PURE__ */ new Set(["live", "gear"]);
+  var BINDER_SKIP_KEYS = /* @__PURE__ */ new Set(["t", "view", "comp", "tool", "id"]);
+  function binderBlocks(file) {
+    const out2 = [];
+    for (const s of file?.binder?.sections ?? []) for (const pg of s.pages ?? []) for (const b of pg.blocks ?? []) out2.push({ section: s, page: pg, block: b, generated: BINDER_GENERATED.has(b.t), where: `${s.id} ${s.name} › ${pg.name}${b.title ? ` › ${b.title}` : ""}` });
+    return out2;
+  }
+  function binderSources(file) {
+    const rows = [];
+    let generated = 0, typed = 0;
+    for (const s of file?.binder?.sections ?? []) {
+      let g = 0, t = 0;
+      for (const pg of s.pages ?? []) for (const b of pg.blocks ?? []) BINDER_GENERATED.has(b.t) ? g++ : t++;
+      generated += g;
+      typed += t;
+      rows.push({ id: s.id, name: s.name, generated: g, typed: t });
+    }
+    return { generated, typed, total: generated + typed, sections: rows };
+  }
+  function nameRe(name) {
+    return new RegExp(`(?<![A-Za-z0-9])${String(name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z0-9])`, "g");
+  }
+  function walkText(node, fn) {
+    if (!node || typeof node !== "object") return;
+    for (const k of Object.keys(node)) {
+      if (BINDER_SKIP_KEYS.has(k)) continue;
+      const v = node[k];
+      if (typeof v === "string") {
+        const n = fn(v);
+        if (typeof n === "string" && n !== v) node[k] = n;
+      } else if (v && typeof v === "object") walkText(v, fn);
+    }
+  }
+  /** "RK-01 \u00B7 LED RACK" is usually written as "RK-01": the full name and its leading tag are both looked for. */
+  function nameLead(s) {
+    return typeof s === "string" && s.includes(" \u00B7 ") ? s.split(" \u00B7 ")[0].trim() : null;
+  }
+  function nameForms(from, to) {
+    const out2 = [[from, to]];
+    const fl = nameLead(from);
+    const tl = nameLead(to) ?? to;
+    if (fl && fl.length >= 3 && fl !== tl) out2.push([fl, tl]);
+    return out2.filter(([a]) => a && String(a).trim().length >= 3);
+  }
+  /** Typed Binder blocks that mention a name as a whole word. */
+  function binderMentions(file, name) {
+    if (!name || String(name).trim().length < 3) return [];
+    const re = nameRe(name);
+    const hits = [];
+    for (const x2 of binderBlocks(file)) {
+      if (x2.generated) continue;
+      let n = 0;
+      walkText(JSON.parse(JSON.stringify(x2.block)), (s) => {
+        n += (s.match(re) ?? []).length;
+      });
+      if (n) hits.push({ where: x2.where, count: n });
+    }
+    return hits;
+  }
+  /** A renamed record whose old name is still written in typed Binder text is listed for review. Nothing is rewritten here. */
+  function settleBinder(draft, base) {
+    const eq = draft?.production?.equipment;
+    const beq = base?.production?.equipment;
+    if (!eq || !beq) return;
+    for (const e of Object.values(eq)) {
+      const be = beq[e.id];
+      if (!be || be.name === e.name) continue;
+      const P = draft.production;
+      const open = P.binderReview?.[e.id];
+      const from = open?.from ?? be.name;
+      if (from === e.name) {
+        if (open) delete P.binderReview[e.id];
+        continue;
+      }
+      const forms = nameForms(from, e.name).map(([a, b]) => ({ from: a, to: b, blocks: binderMentions(draft, a) })).filter((x2) => x2.blocks.length);
+      if (!forms.length) {
+        if (open) delete P.binderReview[e.id];
+        continue;
+      }
+      const seen = /* @__PURE__ */ new Map();
+      for (const x2 of forms) for (const b of x2.blocks) seen.set(b.where, (seen.get(b.where) ?? 0) + b.count);
+      (P.binderReview ??= {})[e.id] = { equipmentId: e.id, from, to: e.name, says: forms.map((x2) => x2.from), forms: forms.map((x2) => [x2.from, x2.to]), at: now(), blocks: [...seen].map(([where, count]) => ({ where, count })) };
+    }
+  }
+  function binderReviewList(file) {
+    const eq = file?.production?.equipment ?? {};
+    return Object.values(file?.production?.binderReview ?? {}).filter((r) => eq[r.equipmentId]);
+  }
+  /** Replace the old name with the record's name in typed Binder text. Explicit action only. */
+  function applyBinderRename(file, equipmentId) {
+    const r = file?.production?.binderReview?.[equipmentId];
+    const e = file?.production?.equipment?.[equipmentId];
+    if (!r || !e) return 0;
+    let n = 0;
+    for (const [a, to] of r.forms ?? [[r.from, e.name]]) {
+      const re = nameRe(a);
+      for (const s of file.binder?.sections ?? []) for (const pg of s.pages ?? []) for (const b of pg.blocks ?? []) {
+        if (BINDER_GENERATED.has(b.t)) continue;
+        walkText(b, (str) => str.replace(re, () => {
+          n++;
+          return to;
+        }));
+      }
+    }
+    delete file.production.binderReview[equipmentId];
+    return n;
+  }
+  function clearBinderReview(file, equipmentId) {
+    if (file?.production?.binderReview?.[equipmentId]) delete file.production.binderReview[equipmentId];
+  }
+  function settle(draft, base) {
+    const eq = draft?.production?.equipment;
+    if (!eq || !base) return;
+    try {
+      settleSize(draft, base);
+    } catch (e) {
+      console.error("GENLOCK shared size and weight", e);
+    }
+    try {
+      settleDeploy(draft, base);
+    } catch (e) {
+      console.error("GENLOCK shared deployment", e);
+    }
+    const beq = base.production?.equipment ?? {};
+    const one = (e, cur, was) => {
+      if (!e || typeof cur !== "string") return;
+      const be = beq[e.id];
+      if (was !== void 0 && cur !== was && cur !== e.name) applyName(draft, e, cur, was);
+      else if (be && e.name !== be.name && cur !== e.name) applyName(draft, e, e.name, be.name);
+    };
+    for (const d of Object.values(draft.devices ?? {})) if (d.equipmentId && eq[d.equipmentId]?.legacy?.deviceId === d.id) one(eq[d.equipmentId], d.label, base.devices?.[d.id]?.label);
+    for (const r of Object.values(draft.racks ?? {})) {
+      const e = r.equipmentId ? eq[r.equipmentId] : null;
+      if (!e || e.legacy?.rackId !== r.id) continue;
+      one(e, r.name, base.racks?.[r.id]?.name);
+      const was = base.racks?.[r.id]?.rgo?.dept;
+      const be = beq[e.id];
+      if (r.rgo?.dept && was !== void 0 && r.rgo.dept !== was) {
+        const nd = LEGACY_DEPT[r.rgo.dept];
+        if (nd && isActive(draft, nd) && e.ownerDept !== nd) {
+          e.ownerDept = nd;
+          e.ownerSystem = null;
+        }
+      } else if (be && e.ownerDept !== be.ownerDept) applyDept(draft, e);
+    }
+    const bcase = new Map((base.truck?.cases ?? []).map((c) => [c.id, c]));
+    for (const c of draft.truck?.cases ?? []) {
+      const e = c.equipmentId ? eq[c.equipmentId] : null;
+      if (!e || e.legacy?.caseId !== c.id) continue;
+      const bc = bcase.get(c.id);
+      one(e, c.name, bc?.name);
+      const be = beq[e.id];
+      if (bc && c.dept !== bc.dept) {
+        const nd = LEGACY_DEPT[c.dept];
+        if (nd && isActive(draft, nd) && e.ownerDept !== nd) {
+          e.ownerDept = nd;
+          e.ownerSystem = null;
+        }
+      } else if (be && e.ownerDept !== be.ownerDept) applyDept(draft, e);
+    }
+    try {
+      settleSubstitution(draft, base);
+    } catch (e) {
+      console.error("GENLOCK substitution check", e);
+    }
+    try {
+      settleBinder(draft, base);
+    } catch (e) {
+      console.error("GENLOCK binder text review", e);
+    }
+  }
+  /** Runs after every commit. New or removed racks, cases, devices and Venue pieces get or lose their record at once. */
+  function afterCommit(base, next) {
+    if (!next || next === base || !next.production) return next;
+    if (next.production.systemsV !== SYSTEMS_V) {
+      next = { ...next };
+      try { systemsMigrate(next); } catch (e) { console.error("GENLOCK build-by-system migration", e); }
+    }
+    next = camSync(next);
+    if (!needsLinks(next)) return next;
+    const out2 = { ...next };
+    linkRecords(out2);
+    return out2;
+  }
+  var shared_exports = {
+    recordFor,
+    rackRecord,
+    ensureRackRecord,
+    rackAssignMap,
+    caseAssignMap,
+    setShared,
+    transport: transportOf,
+    transportText,
+    setTransport,
+    trucks: truckList,
+    deployment: deploymentOf,
+    deploymentText,
+    setDeployment,
+    routeReview: routeReviewList,
+    clearRouteReview,
+    binderSources,
+    binderMentions,
+    binderReview: binderReviewList,
+    applyBinderRename,
+    clearBinderReview,
+    transportCheck,
+    size: (file, ref) => {
+      const e = recordFor(file, ref);
+      return e ? { dims: e.dims ?? null, weightLb: e.weightLb ?? null, estimated: !!e.sizeEst } : null;
+    },
+    applyName,
+    settle,
+    afterCommit,
+    name: (file, ref) => recordFor(file, ref)?.name ?? null,
+    dept: (file, ref) => recordFor(file, ref)?.ownerDept ?? null,
+    icode: (file, ref) => recordFor(file, ref)?.rwRef?.icode ?? null
+  };
+
+  // src/production/lifecycle.js
+  // Section lifecycle: five scope sections over the eight departments, each with a state and an explicit, recorded confirmation.
+  var SCOPE_SECTIONS = [
+    { id: "screens", name: "Screens", depts: ["screens"] },
+    { id: "rigging", name: "Rigging", depts: ["rigging"] },
+    { id: "ppu", name: "PPU", depts: ["switching", "engineering"] },
+    { id: "cameras", name: "Cameras", depts: ["cameras"] },
+    { id: "servers", name: "Media Servers", depts: ["servers"] },
+    { id: "additional", name: "Utility & Support", depts: ["additional"] }
+  ];
+  /* build by system: the PPU section before Cameras became its own section, kept to compare confirmations made then */
+  var LEGACY_PPU_SECTION = { id: "ppu-legacy", name: "PPU", depts: ["cameras", "switching", "engineering"] };
+  var LIFE_LABEL = { na: "Not Applicable", none: "Not Started", progress: "In Progress", needs: "Needs Review", review: "Ready to Confirm", confirmed: "Confirmed", reconfirm: "Changes Require Review" };
+  var LIFE_TONE = { na: void 0, none: void 0, progress: "warn", needs: "warn", review: "info", confirmed: "ok", reconfirm: "bad" };
+  /** Equipment, racks or systems that sit in a section marked Not Applicable: they conflict with that decision. */
+  function naConflicts(file, sec) {
+    const out2 = [];
+    for (const d of sec.depts) {
+      const sys = systemsOf(file, d).filter((s) => s.type !== "shared");
+      if (sys.length) out2.push(`${sys.length} ${getDept(d).systemNoun}${sys.length === 1 ? "" : "s"}`);
+      const eq = Object.values(file.production?.equipment ?? {}).filter((e) => !e.removed && !e.archived && e.ownerDept === d);
+      if (eq.length) out2.push(`${eq.length} equipment record${eq.length === 1 ? "" : "s"} owned by ${getDept(d).name}`);
+    }
+    return out2;
+  }
+  /** Open items in the migration review queue that belong to a section. */
+  function reviewQueueFor(file, sec) {
+    return (file.production?.systemReview ?? []).filter((r) => r.state === "open" && (r.sections ?? []).includes(sec.id) && (!r.rackId || file.racks?.[r.rackId]));
+  }
+  var LEGACY_LABEL = "Legacy — Pending Review";
+  function sectionOfDept(dept) {
+    return SCOPE_SECTIONS.find((s) => s.id === dept || s.depts.includes(dept)) ?? null;
+  }
+  /** A show with no lifecycle block was built before sections existed: it is legacy, never auto-confirmed. */
+  function lifeOf(file) {
+    return file?.production?.lifecycle ?? { mode: "legacy", sections: {} };
+  }
+  function ensureLifecycle(file, mode = "legacy", at = now()) {
+    const p = file?.production;
+    if (!p) return null;
+    if (!p.lifecycle) p.lifecycle = { mode, since: at, sections: {} };
+    if (!p.lifecycle.sections) p.lifecycle.sections = {};
+    return p.lifecycle;
+  }
+  /** Which sections a blocking check belongs to. Screen checks are Screens; a signal or rack check belongs to the section that owns the equipment it names. */
+  function issueSections(file, a) {
+    if (a.wallId || a.route === "led") return ["screens"];
+    if (["home", "binder", "truck", "venue", "production"].includes(a.route)) return [];
+    const text = `${a.text ?? ""} ${a.where ?? ""}`;
+    const hit = /* @__PURE__ */ new Set();
+    for (const s of Object.values(file.production?.systems ?? {})) {
+      const sec = sectionOfDept(s.dept);
+      if (sec && !s.archived && s.name && s.name.length >= 3 && text.includes(s.name)) hit.add(sec.id);
+    }
+    for (const e of Object.values(file.production?.equipment ?? {})) {
+      if (e.removed || e.archived || !e.name || e.name.length < 3) continue;
+      const sec = sectionOfDept(e.ownerDept);
+      if (sec && text.includes(e.name)) hit.add(sec.id);
+    }
+    return hit.size ? [...hit] : ["screens", "ppu", "servers"];
+  }
+  function sectionRequirements(file, sec, ctx = {}) {
+    const active = sec.depts.filter((d) => isActive(file, d));
+    const out2 = [];
+    for (const d of active) for (const r of deptRequirements(file, d, ctx.appReadiness)) out2.push(r);
+    for (const d of active) {
+      const eq = equipmentForDept(file, d).filter((e) => e.kind !== "rack" && e.kind !== "case");
+      if (d !== "additional") {
+        const loose = eq.filter((e) => e.role === "primary" && !e.ownerSystem && !e.shared);
+        if (eq.length) out2.push(R(`${d}:linked`, `Every primary item belongs to a ${getDept(d).systemNoun}${loose.length ? ` (${loose.length} not placed)` : ""}`, loose.length === 0, { dept: d, fix: { prod: d } }));
+      } else if (eq.length) {
+        const noQty = eq.filter((e) => !(qtyOf(e) > 0));
+        out2.push(R(`${d}:qty`, `Every item has a quantity${noQty.length ? ` (${noQty.length} without)` : ""}`, noQty.length === 0, { dept: d, fix: { prod: d } }));
+      }
+    }
+    // Screens: the section follows its screens. Each one has to be Builder Complete, through the one screen completion calculation.
+    if (sec.id === "screens" && active.includes("screens")) {
+      try {
+        const list = screenSystems(file);
+        if (!list.length) out2.push(R("screen:none", "At least one screen is built in the Screens tool", false, { dept: "screens", fix: { tool: "led", view: "overview" } }));
+        for (const sy of list) {
+          const C = screenCompletion(file, sy.id, { attention: ctx.attention, appReadiness: ctx.appReadiness });
+          const done = !!C?.confirmed;
+          const why = C?.reopened ? `changed since it was confirmed${C.changes?.[0] ? ` (${C.changes[0].label ?? "a technical change"})` : ""}` : C?.blocking?.length ? `${C.blocking.length} blocking, first: ${C.blocking[0].label}` : "ready, waiting for its Builder Complete confirmation";
+          out2.push(R(`screen:${sy.id}`, done ? `${sy.name} is Builder Complete (confirmed by ${C.confirmed.by})` : `${sy.name} is not Builder Complete: ${why}`, done, { dept: "screens", screen: sy.id, fix: { href: svScreenHref("review", sy.links.ledWallId) } }));
+        }
+      } catch (e) {
+        console.error("GENLOCK section requirements: screens", e);
+        out2.push(R("screen:error", "The screens could not be checked, so the section cannot be confirmed", false, { dept: "screens" }));
+      }
+    }
+    // Cameras: the section follows its camera chains, each confirmed through the guided camera stages, never because an equipment list exists
+    if (sec.id === "cameras" && active.includes("cameras")) {
+      try {
+        const list = camChains(file);
+        if (!list.length) out2.push(R("cam:none", "At least one camera chain is built", false, { dept: "cameras", fix: { prod: "cameras" } }));
+        for (const s of list) {
+          const G = camStages(file, s.id);
+          const done = !!G?.confirmed;
+          out2.push(R(`cam:${s.id}`, done ? `${s.name}: camera design confirmed` : `${s.name}: camera design not confirmed${G?.blocking ? ` (${G.blocking} blocking)` : G?.open ? ` (${G.open} open)` : ""}`, done, { dept: "cameras", fix: { href: camHref(s.id, G?.next?.key ?? "review") } }));
+        }
+        for (const x2 of camReconcile(file).filter((y) => y.blocking || y.kind === "orphan").slice(0, 6)) out2.push(R(`camrec:${x2.kind}:${x2.deviceId ?? x2.sysId}:${x2.key ?? ""}`, x2.text, false, { dept: "cameras", blocking: !!x2.blocking, fix: { prod: "cameras" } }));
+      } catch (e) {
+        console.error("GENLOCK section requirements: cameras", e);
+        out2.push(R("cam:error", "The camera chains could not be checked, so the section cannot be confirmed", false, { dept: "cameras" }));
+      }
+    }
+    if (Array.isArray(ctx.attention)) {
+      const fails = ctx.attention.filter((a) => a.severity === "fail" && issueSections(file, a).includes(sec.id));
+      for (const a of fails.slice(0, 8)) out2.push(R(`block:${a.id}`, `Blocking check: ${a.text}`, false, { fix: a.route ? { tool: a.route, view: a.view ?? null } : null, blocking: true }));
+      if (!fails.length && active.length) out2.push(R(`${sec.id}:blocking`, "No blocking check is open against this section", true));
+    }
+    const seen = /* @__PURE__ */ new Set();
+    return out2.filter((r) => !seen.has(r.id) && seen.add(r.id));
+  }
+  function sectionStatus(file, secOrId, ctx = {}) {
+    const sec = typeof secOrId === "string" ? SCOPE_SECTIONS.find((s) => s.id === secOrId) : secOrId;
+    if (!sec) return null;
+    const L = lifeOf(file).sections?.[sec.id] ?? {};
+    const active = sec.depts.filter((d) => isActive(file, d));
+    /* build by system: Not Applicable is a recorded scope decision on new shows; legacy shows keep the implicit one, and either way conflicting records are listed */
+    if (!active.length && lifeOf(file).mode === "standard" && !L.na) {
+      const conflicts = naConflicts(file, sec);
+      return { id: sec.id, name: sec.name, depts: sec.depts, active, applicable: false, undecided: true, state: "none", label: "Scope not decided", tone: "warn", reqs: [R(`${sec.id}:scope`, `Decide whether ${sec.name} is in this show: add it to the scope or mark it Not Applicable`, false, { fix: { prod: "scope" } })], unresolved: [R(`${sec.id}:scope`, `Decide whether ${sec.name} is in this show`, false)], changes: [], confirmed: null, history: L.history ?? [], conflicts, na: null, canConfirm: false };
+    }
+    if (!active.length) {
+      const conflicts = naConflicts(file, sec);
+      return { id: sec.id, name: sec.name, depts: sec.depts, active, applicable: false, state: "na", label: LIFE_LABEL.na + (L.na ? "" : " (not decided)"), tone: conflicts.length ? "warn" : LIFE_TONE.na, reqs: [], unresolved: [], changes: [], confirmed: null, history: L.history ?? [], conflicts, na: L.na ?? null, canConfirm: false };
+    }
+    if (!active.length) return { id: sec.id, name: sec.name, depts: sec.depts, active, applicable: false, state: "na", label: LIFE_LABEL.na, tone: LIFE_TONE.na, reqs: [], unresolved: [], changes: [], confirmed: null, history: L.history ?? [] };
+    const reqs = sectionRequirements(file, sec, ctx);
+    const unresolved = reqs.filter((r) => !r.done);
+    const started = active.some((d) => systemsOf(file, d).some((s) => s.type !== "shared") || equipmentForDept(file, d).length > 0);
+    const changes = sectionChanges(file, sec, L.confirmed ?? null);
+    const queue = reviewQueueFor(file, sec);
+    const review = active.some((d) => needsReview(file, d)) || queue.length > 0;
+    const state = L.confirmed ? unresolved.length || changes.length ? "reconfirm" : "confirmed" : !started ? "none" : review ? "needs" : unresolved.length ? "progress" : "review";
+    return { id: sec.id, name: sec.name, depts: sec.depts, active, applicable: true, state, label: LIFE_LABEL[state], tone: LIFE_TONE[state], reqs, unresolved, changes, changeClass: changes.length ? changes.some((c) => c.cls === "C") ? "C" : "B" : null, confirmed: L.confirmed ?? null, history: L.history ?? [], queue, canConfirm: (state === "review" || state === "reconfirm") && unresolved.length === 0 };
+  }
+  function scopeStatus(file, ctx = {}) {
+    const L = lifeOf(file);
+    const sections = SCOPE_SECTIONS.map((s) => sectionStatus(file, s, ctx));
+    const applicable = sections.filter((s) => s.applicable);
+    const confirmed = applicable.filter((s) => s.state === "confirmed");
+    /* build by system: an undecided section, or a Not Applicable one that still holds records, keeps the scope open */
+    const blockedNa = sections.filter((s) => !s.applicable && (s.undecided || s.conflicts?.length));
+    const all = applicable.length > 0 && confirmed.length === applicable.length && !blockedNa.length;
+    const legacy = L.mode !== "standard";
+    return { mode: legacy ? "legacy" : "standard", legacy, sections, applicable: applicable.length, confirmed: confirmed.length, allConfirmed: all, unresolved: applicable.reduce((n, s) => n + s.unresolved.length, 0), label: all ? "All sections confirmed" : legacy ? LEGACY_LABEL : `${confirmed.length} of ${applicable.length} section${applicable.length === 1 ? "" : "s"} confirmed` };
+  }
+  var LOCKED_TOOLS = { venue: "Venue", truck: "Truck Pack", binder: "Show Binder" };
+  /** New shows keep Venue, Truck Pack and the Show Binder locked until every section in scope has been confirmed. Legacy shows are never locked. */
+  function lockState(file, S2) {
+    const L = lifeOf(file);
+    if (L.mode !== "standard" || L.unlocked) return { locked: false, reasons: [], unlocked: L.unlocked ?? null };
+    S2 = S2 ?? scopeStatus(file, {});
+    if (S2.allConfirmed) return { locked: false, reasons: [], unlocked: null };
+    const naReasons = S2.sections.filter((s) => !s.applicable && (s.undecided || s.conflicts?.length)).map((s) => ({ section: s.id, text: s.undecided ? `${s.name}: scope not decided. Add it to the scope or mark it Not Applicable` : `${s.name} is marked Not Applicable but holds ${s.conflicts.join(" and ")}` }));
+    const reasons = S2.applicable > 0 && naReasons.length && S2.sections.filter((s) => s.applicable).every((s) => s.state === "confirmed") ? naReasons : S2.applicable === 0 ? [{ section: null, text: "Nothing is in the production scope yet. Add at least one department." }] : S2.sections.filter((s) => s.applicable && s.state !== "confirmed").map((s) => ({ section: s.id, text: `${s.name}: ${s.label}${s.unresolved.length ? ` \u00B7 ${s.unresolved.length} unresolved` : s.changes.length ? ` \u00B7 ${s.changes.length} changed` : s.state === "review" ? " \u00B7 waiting for confirmation" : ""}` }));
+    return { locked: true, reasons, unlocked: null };
+  }
+  /** Explicit confirmation only. Refused while anything in the section is unresolved. Call inside a commit. */
+  function confirmSection(file, id, { by, rev = null, ctx = {}, at = now() } = {}) {
+    const st = sectionStatus(file, id, ctx);
+    if (!st) throw new Error("Unknown section.");
+    if (!st.applicable) throw new Error(`${st.name} is not in this show's scope.`);
+    if (st.unresolved.length) throw new Error(`${st.name} has ${st.unresolved.length} unresolved item${st.unresolved.length === 1 ? "" : "s"}: ${st.unresolved[0].label}`);
+    if (!String(by ?? "").trim()) throw new Error("A name is needed to record the confirmation.");
+    const L = ensureLifecycle(file);
+    const S2 = L.sections[id] ?? (L.sections[id] = {});
+    const parts = sectionParts(file, SCOPE_SECTIONS.find((s) => s.id === id));
+    S2.confirmed = { at, by: String(by).trim(), rev, checks: st.reqs.length, fp: hx(parts), parts };
+    delete S2.stale;
+    (S2.history ?? (S2.history = [])).push({ action: "confirmed", at, by: String(by).trim(), rev });
+    if (S2.history.length > 30) S2.history.splice(0, S2.history.length - 30);
+    log(file, "confirm-section", id);
+    if (!L.unlocked) {
+      const every = SCOPE_SECTIONS.map((s) => sectionStatus(file, s, ctx));
+      const all = every.filter((s) => s.applicable);
+      const naOpen = every.some((s) => !s.applicable && (s.undecided || s.conflicts?.length));
+      if (all.length && !naOpen && all.every((s) => s.state === "confirmed")) L.unlocked = { at, by: String(by).trim(), rev };
+    }
+    return S2.confirmed;
+  }
+  function withdrawConfirmation(file, id, { by, rev = null, at = now() } = {}) {
+    const L = ensureLifecycle(file);
+    const S2 = L?.sections?.[id];
+    if (!S2?.confirmed) return false;
+    delete S2.confirmed;
+    delete S2.stale;
+    (S2.history ?? (S2.history = [])).push({ action: "withdrawn", at, by: String(by ?? "").trim(), rev });
+    log(file, "withdraw-section", id);
+    return true;
+  }
+  /** Record that a section is not part of this show. Refused while it is in scope; conflicting records stay listed until they are moved or removed. */
+  function markNotApplicable(file, id, { by, reason = "", at = now() } = {}) {
+    const sec = SCOPE_SECTIONS.find((s) => s.id === id);
+    if (!sec) throw new Error("Unknown section.");
+    if (sec.depts.some((d) => isActive(file, d))) throw new Error(`${sec.name} is in this show's scope. Remove its departments first.`);
+    if (!String(by ?? "").trim()) throw new Error("A name is needed to record the decision.");
+    const L = ensureLifecycle(file);
+    const S2 = L.sections[id] ?? (L.sections[id] = {});
+    S2.na = { at, by: String(by).trim(), reason: String(reason ?? "").trim() };
+    (S2.history ?? (S2.history = [])).push({ action: "not-applicable", at, by: String(by).trim(), reason: S2.na.reason });
+    log(file, "section-not-applicable", id);
+    return S2.na;
+  }
+  function clearNotApplicable(file, id, { by, at = now() } = {}) {
+    const S2 = ensureLifecycle(file)?.sections?.[id];
+    if (!S2?.na) return false;
+    delete S2.na;
+    (S2.history ?? (S2.history = [])).push({ action: "scope-reopened", at, by: String(by ?? "").trim() });
+    return true;
+  }
+  /** Build by system migration, once per show: split the PPU confirmation into PPU and Cameras, and classify racks whose purpose is clear. Uncertain racks go to the review queue. Idempotent. */
+  var SYSTEMS_V = 1;
+  function systemsMigrate(file, { at = now() } = {}) {
+    if (!file.production || file.production.systemsV === SYSTEMS_V) return null;
+    const p = file.production = clone(file.production);
+    const report = { at, split: null, racks: { classified: [], review: [], kept: 0 } };
+    const L = p.lifecycle;
+    const old = L?.sections?.ppu?.confirmed;
+    if (old && !L.sections.cameras?.confirmed && isActive(file, "cameras")) {
+      const changed = sectionChanges(file, LEGACY_PPU_SECTION, old).length > 0;
+      const cam = SCOPE_SECTIONS.find((s) => s.id === "cameras"), ppu = SCOPE_SECTIONS.find((s) => s.id === "ppu");
+      L.sections.cameras = { confirmed: { ...clone(old), carried: "ppu" }, history: [{ action: "carried", at, by: "Build by system migration", from: "ppu" }] };
+      if (!changed) {
+        const cp = sectionParts(file, cam), pp = sectionParts(file, ppu);
+        L.sections.cameras.confirmed.parts = cp; L.sections.cameras.confirmed.fp = hx(cp);
+        L.sections.ppu.confirmed = { ...clone(old), parts: pp, fp: hx(pp) };
+      }
+      report.split = { changed };
+    }
+    const prevQ = new Map((p.systemReview ?? []).map((r) => [r.id, r]));
+    const queue = [];
+    for (const r of Object.values(file.racks ?? {})) {
+      const rec = Object.values(p.equipment ?? {}).find((e) => e.legacy?.rackId === r.id && !e.removed);
+      if (!rec) continue;
+      /* a rack owner set by a person, or by an earlier classification, is never changed; only the default left by record linking is */
+      const unset = !rec.classified && rec.origin === "link" && rec.status === "unconfirmed" && (rec.ownerDept === OWNER_UNASSIGNED || rec.ownerDept === OWNER_SHARED || !rec.ownerDept);
+      if (!unset) { report.racks.kept++; continue; }
+      const devs = Object.values(file.devices ?? {}).filter((d) => d.rack?.rackId === r.id);
+      const owners = /* @__PURE__ */ new Set();
+      for (const d of devs) {
+        const e = Object.values(p.equipment ?? {}).find((x2) => x2.legacy?.deviceId === d.id);
+        const o = e?.ownerDept && e.ownerDept !== OWNER_UNASSIGNED && e.ownerDept !== OWNER_SHARED ? e.ownerDept : deviceOwner(file, d);
+        const sec = o && o !== OWNER_SHARED && o !== OWNER_UNASSIGNED ? sectionOfDept(o) : null;
+        if (sec) owners.add(o);
+      }
+      for (const h2 of CATEGORY_HINTS) if (h2.test.test(r.name ?? "")) owners.add(h2.dept);
+      const secs = [...new Set([...owners].map((o) => sectionOfDept(o)?.id).filter(Boolean))];
+      if (secs.length === 1) {
+        const tally = {};
+        for (const d of devs) { const o = deviceOwner(file, d); if (owners.has(o)) tally[o] = (tally[o] ?? 0) + 1; }
+        const dept = Object.keys(tally).sort((x2, y) => tally[y] - tally[x2]).find((o) => isActive(file, o)) ?? [...owners].find((o) => isActive(file, o)) ?? null;
+        if (dept) { rec.ownerDept = dept; rec.classified = { by: "migration", at, from: [...owners] }; report.racks.classified.push(r.name); continue; }
+      }
+      if (secs.length >= 1) {
+        const id = `rack:${r.id}`, was = prevQ.get(id);
+        queue.push({ id, type: "rack", rackId: r.id, name: r.name, sections: secs, owners: [...owners], reason: secs.length > 1 ? `Holds equipment for ${secs.map((x2) => SCOPE_SECTIONS.find((s) => s.id === x2).name).join(" and ")}. Choose the system that owns the rack; the equipment keeps its own owners.` : `Its equipment belongs to ${SCOPE_SECTIONS.find((s) => s.id === secs[0]).name}, which is not in this show's scope.`, state: was?.state ?? "open" });
+        report.racks.review.push(r.name);
+      }
+    }
+    for (const r of prevQ.values()) if (!queue.some((q2) => q2.id === r.id)) queue.push(r);
+    p.systemReview = queue;
+    p.systemsV = SYSTEMS_V;
+    p.systemsMigration = report;
+    log(file, "systems-migration", JSON.stringify({ racks: report.racks.classified.length, review: report.racks.review.length, split: !!report.split }));
+    return report;
+  }
+  /** Settle a review queue item: give a rack to a section's department, or dismiss it. */
+  function resolveSystemReview(file, id, { dept = null, by = "", at = now() } = {}) {
+    const p = prod(file);
+    const it = (p.systemReview ?? []).find((r) => r.id === id);
+    if (!it) return false;
+    if (dept && it.rackId) {
+      const rec = ensureRackRecord(file, it.rackId);
+      rec.ownerDept = dept;
+      rec.classified = { by: String(by).trim() || "user", at };
+    }
+    it.state = dept ? "resolved" : "dismissed";
+    it.by = String(by).trim();
+    it.at = at;
+    return true;
+  }
+  var lifecycle_exports = { SECTIONS: SCOPE_SECTIONS, LABELS: LIFE_LABEL, LEGACY_LABEL, sectionOfDept, lifeOf, ensureLifecycle, issueSections, sectionRequirements, sectionStatus, scopeStatus, confirmSection, withdrawConfirmation, lockState, LOCKED_TOOLS, markNotApplicable, clearNotApplicable, systemsMigrate, resolveSystemReview, naConflicts, SYSTEMS_V, LEGACY_PPU_SECTION, sectionParts };
+
+  // src/production/changes.js
+  // Change classes. A = operational (Venue position, truck, cable length and route, names, notes): never needs reconfirmation.
+  // B = technical (specification, wiring, rack layout, screen configuration). C = scope (what is in the show and how many).
+  // A confirmed section keeps a fingerprint of its B and C fields; any difference means Requires Reconfirmation.
+  var CLASS_NAME = { A: "Operational", B: "Technical", C: "Scope" };
+  function fnv(str) {
+    let h2 = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h2 ^= str.charCodeAt(i);
+      h2 = Math.imul(h2, 16777619);
+    }
+    return (h2 >>> 0).toString(36);
+  }
+  var hx = (x2) => fnv(JSON.stringify(x2 ?? null));
+  var cableSpec = (s) => String(s ?? "").replace(/\s*\d+(\.\d+)?\s*(′|'|ft|feet|m)\b.*$/i, "").trim();
+  var partsCache = /* @__PURE__ */ new WeakMap();
+  function sectionParts(file, sec) {
+    const settled = Object.isFrozen(file);
+    let byFile = settled ? partsCache.get(file) : null;
+    if (settled && !byFile) partsCache.set(file, byFile = {});
+    if (byFile?.[sec.id]) return byFile[sec.id];
+    const P = file.production ?? {};
+    const parts = {};
+    const put = (key2, cls, label2, val) => {
+      parts[key2] = [cls, hx(val), label2];
+    };
+    const active = sec.depts.filter((d) => isActive(file, d));
+    put("scope", "C", "Departments in scope", active);
+    const wallIds = /* @__PURE__ */ new Set();
+    const devIds = /* @__PURE__ */ new Set();
+    for (const s of Object.values(P.systems ?? {})) {
+      if (!active.includes(s.dept) || s.archived) continue;
+      put(`sys:${s.id}`, "C", s.name, [s.type]);
+      const { name, notes, createdAt, updatedAt, origin, status, archived, archivedAt, builder, calculatedAt, ...tech } = s;
+      put(`sys:${s.id}:cfg`, "B", `${s.name} configuration`, tech);
+      if (s.links?.ledWallId) wallIds.add(s.links.ledWallId);
+    }
+    for (const id of wallIds) {
+      const w = file.ledWalls?.[id];
+      if (!w) continue;
+      put(`wall:${id}`, "C", `${w.name} size and tile`, [w.cols, w.rows, w.tileProfileId, w.sparesPct ?? null]);
+      const o = w.output ?? {};
+      put(`wall:${id}:cfg`, "B", `${w.name} rigging, power, data and output`, [w.rigging ?? null, w.curve ?? null, w.power ?? null, w.data ?? null, [o.canvasW, o.canvasH, o.canvasX, o.canvasY]]);
+    }
+    for (const e of Object.values(P.equipment ?? {})) {
+      if (e.removed || e.archived) continue;
+      if (!(active.includes(e.ownerDept) || e.ownerDept === OWNER_SHARED || e.shared)) continue;
+      put(`eq:${e.id}`, "C", e.name, [qtyOf(e) || e.qty || 0, e.ownerDept, e.ownerSystem ?? null, e.role ?? null, !!e.shared]);
+      put(`eq:${e.id}:spec`, "B", `${e.name} specification`, [e.profileId ?? null, e.manufacturer ?? "", e.model ?? "", e.dims ?? null, e.weightLb ?? null]);
+      const did = e.legacy?.deviceId;
+      const d = did ? file.devices?.[did] : null;
+      if (d) {
+        devIds.add(did);
+        put(`dev:${did}`, "B", `${e.name} definition and rack position`, [d.profileId ?? "", d.rack?.rackId ?? null, d.rack?.ru ?? null, d.rack?.side ?? null]);
+      }
+      const rid = e.legacy?.rackId;
+      const r = rid ? file.racks?.[rid] : null;
+      if (r) put(`rack:${rid}`, "B", `${e.name} rack size`, [r.ru ?? null]);
+    }
+    const portDev = (id) => file.ports?.[id]?.deviceId;
+    for (const c of Object.values(file.cables ?? {})) {
+      const m = /^led:([^:]+):/.exec(String(c.origin ?? ""));
+      const mine = m ? wallIds.has(m[1]) : devIds.has(portDev(c.source_port_id)) || devIds.has(portDev(c.destination_port_id));
+      if (!mine) continue;
+      put(`cab:${c.id}`, "B", `Cable ${c.cable_tag ?? ""}`.trim(), [cableSpec(c.cable_type_model), c.signal_layer ?? "", c.source_port_id ?? null, c.destination_port_id ?? null]);
+    }
+    if (sec.id === "rigging") put("rig:approval", "B", "Rigging approval reference", P.departments?.rigging?.settings?.approval?.ref ?? null);
+    if (byFile) byFile[sec.id] = parts;
+    return parts;
+  }
+  var SUB_KEY = /:(spec|cfg)$|^(dev|rack):/;
+  function diffParts(was, cur) {
+    const out2 = [];
+    for (const [k, v] of Object.entries(cur)) {
+      const s = was[k];
+      if (!s) {
+        if (!SUB_KEY.test(k)) out2.push({ key: k, cls: v[0], kind: "added", label: v[2] });
+      } else if (s[1] !== v[1]) out2.push({ key: k, cls: v[0], kind: "changed", label: v[2] });
+    }
+    for (const [k, v] of Object.entries(was)) if (!cur[k] && !SUB_KEY.test(k)) out2.push({ key: k, cls: v[0], kind: "removed", label: v[2] });
+    return out2.sort((a, b) => (a.cls === b.cls ? 0 : a.cls === "C" ? -1 : 1));
+  }
+  function sectionChanges(file, sec, confirmed) {
+    if (!confirmed) return [];
+    if (!confirmed.parts) return [{ key: "untracked", cls: "B", kind: "changed", label: "Confirmed before change tracking existed" }];
+    return diffParts(confirmed.parts, sectionParts(file, sec));
+  }
+  var changeText = (c) => `${CLASS_NAME[c.cls]} · ${c.kind === "added" ? "added" : c.kind === "removed" ? "removed" : "changed"}: ${c.label}`;
+  /** Classify the difference between two states of the show. C outranks B outranks A. */
+  function classifyChange(base, next) {
+    const sections = {};
+    let top = null;
+    for (const sec of SCOPE_SECTIONS) {
+      const on = sec.depts.some((d) => isActive(base, d) || isActive(next, d));
+      if (!on) continue;
+      const ch = diffParts(sectionParts(base, sec), sectionParts(next, sec));
+      if (!ch.length) continue;
+      const cls = ch.some((c) => c.cls === "C") ? "C" : "B";
+      sections[sec.id] = { cls, changes: ch };
+      if (cls === "C" || !top) top = cls;
+    }
+    if (!top && base !== next) top = "A";
+    return { cls: top, name: top ? CLASS_NAME[top] : null, sections };
+  }
+  /** What would stop fitting if this device became another definition. */
+  function substitutionCheck(file, deviceId, newProfileId, { from } = {}) {
+    const d = file.devices?.[deviceId];
+    const np = file.gearProfiles?.[newProfileId];
+    if (!d) return { ok: false, issues: [], error: "That device is no longer in the show." };
+    if ((from ?? d.profileId ?? "") === (newProfileId ?? "")) return { ok: true, issues: [], to: np?.name ?? newProfileId };
+    const spec = np ? profilePorts(np) : [];
+    const byLabel = new Map(spec.map((s) => [s.label, s]));
+    const issues = [];
+    const ports = Object.values(file.ports ?? {}).filter((q2) => q2.deviceId === deviceId);
+    for (const q2 of ports) {
+      const cables = Object.values(file.cables ?? {}).filter((c) => c.source_port_id === q2.id || c.destination_port_id === q2.id);
+      if (!cables.length) continue;
+      const s = byLabel.get(q2.label);
+      const reason = !np ? "the new definition is not in this show" : !s ? `${np.name} has no “${q2.label}” port` : s.connector && q2.connector && s.connector !== q2.connector ? `connector is ${s.connector}, the cable ends in ${q2.connector}` : s.dir && q2.dir && s.dir !== q2.dir && s.dir !== "bidi" && q2.dir !== "bidi" ? `direction is ${s.dir}, was ${q2.dir}` : null;
+      if (reason) issues.push({ portId: q2.id, port: q2.label, reason, cables: cables.map((c) => c.id), tags: cables.map((c) => c.cable_tag).filter(Boolean) });
+    }
+    return { ok: issues.length === 0, issues, to: np?.name ?? newProfileId };
+  }
+  /** A device whose definition changed: its record follows, and connections that no longer fit are listed as blocking. */
+  function settleSubstitution(draft, base) {
+    const eq = draft?.production?.equipment;
+    if (!eq) return;
+    const P = draft.production;
+    for (const d of Object.values(draft.devices ?? {})) {
+      const bd = base.devices?.[d.id];
+      if (!bd || (bd.profileId ?? "") === (d.profileId ?? "")) continue;
+      const e = d.equipmentId ? eq[d.equipmentId] : null;
+      const np = draft.gearProfiles?.[d.profileId];
+      if (e) {
+        e.profileId = d.profileId || null;
+        if (np) {
+          e.manufacturer = np.make ?? np.manufacturer ?? e.manufacturer ?? "";
+          e.model = np.model ?? np.name ?? e.model ?? "";
+          e.category = np.cat ?? e.category ?? "";
+        }
+        e.updatedAt = now();
+      }
+      const open = P.substitutionReview?.[d.id];
+      const from = open?.from ?? (bd.profileId ?? "");
+      if (from === (d.profileId ?? "")) {
+        if (open) delete P.substitutionReview[d.id];
+        continue;
+      }
+      const chk = substitutionCheck(draft, d.id, d.profileId, { from });
+      (P.substitutionReview ?? (P.substitutionReview = {}))[d.id] = { deviceId: d.id, equipmentId: e?.id ?? null, name: d.label, from, fromName: base.gearProfiles?.[from]?.name ?? from, to: d.profileId ?? "", toName: np?.name ?? d.profileId ?? "", at: now(), issues: chk.issues };
+    }
+    for (const id of Object.keys(P.substitutionReview ?? {})) if (!draft.devices?.[id]) delete P.substitutionReview[id];
+  }
+  function substitutionReviewList(file) {
+    return Object.values(file?.production?.substitutionReview ?? {}).map((r) => {
+      const live = file.devices?.[r.deviceId] ? substitutionCheck(file, r.deviceId, r.to, { from: r.from }).issues : [];
+      return { ...r, issues: live };
+    });
+  }
+  function clearSubstitutionReview(file, deviceId) {
+    const r = file?.production?.substitutionReview?.[deviceId];
+    if (!r) return false;
+    if (substitutionCheck(file, deviceId, r.to, { from: r.from }).issues.length) throw new Error("Connections that do not fit are still on this device. Move or remove those cables first.");
+    delete file.production.substitutionReview[deviceId];
+    return true;
+  }
+  var changes_exports = { CLASS_NAME, sectionParts, sectionChanges, classifyChange, substitutionCheck, substitutionReview: substitutionReviewList, clearSubstitutionReview, changeText };
+
+  // src/production/screens.js
+  // One completion calculation per screen system. It consumes the existing results (Screens Review, the show's blocking checks,
+  // the department requirements and requirement reconciliation) and is the only place a screen's state is worked out.
+  var SCREEN_STATES = { progress: "In Progress", ready: "Ready for Confirmation", complete: "Builder Complete", shop: "Shop Verified", show: "Show Ready" };
+  var SCREEN_TONE = { progress: "warn", ready: "info", complete: "ok", shop: "ok", show: "ok" };
+  var TESTED = /* @__PURE__ */ new Set(["TESTED", "VERIFIED", "STRUCK", "RETURNED"]);
+  function screenSystems(file) {
+    return Object.values(file.production?.systems ?? {}).filter((s) => s.dept === "screens" && !s.archived && s.type !== "shared" && s.links?.ledWallId && file.ledWalls?.[s.links.ledWallId]);
+  }
+  function screenOf(file, ref) {
+    return screenSystems(file).find((s) => s.id === ref || s.links.ledWallId === ref) ?? null;
+  }
+  function screenParts(file, s) {
+    const P = file.production;
+    const w = file.ledWalls[s.links.ledWallId];
+    const parts = {};
+    const put = (k, cls, label2, v) => {
+      parts[k] = [cls, hx(v), label2];
+    };
+    const o = w.output ?? {};
+    put("wall", "C", `${w.name} size and tile`, [w.cols, w.rows, w.tileProfileId, w.sparesPct ?? null]);
+    put("wall:cfg", "B", `${w.name} rigging, power, data and output`, [w.rigging ?? null, w.curve ?? null, w.power ?? null, w.data ?? null, [o.canvasW, o.canvasH, o.canvasX, o.canvasY]]);
+    const devs = /* @__PURE__ */ new Set();
+    for (const e of Object.values(P.equipment ?? {})) {
+      if (e.removed || e.archived || e.ownerSystem !== s.id) continue;
+      put(`eq:${e.id}`, "C", e.name, [qtyOf(e) || e.qty || 0, e.role ?? null]);
+      put(`eq:${e.id}:spec`, "B", `${e.name} specification`, [e.profileId ?? null, e.model ?? "", e.dims ?? null, e.weightLb ?? null]);
+      if (e.legacy?.deviceId) devs.add(e.legacy.deviceId);
+    }
+    for (const c of Object.values(file.cables ?? {})) if (String(c.origin ?? "").startsWith(`led:${w.id}:`)) put(`cab:${c.id}`, "B", `Cable ${c.cable_tag ?? ""}`.trim(), [cableSpec(c.cable_type_model), c.signal_layer ?? "", c.source_port_id ?? null, c.destination_port_id ?? null]);
+    for (const i of Object.values(P.interfaces ?? {})) if (devs.has(i.deviceId) || Object.values(file.cables ?? {}).some((c) => String(c.origin ?? "").startsWith(`led:${w.id}:fibre:`) && file.ports?.[c.source_port_id]?.deviceId === i.deviceId)) put(`iface:${i.portId}`, "B", `External feed from ${i.provider}`, [i.provider, i.format]);
+    try {
+      svParts(file, w.id, put);
+    } catch (e) {
+      console.error("GENLOCK screen parts: validation", e);
+    }
+    return parts;
+  }
+  /** ctx: { attention, appReadiness } from the derived show state. Without it, only what the show file alone can answer is checked. */
+  function screenCompletion(file, ref, ctx = {}) {
+    const s = screenOf(file, ref);
+    if (!s) return null;
+    const P = file.production;
+    const w = file.ledWalls[s.links.ledWallId];
+    const checks = [];
+    const add = (id, label2, ok, extra = {}) => checks.push({ id, label: label2, ok: !!ok, blocking: !ok && extra.blocking !== false, ...extra });
+    // 1. Screens Review (the screen's own design checks, with its approval-to-clear record)
+    let review = null;
+    try {
+      review = A().screenReview?.(file, w.id) ?? null;
+    } catch {
+    }
+    if (review) {
+      if (review.open.length) for (const r of review.open.slice(0, 8)) add(`review:${r.key}`, `Screens Review: ${r.text}`, false, { source: "Screens Review", fix: { tool: "led", view: "review" } });
+      else add("review", "No blocking check open in Screens Review", true, { source: "Screens Review" });
+    }
+    // 2. The show's blocking checks that name this screen, its equipment, or shared equipment cabled to it
+    if (Array.isArray(ctx.attention)) {
+      const names = /* @__PURE__ */ new Set([w.name, s.name]);
+      const wired = /* @__PURE__ */ new Set();
+      for (const c of Object.values(file.cables ?? {})) if (String(c.origin ?? "").startsWith(`led:${w.id}:`)) for (const pid of [c.source_port_id, c.destination_port_id]) {
+        const d = file.devices?.[file.ports?.[pid]?.deviceId];
+        if (d) wired.add(d.id);
+      }
+      for (const e of Object.values(P.equipment ?? {})) if (!e.removed && !e.archived && e.name && e.name.length >= 3 && (e.ownerSystem === s.id || e.legacy?.deviceId && wired.has(e.legacy.deviceId))) names.add(e.name);
+      const hit = (a) => a.wallId === w.id || !a.wallId && [...names].some((n) => new RegExp(`(?<![A-Za-z0-9])${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z0-9])`).test(`${a.text ?? ""} ${a.where ?? ""}`));
+      const fails = ctx.attention.filter((a) => a.severity === "fail" && !/^(section|reconfirm|val)-/.test(String(a.id)) && a.route !== "led" && hit(a));
+      for (const a of fails.slice(0, 8)) add(`block:${a.id}`, a.text, false, { source: "Show checks", fix: a.route ? { tool: a.route, view: a.view ?? null } : null });
+      if (!fails.length) add("blocks", "No blocking signal, cable or rack check names this screen", true, { source: "Show checks" });
+    }
+    // 2b. Planned video, data and power paths
+    try {
+      const X = screenConnections(file, s.id);
+      for (const [i, x2] of X.issues.entries()) {
+        if (x2.area === "source" && checks.some((c) => c.source === "Show checks" && !c.ok && x2.port && c.label.includes(A().sig?.portName?.(file, x2.port) ?? "\u0000"))) continue;
+        add(`conn:${x2.area}:${i}`, x2.text, false, { source: "Connections", area: x2.area, blocking: x2.blocking, fix: x2.fix?.tab ? { href: `#${A().Ku("led", x2.fix.tab)}?${x2.fix.q ? `${x2.fix.q}&` : ""}screen=${w.id}` } : x2.fix });
+      }
+      if (!X.issues.length) add("connections", "Planned video, data and power paths are complete", true, { source: "Connections" });
+    } catch (e) {
+      console.error("GENLOCK screen completion: connections", e);
+    }
+    // 2c. Cable and loom reconciliation
+    try {
+      const K = screenCables(file, s.id);
+      const mine2 = K.issues.filter((i) => ["cables", "jumper", "breakout", "aux"].includes(i.area) && !/cable schedule$/.test(i.text));
+      for (const [i, x2] of mine2.entries()) add(`cab:${i}`, x2.text, false, { source: "Cables", blocking: x2.blocking, fix: { href: `#${A().Ku("led", "power-data")}?sub=cables&screen=${w.id}` } });
+      if (!mine2.some((i) => i.blocking)) {
+        if (K.confirmed) add("cables", `Cable Reconciliation confirmed by ${K.confirmed.by}`, true, { source: "Cables" });
+        else add("cab:confirm", K.stale ? "Cable Reconciliation changed since it was confirmed: confirm it again" : "Cable Reconciliation is ready but not confirmed", false, { source: "Cables", fix: { href: `#${A().Ku("led", "power-data")}?sub=cables&screen=${w.id}` } });
+      }
+    } catch (e) {
+      console.error("GENLOCK screen completion: cables", e);
+    }
+    // 2d. System Review: the shared validation results that belong to this screen
+    try {
+      const SV = svForScreen(file, w.id, runValidation(file));
+      const open = SV.results.filter((r) => svOpen(r) && !r.mirrored);
+      for (const r of open.filter((r2) => r2.blocks).slice(0, 12)) add(`sv:${r.id}`, r.text, false, { source: `System Review \u00B7 ${SV_CAT_NAME[r.cat]}`, cat: r.cat, fix: { href: svScreenHref("outputs", w.id) } });
+      for (const r of open.filter((r2) => !r2.blocks).slice(0, 6)) add(`sv:${r.id}`, r.text, false, { source: `System Review \u00B7 ${SV_CAT_NAME[r.cat]}`, cat: r.cat, blocking: false, fix: { href: svScreenHref("outputs", w.id) } });
+      if (!open.some((r) => r.blocks)) add("sysreview", "System Review has no blocking result for this screen", true, { source: "System Review" });
+    } catch (e) {
+      console.error("GENLOCK screen completion: system review", e);
+    }
+    // 2e. Transport: every item has a travel arrangement
+    try {
+      const TR = screenTransport(file, s.id);
+      const tb = TR.issues.filter((i) => i.blocking);
+      for (const [i, x2] of tb.slice(0, 8).entries()) add(`tr:${i}`, x2.text, false, { source: "Transport", fix: { href: svScreenHref("build", w.id, "sec=support&stage=transport") } });
+      if (!tb.length) add("transport", `Every equipment line and cable has a travel arrangement (${TR.summary.confirmed} lines, ${TR.summary.items} transport items)`, true, { source: "Transport" });
+    } catch (e) {
+      console.error("GENLOCK screen completion: transport", e);
+    }
+    // 3. Department requirements for this system
+    for (const r of deptRequirements(file, "screens", null).filter((r2) => r2.system === s.id)) add(`req:${r.id}`, r.label, r.done, { source: "Production scope", fix: r.fix });
+    // 4. Equipment requirements reconciled against the show's records
+    try {
+      const rows = GLProd.auto?.changes?.plan?.(file, "screens", { systemId: s.id });
+      if (rows) {
+        const open = [...rows.lines.filter((l) => l.op === "add" || l.op === "change").map((l) => ({ id: `calc:${l.calcKey}`, label: `${l.name}: ${l.op === "add" ? `${l.now} to add` : `${l.was} \u2192 ${l.now}`} (Recalculate, then Review changes)` })), ...(rows.reconciled ?? []).filter((r) => r.cls === "conflict").map((r) => ({ id: `rc:${r.calcKey}`, label: `${r.name}: ${r.why}` }))];
+        for (const o of open) add(o.id, o.label, false, { source: "Equipment", fix: { prod: "screens" } });
+        if (!open.length) add("equipment", `Equipment requirements are met (${(rows.reconciled ?? []).length + rows.counts.unchanged} checked)`, true, { source: "Equipment" });
+        for (const r of (rows.reconciled ?? []).filter((r2) => r2.cls === "over")) add(`over:${r.calcKey}`, `${r.name}: ${r.why}`, false, { source: "Equipment", blocking: false, fix: { prod: "screens" } });
+      }
+    } catch (e) {
+      console.error("GENLOCK screen completion: equipment", e);
+    }
+    const blocking = checks.filter((c) => c.blocking);
+    const warnings = checks.filter((c) => !c.ok && !c.blocking);
+    const B = s.builder ?? {};
+    const nowParts = screenParts(file, s);
+    if (B.confirmed?.parts && !Object.keys(B.confirmed.parts).some((k) => k.startsWith("sv:"))) for (const k of Object.keys(nowParts)) if (k.startsWith("sv:")) delete nowParts[k];
+    const changes = B.confirmed?.parts ? diffParts(B.confirmed.parts, nowParts) : [];
+    const confirmed = B.confirmed && !changes.length && !blocking.length ? B.confirmed : null;
+    const cables = Object.values(file.cables ?? {}).filter((c) => String(c.origin ?? "").startsWith(`led:${w.id}:`));
+    const tested = cables.filter((c) => TESTED.has(c.deployment_status)).length;
+    const shop = { ok: cables.length > 0 && tested === cables.length, detail: cables.length ? `${tested} of ${cables.length} cables tested` : "No cables on this screen yet" };
+    const devIds = new Set(Object.values(P.equipment ?? {}).filter((e) => e.ownerSystem === s.id && e.legacy?.deviceId).map((e) => e.legacy.deviceId));
+    const cabIds = new Set(cables.map((c) => c.id));
+    const comm = (file.commissioning ?? []).filter((x2) => (x2.subject?.deviceIds ?? []).some((id) => devIds.has(id)) || (x2.subject?.cableIds ?? []).some((id) => cabIds.has(id)));
+    const passed = comm.filter((x2) => /pass|done|closed|complete/i.test(String(x2.status ?? ""))).length;
+    const show = { ok: comm.length > 0 && passed === comm.length, detail: comm.length ? `${passed} of ${comm.length} commissioning checks passed` : "No commissioning checks recorded for this screen" };
+    const state = !confirmed ? blocking.length ? "progress" : "ready" : !shop.ok ? "complete" : !show.ok ? "shop" : "show";
+    const pub = file.binder?.published ?? null;
+    return { systemId: s.id, wallId: w.id, name: s.name, state, label: SCREEN_STATES[state], tone: SCREEN_TONE[state], checks, blocking, warnings, confirmed, reopened: !!B.confirmed && !confirmed, changes, canConfirm: !blocking.length && !confirmed, shop, show, release: { binder: pub ? pub.version : null }, partial: !Array.isArray(ctx.attention) };
+  }
+  function confirmScreen(file, ref, { by, rev = null, ctx = {}, at = now() } = {}) {
+    const C = screenCompletion(file, ref, ctx);
+    if (!C) throw new Error("That screen is no longer in the show.");
+    if (C.blocking.length) throw new Error(`${C.name} has ${C.blocking.length} blocking item${C.blocking.length === 1 ? "" : "s"}: ${C.blocking[0].label}`);
+    if (!String(by ?? "").trim()) throw new Error("A name is needed to record the confirmation.");
+    const s = file.production.systems[C.systemId];
+    const parts = screenParts(file, s);
+    const B = s.builder ?? (s.builder = {});
+    B.confirmed = { at, by: String(by).trim(), rev, checks: C.checks.length, fp: hx(parts), parts };
+    (B.history ?? (B.history = [])).push({ action: "confirmed", at, by: String(by).trim(), rev });
+    if (B.history.length > 30) B.history.splice(0, B.history.length - 30);
+    log(file, "confirm-screen", C.systemId);
+    return B.confirmed;
+  }
+  function withdrawScreen(file, ref, { by, at = now() } = {}) {
+    const s = screenOf(file, ref);
+    if (!s?.builder?.confirmed) return false;
+    delete s.builder.confirmed;
+    (s.builder.history ?? (s.builder.history = [])).push({ action: "withdrawn", at, by: String(by ?? "").trim() });
+    return true;
+  }
+  /** Planned video, data and power paths of one screen, read from the cable schedule, the screen's plans and the existing signal trace. */
+  function screenConnections(file, ref) {
+    const s = screenOf(file, ref);
+    if (!s) return null;
+    const P = file.production;
+    const w = file.ledWalls[s.links.ledWallId];
+    const ports = file.ports ?? {};
+    const devs = file.devices ?? {};
+    const kind = (d) => file.gearProfiles?.[d?.profileId]?.kind ?? "";
+    const pn2 = (id) => {
+      const q2 = ports[id];
+      return q2 ? `${devs[q2.deviceId]?.label ?? "?"} \u00B7 ${q2.label}` : "\u2014";
+    };
+    const all = Object.values(file.cables ?? {});
+    const mine = (k) => all.filter((c) => String(c.origin ?? "").startsWith(`led:${w.id}:${k}:`));
+    const issues = [];
+    const issue = (area, text, extra = {}) => issues.push({ area, text, blocking: extra.blocking !== false, fix: extra.fix ?? null, port: extra.port ?? null });
+    // ---- video and data
+    const fibre = mine("fibre");
+    const procIds = /* @__PURE__ */ new Set();
+    for (const c of fibre) for (const pid of [c.source_port_id, c.destination_port_id]) {
+      const d = devs[ports[pid]?.deviceId];
+      if (d && kind(d) === "ledproc") procIds.add(d.id);
+    }
+    let gaps = null;
+    try {
+      gaps = A().sig?.screenGaps?.(file) ?? null;
+    } catch {
+    }
+    const myGaps = (gaps ?? []).filter((g) => g.walls.includes(w.id));
+    const processors = [...procIds].map((id) => {
+      const d = devs[id];
+      const ins = Object.values(ports).filter((q2) => q2.deviceId === id && q2.dir === "in" && /sdi|hdmi|dp|video/i.test(`${q2.label} ${q2.signal ?? ""}`));
+      const fed = ins.map((q2) => ({ q: q2, cable: all.find((c) => c.destination_port_id === q2.id) })).filter((x2) => x2.cable);
+      const chain = [];
+      let cur = fed[0]?.cable;
+      for (let hop = 0; cur && hop < 6; hop++) {
+        const sp = ports[cur.source_port_id];
+        const sd = devs[sp?.deviceId];
+        if (!sd) break;
+        chain.unshift({ device: sd.label, port: sp.label, cable: cur.cable_tag, connector: sp.connector ?? "" });
+        const up = Object.values(ports).filter((q2) => q2.deviceId === sd.id && q2.dir === "in").map((q2) => all.find((c) => c.destination_port_id === q2.id)).filter(Boolean);
+        cur = up.length === 1 ? up[0] : null;
+        if (up.length > 1) chain[0].note = `${up.length} inputs cabled: the route through ${sd.label} is a show decision`;
+      }
+      const ifaces = ins.map((q2) => P.interfaces?.[q2.id]).filter((x2) => x2?.confirmed);
+      const gap = myGaps.find((g) => ports[g.port]?.deviceId === id && !g.backup);
+      const outs = fibre.filter((c) => ports[c.source_port_id]?.deviceId === id).map((c) => ({ cable: c.cable_tag, from: ports[c.source_port_id]?.label, to: pn2(c.destination_port_id) }));
+      return { id, name: d.label, inputs: ins.map((q2) => ({ id: q2.id, label: q2.label, connector: q2.connector ?? "" })), input: fed[0] ? { port: fed[0].q.label, connector: fed[0].q.connector ?? "" } : null, chain, iface: ifaces[0] ?? null, gapPort: gap?.port ?? (!fed.length && !ifaces.length ? ins[0]?.id ?? null : null), outs };
+    });
+    if (!processors.length) issue("data", "No LED processor is cabled to this screen's distribution", { fix: { tool: "led", tab: "power-data", q: "sub=data" } });
+    const gapDev = /* @__PURE__ */ new Map();
+    for (const g of myGaps) {
+      if (P.interfaces?.[g.port]?.confirmed) continue;
+      const k = `${ports[g.port]?.deviceId}|${g.backup}`;
+      const seen = gapDev.get(k);
+      if (seen) {
+        seen.n++;
+        continue;
+      }
+      gapDev.set(k, { g, n: 1 });
+    }
+    for (const { g, n: count } of gapDev.values()) issue(g.where === "Screens" ? "data" : "source", `${g.backup ? "Backup feed" : "Feed"} incomplete at ${g.name}${count > 1 ? ` and ${count - 1} more on ${devs[ports[g.port]?.deviceId]?.label ?? "that device"}` : ""}: ${g.text}`, { blocking: !g.backup, port: g.port, fix: { tool: "signal", view: "plan" } });
+    if (gaps === null) for (const pr of processors) if (!pr.input && !pr.iface) issue("source", `${pr.name} has no video input connected and no external interface defined`, { port: pr.gapPort, fix: { tool: "signal", view: "plan" } });
+    const xds = Object.values(P.equipment ?? {}).filter((e) => !e.removed && !e.archived && e.ownerSystem === s.id && e.legacy?.deviceId && kind(devs[e.legacy.deviceId]) === "xd").map((e) => devs[e.legacy.deviceId]);
+    const runs = mine("run");
+    const strings = w.data?.strings ?? [];
+    const dist = xds.map((d, i) => {
+      const feed = fibre.find((c) => ports[c.destination_port_id]?.deviceId === d.id);
+      const out = runs.filter((c) => ports[c.source_port_id]?.deviceId === d.id).length;
+      if (!feed) issue("data", `${d.label} has no fibre or data feed from a processor`, { fix: { tool: "led", tab: "power-data", q: "sub=data" } });
+      if (strings.length && out < strings.length) issue("data", `${d.label}: ${out} of ${strings.length} data runs have a cable`, { fix: { tool: "led", tab: "power-data", q: "sub=cables" } });
+      return { name: d.label, feed: feed ? `${feed.cable_tag} from ${pn2(feed.source_port_id)}` : null, runs: out, role: w.data?.backupOf && String(i) in w.data.backupOf ? "backup" : "primary" };
+    });
+    if (strings.length && !xds.length) issue("data", "The data plan has runs but no distribution unit is on this screen", { fix: { tool: "led", tab: "power-data", q: "sub=data" } });
+    const loose = strings.filter((x2) => !x2.xdPortId).length;
+    if (loose) issue("data", `${loose} data run${loose === 1 ? " has" : "s have"} no distribution port`, { fix: { tool: "led", tab: "power-data", q: "sub=data" } });
+    // ---- power
+    const hr = mine("hr");
+    const tails = mine("tail");
+    const usedPorts = /* @__PURE__ */ new Map();
+    for (const ow of Object.values(file.ledWalls ?? {})) for (const b of ow.power?.breakouts ?? []) if (b.distroPortId) usedPorts.set(b.distroPortId, [...usedPorts.get(b.distroPortId) ?? [], `${ow.name} ${b.homerunTag ?? ""}`.trim()]);
+    const power = (w.power?.breakouts ?? []).map((b, i) => {
+      const tag = b.homerunTag ?? `Breakout ${i + 1}`;
+      const run = b.distroPortId ? hr.find((c) => c.source_port_id === b.distroPortId || c.destination_port_id === b.distroPortId) : null;
+      const bd = run ? devs[ports[run.destination_port_id === b.distroPortId ? run.source_port_id : run.destination_port_id]?.deviceId] : Object.values(devs).find((d) => d.label === tag || d.label.endsWith(` ${tag}`));
+      const t = bd ? tails.filter((c) => ports[c.source_port_id]?.deviceId === bd.id).length : 0;
+      if (!b.distroPortId) issue("power", `${tag} is not connected to a distro output`, { fix: { tool: "led", tab: "power-data", q: `sub=power&sel=bo:${i}` } });
+      else if (!ports[b.distroPortId]) issue("power", `${tag} points at a distro output that is no longer in the show`, { fix: { tool: "led", tab: "power-data", q: `sub=power&sel=bo:${i}` } });
+      else {
+        if ((usedPorts.get(b.distroPortId) ?? []).length > 1) issue("power", `${pn2(b.distroPortId)} is assigned to more than one breakout: ${usedPorts.get(b.distroPortId).join(", ")}`, { fix: { tool: "led", tab: "power-data", q: "sub=power" } });
+        if (!run) issue("power", `${tag} has no homerun cable from ${pn2(b.distroPortId)}`, { fix: { tool: "led", tab: "power-data", q: "sub=cables" } });
+        else {
+          const a2 = ports[run.source_port_id], b2 = ports[run.destination_port_id];
+          if (a2?.connector && b2?.connector && a2.connector !== b2.connector) issue("power", `${run.cable_tag}: ${a2.connector} at ${pn2(a2.id)} and ${b2.connector} at ${pn2(b2.id)} do not match`, { fix: { tool: "signal", view: "cables" } });
+        }
+        if (bd && !t) issue("power", `${tag} has no tails to the screen`, { fix: { tool: "led", tab: "power-data", q: "sub=cables" } });
+      }
+      return { tag, distro: b.distroPortId ? pn2(b.distroPortId) : null, homerun: run ? `${run.cable_tag}${run.length_feet ? ` \u00B7 ${run.length_feet} ft` : ""}` : null, breakout: bd?.label ?? null, tails: t };
+    });
+    if (!power.length) issue("power", "No power breakout is planned", { fix: { tool: "led", tab: "power-data", q: "sub=power" } });
+    const tile = file.gearProfiles?.[w.tileProfileId];
+    const perCircuit = Number(w.power?.tilesPerCircuit) || 0;
+    const cap = (Number(w.power?.volts) || 0) * (Number(w.power?.breakerAmps) || 0) * 0.8;
+    const load = tile?.w && perCircuit ? { watts: Math.round(tile.w * perCircuit), cap: Math.round(cap), estimate: !!tile.est, tiles: perCircuit } : null;
+    if (load && load.cap && load.watts > load.cap) issue("power", `A full circuit of ${load.tiles} tiles draws about ${load.watts} W, over the ${load.cap} W continuous limit of a ${w.power.breakerAmps} A circuit at ${w.power.volts} V${load.estimate ? " (tile power is an estimate, not a verified figure)" : ""}`, { blocking: !load.estimate, fix: { tool: "led", tab: "power-data", q: "sub=power" } });
+    return { systemId: s.id, wallId: w.id, name: s.name, processors, distribution: dist, runs: { cables: runs.length, strings: strings.length, backup: dist.some((x2) => x2.role === "backup") }, power, circuits: (w.power?.circuits ?? []).length, load, issues, ok: !issues.some((i) => i.blocking), traced: gaps !== null };
+  }
+  /** A source outside this show's equipment: who provides it and in what form. Defined, confirmed, and then treated as the start of the path. */
+  function setInterface(file, portId, { provider, format, notes = "", by, at = now() } = {}) {
+    const q2 = file.ports?.[portId];
+    if (!q2) throw new Error("That input is no longer in the show.");
+    if (!String(provider ?? "").trim()) throw new Error("Name who provides the feed.");
+    if (!String(format ?? "").trim()) throw new Error("Give the video format and connection, for example 2160p59.94 over 12G-SDI.");
+    if (!String(by ?? "").trim()) throw new Error("A name is needed to confirm the interface.");
+    const P = file.production;
+    (P.interfaces ?? (P.interfaces = {}))[portId] = { portId, deviceId: q2.deviceId, provider: String(provider).trim(), format: String(format).trim(), connector: q2.connector ?? "", notes: String(notes ?? "").trim(), confirmed: { by: String(by).trim(), at } };
+    log(file, "define-interface", portId);
+    return P.interfaces[portId];
+  }
+  function clearInterface(file, portId) {
+    if (file.production?.interfaces?.[portId]) delete file.production.interfaces[portId];
+  }
+  /** Cable and loom reconciliation for one screen: what the design needs, what the schedule holds, and how each cable deploys. */
+  function screenCables(file, ref) {
+    return screenCables2(file, ref, screenCables0(file, ref));
+  }
+  function screenCables0(file, ref) {
+    const s = screenOf(file, ref);
+    if (!s) return null;
+    const P = file.production;
+    const w = file.ledWalls[s.links.ledWallId];
+    const ports = file.ports ?? {};
+    const devs = file.devices ?? {};
+    const looms = file.looms ?? {};
+    const cables = Object.values(file.cables ?? {}).filter((c) => String(c.origin ?? "").startsWith(`led:${w.id}:`));
+    const kindOf = (c) => String(c.origin).split(":")[2];
+    const of = (k) => cables.filter((c) => kindOf(c) === k);
+    const cls = (c) => c.loomId && looms[c.loomId] ? "loom" : c.individualRun?.confirmed ? "individual" : "unassigned";
+    const rows = [];
+    const row = (key2, label2, need, have, note) => rows.push({ key: key2, label: label2, need, have, missing: need == null ? 0 : Math.max(0, need - have), note: note ?? null });
+    const bo = w.power?.breakouts ?? [];
+    const strings = w.data?.strings ?? [];
+    const xds = Object.values(P.equipment ?? {}).filter((e) => !e.removed && !e.archived && e.ownerSystem === s.id && e.legacy?.deviceId && file.gearProfiles?.[devs[e.legacy.deviceId]?.profileId]?.kind === "xd");
+    row("hr", "Power homeruns", bo.length, of("hr").length, "one per breakout");
+    row("tail", "Breakout tails", null, of("tail").length, "generated by the Power Plan");
+    row("fibre", "Fibre trunks to distribution", xds.length, of("fibre").length, "one per distribution unit");
+    row("run", "Screen data runs", strings.length * Math.max(1, xds.length), of("run").length, xds.length > 1 ? `${strings.length} runs \u00D7 ${xds.length} paths (primary and backup)` : `${strings.length} runs`);
+    // incoming video feed, per processor cabled to this screen
+    const procs = /* @__PURE__ */ new Set();
+    for (const c of of("fibre")) for (const pid of [c.source_port_id, c.destination_port_id]) {
+      const d = devs[ports[pid]?.deviceId];
+      if (d && file.gearProfiles?.[d.profileId]?.kind === "ledproc") procs.add(d.id);
+    }
+    let feedHave = 0;
+    const feedNotes = [];
+    for (const id of procs) {
+      const ins = Object.values(ports).filter((q2) => q2.deviceId === id && q2.dir === "in");
+      const cab = ins.map((q2) => Object.values(file.cables ?? {}).find((c) => c.destination_port_id === q2.id && c.signal_layer !== "POWER")).find(Boolean);
+      const ifc = ins.map((q2) => P.interfaces?.[q2.id]).find((x2) => x2?.confirmed);
+      if (cab || ifc) feedHave++;
+      feedNotes.push(`${devs[id].label}: ${cab ? cab.cable_tag : ifc ? `provided by ${ifc.provider}` : "none"}`);
+    }
+    row("feed", "Incoming video feed", procs.size, feedHave, feedNotes.join("; ") || "no processor cabled");
+    // inter-tile jumpers, through kit quantities
+    const tiles = (w.cols || 0) * (w.rows || 0);
+    const circuits = (w.power?.circuits ?? []).length;
+    const needData = Math.max(0, tiles - strings.length);
+    const needPower = Math.max(0, tiles - circuits);
+    const mineEq = Object.values(P.equipment ?? {}).filter((e) => !e.removed && !e.archived && e.ownerSystem === s.id);
+    const kits = mineEq.filter((e) => /jumper/i.test(e.name ?? "") && e.role !== "spare").reduce((n, e) => n + (qtyOf(e) || 0), 0);
+    const jumperNeed = Math.max(needData, needPower);
+    if (tiles) row("jumper", "Inter-tile jumper kits", jumperNeed, kits, `${needData} data and ${needPower} power links between tiles; assumes one data and one power jumper per kit: check the kit contents`);
+    const sharedSys = new Set(Object.values(P.systems ?? {}).filter((x2) => x2.dept === "screens" && x2.type === "shared").map((x2) => x2.id));
+    const spare = Object.values(P.equipment ?? {}).filter((e) => !e.removed && !e.archived && e.role === "spare" && (e.ownerSystem === s.id || sharedSys.has(e.ownerSystem)) && CABLE_RE.test(`${e.category ?? ""} ${e.name ?? ""}`));
+    const by = { loom: [], individual: [], unassigned: [] };
+    for (const c of cables) by[cls(c)].push(c);
+    const broken = cables.filter((c) => !ports[c.source_port_id] || !ports[c.destination_port_id]);
+    const loomRows = [...new Set(by.loom.map((c) => c.loomId))].map((id) => {
+      const L = looms[id];
+      const mem = by.loom.filter((c) => c.loomId === id);
+      const layers = new Set(mem.map((c) => c.signal_layer === "POWER" ? "power" : "signal"));
+      return { id, code: L.code, name: L.name ?? "", cables: mem.length, caseId: L.caseId && (file.truck?.cases ?? []).some((c) => c.id === L.caseId) ? L.caseId : null, caseName: (file.truck?.cases ?? []).find((c) => c.id === L.caseId)?.name ?? null, issued: (L.issued ?? []).length, rev: (L.issued ?? []).at(-1)?.rev ?? null, tested: mem.filter((c) => TESTED.has(c.deployment_status)).length, mixed: layers.size > 1, types: [...new Set(mem.map((c) => cableSpec(c.cable_type_model)))].length };
+    });
+    const issues = [];
+    const issue = (text, blocking = true, area = "cables") => issues.push({ text, blocking, area });
+    if (by.unassigned.length) issue(`${by.unassigned.length} cable${by.unassigned.length === 1 ? " needs" : "s need"} a loom or an individual-run decision`);
+    if (broken.length) issue(`${broken.length} cable${broken.length === 1 ? " has" : "s have"} a missing endpoint: ${broken.slice(0, 4).map((c) => c.cable_tag).join(", ")}`);
+    for (const r of rows) if (r.missing) issue(`${r.label}: ${r.have} of ${r.need} in the show${r.key === "jumper" ? "" : "'s cable schedule"}`, r.key !== "jumper");
+    for (const L of loomRows) {
+      if (!L.caseId) issue(`Loom ${L.code} has no transport case`, false, "transport");
+      if (!L.issued) issue(`Loom ${L.code} has no worksheet revision issued`, false);
+      if (L.mixed) issue(`Loom ${L.code} mixes power and signal cables: check that they should travel and route together`, false);
+    }
+    const required = rows.reduce((n, r) => n + (r.need == null ? r.have : r.need), 0);
+    const accounted = rows.reduce((n, r) => n + (r.need == null ? r.have : Math.min(r.have, r.need)), 0);
+    return { systemId: s.id, wallId: w.id, name: s.name, rows, looms: loomRows, by: { loom: by.loom.length, individual: by.individual.length, unassigned: by.unassigned.length }, unassigned: by.unassigned.map((c) => ({ id: c.id, tag: c.cable_tag, type: c.cable_type_model, kind: kindOf(c) })), individual: by.individual.map((c) => ({ id: c.id, tag: c.cable_tag, by: c.individualRun.by, at: c.individualRun.at })), spare: spare.map((e) => ({ id: e.id, name: e.name, qty: qtyOf(e), cased: !!e.caseId })), issues, summary: { required, accounted, loom: by.loom.length, individual: by.individual.length, unassigned: by.unassigned.length, missing: rows.reduce((n, r) => n + r.missing, 0), spare: spare.reduce((n, e) => n + (qtyOf(e) || 0), 0) }, ok: !issues.some((i) => i.blocking) };
+  }
+  /** The user says these cables deploy on their own, outside any loom. Explicit, named and dated. */
+  function confirmIndividualRuns(file, ids, { by, at = now() } = {}) {
+    if (!String(by ?? "").trim()) throw new Error("A name is needed to confirm an individual run.");
+    let n = 0;
+    for (const id of ids) {
+      const c = file.cables?.[id];
+      if (!c || c.loomId && file.looms?.[c.loomId]) continue;
+      c.individualRun = { confirmed: true, by: String(by).trim(), at };
+      n++;
+    }
+    return n;
+  }
+  function clearIndividualRuns(file, ids) {
+    let n = 0;
+    for (const id of ids) if (file.cables?.[id]?.individualRun) {
+      delete file.cables[id].individualRun;
+      n++;
+    }
+    return n;
+  }
+  /** The eight builder stages of a screen, each worked out from saved records and the shared completion calculation. Nothing here is ticked by hand. */
+  function screenStages(file, ref, ctx = {}) {
+    const C = screenCompletion(file, ref, ctx);
+    if (!C) return null;
+    const P = file.production;
+    const s = P.systems[C.systemId];
+    const w = file.ledWalls[C.wallId];
+    const led = ctx.checks ?? [];
+    const fails = (tab) => led.filter((c) => (c.tab ?? "build") === tab && c.severity === "fail").map((c) => c.msg);
+    const warns = (tab) => led.filter((c) => (c.tab ?? "build") === tab && c.severity === "warn").map((c) => c.msg);
+    let plan2 = null;
+    try {
+      plan2 = GLProd.auto?.changes?.plan?.(file, "screens", { systemId: s.id, derivedLed: ctx.derivedLed ?? null });
+    } catch {
+    }
+    const rc = (keys) => {
+      const out2 = { open: [], notes: [] };
+      if (!plan2) return out2;
+      for (const l of plan2.lines) if (keys.includes(l.calcKey) && (l.op === "add" || l.op === "change")) out2.open.push(`${l.name}: ${l.op === "add" ? `${l.now} to add` : `${l.was} \u2192 ${l.now}`}. Recalculate, then Review changes`);
+      for (const r of plan2.reconciled ?? []) if (keys.includes(r.calcKey)) r.cls === "conflict" ? out2.open.push(`${r.name}: ${r.why}`) : r.cls === "over" && out2.notes.push(`${r.name}: ${r.why}`);
+      return out2;
+    };
+    const q = (tab, extra) => `#${A().Ku("led", tab)}?${extra ? `${extra}&` : ""}screen=${w.id}`;
+    const connAll = (area) => C.checks.filter((c) => c.source === "Connections" && !c.ok && c.area === area);
+    const connB = (area) => connAll(area).filter((c) => c.blocking).map((c) => c.label);
+    const connW = (area) => connAll(area).filter((c) => !c.blocking).map((c) => c.label);
+    const eq = Object.values(P.equipment ?? {}).filter((e) => !e.removed && !e.archived && e.ownerSystem === s.id);
+    const cables = Object.values(file.cables ?? {}).filter((c) => String(c.origin ?? "").startsWith(`led:${w.id}:`));
+    const stages = [];
+    const stage = (key2, name, href2, blocking, unresolved, notes, done) => stages.push({ key: key2, name, href: href2, blocking, unresolved, notes, status: blocking.length ? "blocked" : unresolved.length ? "todo" : "done", done });
+    // 1 Assembly: layout
+    {
+      const un = [];
+      if (!w.tileProfileId) un.push("Choose the LED tile model");
+      if (!(w.cols > 0 && w.rows > 0)) un.push("Set the screen's width and height in tiles");
+      const r = rc(["tiles", "spares"]);
+      stage("layout", "Assembly \u2014 Layout", q("build", "sec=layout"), fails("build"), [...un, ...r.open], [...warns("build"), ...r.notes], `${w.cols} \u00D7 ${w.rows} \u00B7 ${file.gearProfiles?.[w.tileProfileId]?.name ?? "no tile"}`);
+    }
+    // 2 Assembly: support
+    {
+      const sup = eq.filter((e) => (e.role === "support" || e.role === "accessory") && !CABLE_RE.test(`${e.category ?? ""} ${e.name ?? ""}`) && e.kind !== "case");
+      const un = [];
+      if (!w.rigging) un.push("Say whether the screen is flown or ground supported");
+      if (!sup.length) un.push("No frames, headers or support hardware are listed for this screen");
+      stage("support", "Assembly \u2014 Support", q("build", "sec=support"), [], un, [], `${sup.length} support line${sup.length === 1 ? "" : "s"} \u00B7 ${w.rigging === "flown" ? "flown" : w.rigging ? "ground support" : "rigging not set"}`);
+    }
+    // 3 Power plan
+    {
+      const bo = w.power?.breakouts ?? [];
+      const loose = bo.filter((b) => !b.distroPortId).length;
+      const un = [];
+      if (!bo.length) un.push("No power breakout is planned");
+      if (loose) un.push(`${loose} breakout${loose === 1 ? " is" : "s are"} not connected to a distro output`);
+      const r = rc(["breakouts", "homeruns"]);
+      stage("power", "Power Plan", q("power-data", "sub=power"), [...fails("power"), ...connB("power")], [...un.filter((t) => !connAll("power").length), ...connW("power"), ...r.open], [...warns("power"), ...r.notes], `${bo.length - loose} of ${bo.length} breakouts on a distro output`);
+    }
+    // 4 Data plan
+    {
+      const strings = w.data?.strings ?? [];
+      const unpat = strings.filter((x2) => !x2.xdPortId).length;
+      const un = [];
+      if (!strings.length) un.push("No data run is planned");
+      if (unpat) un.push(`${unpat} data run${unpat === 1 ? " has" : "s have"} no distribution port`);
+      const r = rc(["xds", "processors", "datarun"]);
+      stage("data", "Data Plan", q("power-data", "sub=data"), [...fails("data"), ...connB("data")], [...un.filter((t) => !connAll("data").length), ...connW("data"), ...r.open], [...warns("data"), ...r.notes], `${strings.length - unpat} of ${strings.length} data runs on a port`);
+    }
+    // 5 Screen outputs: pixel map and the incoming source
+    {
+      const o = w.output ?? {};
+      const un = [];
+      if (!(o.canvasW > 0 && o.canvasH > 0)) un.push("Set the output canvas");
+      const feed = [...C.blocking.filter((c) => c.source === "Show checks").map((c) => c.label), ...connB("source")];
+      stage("outputs", "Screen Outputs", q("outputs"), [...fails("output"), ...fails("outputs"), ...feed], un, [...warns("output"), ...warns("outputs")], o.canvasW ? `${o.canvasW} \u00D7 ${o.canvasH} canvas${feed.length ? "" : " \u00B7 source path complete"}` : "canvas not set");
+    }
+    // 6 Cable reconciliation
+    {
+      let K = null;
+      try {
+        K = screenCables(file, s.id);
+      } catch {
+      }
+      const CBA = ["cables", "jumper", "breakout", "aux"];
+      const blk = K ? K.issues.filter((x2) => CBA.includes(x2.area) && x2.blocking).map((x2) => x2.text) : [];
+      const wrn = K ? K.issues.filter((x2) => CBA.includes(x2.area) && !x2.blocking).map((x2) => x2.text) : [];
+      const un = [];
+      if (!cables.length) un.push("No cable is on this screen yet");
+      else if (K && !blk.length && !K.confirmed) un.push(K.stale ? "Changed since it was confirmed: confirm Cable Reconciliation again" : "Ready: confirm Cable Reconciliation");
+      stage("cables", "Cable Reconciliation", q("review", "step=cables"), [], [...un, ...blk], wrn, K ? `${K.summary.assigned} of ${K.cables.length} cables assigned \u00B7 ${K.summary.loom} in looms \u00B7 ${K.summary.individual} individual \u00B7 ${K.summary.unassigned} unassigned${K.confirmed ? ` \u00B7 confirmed by ${K.confirmed.by}` : ""}` : "");
+    }
+    // 7 Transport: one travel arrangement per equipment line, cables in cases, carts tied to the quote
+    {
+      let TR = null;
+      try {
+        TR = screenTransport(file, s.id);
+      } catch (e) {
+        console.error("GENLOCK builder: transport", e);
+      }
+      const blk = TR ? TR.issues.filter((x2) => x2.blocking).map((x2) => x2.text) : ["Transport could not be worked out"];
+      const wrn = TR ? TR.issues.filter((x2) => !x2.blocking).map((x2) => x2.text) : [];
+      stage("transport", "Transport", q("build", "sec=support&stage=transport"), [], blk, wrn, TR ? `${TR.summary.confirmed} of ${TR.summary.lines} equipment lines arranged \u00B7 ${TR.cables.looms.filter((L) => L.caseName).length} of ${TR.cables.looms.length} looms cased \u00B7 ${TR.summary.placedInTruck} of ${TR.summary.items} items placed in a truck` : "");
+    }
+    // 8 Review
+    {
+      const earlier = stages.filter((x2) => x2.status !== "done").map((x2) => `${x2.name} is not complete`);
+      stage("review", "Review", q("review"), C.blocking.filter((c) => c.source === "Screens Review").map((c) => c.label), C.confirmed ? [] : [...earlier, ...earlier.length ? [] : ["Confirm the screen"]], C.warnings.map((c) => c.label), C.label);
+    }
+    const next = stages.find((x2) => x2.status !== "done");
+    return { completion: C, stages, done: stages.filter((x2) => x2.status === "done").length, next: next ? { stage: next.name, href: next.href, action: next.blocking[0] ?? next.unresolved[0] } : null };
+  }
+
+  // ---- Guided Screen Builder: ten stages over the same records and checks as the eight-stage builder progress. Status comes from the records, never from a visit. ----
+  var GSB_STAGES = [["setup", "Setup"], ["layout", "Layout"], ["support", "Build Support"], ["processing", "Processing"], ["power", "Power Plan"], ["data", "Data Plan"], ["outputs", "Screen Output & 3D"], ["cables", "Cable Reconciliation"], ["transport", "Transport & Supply"], ["review", "Final Review"]];
+  var GSB_LABEL = { notstarted: "Not Started", progress: "In Progress", ready: "Ready for Review", complete: "Complete", changes: "Changes Require Review", blocking: "Blocking Issues", na: "Not Applicable" };
+  var GSB_TONE = { notstarted: "dim", progress: "warn", ready: "info", complete: "ok", changes: "warn", blocking: "bad", na: "dim" };
+  function guidedStages(file, ref, ctx = {}) {
+    const S2 = screenStages(file, ref, ctx);
+    if (!S2) return null;
+    const w = file.ledWalls[S2.completion.wallId], vis = ctx.visited ?? {};
+    const by = Object.fromEntries(S2.stages.map((x2) => [x2.key, x2]));
+    const tile = w.tileProfileId ? file.gearProfiles?.[w.tileProfileId] : null, sized = !!(tile && w.cols > 0 && w.rows > 0);
+    const bo = w.power?.breakouts ?? [], str = w.data?.strings ?? [];
+    const out2 = [];
+    const push = (key2, base, has, prereq) => {
+      const st = { key: key2, name: GSB_STAGES.find((x2) => x2[0] === key2)[1], blocking: base.blocking ?? [], unresolved: base.unresolved ?? [], notes: base.notes ?? [], done: base.done ?? "", prereq: prereq ?? null, href: base.href ?? null };
+      const all = [...st.unresolved, ...st.notes].join(" | ");
+      const was = !!(ctx.wasComplete?.[key2] || S2.completion.reopened);
+      st.status = st.blocking.length ? "blocking" : /Changed since/i.test(all) || was && /Recalculate|Review changes/i.test(all) ? "changes" : !st.unresolved.length ? "complete" : st.unresolved.every((t) => /^Ready: confirm|^Confirm the screen$/.test(t)) ? "ready" : vis[key2] || has ? "progress" : "notstarted";
+      st.label = GSB_LABEL[st.status];
+      st.tone = GSB_TONE[st.status];
+      out2.push(st);
+    };
+    const needLayout = sized ? null : "Layout: choose the tile and set columns and rows";
+    {
+      const un = [];
+      if (!tile) un.push("Choose the LED tile");
+      if (!(w.cols > 0 && w.rows > 0)) un.push("Set the columns and rows");
+      push("setup", { unresolved: un, done: `${w.name} \u00B7 ${w.cols} \u00D7 ${w.rows} \u00B7 ${tile?.name ?? "no tile"}` }, true);
+    }
+    push("layout", by.layout, sized);
+    push("support", by.support, !!w.rigging, needLayout);
+    {
+      let G = null;
+      try { G = procModel(file).groups.find((g) => g.wall.id === w.id); } catch {}
+      const procs = G?.procs ?? [], blk = [], un = [], notes = [];
+      if (!procs.length) un.push("No LED processor drives this screen yet: the Data plan assigns one, or pick a shared processor in Processing");
+      for (const p of procs) {
+        let sm = null;
+        try { sm = procSummary(file, p); } catch {}
+        if (!sm) continue;
+        for (const r of sm.rows) if (r.state === "conflict") blk.push(`${p.label} \u00B7 ${r.port?.label ?? r.purpose}: ${r.chk?.ok === false ? r.chk.why : "more than one cable on this input"}`);
+        for (const o of sm.open) if (o.state !== "conflict") un.push(`${p.label}: ${o.purpose}`);
+        if (sm.walls.length > 1) notes.push(`${p.label} is shared with ${sm.walls.filter((x2) => x2.id !== w.id).map((x2) => x2.name).join(", ")}`);
+      }
+      push("processing", { blocking: blk, unresolved: un, notes, done: procs.length ? procs.map((p) => p.label).join(", ") : "no processor" }, procs.length > 0, needLayout);
+    }
+    push("power", by.power, bo.length > 0, needLayout);
+    push("data", by.data, str.length > 0, needLayout);
+    push("outputs", by.outputs, !!(w.output?.canvasW), needLayout);
+    push("cables", by.cables, true, bo.length || str.length ? null : "Power Plan and Data Plan: the cables come from them");
+    push("transport", by.transport, true, null);
+    push("review", by.review, true, null);
+    const next = out2.find((x2) => x2.status !== "complete" && x2.status !== "na");
+    const open = out2.reduce((a, x2) => a + x2.blocking.length + x2.unresolved.length, 0);
+    return { completion: S2.completion, stages: out2, complete: out2.filter((x2) => x2.status === "complete").length, blocking: out2.reduce((a, x2) => a + x2.blocking.length, 0), open, next };
+  }
+  var screens_exports = { stages: screenStages, guided: guidedStages, GSB: GSB_STAGES, GSB_LABEL, connections: screenConnections, setInterface, clearInterface, cables: screenCables, confirmIndividualRuns, clearIndividualRuns, STATES: SCREEN_STATES, systems: screenSystems, completion: screenCompletion, confirm: confirmScreen, withdraw: withdrawScreen };
+
+  // src/production/sysval.js
+  // One validation service for the whole show. It reads the show's own records (ports, cables, routes, walls, devices, boundaries)
+  // and the results the app already computes (Screens Review checks, Venue reach, the per-cable signal check, rack power loads).
+  // It stores no equipment, connection or cable data. Status and verification confidence are separate fields.
+  var SV_CATS = [["format", "Video format compatibility"], ["routing", "End-to-end signal routing"], ["reach", "Cable reach and transmission capability"], ["power", "Electrical load and distribution"], ["boundary", "External source and supply boundaries"], ["capacity", "Processor and port capacity"], ["transport", "Transport and supply"], ["processing", "LED processing configuration"]];
+  var SV_CAT_NAME = Object.fromEntries(SV_CATS);
+  var SV_STATUS = { pass: "Pass", warn: "Warning", unverified: "Not Verified", block: "Block", na: "Not Applicable" };
+  var SV_CONF = { verified: "Field-verified", confirmed: "Confirmed", planned: "Planned", estimated: "Estimated", partial: "Partly known", unknown: "Unknown" };
+  var SV_RANK = { block: 4, unverified: 3, warn: 2, pass: 1, na: 0 };
+  var SV_RULES = {
+    "fmt.source": { v: 1, cat: "format", name: "The source format is configured" },
+    "fmt.dest": { v: 1, cat: "format", name: "The destination accepts the delivered format" },
+    "fmt.rate": { v: 1, cat: "format", name: "Every input on the path takes the signal's data rate" },
+    "fmt.router": { v: 1, cat: "format", name: "A router output cannot change the format" },
+    "fmt.detail": { v: 1, cat: "format", name: "Bit depth and chroma sampling match" },
+    "route.path": { v: 1, cat: "routing", name: "The destination traces back to a source" },
+    "route.intent": { v: 1, cat: "routing", name: "The path reaches the expected source" },
+    "route.backup": { v: 1, cat: "routing", name: "The backup path resolves on its own" },
+    "reach.physical": { v: 1, cat: "reach", name: "The cable is long enough for its route" },
+    "reach.signal": { v: 1, cat: "reach", name: "The cable can carry the signal that far" },
+    "pwr.circuit": { v: 1, cat: "power", name: "Branch circuits are within their limit" },
+    "pwr.supply": { v: 1, cat: "power", name: "Each distribution unit has a defined supply" },
+    "pwr.distro": { v: 1, cat: "power", name: "Distribution total is within the supply" },
+    "pwr.phase": { v: 1, cat: "power", name: "Phase loading" },
+    "pwr.rack": { v: 1, cat: "power", name: "Rack power distribution is within its rating" },
+    "bnd.video": { v: 1, cat: "boundary", name: "External video feed is defined" },
+    "bnd.power": { v: 1, cat: "boundary", name: "External power supply is confirmed" },
+    "cap.review": { v: 1, cat: "capacity", name: "Screens Review data checks" },
+    "cap.port": { v: 1, cat: "capacity", name: "Pixels per data port" },
+    "cap.proc": { v: 1, cat: "capacity", name: "Pixels per processor" },
+    "cap.trunk": { v: 1, cat: "capacity", name: "One distribution unit per processor trunk" },
+    "cap.map": { v: 1, cat: "capacity", name: "Every tile is mapped once" },
+    "cap.backup": { v: 1, cat: "capacity", name: "Backup data path covers the screen" },
+    "tr.cable": { v: 1, cat: "transport", name: "Every cable travels in a case" },
+    "proc.input": { v: 1, cat: "processing", name: "Every LED processor has an active input with a source" },
+    "proc.format": { v: 1, cat: "processing", name: "Processor input formats are within specification" },
+    "proc.iface": { v: 1, cat: "processing", name: "Processor inputs are cabled from a matching interface" },
+    "proc.multi": { v: 1, cat: "processing", name: "One source per processor input" },
+    "proc.sync": { v: 1, cat: "processing", name: "Processor synchronization is defined and fed" },
+    "proc.spec": { v: 1, cat: "processing", name: "Processor capabilities are documented" },
+    "proc.ports": { v: 1, cat: "processing", name: "Processor ports are in the equipment library" },
+    "tr.case": { v: 1, cat: "transport", name: "Every case is loaded on a truck" },
+    "tr.supply": { v: 1, cat: "transport", name: "Items supplied by others name their supplier" }
+  };
+  var SV_DISCLAIMER = "Planning assistance only. This is not an electrical certification: have a qualified electrician review the distribution.";
+  // Manufacturer figures used to cross-check the library. Source read 16 Dec 2026: roevisual.com, Vanish 8 Touring product page.
+  var SV_MFR = { "tile-V8T": { maxW: 480, avgW: 240, half: { maxW: 260, avgW: 130, name: "V8T-H 1000 \u00D7 500" }, src: "ROE Visual, Vanish 8 Touring product page (V8T 1000 \u00D7 1000): 480 W max / 240 W average" } };
+  var svApi = () => A().val ?? {};
+  var svNum = (v) => v === "" || v == null ? null : Number.isFinite(+v) ? +v : null;
+  var svR1 = (n) => Math.round(n * 10) / 10;
+  function svFps(s) {
+    const n = parseFloat(s);
+    if (!Number.isFinite(n)) return null;
+    for (const b of [24, 30, 48, 60, 120]) if (Math.abs(n - b * 1e3 / 1001) < 0.02 && Math.abs(n - b) > 5e-3) return [b * 1e3, 1001];
+    return [Math.round(n * 1e3), 1e3];
+  }
+  /** "2160p59.94" (or free text containing it) -> { key, res, scan, fps, exact:[num,den], rate }. Unknown text -> null. */
+  function svFormat(str) {
+    const m = String(str ?? "").match(/(\d{3,4})\s*([pi])\s*(\d{2,3}(?:\.\d{1,3})?)/i);
+    if (!m) return null;
+    const res = +m[1], scan = m[2].toLowerCase(), fps = m[3], exact = svFps(fps);
+    const key = `${res}${scan}${fps}`;
+    const lib = svApi().pl?.()?.formats?.[key];
+    const f = exact[0] / exact[1];
+    const rate = lib?.rate ?? (res <= 1080 ? scan === "p" && f > 30.5 && res === 1080 ? "3G" : "HD" : res === 2160 ? f > 30.5 ? "12G" : "6G" : null);
+    return { key, res, scan, fps, exact, rate, map: lib?.map ?? null };
+  }
+  var SV_RATE_N = { HD: 1, "3G": 2, "6G": 3, "12G": 4 };
+  function svCeil(port) {
+    if (port?.maxRate && SV_RATE_N[port.maxRate]) return { rate: port.maxRate, src: "port record" };
+    const l = `${port?.label ?? ""}`;
+    const m = l.match(/\b(12G|6G|3G)\b/i) ?? (/\bHD-?SDI\b/i.test(l) ? ["HD", "HD"] : null);
+    return m ? { rate: m[1].toUpperCase(), src: "port name" } : null;
+  }
+  var svIsVideoCable = (c) => c.signal_layer === "VIDEO";
+  var svNonVideoPort = (p) => /^(ref|dmx|lan|mgmt|ethernet|tally|ac\b|pwr|power)/i.test(p.label ?? "") || /powercon|socapex|iec|xlr|d-sub|camlock|cee|l6-|l21|edison/i.test(p.connector ?? "");
+  function svIndex(file) {
+    const byDst = /* @__PURE__ */ new Map(), bySrc = /* @__PURE__ */ new Map(), byDev = /* @__PURE__ */ new Map();
+    for (const c of Object.values(file.cables ?? {})) {
+      if (!svIsVideoCable(c)) continue;
+      (byDst.get(c.destination_port_id) ?? byDst.set(c.destination_port_id, []).get(c.destination_port_id)).push(c);
+      (bySrc.get(c.source_port_id) ?? bySrc.set(c.source_port_id, []).get(c.source_port_id)).push(c);
+    }
+    for (const p of Object.values(file.ports ?? {})) (byDev.get(p.deviceId) ?? byDev.set(p.deviceId, []).get(p.deviceId)).push(p);
+    const kind = (devId) => file.gearProfiles?.[file.devices?.[devId]?.profileId]?.kind ?? null;
+    const iface = (pid) => {
+      const i = file.production?.interfaces?.[pid];
+      return i?.confirmed ? i : null;
+    };
+    const liveIns = (devId) => (byDev.get(devId) ?? []).filter((p) => p.dir !== "out" && !svNonVideoPort(p) && (byDst.has(p.id) || iface(p.id)));
+    const isRouter = (devId) => {
+      if (kind(devId) === "router") return true;
+      if (kind(devId) === "ledproc" || kind(devId) === "xd") return false;
+      try {
+        return !!svApi().isRouter?.(file, devId);
+      } catch {
+        return false;
+      }
+    };
+    const isSwitcher = (devId) => {
+      try {
+        return kind(devId) === "switcher" || !!svApi().isSwitcher?.(file, devId);
+      } catch {
+        return false;
+      }
+    };
+    // which screens a processor drives, read from each screen's fibre plan and its fibre cables
+    const procWalls = /* @__PURE__ */ new Map();
+    const addPW = (devId, wallId) => devId && (procWalls.get(devId) ?? procWalls.set(devId, /* @__PURE__ */ new Set()).get(devId)).add(wallId);
+    for (const w of Object.values(file.ledWalls ?? {})) {
+      for (const v of Object.values(w.data?.fibre ?? {})) addPW(file.ports?.[v]?.deviceId, w.id);
+      for (const c of Object.values(file.cables ?? {})) if (String(c.origin ?? "").startsWith(`led:${w.id}:fibre`)) for (const pid of [c.source_port_id, c.destination_port_id]) {
+        const d = file.ports?.[pid]?.deviceId;
+        if (d && kind(d) === "ledproc") addPW(d, w.id);
+      }
+    }
+    return { byDst, bySrc, byDev, kind, iface, liveIns, isRouter, isSwitcher, procWalls };
+  }
+  var svPortName = (file, pid) => {
+    const p = file.ports?.[pid], d = p ? file.devices?.[p.deviceId] : null;
+    return p && d ? `${d.label} \u00B7 ${p.label}` : "a port that is no longer in the show";
+  };
+  /** Trace back from a destination input through cables, crosspoints and pass-through devices. Never picks between several connected inputs. */
+  function svResolve(file, destId, routes = file.routes ?? {}, X = svIndex(file)) {
+    const hops = [], seen = /* @__PURE__ */ new Set();
+    let cur = destId;
+    for (let n = 0; n < 80; n++) {
+      if (seen.has(cur)) return { hops, end: "loop", at: cur };
+      seen.add(cur);
+      const cabs = X.byDst.get(cur) ?? [];
+      if (!cabs.length) {
+        const itf = X.iface(cur);
+        return itf ? { hops, end: "external", at: cur, source: `iface:${cur}`, iface: itf } : { hops, end: "open", at: cur };
+      }
+      if (cabs.length > 1) return { hops, end: "ambiguous", at: cur, why: "cables" };
+      const c = cabs[0], o = file.ports?.[c.source_port_id], dev = o ? file.devices?.[o.deviceId] : null;
+      if (!o || !dev) return { hops, end: "open", at: cur };
+      const hop = { cable: c.id, out: o.id, device: dev.id, in: null, via: null };
+      hops.push(hop);
+      if (X.isSwitcher(dev.id) && /\bPGM\b|program/i.test(o.label ?? "")) return { hops, end: "bus", at: o.id, source: o.id };
+      const r = routes[o.id];
+      if (r && file.ports?.[r]?.deviceId === dev.id) {
+        hop.in = r;
+        hop.via = "route";
+        cur = r;
+        continue;
+      }
+      const thru = /\b(thru|loop)\b/i.test(o.label ?? "") ? (X.byDev.get(dev.id) ?? []).filter((p) => p.dir !== "out" && p.label.replace(/\b(in|input)\b/i, "").trim() === o.label.replace(/\b(thru|loop|out)\b/gi, "").trim()) : [];
+      if (thru.length === 1) {
+        hop.in = thru[0].id;
+        hop.via = "loop-through";
+        cur = thru[0].id;
+        continue;
+      }
+      if (X.isRouter(dev.id) || X.isSwitcher(dev.id)) return { hops, end: "unrouted", at: o.id };
+      const ins = X.liveIns(dev.id);
+      if (!ins.length) {
+        // a device is a source when it has no video inputs at all, or is a kind that originates video; a pass-through with nothing connected is an open path
+        const anyIn = (X.byDev.get(dev.id) ?? []).some((p) => p.dir === "in" && !svNonVideoPort(p) && /bnc|hdmi|displayport|\bdp\b|lemo/i.test(p.connector ?? ""));
+        if (!anyIn || SV_SOURCE.has(X.kind(dev.id))) return { hops, end: "source", at: o.id, source: o.id };
+        return { hops, end: "open", at: (X.byDev.get(dev.id) ?? []).find((p) => p.dir === "in" && !svNonVideoPort(p))?.id ?? o.id };
+      }
+      if (ins.length === 1) {
+        hop.in = ins[0].id;
+        hop.via = "through";
+        cur = ins[0].id;
+        continue;
+      }
+      return { hops, end: "ambiguous", at: o.id, why: "inputs" };
+    }
+    return { hops, end: "loop", at: cur };
+  }
+  var SV_SOURCE = /* @__PURE__ */ new Set(["server", "camera", "ccu", "cine", "ptz", "pc", "deck", "sync"]);
+  var SV_TRANSFORM = /* @__PURE__ */ new Set(["conv", "scaler", "switcher", "ledproc", "server"]);
+  /** The format arriving at the destination: the source's configured output, inherited through pass-through hops, replaced where a converter or scaler output is configured. */
+  function svPathFormat(file, path, X) {
+    const out = { fmt: null, detail: {}, from: null, steps: [], conflicts: [], unknownAt: null };
+    if (!["source", "bus", "external"].includes(path.end)) return out;
+    const take = (p, how) => {
+      const F = svFormat(p.format);
+      out.fmt = F;
+      out.detail = { ...p.video ?? {} };
+      out.from = p.id;
+      out.steps.push({ port: p.id, how, fmt: F?.key ?? null });
+      if (!F) out.unknownAt = p.id;
+    };
+    if (path.end === "external") {
+      const F = svFormat(path.iface.format);
+      out.fmt = F;
+      out.from = path.at;
+      out.detail = { ...path.iface.video ?? {} };
+      out.steps.push({ port: path.at, how: "external", fmt: F?.key ?? null });
+      if (!F) out.unknownAt = path.at;
+    }
+    for (let i = path.hops.length - 1; i >= 0; i--) {
+      const hop = path.hops[i], o = file.ports[hop.out];
+      const first = i === path.hops.length - 1 && path.end !== "external";
+      if (first) {
+        take(o, "source");
+        continue;
+      }
+      const k = X.kind(hop.device);
+      if (o.format) {
+        const F = svFormat(o.format);
+        if (hop.via === "route" && X.isRouter(hop.device) && !X.isSwitcher(hop.device) || hop.via === "loop-through") {
+          if (out.fmt && F && F.key !== out.fmt.key) out.conflicts.push({ port: o.id, set: F.key, carries: out.fmt.key });
+          out.steps.push({ port: o.id, how: "inherit", fmt: out.fmt?.key ?? null });
+        } else take(o, "transform");
+      } else if (SV_TRANSFORM.has(k) && hop.via !== "loop-through") {
+        out.fmt = null;
+        out.unknownAt = o.id;
+        out.steps.push({ port: o.id, how: "transform-unset", fmt: null });
+      } else out.steps.push({ port: o.id, how: "inherit", fmt: out.fmt?.key ?? null });
+    }
+    return out;
+  }
+  var svWhyFormat = (a, b) => {
+    if (a.res !== b.res) return `${a.key} is ${a.res}-line; the input expects ${b.res}-line (${b.key})`;
+    if (a.scan !== b.scan) return `${a.key} is ${a.scan === "i" ? "interlaced" : "progressive"}; the input expects ${b.scan === "i" ? "interlaced" : "progressive"} (${b.key})`;
+    return `frame rate ${a.fps} (${a.exact[0]}/${a.exact[1]}) is not ${b.fps} (${b.exact[0]}/${b.exact[1]})`;
+  };
+  function svMake(list, at) {
+    return (rule, key, status, o = {}) => {
+      const R = SV_RULES[rule];
+      const r = {
+        id: `${rule}:${key}`,
+        rule,
+        ruleVersion: R.v,
+        ruleName: R.name,
+        cat: R.cat,
+        status,
+        severity: status === "block" ? "critical" : status === "unverified" ? o.blocks === false ? "minor" : "major" : status === "warn" ? "minor" : "info",
+        blocks: status === "block" || status === "unverified" && o.blocks !== false,
+        confidence: o.confidence ?? (status === "unverified" ? "unknown" : "planned"),
+        affected: { devices: [], ports: [], cables: [], walls: [], circuits: [], boundaries: [], ...o.affected ?? {} },
+        evidence: o.evidence ?? [],
+        text: o.text ?? R.name,
+        action: o.action ?? "",
+        link: o.link ?? null,
+        noAck: !!o.noAck,
+        mirrored: !!o.mirrored,
+        fix: o.fix ?? null,
+        at
+      };
+      r.sig = hx([r.status, r.text, r.evidence]);
+      list.push(r);
+      return r;
+    };
+  }
+  var svHref = (tool, view, q = "") => `#${A().Ku(tool, view)}${q}`;
+  var svScreenHref = (tab, wallId, q = "") => `#${A().Ku("led", tab)}?${q ? `${q}&` : ""}screen=${wallId}`;
+  /** Categories 1 and 2: every connected video destination, traced and format-checked. */
+  function svSignal(file, at) {
+    const out = [], mk = svMake(out, at), X = svIndex(file), P = file.production ?? {};
+    const routing = P.routing ?? {};
+    const preset = routing.backupPreset ? (file.showfile?.presets ?? []).find((p) => p.id === routing.backupPreset) ?? null : null;
+    const dests = [];
+    for (const p of Object.values(file.ports ?? {})) {
+      if (p.dir === "out" || svNonVideoPort(p) || !(X.byDst.has(p.id) || X.iface(p.id))) continue;
+      const k = X.kind(p.deviceId);
+      const feedsOn = (X.byDev.get(p.deviceId) ?? []).some((q2) => q2.dir === "out" && X.bySrc.has(q2.id));
+      const passThrough = feedsOn && !SV_TRANSFORM.has(k) && !X.isSwitcher(p.deviceId) || X.isRouter(p.deviceId) && !X.isSwitcher(p.deviceId);
+      if (passThrough) continue;
+      dests.push(p);
+    }
+    const confOf = (path) => path.hops.every((h2) => h2.via !== "route" || file.routeMeta?.[h2.out]?.confirmed) && path.hops.some((h2) => h2.via === "route") ? "confirmed" : "planned";
+    const chain = (path) => path.hops.slice().reverse().map((h2) => `${file.devices[h2.device]?.label} ${file.ports[h2.out]?.label}`).join(" \u2192 ");
+    const srcName = (path) => path.end === "external" ? `${path.iface.provider} (external feed)` : path.end === "bus" ? `${svPortName(file, path.source)} (program, follows the live cut)` : svPortName(file, path.source);
+    const routeLink = (devId) => ({ label: `Set crosspoints on ${file.devices[devId]?.label}`, modal: "crosspoints", deviceId: devId });
+    const evalPath = (p, path, rule, label) => {
+      const dev = file.devices[p.deviceId], walls = [...X.procWalls.get(p.deviceId) ?? []], screen = walls.length > 0;
+      const aff = { devices: [.../* @__PURE__ */ new Set([p.deviceId, ...path.hops.map((h2) => h2.device)])], ports: [p.id], cables: path.hops.map((h2) => h2.cable), walls };
+      const name = `${dev.label} \u00B7 ${p.label}`, key = p.id;
+      const ev = [{ k: "Path", v: chain(path) || "nothing connected", src: "cable schedule and crosspoints" }];
+      const soft = { blocks: screen };
+      if (path.end === "loop") return mk(rule, key, "block", { text: `${label}${name}: the path loops back on itself at ${svPortName(file, path.at)}`, action: "Break the loop: change the crosspoint or cable that feeds an input from its own output.", affected: aff, evidence: ev, link: path.hops.find((h2) => h2.via === "route") ? routeLink(path.hops.find((h2) => h2.via === "route").device) : { label: "Open Connections", href: svHref("signal", "plan") } });
+      if (path.end === "unrouted") {
+        const d = file.ports[path.at].deviceId;
+        return mk(rule, key, screen ? "block" : "unverified", { ...soft, text: `${label}${name}: no ${X.isSwitcher(d) ? "source is selected" : "crosspoint is set"} for ${svPortName(file, path.at)}. An input is never assumed to feed an output.`, action: "Assign the input that feeds this output.", affected: { ...aff, ports: [p.id, path.at] }, evidence: ev, link: routeLink(d) });
+      }
+      if (path.end === "ambiguous") return mk(rule, key, screen ? "block" : "unverified", { ...soft, text: path.why === "cables" ? `${label}${name}: more than one cable lands on ${svPortName(file, path.at)}` : `${label}${name}: ${file.devices[file.ports[path.at].deviceId]?.label} has several connected inputs and none is selected for ${file.ports[path.at].label}`, action: path.why === "cables" ? "Leave one cable on the input." : "Set which input feeds this output.", affected: aff, evidence: ev, link: path.why === "cables" ? { label: "Open Connections", href: svHref("signal", "plan") } : routeLink(file.ports[path.at].deviceId) });
+      if (path.end === "open") return mk(rule, key, screen ? "block" : "unverified", { ...soft, text: `${label}${name}: the path stops at ${svPortName(file, path.at)}, which has nothing connected`, action: "Connect a source, or define an external feed at that input.", affected: { ...aff, ports: [p.id, path.at] }, evidence: ev, link: { label: "Open Connections", href: svHref("signal", "plan") } });
+      return mk(rule, key, "pass", { text: `${label}${name} is fed by ${srcName(path)}`, confidence: path.end === "external" ? "confirmed" : confOf(path), affected: aff, evidence: ev });
+    };
+    for (const p of dests) {
+      const dev = file.devices[p.deviceId], walls = [...X.procWalls.get(p.deviceId) ?? []], screen = walls.length > 0, name = `${dev.label} \u00B7 ${p.label}`;
+      const path = svResolve(file, p.id, file.routes ?? {}, X);
+      const res = evalPath(p, path, "route.path", "");
+      const want = routing.intent?.[p.id] ?? null;
+      const resolved = res.status === "pass";
+      if (want?.primary && resolved && path.source !== want.primary) mk("route.intent", p.id, "block", { text: `${name} is routed from ${srcName(path)}, not the expected ${want.primary.startsWith("iface:") ? "external feed" : svPortName(file, want.primary)}`, action: "Correct the crosspoint or cable, or change the expected source.", affected: res.affected, evidence: res.evidence, link: path.hops.find((h2) => h2.via === "route") ? routeLink(path.hops.find((h2) => h2.via === "route").device) : { label: "Open Connections", href: svHref("signal", "plan") } });
+      else if (want?.primary && resolved) mk("route.intent", p.id, "pass", { text: `${name} reaches its expected source`, confidence: res.confidence, affected: res.affected });
+      if (screen && (preset || want?.backup)) {
+        if (!preset) mk("route.backup", p.id, "block", { text: `${name}: a backup source is expected but no backup routing preset is set`, action: "Set backup crosspoints on the router.", affected: res.affected, link: { label: "Open System Review", href: svScreenHref("outputs", walls[0]) } });
+        else {
+          const bp = svResolve(file, p.id, { ...file.routes ?? {}, ...preset.xp ?? {} }, X);
+          const br = evalPath(p, bp, "route.backup", "Backup path \u00B7 ");
+          if (br.status === "pass" && want?.backup && bp.source !== want.backup) {
+            br.status = "block";
+            br.blocks = true;
+            br.severity = "critical";
+            br.text = `Backup path \u00B7 ${name} resolves to ${srcName(bp)}, not the expected backup source ${svPortName(file, want.backup)}`;
+            br.action = "Correct the backup crosspoint.";
+            br.sig = hx([br.status, br.text]);
+          } else if (br.status === "pass" && resolved && bp.source === path.source && !want?.backup) {
+            br.status = "warn";
+            br.severity = "minor";
+            br.text = `Backup path \u00B7 ${name} resolves to the same source as the primary (${srcName(bp)})`;
+            br.action = "Confirm that is intended, or route the backup from a second source.";
+            br.sig = hx([br.status, br.text]);
+          }
+        }
+      }
+      // format
+      if (!resolved) continue;
+      const PF = svPathFormat(file, path, X);
+      const aff = res.affected;
+      const fmtLink = (pid) => pid && file.ports[pid] ? { label: `Set the format on ${file.devices[file.ports[pid].deviceId]?.label}`, modal: "video", deviceId: file.ports[pid].deviceId } : path.end === "external" ? { label: "Edit the external feed", modal: "iface", portId: path.at } : null;
+      for (const c of PF.conflicts) mk("fmt.router", c.port, "block", { text: `${svPortName(file, c.port)} is set to ${c.set} but the routed input carries ${c.carries}. A router passes the signal; it does not convert it.`, action: "Clear the format on the router output, or put a converter in the path.", affected: { ...aff, ports: [c.port] }, link: fmtLink(c.port) });
+      if (!PF.fmt) {
+        const at2 = PF.unknownAt;
+        mk("fmt.source", p.id, "unverified", { blocks: screen, text: `${name}: the format ${path.end === "external" ? `of the external feed from ${path.iface.provider}` : `leaving ${svPortName(file, at2)}`} is not ${path.end === "external" ? "stated as a resolution and frame rate" : "configured"}, so compatibility cannot be checked`, action: "Set the operating format on that output.", affected: { ...aff, ports: [p.id, at2].filter(Boolean) }, evidence: [{ k: "Format steps", v: PF.steps.map((s) => `${file.ports[s.port] ? svPortName(file, s.port) : "external"}: ${s.fmt ?? "unknown"}`).join("; "), src: "port records" }], link: fmtLink(at2) });
+        continue;
+      }
+      const F = PF.fmt, ev = [{ k: "Delivered", v: `${F.key}${F.rate ? ` (${F.rate})` : ""}${PF.detail.bitDepth ? `, ${PF.detail.bitDepth}-bit` : ""}${PF.detail.chroma ? `, ${PF.detail.chroma}` : ""}`, src: `configured on ${file.ports[PF.from] ? svPortName(file, PF.from) : "the external feed"}` }, { k: "Format steps", v: PF.steps.map((s) => `${s.how}: ${s.fmt ?? "unknown"}`).join(" \u2192 "), src: "port records" }];
+      // every input along the path, and the destination, must take the data rate
+      for (const h2 of [{ in: p.id }, ...path.hops]) {
+        const ip = h2.in ? file.ports[h2.in] : null, c = ip ? svCeil(ip) : null;
+        if (ip && c && F.rate && SV_RATE_N[F.rate] > SV_RATE_N[c.rate]) mk("fmt.rate", `${p.id}:${ip.id}`, "block", { text: `${svPortName(file, ip.id)} tops out at ${c.rate}-SDI (${c.src}); the path delivers ${F.key}, which is ${F.rate}`, action: "Change the source format, or use an input that takes the rate.", affected: { ...aff, ports: [ip.id] }, evidence: ev, link: fmtLink(PF.from) });
+      }
+      const lock = p.lockFormat ? svFormat(p.lockFormat) : null, acc = [...p.acceptsFormats ?? [], ...p.caps?.formats ?? []];
+      if (lock) {
+        if (lock.key === F.key) mk("fmt.dest", p.id, "pass", { text: `${name} receives ${F.key}, its set format`, confidence: res.confidence, affected: aff, evidence: ev });
+        else mk("fmt.dest", p.id, "block", { text: `${name} is set to ${lock.key} but receives ${F.key}: ${svWhyFormat(F, lock)}`, action: "Change the source format, add a converter with a configured output, or change the input's format.", affected: aff, evidence: ev, link: fmtLink(PF.from) });
+      } else if (acc.length) {
+        if (acc.includes(F.key)) mk("fmt.dest", p.id, "pass", { text: `${name} receives ${F.key}, which is on its accepted list`, confidence: res.confidence, affected: aff, evidence: ev });
+        else mk("fmt.dest", p.id, "block", { text: `${name} receives ${F.key}; it accepts ${acc.join(" or ")}`, action: "Change the source format or add a converter with a configured output.", affected: aff, evidence: ev, link: fmtLink(PF.from) });
+      } else {
+        const c = svCeil(p);
+        mk("fmt.dest", p.id, "unverified", { blocks: false, confidence: "partial", text: `${name} receives ${F.key}. Its accepted formats are not recorded${c && F.rate ? `; only the ${c.rate}-SDI rate could be checked` : ""}`, action: "Record the formats this input accepts, or its set format.", affected: aff, evidence: ev, link: { label: `Record accepted formats on ${dev.label}`, modal: "video", deviceId: dev.id } });
+      }
+      const dv = PF.detail, cp = p.caps ?? {};
+      const bad = [dv.bitDepth && cp.bitDepths?.length && !cp.bitDepths.includes(+dv.bitDepth) ? `${dv.bitDepth}-bit (input takes ${cp.bitDepths.join("/")}-bit)` : null, dv.chroma && cp.chroma?.length && !cp.chroma.includes(dv.chroma) ? `${dv.chroma} (input takes ${cp.chroma.join(" or ")})` : null].filter(Boolean);
+      if (bad.length) mk("fmt.detail", p.id, "block", { text: `${name} cannot take ${bad.join(" and ")}`, action: "Change the source's output settings or the input's mode.", affected: aff, evidence: ev, link: fmtLink(PF.from) });
+    }
+    // processors that drive a screen and have no source at all: the existing gap rule, mirrored
+    try {
+      for (const g of A().sig?.screenGaps?.(file) ?? []) if (!X.byDst.has(g.port) && !X.iface(g.port)) mk("route.path", `gap:${g.port}:${g.backup ? "b" : "p"}`, g.backup ? "warn" : "block", { mirrored: true, text: `${g.walls.map((id) => file.ledWalls[id]?.name).join(", ")} ${g.backup ? "backup feed" : "feed"} incomplete at ${g.name}: ${g.text}`, action: "Connect a source or define an external feed.", affected: { walls: g.walls, ports: [g.port], devices: [file.ports[g.port]?.deviceId].filter(Boolean) }, link: g.walls[0] ? { label: "Open System Review", href: svScreenHref("outputs", g.walls[0]) } : null });
+    } catch (e) {
+      console.error("GENLOCK system review: gaps", e);
+    }
+    return { out, formats: dests.length };
+  }
+  /** Category 3: physical reach from the Venue calculation, signal reach from the per-cable check. Two results, never merged. */
+  function svReach(file, at, led) {
+    const out = [], mk = svMake(out, at), X = svIndex(file), api = svApi();
+    const conf = (c) => c.length_measured_ft > 0 ? "verified" : c.length_evidence?.kind === "confirmed" ? "confirmed" : c.length_est ? "estimated" : "planned";
+    const cab = (c) => ({ label: `Open ${c.cable_tag || "the cable"} in Cable schedule`, href: `${svHref("signal", "cables")}?cable=${encodeURIComponent(c.id)}` });
+    const done = /* @__PURE__ */ new Set();
+    let bundles = [];
+    try {
+      bundles = api.reach?.(file) ?? [];
+    } catch (e) {
+      console.error("GENLOCK system review: venue reach", e);
+    }
+    for (const b of bundles) {
+      const kind = b.kind, wall = b.wall, name = `${wall.name} ${({ hr: "power homeruns", fibre: "fibre", run: "data runs" })[kind] ?? kind}`;
+      for (const c of b.cables) done.add(c.id);
+      const aff = { walls: [wall.id], cables: b.cables.map((c) => c.id) };
+      const baseEv = [{ k: "From / to", v: `${b.src?.name ?? b.src?.label ?? "not placed"} \u2192 ${b.dst?.name ?? b.dst?.label ?? "not placed"}`, src: "Venue" }];
+      if (b.status === "local") {
+        mk("reach.physical", b.key, "na", { text: `${name}: both ends are at the same position, so no route is measured`, affected: aff });
+        continue;
+      }
+      if (b.status === "unpatched" || b.status === "unplaced" || !b.path) {
+        mk("reach.physical", b.key, "unverified", { blocks: false, text: `${name} (${b.cables.length} cable${b.cables.length === 1 ? "" : "s"}): the route cannot be measured because ${b.status === "unpatched" ? "an end is not patched" : "an end is not placed in Venue"}`, action: "Place both ends in Venue.", affected: aff, evidence: baseEv, link: { label: "Open Venue", href: svHref("venue") } });
+        continue;
+      }
+      const r = api.reachOf?.(b.path) ?? { need: b.path.need, len: b.path.len, loops: 0 };
+      const ev = [...baseEv, { k: "Route", v: `${svR1(r.len)} ft ${b.path.mode === "overhead" ? "overhead" : "on the floor"}`, src: "Venue route" }, { k: "Service loops", v: `${r.loops} ft`, src: "Venue allowance" }, { k: "Required", v: `${r.need} ft`, src: "route + loops, rounded up" }];
+      const unk = b.cables.filter((c) => !(c.length_feet > 0));
+      const short = b.short.filter((c) => c.length_feet > 0);
+      for (const c of short) mk("reach.physical", c.id, "block", { text: `${c.cable_tag} (${name}) is ${c.length_feet} ft; its route needs ${r.need} ft, ${r.need - c.length_feet} ft more`, action: "Assign a longer cable, move the equipment, or change the route.", affected: { walls: [wall.id], cables: [c.id] }, evidence: [...ev, { k: "Assigned length", v: `${c.length_feet} ft`, src: conf(c) }], confidence: conf(c), link: cab(c) });
+      if (unk.length) mk("reach.physical", `${b.key}:unknown`, "unverified", { blocks: true, text: `${name}: ${unk.length} cable${unk.length === 1 ? " has" : "s have"} no length (${unk.slice(0, 4).map((c) => c.cable_tag).join(", ")}${unk.length > 4 ? "\u2026" : ""}); the route needs ${r.need} ft`, action: "Enter the cable length.", affected: { walls: [wall.id], cables: unk.map((c) => c.id) }, evidence: ev, link: cab(unk[0]) });
+      const ok = b.cables.filter((c) => c.length_feet >= r.need);
+      if (ok.length) mk("reach.physical", `${b.key}:ok`, "pass", { text: `${name}: ${ok.length} cable${ok.length === 1 ? " reaches" : "s reach"} the ${r.need} ft route`, confidence: ok.every((c) => conf(c) === "verified") ? "verified" : ok.some((c) => conf(c) === "estimated") ? "estimated" : ok.every((c) => conf(c) === "confirmed") ? "confirmed" : "planned", affected: { walls: [wall.id], cables: ok.map((c) => c.id) }, evidence: ev });
+    }
+    const wallsOf = (c) => {
+      const m = String(c.origin ?? "").match(/^led:([^:]+):/);
+      return m && file.ledWalls?.[m[1]] ? [m[1]] : [];
+    };
+    for (const c of Object.values(file.cables ?? {})) {
+      const a = file.ports?.[c.source_port_id], b = file.ports?.[c.destination_port_id], da = a ? file.devices?.[a.deviceId] : null, db = b ? file.devices?.[b.deviceId] : null;
+      if (!a || !b || !da || !db) continue;
+      const tag = c.cable_tag || "A cable", walls = wallsOf(c), aff = { cables: [c.id], walls, devices: [da.id, db.id], ports: [a.id, b.id] };
+      // physical reach for runs Venue does not bundle: straight-line distance between the two pieces or zones
+      if (!done.has(c.id) && c.signal_layer !== "POWER") {
+        let need = null;
+        try {
+          need = api.runFt?.(file, da, db) ?? null;
+        } catch {
+        }
+        if (c.length_measured_ft > 0 && c.length_feet > 0 && c.length_measured_ft > c.length_feet) mk("reach.physical", c.id, "block", { text: `${tag}: the run was measured at ${c.length_measured_ft} ft and the cable is ${c.length_feet} ft`, action: "Assign a longer cable.", affected: aff, confidence: "verified", evidence: [{ k: "Measured", v: `${c.length_measured_ft} ft`, src: "field" }, { k: "Assigned length", v: `${c.length_feet} ft`, src: conf(c) }], link: cab(c) });
+        else if (!(c.length_feet > 0)) mk("reach.physical", c.id, "unverified", { blocks: svIsVideoCable(c), text: `${tag} (${da.label} \u2192 ${db.label}) has no length${need != null ? `; the two ends are ${need} ft apart` : ""}`, action: "Enter the cable length.", affected: aff, link: cab(c) });
+        else if (need == null) mk("reach.physical", c.id, "unverified", { blocks: false, text: `${tag} (${da.label} \u2192 ${db.label}) is ${c.length_feet} ft; the distance between its ends is not known`, action: "Place both ends in Venue.", affected: aff, link: { label: "Open Venue", href: svHref("venue") } });
+        else if (c.length_feet < need) mk("reach.physical", c.id, "block", { text: `${tag} is ${c.length_feet} ft; ${da.label} and ${db.label} are ${need} ft apart`, action: "Assign a longer cable or move the equipment.", affected: aff, confidence: conf(c), evidence: [{ k: "Distance", v: `${need} ft straight line`, src: "Venue positions (no service loop or routing allowance is configured for this run)" }, { k: "Assigned length", v: `${c.length_feet} ft`, src: conf(c) }], link: cab(c) });
+        else mk("reach.physical", c.id, "pass", { text: `${tag} (${c.length_feet} ft) covers the ${need} ft between ${da.label} and ${db.label}`, confidence: conf(c), affected: aff, evidence: [{ k: "Distance", v: `${need} ft straight line`, src: "Venue positions" }] });
+      }
+      // signal reach
+      const len = c.length_measured_ft > 0 ? c.length_measured_ft : c.length_feet > 0 ? c.length_feet : null;
+      const type = `${c.cable_type_model ?? ""}`;
+      if (svIsVideoCable(c)) {
+        let kind = null;
+        try {
+          kind = api.cableKind?.(type) ?? null;
+        } catch {
+        }
+        let fmt = null;
+        const up = svResolve(file, b.id, file.routes ?? {}, X);
+        // the format on this cable is the format leaving its source port, traced from that port's own upstream
+        const src = a.format ? svFormat(a.format) : null;
+        if (src) fmt = src;
+        else {
+          const i = up.hops.findIndex((h2) => h2.cable === c.id);
+          if (i >= 0 && ["source", "bus", "external"].includes(up.end)) {
+            const sub = { ...up, hops: up.hops.slice(i) };
+            fmt = svPathFormat(file, sub, X).fmt;
+          }
+        }
+        if (!kind) {
+          mk("reach.signal", c.id, "unverified", { blocks: false, text: `${tag}: cable type \u201C${type || "not set"}\u201D has no transmission figures in the library`, action: "Set the cable type to a listed stock type.", affected: aff, link: cab(c) });
+          continue;
+        }
+        if (len == null) {
+          mk("reach.signal", c.id, "unverified", { blocks: false, text: `${tag}: no length, so signal reach cannot be checked`, action: "Enter the cable length.", affected: aff, link: cab(c) });
+          continue;
+        }
+        if (!fmt) {
+          mk("reach.signal", c.id, "unverified", { blocks: false, text: `${tag} (${len} ft of ${type}): the format it carries is not known, so signal reach is not verified. Being long enough does not make it compatible.`, action: "Set the source's output format.", affected: aff, link: { label: `Set the format on ${da.label}`, modal: "video", deviceId: da.id } });
+          continue;
+        }
+        let checks = [];
+        try {
+          checks = api.cableCheck?.({ kind, lengthFt: len, source: { name: svPortName(file, a.id), deviceName: da.label, dir: a.dir, connector: a.connector }, dest: { name: svPortName(file, b.id), deviceName: db.label, dir: b.dir, connector: b.connector, maxRate: b.maxRate ?? svCeil(b)?.rate, maxRes: b.maxRes }, format: api.pl?.()?.formats?.[fmt.key] ? fmt.key : Object.keys(api.pl?.()?.formats ?? {}).find((k) => api.pl().formats[k].rate === fmt.rate) }) ?? [];
+        } catch (e) {
+          console.error("GENLOCK system review: cable check", e);
+        }
+        const rows = checks.filter((k) => k.k === "Signal reach");
+        const worst = rows.find((k) => k.s === "fail") ?? rows.find((k) => k.s === "warn") ?? rows[0] ?? null;
+        const ev = [{ k: "Carries", v: `${fmt.key} (${fmt.rate ?? "rate unknown"})`, src: "path format" }, ...rows.map((k) => ({ k: k.k, v: k.d, src: k.std ?? "cable library" }))];
+        if (!worst) mk("reach.signal", c.id, "unverified", { blocks: false, text: `${tag}: no transmission figure for ${fmt.rate ?? fmt.key} on ${type}`, affected: aff, evidence: ev, link: cab(c) });
+        else if (worst.s === "fail") mk("reach.signal", c.id, "block", { text: `${tag}: ${worst.d}`, action: "Use a shorter run, a better cable, a lower-rate format, or fibre.", affected: aff, evidence: ev, confidence: conf(c), link: cab(c) });
+        else if (worst.s === "warn") mk("reach.signal", c.id, "warn", { text: `${tag}: ${worst.d}`, action: "Test this run at the show format before load-in.", affected: aff, evidence: ev, confidence: conf(c), link: cab(c) });
+        else mk("reach.signal", c.id, "pass", { text: `${tag}: ${len} ft of ${type} carries ${fmt.key}`, confidence: /estimate/i.test(worst.d ?? "") ? "estimated" : conf(c), affected: aff, evidence: ev });
+        continue;
+      }
+      if (/fib(er|re)|opticalcon|\bsm\b|\bmm\b|single-mode/i.test(type) && c.signal_layer !== "POWER") {
+        let L = null;
+        try {
+          L = api.fibreLoss?.(c) ?? null;
+        } catch {
+        }
+        if (!L || L.unknown) mk("reach.signal", c.id, "unverified", { blocks: false, text: `${tag}: fibre loss cannot be estimated (${!L ? "no length" : "fibre type not stated"})`, action: "Enter the length and fibre type, or record a light-meter reading.", affected: aff, link: cab(c) });
+        else if (L.loss > L.budget) mk("reach.signal", c.id, "block", { text: `${tag}: estimated loss ${L.loss} dB is over a typical ${L.budget} dB budget`, action: "Shorten the run or remove a connection.", affected: aff, confidence: "estimated", evidence: [{ k: "Estimate", v: `${svR1(L.km * 1e3)} m, ${L.pairs} mated pairs at 0.75 dB`, src: "length and notes; assumptions, not a measurement" }], link: cab(c) });
+        else mk("reach.signal", c.id, L.loss > L.budget / 2 ? "unverified" : "pass", { blocks: false, text: `${tag}: estimated fibre loss ${L.loss} dB against a typical ${L.budget} dB budget${L.loss > L.budget / 2 ? "; confirm with a light meter" : ""}`, confidence: "estimated", affected: aff, evidence: [{ k: "Estimate", v: `${svR1(L.km * 1e3)} m, ${L.pairs} mated pairs at 0.75 dB`, src: "assumptions, not a measurement" }], link: cab(c) });
+        continue;
+      }
+      if (/ethercon|cat\s?[56]|rj45/i.test(`${type} ${a.connector ?? ""} ${b.connector ?? ""}`) && c.signal_layer !== "POWER" && len != null) {
+        if (len > 328) mk("reach.signal", c.id, "block", { text: `${tag}: ${len} ft of copper Ethernet is over the 328 ft (100 m) channel limit`, action: "Shorten the run, move the distribution unit, or use fibre.", affected: aff, confidence: conf(c), evidence: [{ k: "Limit", v: "100 m channel", src: "IEEE 802.3 twisted-pair Ethernet" }], link: cab(c) });
+      }
+    }
+    return { out };
+  }
+  var svWattsRow = (profile) => {
+    const row = (profile?.rows ?? []).find((r) => /^power$/i.test(r[0]))?.[1] ?? "";
+    const max = row.match(/([\d.]+)\s*W\s*max/i), avg = row.match(/([\d.]+)\s*W\s*avg/i);
+    return { max: max ? +max[1] : null, avg: avg ? +avg[1] : null };
+  };
+  /** One electrical specification, with where it came from. Watts, volt-amperes, amperes and power factor stay separate. */
+  function svSpec(file, profile) {
+    const u = file.production?.power?.specs?.[profile?.id] ?? null, row = svWattsRow(profile), mfr = SV_MFR[profile?.id] ?? null;
+    const maxW = svNum(u?.maxW) ?? (Number.isFinite(profile?.w) ? profile.w : null);
+    const source = u?.source ? u.source : maxW == null ? "unknown" : profile?.est ? "estimate" : "manufacturer maximum";
+    return { profileId: profile?.id ?? null, name: profile?.name ?? "unknown item", maxW, avgW: svNum(u?.avgW) ?? row.avg, va: svNum(u?.va), pf: svNum(u?.pf), ratedA: svNum(u?.ratedA), ratedV: svNum(u?.ratedV), measuredW: svNum(u?.measuredW), source, units: "W", verified: u?.verified ?? null, note: u?.note ?? "", mfr, mismatch: mfr && maxW != null && maxW !== mfr.maxW ? `library ${maxW} W, manufacturer ${mfr.maxW} W` : null };
+  }
+  var svPowerRules = (file) => {
+    const r = file.production?.power?.rules;
+    return r?.continuousPct ? { pct: +r.continuousPct, basis: `set for this show by ${r.by || "a user"}${r.reason ? `: ${r.reason}` : ""}`, set: true } : { pct: 80, basis: "planning default for a continuous load on a standard-rated breaker; change it for 100%-rated breakers or local rules", set: false };
+  };
+  /** The structured power model: LED circuits, distribution outputs, distribution units and their supply. Read-only; built from the walls' power plans. */
+  function svPowerModel(file, led = []) {
+    const P = file.production?.power ?? {}, rules = svPowerRules(file), planPf = svNum(P.planPf?.value);
+    const walls = [];
+    const distros = /* @__PURE__ */ new Map();
+    const dz = (devId) => distros.get(devId) ?? distros.set(devId, { deviceId: devId, loads: [], W: 0, lowerBound: false, unknown: 0, est: false }).get(devId);
+    for (const L of led) {
+      const w = L.wall, profile = file.gearProfiles?.[w.tileProfileId] ?? null, spec = svSpec(file, profile);
+      const volts = svNum(w.power?.volts), breaker = svNum(w.power?.breakerAmps);
+      const pf = spec.pf ?? planPf, pfSrc = spec.pf ? "specification" : planPf ? `show planning assumption (${P.planPf.by || "user"})` : null;
+      const circuits = (L.circuits ?? []).map((c, i) => {
+        let W = null;
+        try {
+          W = spec.measuredW != null ? spec.measuredW * c.length : P.specs?.[profile?.id]?.maxW != null ? spec.maxW * c.length : svApi().circW?.(L, c) ?? null;
+        } catch {
+        }
+        if (W != null && !Number.isFinite(W)) W = null;
+        if (W === 0 && spec.maxW == null) W = null;
+        const ratedA = spec.ratedA != null && volts ? spec.ratedA * c.length * ((spec.ratedV ?? volts) / volts) : null;
+        const A2 = W == null || !volts ? ratedA : ratedA ?? (pf ? W / (volts * pf) : W / volts);
+        return { n: i + 1, tiles: c.length, W, VA: W == null ? null : pf ? W / pf : null, A: A2, lowerBound: ratedA == null && !pf && W != null };
+      });
+      const groups = (L.homeruns ?? []).length ? L.homeruns.map((hr, i) => ({ tag: hr.hr ?? hr.bo ?? `HR-${i + 1}`, circuits: circuits.filter((c) => c.n >= hr.circuits[0] && c.n <= hr.circuits[1]), port: w.power?.breakouts?.[i]?.distroPortId ?? null })) : [{ tag: "all circuits", circuits, port: null }];
+      for (const g of groups) {
+        const dev = g.port ? file.ports?.[g.port]?.deviceId : null;
+        g.deviceId = dev ?? null;
+        if (dev) {
+          const D = dz(dev);
+          const W = g.circuits.reduce((s, c) => s + (c.W ?? 0), 0);
+          D.loads.push({ kind: "led", wallId: w.id, name: `${w.name} ${g.tag}`, port: g.port, W, VA: pf ? W / pf : null, pf: pf ?? null, circuits: g.circuits, volts });
+          D.W += W;
+          if (g.circuits.some((c) => c.W == null)) D.unknown++;
+          if (g.circuits.some((c) => c.lowerBound)) D.lowerBound = true;
+          if (spec.source === "estimate") D.est = true;
+          D.pf = D.pf === void 0 ? pf ?? null : D.pf === (pf ?? null) ? D.pf : null;
+        }
+      }
+      walls.push({ wallId: w.id, name: w.name, spec, volts, breaker, pf: pf ?? null, pfSrc, circuits, groups, mixed: (L.circuits ?? []).some((c) => c.some((t) => !Number.isInteger(t[1]) || !Number.isInteger(t[0]))) });
+    }
+    // rack distribution fed from a distro (a power cable from a distro output to a PDU or UPS input)
+    let rack = [];
+    try {
+      rack = rackpower_exports.loads(file);
+    } catch {
+    }
+    for (const c of Object.values(file.cables ?? {})) {
+      if (c.signal_layer !== "POWER") continue;
+      const a = file.ports?.[c.source_port_id]?.deviceId, b = file.ports?.[c.destination_port_id]?.deviceId;
+      if (!a || !b || !distros.has(a) && file.gearProfiles?.[file.devices?.[a]?.profileId]?.kind !== "distro") continue;
+      const L = rack.find((x2) => x2.from === b);
+      if (!L) continue;
+      const D = dz(a);
+      if (D.loads.some((x2) => x2.kind === "rack" && x2.from === b)) continue;
+      D.loads.push({ kind: "rack", name: L.name, from: b, W: L.watts, VA: planPf ? L.watts / planPf : null, pf: planPf ?? null, port: c.source_port_id });
+      D.W += L.watts;
+      if (L.unknown) D.unknown++;
+      D.lowerBound = D.lowerBound || !planPf;
+    }
+    for (const d of Object.values(file.devices ?? {})) if (file.gearProfiles?.[d.profileId]?.kind === "distro" || d.power?.supply) dz(d.id);
+    const list = [...distros.values()].map((D) => {
+      const dev = file.devices?.[D.deviceId], pw = dev?.power ?? {};
+      const volts = svNum(pw.volts), ratingA = svNum(pw.ratingA), phases = svNum(pw.phases), limitPct = svNum(pw.limitPct) ?? rules.pct;
+      const capVA = volts && ratingA && phases ? (phases === 3 ? Math.sqrt(3) : 1) * volts * ratingA : null;
+      // each load at its own power factor; a load with none counts at its watts and makes the total a lower bound
+      const noPf = D.loads.some((l) => l.VA == null);
+      const VA = D.loads.reduce((t, l) => t + (l.VA ?? l.W), 0);
+      const pf = noPf ? null : D.W > 0 ? Math.round(D.W / VA * 100) / 100 : null;
+      const boundary = pw.supply?.boundaryId ? P.boundaries?.[pw.supply.boundaryId] ?? null : null;
+      return { ...D, name: dev?.label ?? "Distribution unit", volts, ratingA, phases, limitPct, capVA, VA, pf, lowerBound: D.lowerBound || noPf, mixedPf: !noPf && new Set(D.loads.map((l) => l.pf)).size > 1, supply: pw.supply ?? null, boundary, rotation: String(pw.rotation ?? "").split(/[,\s]+/).map((x2) => x2.trim().toUpperCase()).filter(Boolean) };
+    });
+    return { rules, planPf: planPf ? P.planPf : null, walls, distros: list, rack, boundaries: Object.values(P.boundaries ?? {}) };
+  }
+  /** Categories 4 and 5. */
+  function svPower(file, at, led) {
+    const out = [], mk = svMake(out, at), M = svPowerModel(file, led), R = M.rules;
+    const setup = { label: "Open power supply and boundaries", modal: "power" };
+    const a1 = (n) => n == null ? "unknown" : `${svR1(n)} A`;
+    for (const W of M.walls) {
+      const specLink = { label: `Enter electrical figures for ${W.spec.name}`, modal: "spec", profileId: W.spec.profileId };
+      for (const g of W.groups) {
+        if (!g.circuits.length) continue;
+        const key = `${W.wallId}:${g.tag}`, aff = { walls: [W.wallId], circuits: g.circuits.map((c) => `${W.name} C${c.n}`), devices: g.deviceId ? [g.deviceId] : [] };
+        const limitA = W.breaker ? W.breaker * R.pct / 100 : null;
+        const worst = g.circuits.reduce((m, c) => (c.A ?? -1) > (m?.A ?? -1) ? c : m, null) ?? g.circuits[0];
+        const ev = [{ k: "Circuit", v: `${W.volts ?? "?"} V, ${W.breaker ?? "?"} A breaker`, src: "Screens \u203A Power plan" }, { k: "Continuous limit", v: limitA == null ? "unknown" : `${svR1(limitA)} A (${R.pct}%)`, src: R.basis }, { k: "Tile figure", v: W.spec.maxW == null ? "not recorded" : `${W.spec.maxW} W maximum${W.spec.avgW ? `, ${W.spec.avgW} W average` : ""}`, src: W.spec.source }, { k: "Power factor", v: W.pf ? `${W.pf}` : "not recorded; not assumed to be 1", src: W.pfSrc ?? "none" }, { k: "Heaviest circuit", v: `C${worst.n}: ${worst.tiles} tiles, ${worst.W == null ? "unknown" : `${Math.round(worst.W)} W`}, ${worst.lowerBound ? "at least " : ""}${a1(worst.A)}`, src: "tile count \u00D7 tile figure" }, { k: "Scope", v: SV_DISCLAIMER, src: "GENLOCK" }];
+        const name = `${W.name} ${g.tag}`;
+        const est = W.spec.source === "estimate";
+        if (!W.volts || !W.breaker) mk("pwr.circuit", key, "unverified", { noAck: true, text: `${name}: circuit voltage or breaker size is not recorded`, action: "Set them in the screen's Power plan.", affected: aff, evidence: ev, link: { label: "Open Power plan", href: svScreenHref("power-data", W.wallId, "sub=power") } });
+        else if (g.circuits.some((c) => c.W == null && c.A == null)) mk("pwr.circuit", key, "unverified", { noAck: true, text: `${name}: ${W.spec.name} has no power figure, so the load is unknown`, action: "Enter the manufacturer's maximum power for this exact model.", affected: aff, evidence: ev, link: specLink });
+        else {
+          const over = g.circuits.filter((c) => c.A > W.breaker), high = g.circuits.filter((c) => c.A > limitA + 1e-9 && c.A <= W.breaker);
+          if (over.length) mk("pwr.circuit", key, "block", { noAck: true, confidence: est ? "estimated" : "planned", text: `${name}: ${est ? "estimated " : ""}overload. ${over.slice(0, 6).map((c) => `C${c.n}`).join(", ")} draw${over.length === 1 ? "s" : ""} ${worst.lowerBound ? "at least " : ""}${a1(worst.A)} on a ${W.breaker} A breaker${est ? ". The tile figure is an estimate: correct the load or enter a verified figure" : ""}`, action: "Move tiles to another circuit or use a larger circuit.", affected: aff, evidence: ev, link: { label: "Open Power plan", href: svScreenHref("power-data", W.wallId, "sub=power") } });
+          else if (high.length) mk("pwr.circuit", key, "block", { noAck: true, confidence: est ? "estimated" : "planned", text: `${name}: ${est ? "estimated " : ""}${high.slice(0, 6).map((c) => `C${c.n}`).join(", ")} ${high.length === 1 ? "is" : "are"} over the continuous-load limit: ${worst.lowerBound ? "at least " : ""}${a1(worst.A)} against ${svR1(limitA)} A (${R.pct}% of ${W.breaker} A)`, action: "Move tiles to another circuit, or change the limit if these breakers are rated for it.", affected: aff, evidence: ev, link: { label: "Open Power plan", href: svScreenHref("power-data", W.wallId, "sub=power") } });
+          else if (worst.lowerBound) {
+            const need = worst.W / (W.volts * limitA);
+            mk("pwr.circuit", key, "unverified", { noAck: true, text: `${name}: at least ${a1(worst.A)} of ${svR1(limitA)} A allowed, but the power factor of ${W.spec.name} is not recorded so the real current is not known. It stays within the limit only if the power factor is ${Math.ceil(need * 100) / 100} or better.`, action: "Enter the power factor or rated current from the manufacturer, or record a planning assumption for the show.", affected: aff, evidence: ev, link: specLink });
+          } else mk("pwr.circuit", key, "pass", { confidence: W.spec.measuredW != null ? "verified" : est || !W.spec.pf && W.spec.ratedA == null ? "estimated" : "planned", text: `${name}: heaviest circuit ${a1(worst.A)} of ${svR1(limitA)} A allowed (${W.breaker} A breaker)${est ? "; tile figure is an estimate" : ""}`, affected: aff, evidence: ev });
+        }
+        if (!g.port) mk("pwr.supply", `bo:${key}`, "unverified", { noAck: true, mirrored: true, text: `${name} is not connected to a distribution output`, action: "Patch the breakout in the Power plan.", affected: aff, link: { label: "Open Power plan", href: svScreenHref("power-data", W.wallId, "sub=power") } });
+      }
+      if (W.spec.mismatch) mk("pwr.circuit", `${W.wallId}:spec`, "warn", { text: `${W.spec.name}: ${W.spec.mismatch}`, action: "Check the model and revision against the manufacturer sheet.", affected: { walls: [W.wallId] }, evidence: [{ k: "Manufacturer", v: W.spec.mfr.src, src: "manufacturer" }], link: specLink });
+      if (W.mixed && W.spec.mfr?.half && !file.production?.power?.specs?.[W.spec.profileId]?.halfOk) mk("pwr.circuit", `${W.wallId}:half`, "unverified", { noAck: true, blocks: false, text: `${W.name} uses part-size tiles. Check that each part-size tile carries its own figure (${W.spec.mfr.half.name}: ${W.spec.mfr.half.maxW} W max), not the full-size one.`, action: "Confirm the part-size tile figure.", affected: { walls: [W.wallId] }, link: specLink });
+    }
+    for (const D of M.distros) {
+      const aff = { devices: [D.deviceId], walls: [...new Set(D.loads.filter((l) => l.wallId).map((l) => l.wallId))], boundaries: D.boundary ? [D.boundary.id] : [] };
+      const link = { ...setup, deviceId: D.deviceId };
+      const loadEv = [{ k: "Loads", v: D.loads.map((l) => `${l.name} ${Math.round(l.W)} W`).join("; ") || "none assigned", src: "power plans and rack feeds" }, { k: "Scope", v: SV_DISCLAIMER, src: "GENLOCK" }];
+      if (!D.loads.length && !D.supply) continue;
+      const missing = [D.volts ? null : "voltage", D.phases ? null : "phases", D.ratingA ? null : "main rating"].filter(Boolean);
+      if (!D.supply?.kind) mk("pwr.supply", D.deviceId, "unverified", { noAck: true, text: `${D.name} has no supply defined. Nothing records what feeds it.`, action: "Assign an external power boundary, or mark it as fed by touring equipment.", affected: aff, evidence: loadEv, link });
+      else if (D.supply.kind === "boundary" && !D.boundary) mk("pwr.supply", D.deviceId, "unverified", { noAck: true, text: `${D.name}: its external power boundary is no longer in the show`, action: "Assign a boundary.", affected: aff, link });
+      else if (missing.length) mk("pwr.supply", D.deviceId, "unverified", { noAck: true, text: `${D.name}: supply ${missing.join(", ")} not recorded`, action: "Enter the supply configuration.", affected: aff, evidence: loadEv, link });
+      else {
+        const B = D.boundary;
+        const bCap = B && svNum(B.volts) && svNum(B.amps) && svNum(B.phases) ? (+B.phases === 3 ? Math.sqrt(3) : 1) * B.volts * B.amps : null;
+        if (B && svNum(B.volts) && Math.abs(B.volts - D.volts) > 0.06 * D.volts) mk("pwr.supply", D.deviceId, "block", { noAck: true, text: `${D.name} is set for ${D.volts} V; ${B.org || "the supplier"} is providing ${B.volts} V at ${B.handoff || "the handoff"}`, action: "Correct the distribution unit or the boundary.", affected: aff, link });
+        else if (B && svNum(B.phases) && +B.phases !== D.phases) mk("pwr.supply", D.deviceId, "block", { noAck: true, text: `${D.name} is ${D.phases}-phase; ${B.org || "the supplier"} is providing ${B.phases}-phase`, action: "Correct the distribution unit or the boundary.", affected: aff, link });
+        else if (bCap != null && bCap < D.capVA - 1) mk("pwr.supply", D.deviceId, "warn", { text: `${D.name} is rated ${D.ratingA} A; the supply at ${B.handoff || "the handoff"} is ${B.amps} A. The supply is the limit.`, action: "Plan to the smaller figure.", affected: aff, link });
+        else mk("pwr.supply", D.deviceId, "pass", { confidence: B ? B.state === "verified" ? "verified" : B.state === "confirmed" ? "confirmed" : "planned" : "planned", text: `${D.name}: ${D.volts} V ${D.phases}-phase ${D.ratingA} A from ${B ? `${B.org} at ${B.handoff}` : `touring supply${D.supply.note ? ` (${D.supply.note})` : ""}`}`, affected: aff });
+        const cap = Math.min(D.capVA, bCap ?? Infinity), limit = cap * D.limitPct / 100;
+        const ev = [...loadEv, { k: "Supply", v: `${D.volts} V ${D.phases}-phase, ${B && bCap != null && bCap < D.capVA ? B.amps : D.ratingA} A = ${svR1(cap / 1e3)} kVA`, src: B ? "boundary and distribution record" : "distribution record" }, { k: "Continuous limit", v: `${svR1(limit / 1e3)} kVA (${D.limitPct}%)`, src: svNum(file.devices[D.deviceId]?.power?.limitPct) ? "set on this unit" : R.basis }, { k: "Demand", v: `${D.lowerBound ? "at least " : ""}${svR1(D.VA / 1e3)} kVA from ${svR1(D.W / 1e3)} kW${D.pf ? ` at power factor ${D.pf}` : ", power factor not recorded"}`, src: `sum of assigned loads at maximum${D.mixedPf ? ", each at its own power factor (overall figure shown)" : ""}` }];
+        if (D.unknown) mk("pwr.distro", D.deviceId, "unverified", { noAck: true, text: `${D.name}: ${D.unknown} assigned load${D.unknown === 1 ? " has" : "s have"} no power figure, so the total is incomplete (${svR1(D.W / 1e3)} kW known)`, action: "Enter the missing power figures.", affected: aff, evidence: ev, link });
+        else if (D.VA > cap) mk("pwr.distro", D.deviceId, "block", { noAck: true, confidence: D.est ? "estimated" : "planned", text: `${D.name}: ${D.est ? "estimated " : ""}overload. ${D.lowerBound ? "At least " : ""}${svR1(D.VA / 1e3)} kVA on a ${svR1(cap / 1e3)} kVA supply`, action: "Move loads to another supply or request a larger service.", affected: aff, evidence: ev, link });
+        else if (D.VA > limit) mk("pwr.distro", D.deviceId, "block", { noAck: true, confidence: D.est ? "estimated" : "planned", text: `${D.name}: ${D.est ? "estimated " : ""}${D.lowerBound ? "at least " : ""}${svR1(D.VA / 1e3)} kVA is over the continuous-load limit of ${svR1(limit / 1e3)} kVA (${D.limitPct}% of ${svR1(cap / 1e3)} kVA)`, action: "Move loads, request a larger service, or change the limit if the supply is rated for it.", affected: aff, evidence: ev, link });
+        else if (D.lowerBound) mk("pwr.distro", D.deviceId, "unverified", { noAck: true, text: `${D.name}: at least ${svR1(D.VA / 1e3)} kVA of ${svR1(limit / 1e3)} kVA allowed, but a power factor is not recorded for every load`, action: "Enter the power factor or record a planning assumption.", affected: aff, evidence: ev, link });
+        else mk("pwr.distro", D.deviceId, "pass", { confidence: D.est || M.planPf ? "estimated" : "planned", text: `${D.name}: ${svR1(D.VA / 1e3)} kVA of ${svR1(limit / 1e3)} kVA allowed`, affected: aff, evidence: ev });
+        if (D.phases === 3 && D.loads.some((l) => l.circuits)) {
+          if (!D.rotation.length) mk("pwr.phase", D.deviceId, "unverified", { blocks: false, noAck: true, text: `${D.name}: which phases each output circuit uses is not recorded, so phase loading is not checked`, action: "Enter the circuit phase rotation printed on the unit (for example AB, BC, CA).", affected: aff, link });
+          else {
+            const legs = { A: 0, B: 0, C: 0 }, pairs = {};
+            let unknownPf = false;
+            for (const l of D.loads) for (const [i, c] of (l.circuits ?? []).entries()) {
+              const ph = D.rotation[i % D.rotation.length];
+              if (c.A == null) continue;
+              if (c.lowerBound) unknownPf = true;
+              pairs[ph] = (pairs[ph] ?? 0) + c.A;
+              for (const ch of ph) if (ch in legs) legs[ch] += c.A;
+            }
+            const worstLeg = Object.entries(legs).sort((a, b) => b[1] - a[1])[0], lim = D.ratingA * D.limitPct / 100;
+            const ev2 = [{ k: "Per phase group", v: Object.entries(pairs).map(([k, v]) => `${k} ${svR1(v)} A`).join(", "), src: `rotation ${D.rotation.join(", ")}` }, { k: "Line current (upper bound)", v: Object.entries(legs).map(([k, v]) => `${k} \u2264 ${svR1(v)} A`).join(", "), src: "arithmetic sum of the circuits on each line; the true figure for line-to-line loads is lower" }, { k: "Scope", v: SV_DISCLAIMER, src: "GENLOCK" }];
+            const vals2 = Object.values(pairs), spread = vals2.length > 1 ? Math.max(...vals2) - Math.min(...vals2) : 0;
+            if (worstLeg[1] > D.ratingA) mk("pwr.phase", D.deviceId, "unverified", { noAck: true, text: `${D.name}: line ${worstLeg[0]} could carry up to ${svR1(worstLeg[1])} A on a ${D.ratingA} A supply. This is an upper bound and needs a qualified electrical review.`, action: "Rebalance the circuits across phases, or have the loading calculated by a qualified electrician.", affected: aff, evidence: ev2, link });
+            else mk("pwr.phase", D.deviceId, unknownPf ? "unverified" : "pass", { blocks: false, noAck: true, confidence: "estimated", text: `${D.name}: line currents are at most ${svR1(worstLeg[1])} A of ${svR1(lim)} A allowed; phase groups differ by ${svR1(spread)} A${unknownPf ? " (power factor not recorded)" : ""}`, affected: aff, evidence: ev2 });
+          }
+        }
+      }
+    }
+    for (const L of M.rack) {
+      if (!L.from) continue;
+      const aff = { devices: [L.from, ...L.devices.map((d) => d.id)] }, link = { label: "Open the rack's Power tab", href: svHref("racks") };
+      const limit = L.ratingA ? L.ratingA * R.pct / 100 : null;
+      if (L.ratingA == null || L.volts == null) mk("pwr.rack", L.from, "unverified", { noAck: true, text: `${L.name}: rating or voltage not entered, so its ${L.watts} W load cannot be checked`, action: "Enter the unit's rating and supply voltage.", affected: aff, link });
+      else if (L.unknown) mk("pwr.rack", L.from, "unverified", { noAck: true, text: `${L.name}: ${L.unknown} device${L.unknown === 1 ? " has" : "s have"} no power figure (${L.amps} A known of ${svR1(limit)} A allowed)`, action: "Enter the wattage from the manufacturer sheet.", affected: aff, link });
+      else if (L.amps > L.ratingA) mk("pwr.rack", L.from, "block", { noAck: true, text: `${L.name}: overload, at least ${L.amps} A on a ${L.ratingA} A rating`, action: "Move loads to another unit or circuit.", affected: aff, link, evidence: [{ k: "Basis", v: rackpower_exports.LOAD_ASSUMPTION, src: "rack power plan" }] });
+      else if (L.amps > limit) mk("pwr.rack", L.from, "block", { noAck: true, text: `${L.name}: at least ${L.amps} A is over the continuous-load limit of ${svR1(limit)} A (${R.pct}% of ${L.ratingA} A)`, action: "Move loads, or change the limit if the unit is rated for it.", affected: aff, link });
+      else mk("pwr.rack", L.from, "pass", { confidence: "estimated", text: `${L.name}: at least ${L.amps} A of ${svR1(limit)} A allowed (watts at ${L.volts} V; power factor not applied)`, affected: aff });
+    }
+    // boundaries
+    const fed = (id) => M.distros.filter((D) => D.supply?.boundaryId === id);
+    for (const B of M.boundaries) {
+      const down = fed(B.id), aff = { boundaries: [B.id], devices: down.map((D) => D.deviceId), walls: [...new Set(down.flatMap((D) => D.loads.filter((l) => l.wallId).map((l) => l.wallId)))] };
+      const link = { label: `Open ${B.org || "the boundary"}`, modal: "boundary", id: B.id };
+      const miss = [B.org ? null : "supplying organisation", B.handoff ? null : "handoff point", svNum(B.volts) ? null : "voltage", svNum(B.phases) ? null : "phases", svNum(B.amps) ? null : "available capacity", B.connector ? null : "connector or termination"].filter(Boolean);
+      const ev = [{ k: "Supply", v: `${B.volts || "?"} V, ${B.phases || "?"}-phase, ${B.amps || "?"} A, ${B.connector || "termination not stated"}`, src: B.org || "not stated" }, { k: "Handoff", v: `${B.handoff || "not stated"}${B.location ? `, ${B.location}` : ""}`, src: B.contact || "no contact" }, { k: "Feeds", v: down.map((D) => D.name).join(", ") || "nothing assigned", src: "distribution records" }];
+      const nm = `External power \u00B7 ${B.org || "unnamed supplier"}${B.handoff ? ` at ${B.handoff}` : ""}`;
+      if (miss.length) mk("bnd.power", B.id, "unverified", { noAck: true, text: `${nm}: ${miss.join(", ")} not recorded`, action: "Complete the boundary.", affected: aff, evidence: ev, link });
+      else if ((B.state ?? "requested") === "requested") mk("bnd.power", B.id, "unverified", { noAck: true, text: `${nm}: requested, not yet confirmed by the supplier`, action: "Record the confirmation when it arrives.", affected: aff, evidence: ev, link });
+      else mk("bnd.power", B.id, "pass", { confidence: B.state === "verified" ? "verified" : "confirmed", text: `${nm}: ${B.volts} V ${B.phases}-phase ${B.amps} A, ${B.state === "verified" ? "verified on site" : "confirmed"}${B.confirmed?.by ? ` by ${B.confirmed.by}` : ""}`, affected: aff, evidence: ev });
+      if (String(B.outstanding ?? "").trim()) mk("bnd.power", `${B.id}:open`, "warn", { text: `${nm}: outstanding: ${B.outstanding}`, action: "Close it with the supplier.", affected: aff, link });
+      if (!down.length && !miss.length) mk("bnd.power", `${B.id}:unused`, "warn", { text: `${nm} is not assigned to any distribution unit`, action: "Assign it, or remove the boundary.", affected: aff, link: setup });
+    }
+    for (const i of Object.values(file.production?.interfaces ?? {})) {
+      if (!i?.confirmed || !file.ports?.[i.portId]) continue;
+      const F = svFormat(i.format), X = svIndex(file), walls = [...X.procWalls.get(file.ports[i.portId].deviceId) ?? []];
+      mk("bnd.video", i.portId, F ? "pass" : "unverified", { blocks: false, confidence: F ? "confirmed" : "partial", text: `External video \u00B7 ${i.provider} into ${svPortName(file, i.portId)}: ${i.format || "format not stated"}${F ? "" : " (no resolution and frame rate could be read)"}, confirmed by ${i.confirmed.by}`, action: F ? "" : "State the format as resolution, scan and frame rate, for example 2160p59.94.", affected: { ports: [i.portId], devices: [file.ports[i.portId].deviceId], walls }, link: { label: "Edit the external feed", modal: "iface", portId: i.portId } });
+    }
+    return { out, model: M };
+  }
+  var svPx = (s) => {
+    const m = String(s ?? "").replace(/,/g, "").match(/([\d.]+)\s*(M|K)?/i);
+    return m ? +m[1] * (/m/i.test(m[2] ?? "") ? 1e6 : /k/i.test(m[2] ?? "") ? 1e3 : 1) : null;
+  };
+  // production/proc.js — LED processing configuration. One model over the show's own devices, ports and cables: the Processing page and the rack builder read and write the same records.
+  /** Documented capabilities per equipment model. Only what the sources state; anything else is reported as not verified. */
+  var PROC_SPEC = {
+    "tpl-brompton-sx40-processor": {
+      name: "Brompton Tessera SX40",
+      kind: "processor",
+      sources: ["Brompton Tessera SX40 datasheet (via 4Wall, Nationwide Video, Panavid): HDMI 2.0 and 12G-SDI inputs up to 4096 \u00D7 2160, progressive only; SDI 23.98\u201360 Hz; HDMI 23.98\u2013250 Hz, 8/10/12-bit, RGB and YCbCr; bi- and tri-level sync, sync to source", "Brompton SX40 Quick Start Guide (Rentex): Ref In genlocks to bi- or tri-level sync; selecting HDMI or SDI syncs to that source"],
+      inputs: {
+        sdi: { iface: "SDI", maxW: 4096, maxH: 2160, progressiveOnly: true, minHz: 23.98, maxHz: 60, standards: ["HD-SDI (ST 292)", "3G-SDI (ST 424, Level A / B-DL)", "6G-SDI (ST 2081)", "12G-SDI (ST 2082, 2SI)"] },
+        hdmi: { iface: "HDMI", maxW: 4096, maxH: 2160, progressiveOnly: true, minHz: 23.98, maxHz: 250, depths: [8, 10, 12], spaces: ["RGB", "YCbCr"], standards: ["HDMI 2.0"] }
+      },
+      sync: { input: true, ref: true, internal: null, refTypes: ["tri", "bi"] }
+    },
+    "cus-brompton-tessera-xd": { name: "Brompton Tessera XD", kind: "distribution", sources: ["Brompton Tessera XD: 2 \u00D7 10G trunk (X1 / X2), 10 \u00D7 1G etherCON outputs, management Ethernet, powerCON TRUE1 mains"] }
+  };
+  var PROC_FORMATS = [["1080i59.94", "1920 \u00D7 1080i59.94"], ["1080i60", "1920 \u00D7 1080i60"], ["1080p59.94", "1920 \u00D7 1080p59.94"], ["1080p60", "1920 \u00D7 1080p60"], ["2160p29.97", "3840 \u00D7 2160p29.97"], ["2160p59.94", "3840 \u00D7 2160p59.94"], ["2160p60", "3840 \u00D7 2160p60"]];
+  var PROC_USE = { active: "Active", standby: "Standby", backup: "Backup", unused: "Unused" };
+  var PROC_SYNC = { input: "Locked to video input", ref: "External reference (REF IN)", internal: "Internal" };
+  /** What a port is, from its label and connector. The equipment record decides which ports exist; this only names their role. */
+  function procRole(p) {
+    const l = `${p?.label ?? ""}`, c = `${p?.connector ?? ""}`;
+    if (/ref|sync|genlock|black\s?burst|tri-?level/i.test(l)) return /thru|loop|out/i.test(l) && p.dir !== "in" ? "ref-thru" : "ref-in";
+    if (/sdi/i.test(l) || (/bnc/i.test(c) && !/ref/i.test(l))) return /thru|loop/i.test(l) || p.dir === "out" ? "sdi-thru" : "sdi-in";
+    if (/hdmi/i.test(l) || /hdmi/i.test(c)) return /thru|loop/i.test(l) || p.dir === "out" ? "hdmi-thru" : "hdmi-in";
+    if (/mgmt|management|ethernet|lan/i.test(l)) return "mgmt";
+    if (/power|mains|iec|ac in|powercon/i.test(l) || /powercon|iec/i.test(c)) return "power";
+    if (/^X\d$/i.test(l.trim())) return "uplink";
+    if (/^OUT\s?[A-D]$/i.test(l.trim())) return "proc-out";
+    if (/^OUT\s?\d+$/i.test(l.trim())) return "xd-out";
+    return p.dir === "in" ? "in" : "out";
+  }
+  var procIsVideoIn = (r) => r === "sdi-in" || r === "hdmi-in";
+  var procIsProc = (file, d) => PROC_SPEC[d?.profileId]?.kind === "processor" || file.gearProfiles?.[d?.profileId]?.cat === "LED processing" && /process/i.test(file.gearProfiles?.[d.profileId]?.name ?? "");
+  var procIsXd = (file, d) => PROC_SPEC[d?.profileId]?.kind === "distribution" || /tessera xd|distribution unit/i.test(file.gearProfiles?.[d?.profileId]?.name ?? "");
+  function procCables(file, portId) {
+    return Object.values(file.cables ?? {}).filter((c) => c.source_port_id === portId || c.destination_port_id === portId);
+  }
+  function procFar(file, c, portId) {
+    const id = c.source_port_id === portId ? c.destination_port_id : c.source_port_id, p = file.ports?.[id], d = p ? file.devices?.[p.deviceId] : null;
+    return { port: p ?? null, device: d ?? null, label: d ? `${d.label} \u00B7 ${p.label}` : "\u2014" };
+  }
+  /** The show default video format, and the format a given input uses (its own override, else the show default). */
+  var procShowFormat = (file) => file.show?.videoFormat ?? null;
+  function procInputFormat(file, port) {
+    const own = port?.format ? svFormat(port.format) : null;
+    return own ? { ...own, inherited: false } : procShowFormat(file)?.key ? { ...svFormat(procShowFormat(file).key), inherited: true } : null;
+  }
+  /** Is a format accepted by this input of this model? Answers ok, why, and whether the answer is documented. */
+  function procFormatCheck(file, dev, port, fmt) {
+    if (!fmt) return { ok: null, why: "No format set for this input or for the show." };
+    const S = PROC_SPEC[dev?.profileId], role = procRole(port), I = S?.inputs?.[role === "sdi-in" ? "sdi" : role === "hdmi-in" ? "hdmi" : ""];
+    if (!I) return { ok: null, why: `${file.gearProfiles?.[dev?.profileId]?.name ?? "This model"}: input capabilities are not in the equipment library. Not verified.` };
+    const hz = fmt.exact ? fmt.exact[0] / fmt.exact[1] : parseFloat(fmt.fps), w = fmt.res === 2160 ? 3840 : fmt.res === 1080 ? 1920 : fmt.res === 720 ? 1280 : null;
+    if (I.progressiveOnly && fmt.scan === "i") return { ok: false, why: `${S.name} ${I.iface} input accepts progressive formats only (manufacturer datasheet). ${fmt.key} is interlaced: convert it before the processor or choose a progressive format.` };
+    if (fmt.res > I.maxH) return { ok: false, why: `${S.name} ${I.iface} input accepts up to ${I.maxW} \u00D7 ${I.maxH}.` };
+    const fieldHz = fmt.scan === "i" ? hz / 2 : hz;
+    if (fieldHz > I.maxHz + 0.01 || fieldHz < I.minHz - 0.02) return { ok: false, why: `${S.name} ${I.iface} input accepts ${I.minHz}\u2013${I.maxHz} Hz.` };
+    return { ok: true, why: `${fmt.key} is within the ${S.name} ${I.iface} input specification.`, w };
+  }
+  /** Which walls a processor feeds: from the walls' own fibre maps (XD \u2192 processor output). */
+  function procWalls(file, devId) {
+    const outs = new Set(Object.values(file.ports ?? {}).filter((p) => p.deviceId === devId).map((p) => p.id));
+    return Object.values(file.ledWalls ?? {}).filter((w) => Object.values(w.data?.fibre ?? {}).some((pid) => outs.has(pid)));
+  }
+  function procXds(file, devId) {
+    const outs = Object.values(file.ports ?? {}).filter((p) => p.deviceId === devId && procRole(p) === "proc-out");
+    const xds = [];
+    for (const w of Object.values(file.ledWalls ?? {})) for (const [xd, pid] of Object.entries(w.data?.fibre ?? {})) {
+      const o = outs.find((p) => p.id === pid);
+      if (o && file.devices?.[xd]) xds.push({ xd: file.devices[xd], out: o, wall: w });
+    }
+    return xds;
+  }
+  /** One row per connection a processor or XD needs, from its own ports and settings. Status ladder: required \u2192 defined \u2192 cable assigned \u2192 reconciled \u2192 verified. */
+  function procRows(file, dev) {
+    const ports = Object.values(file.ports ?? {}).filter((p) => p.deviceId === dev.id);
+    const cfg = dev.proc ?? {}, sync = cfg.sync?.mode ?? null, rows = [];
+    const test = (c) => c && ["TESTED"].includes(c.deployment_status);
+    const mk = (port, purpose, required, extra = {}) => {
+      const cs = port ? procCables(file, port.id) : [], c = cs[0] ?? null, far = c ? procFar(file, c, port.id) : null;
+      const ext = port ? cfg.ext?.[port.id] : null;
+      let state = !port ? "unknown" : cs.length > 1 && procIsVideoIn(procRole(port)) ? "conflict" : c ? (c.length_feet || c.length_est === false) && c.cable_tag ? "reconciled" : "cable" : ext ? "defined" : required ? "required" : "unused";
+      if (extra.fmtBad) state = "conflict";
+      if (state === "reconciled" && test(c)) state = "verified";
+      rows.push({ key: `${dev.id}:${port?.id ?? purpose}`, device: dev, port, purpose, required, state, cable: c, far, ext, ...extra });
+    };
+    const ins = ports.filter((p) => procIsVideoIn(procRole(p)));
+    if (procIsProc(file, dev)) {
+      for (const p of ins) {
+        const use = cfg.inputs?.[p.id]?.use ?? "unused", fmt = procInputFormat(file, p), chk = use !== "unused" ? procFormatCheck(file, dev, p, fmt) : null;
+        mk(p, use === "unused" ? "Video input (unused)" : `Video input \u00B7 ${PROC_USE[use]}`, use !== "unused", { use, fmt, chk, fmtBad: chk?.ok === false });
+      }
+      const ref = ports.find((p) => procRole(p) === "ref-in");
+      if (sync === "ref") mk(ref, "Reference (REF IN)", true);
+      else if (ref && procCables(file, ref.id).length) mk(ref, "Reference (not needed for the chosen sync)", false, { surplus: true });
+      const mg = ports.find((p) => procRole(p) === "mgmt");
+      mk(mg, "Management network", false, { libMissing: !mg });
+      const pw = ports.find((p) => procRole(p) === "power");
+      mk(pw, "Processor power", false, { libMissing: !pw });
+      for (const p of ports.filter((p) => procRole(p) === "proc-out")) {
+        const x = procXds(file, dev.id).find((z) => z.out.id === p.id);
+        mk(p, `Tessera output ${p.label.replace(/^OUT\s?/i, "")}${x ? ` \u2192 ${x.xd.label} (${x.wall.name})` : ""}`, !!x);
+      }
+    } else if (procIsXd(file, dev)) {
+      for (const p of ports.filter((p) => procRole(p) === "uplink")) mk(p, `Uplink ${p.label}`, procCables(file, p.id).length > 0);
+      for (const p of ports.filter((p) => procRole(p) === "xd-out")) mk(p, `Data ${p.label}`, procCables(file, p.id).length > 0);
+    }
+    return rows;
+  }
+  /** The processing equipment of the show, grouped the way a crew thinks of it: by screen, then the shared and unassigned units. */
+  function procModel(file) {
+    const procs = Object.values(file.devices ?? {}).filter((d) => procIsProc(file, d)), xds = Object.values(file.devices ?? {}).filter((d) => procIsXd(file, d));
+    const groups = Object.values(file.ledWalls ?? {}).map((w) => {
+      const xdIds = Object.keys(w.data?.fibre ?? {});
+      const ps = procs.filter((d) => procWalls(file, d.id).some((x2) => x2.id === w.id));
+      return { wall: w, procs: ps, xds: xdIds.map((id) => file.devices?.[id]).filter(Boolean) };
+    });
+    const placed = new Set(groups.flatMap((g) => [...g.procs, ...g.xds].map((d) => d.id)));
+    return { groups, unassigned: [...procs, ...xds].filter((d) => !placed.has(d.id)), procs, xds };
+  }
+  /** Summary for one processor: what a crew lead reads first. */
+  function procSummary(file, dev) {
+    const cfg = dev.proc ?? {}, ports = Object.values(file.ports ?? {}).filter((p) => p.deviceId === dev.id);
+    const act = ports.find((p) => cfg.inputs?.[p.id]?.use === "active") ?? null;
+    const rows = procRows(file, dev), open = rows.filter((r) => ["required", "conflict", "defined"].includes(r.state) || r.state === "cable" && r.required);
+    if (!ports.some((p) => cfg.inputs?.[p.id]?.use === "active")) open.unshift({ purpose: "No active video input", state: "required" });
+    if (!cfg.sync?.mode) open.push({ purpose: "Synchronization not chosen", state: "required" });
+    const rack = dev.rack?.rackId ? file.racks?.[dev.rack.rackId] : null;
+    const src = act ? procCables(file, act.id)[0] : null;
+    return { dev, model: file.gearProfiles?.[dev.profileId]?.name ?? dev.profileId, walls: procWalls(file, dev.id), rack, role: cfg.role ?? "primary", active: act, source: src ? procFar(file, src, act.id).label : act && cfg.ext?.[act.id] ? `External \u00B7 ${cfg.ext[act.id].label}` : null, fmt: act ? procInputFormat(file, act) : null, sync: cfg.sync?.mode ?? null, xds: procXds(file, dev.id), rows, open };
+  }
+  // ---- mutations: every one runs inside a store commit, on the same records the rack builder edits ----
+  function procSetShowFormat(file, key, extra = {}) {
+    const F = key ? svFormat(key) : null;
+    if (key && !F) throw new Error("Give the format as resolution, scan and rate, for example 1080p59.94.");
+    file.show = { ...file.show };
+    F ? file.show.videoFormat = { key: F.key, scan: F.scan, rate: F.fps, ...extra } : delete file.show.videoFormat;
+  }
+  function procCfg(file, devId) {
+    const d = file.devices?.[devId];
+    if (!d) throw new Error("That device is no longer in the show.");
+    return d.proc ?? (d.proc = {});
+  }
+  function procSetInput(file, portId, patch) {
+    const p = file.ports?.[portId];
+    if (!p) throw new Error("That port is no longer in the show.");
+    const C = procCfg(file, p.deviceId), I = C.inputs ?? (C.inputs = {});
+    const cur = { ...I[portId] ?? {}, ...patch };
+    if (patch.use === "active") for (const [k, v] of Object.entries(I)) if (k !== portId && v.use === "active") v.use = "standby";
+    I[portId] = cur;
+    if ("format" in patch) svSetPortVideo(file, portId, { format: patch.format || "" });
+  }
+  function procSetExt(file, portId, ext) {
+    const p = file.ports?.[portId];
+    if (!p) throw new Error("That port is no longer in the show.");
+    const C = procCfg(file, p.deviceId), E = C.ext ?? (C.ext = {});
+    ext ? E[portId] = { label: String(ext.label ?? "").trim() || "External feed", provider: String(ext.provider ?? "").trim() } : delete E[portId];
+  }
+  var PROC_CABLE = { "sdi-in": ["SDI", "12G-SDI BNC coax", "VIDEO"], "hdmi-in": ["HDMI", "HDMI 2.0", "VIDEO"], "ref-in": ["REF", "BNC coax \u00B7 reference", "CONTROL"], mgmt: ["NET", "Cat6 etherCON", "CONTROL"] };
+  /** Connect a source output to an input: the input's old cable is replaced, never left beside the new one. Refuses connector types the port cannot take. */
+  function procConnect(file, inPortId, srcPortId, { length = null } = {}) {
+    const ip = file.ports?.[inPortId], sp = file.ports?.[srcPortId];
+    if (!ip || !sp) throw new Error("That port is no longer in the show.");
+    const role = procRole(ip), K = PROC_CABLE[role];
+    if (!K) throw new Error("This port does not take a source connection here.");
+    if (!procCompatible(ip, sp)) throw new Error(`${sp.label} (${sp.connector || "unknown connector"}) cannot connect straight to ${ip.label} (${ip.connector || "unknown connector"}). Add a converter between them.`);
+    for (const c of procCables(file, inPortId)) delete file.cables[c.id];
+    const tags = new Set(Object.values(file.cables ?? {}).map((c) => c.cable_tag));
+    let n = 1;
+    while (tags.has(`${K[0]}-${String(n).padStart(3, "0")}`)) n++;
+    const id = A().newId(), stamp = (/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace("T", " ");
+    file.cables[id] = { id, cable_tag: `${K[0]}-${String(n).padStart(3, "0")}`, cable_type_model: K[1], length_feet: Number(length) > 0 ? Number(length) : null, length_est: !(Number(length) > 0), source_port_id: srcPortId, destination_port_id: inPortId, signal_layer: K[2], deployment_status: "PLANNED", notes: `${file.devices?.[ip.deviceId]?.label ?? ""} ${ip.label} \u2190 ${file.devices?.[sp.deviceId]?.label ?? ""} ${sp.label}`, created_at: stamp, updated_at: stamp, origin: `proc:${ip.deviceId}:${role}` };
+    procSetExt(file, inPortId, null);
+    return id;
+  }
+  function procDisconnect(file, portId) {
+    for (const c of procCables(file, portId)) delete file.cables[c.id];
+  }
+  /** Connector compatibility: SDI and reference take BNC, HDMI takes HDMI, network takes RJ45 / etherCON. A converter is a device in the path, never a cable. */
+  function procCompatible(ip, sp) {
+    const r = procRole(ip), c = `${sp.connector ?? ""} ${sp.label ?? ""}`;
+    if (sp.dir === "in") return false;
+    if (r === "sdi-in") return /bnc|sdi/i.test(c) && !/hdmi/i.test(c) && !/ref|sync|genlock|black/i.test(sp.label ?? "");
+    if (r === "hdmi-in") return /hdmi/i.test(c);
+    if (r === "ref-in") return /bnc/i.test(sp.connector ?? "") && /ref|sync|genlock|black|tri|bb|blk/i.test(`${sp.label} ${sp.signal ?? ""}`) || /sync gen|spg|sync generator|black burst/i.test(sp.devName ?? "");
+    if (r === "mgmt") return /rj45|ethercon|lan|ethernet|port \d/i.test(c);
+    return false;
+  }
+  /** Candidate sources for an input: compatible output ports of other devices, with the device name to search on. */
+  function procSources(file, inPortId) {
+    const ip = file.ports?.[inPortId];
+    if (!ip) return [];
+    return Object.values(file.ports ?? {}).filter((p) => p.deviceId !== ip.deviceId && p.dir !== "in").map((p) => ({ ...p, devName: `${file.devices?.[p.deviceId]?.label ?? ""} ${file.gearProfiles?.[file.devices?.[p.deviceId]?.profileId]?.name ?? ""}` })).filter((p) => procCompatible(ip, p)).map((p) => ({ id: p.id, label: `${file.devices?.[p.deviceId]?.label ?? "Device"} \u00B7 ${p.label}`, busy: procCables(file, p.id).length > 0 }));
+  }
+  function procSetSync(file, devId, patch) {
+    const C = procCfg(file, devId), cur = { ...C.sync ?? {}, ...patch };
+    for (const k of Object.keys(cur)) if (cur[k] == null || cur[k] === "") delete cur[k];
+    C.sync = cur;
+  }
+  function procSetRole(file, devId, role) {
+    procCfg(file, devId).role = role;
+  }
+  // ---- validation: category "processing", one result per real problem ----
+  function svProcessing(file, at) {
+    const out = [], mk = svMake(out, at);
+    const href = (d, port) => `#/racks/led-processing?dev=${d.id}${port ? `&port=${port.id}` : ""}`;
+    for (const d of Object.values(file.devices ?? {}).filter((x2) => procIsProc(file, x2))) {
+      const S = procSummary(file, d), spec = PROC_SPEC[d.profileId];
+      if (!S.walls.length) continue;
+      if (!spec) mk("proc.spec", d.id, "unverified", { blocks: false, text: `${d.label}: ${S.model} capabilities are not in the equipment library`, action: "Formats, interfaces and sync modes can't be checked until the model's documented specification is added." });
+      const ins = S.rows.filter((r) => r.use);
+      const act = ins.find((r) => r.use === "active");
+      if (!act) mk("proc.input", d.id, "block", { text: `${d.label} has no active video input`, action: "Choose the active input in Processing.", link: { label: "Open Processing", href: href(d) }, affected: { devices: [d.id] } });
+      else if (act.state === "required") mk("proc.input", d.id, "block", { text: `${d.label} \u00B7 ${act.port.label} is the active input but has no source`, action: "Connect a source or record the external feed.", link: { label: "Open the input", href: href(d, act.port) }, affected: { ports: [act.port.id] } });
+      else mk("proc.input", d.id, "pass", { confidence: "planned", text: `${d.label} \u00B7 ${act.port.label} \u2190 ${act.far?.label ?? act.ext?.label ?? "source"}` });
+      for (const r of ins.filter((r) => r.use !== "unused")) {
+        if (r.state === "conflict" && procCables(file, r.port.id).length > 1) mk("proc.multi", r.port.id, "block", { text: `${d.label} \u00B7 ${r.port.label} has ${procCables(file, r.port.id).length} cables on one input`, action: "Keep one source on the input; the others need their own input or a router.", link: { label: "Open the input", href: href(d, r.port) } });
+        if (r.chk?.ok === false) mk("proc.format", r.port.id, "block", { text: `${d.label} \u00B7 ${r.port.label}: ${r.fmt?.key} is not supported`, action: r.chk.why, link: { label: "Open the input", href: href(d, r.port) } });
+        else if (r.chk?.ok == null) mk("proc.format", r.port.id, "unverified", { blocks: false, text: `${d.label} \u00B7 ${r.port.label}: format not checked`, action: r.chk?.why ?? "Set the format." });
+        else mk("proc.format", r.port.id, "pass", { confidence: "planned", text: `${d.label} \u00B7 ${r.port.label}: ${r.fmt.key} within specification` });
+        if (r.far?.port && !procCompatible(r.port, r.far.port)) mk("proc.iface", r.port.id, "block", { text: `${d.label} \u00B7 ${r.port.label} is cabled from ${r.far.label}, a different interface`, action: "Put a converter between them or use the matching input." });
+      }
+      const sync = d.proc?.sync ?? {};
+      if (!sync.mode) mk("proc.sync", d.id, "unverified", { blocks: false, text: `${d.label}: synchronization not chosen`, action: "Choose locked to input, external reference or internal in Processing." });
+      else if (sync.mode === "ref") {
+        const r = S.rows.find((x2) => x2.purpose.startsWith("Reference (REF"));
+        if (!r?.port) mk("proc.sync", d.id, "unverified", { blocks: false, text: `${d.label}: the model has no REF IN port in the equipment library`, action: "Add the port to the model, or choose another sync mode." });
+        else if (!r.cable) mk("proc.sync", d.id, "block", { text: `${d.label}: external reference chosen but nothing feeds REF IN`, action: "Connect a reference source (tri-level or bi-level) to REF IN.", link: { label: "Open REF IN", href: href(d, r.port) } });
+        else mk("proc.sync", d.id, "pass", { confidence: "planned", text: `${d.label}: REF IN \u2190 ${r.far.label}` });
+      } else if (sync.mode === "input") {
+        const ip = sync.input ? file.ports?.[sync.input] : null, row = ip ? ins.find((x2) => x2.port.id === ip.id) : null;
+        if (!ip || !row || row.state === "required" || row.use === "unused") mk("proc.sync", d.id, "block", { text: `${d.label}: locked to an input that has no defined source`, action: "Lock to the input that carries the program feed.", link: { label: "Open Processing", href: href(d) } });
+        else mk("proc.sync", d.id, "pass", { confidence: "planned", text: `${d.label}: locked to ${ip.label}` });
+      } else if (sync.mode === "internal") mk("proc.sync", d.id, spec?.sync?.internal ? "pass" : "unverified", { blocks: false, text: `${d.label}: internal sync${spec?.sync?.internal ? "" : " is not documented for this model in the sources on file"}`, action: spec?.sync?.internal ? "" : "Confirm with the manufacturer, or lock to the input or reference." });
+      const miss = S.rows.filter((r) => r.libMissing).map((r) => r.purpose.toLowerCase());
+      if (miss.length) mk("proc.ports", d.id, "unverified", { blocks: false, text: `${d.label}: ${miss.join(" and ")} port not in the equipment library`, action: "Those connections can't be planned until the ports are added to the model." });
+    }
+    return { out };
+  }
+  /** Category 7 (shared data model, phase 4): every physical item is accounted for, travelling in a case on a truck or supplied by someone else. Reads only. */
+  function svTransport(file, at) {
+    const out = [], mk = svMake(out, at), P = file.production ?? {};
+    const cases = file.truck?.cases ?? [], ids = new Set(cases.map((c) => c.id));
+    const few = (list, name) => list.slice(0, 12).map(name).join(", ") + (list.length > 12 ? ` and ${list.length - 12} more` : "");
+    const cab = Object.values(file.cables ?? {}), loose = cab.filter((c) => !c.case_id || !ids.has(c.case_id));
+    if (cab.length) {
+      if (loose.length) mk("tr.cable", "all", "warn", { text: `${loose.length} of ${cab.length} cables have no case, so they are not on the truck manifest`, action: "Pick a case for each, or the loom's case for looms; cables the venue supplies can be acknowledged.", affected: { cables: loose.map((c) => c.id) }, evidence: [{ k: "No case", v: few(loose, (c) => c.cable_tag), src: "cable schedule" }], link: { label: "Open Cables", href: svHref("signal", "cables") } });
+      else mk("tr.cable", "all", "pass", { confidence: "planned", text: `All ${cab.length} cables are assigned to a case` });
+    }
+    if (cases.length) {
+      const off = cases.filter((c) => !placeOfCase(file, c.id).placed);
+      if (off.length) mk("tr.case", "all", "warn", { text: `${off.length} of ${cases.length} cases are not loaded on a truck`, action: "Load them in Truck Pack; Re-pack places every case that fits.", evidence: [{ k: "Not loaded", v: few(off, (c) => c.name), src: "Truck Pack" }], link: { label: "Open Truck Pack", href: svHref("truck") } });
+      else mk("tr.case", "all", "pass", { confidence: "planned", text: `All ${cases.length} cases are loaded on a truck` });
+    }
+    const sup = Object.values(P.equipment ?? {}).filter((e) => !e.removed && !e.archived && e.supply && !["company", "tbd"].includes(e.supply) && !String(e.provider ?? "").trim());
+    if (sup.length) mk("tr.supply", "all", "unverified", { blocks: false, text: `${sup.length} item${sup.length === 1 ? " is" : "s are"} supplied outside the company with no supplier named`, action: "Name the supplier on each record.", evidence: [{ k: "No supplier", v: few(sup, (e) => e.name), src: "production records" }], link: { label: "Open Production scope", href: svHref("production", "scope") } });
+    return { out };
+  }
+  /** Category 6. The Screens Review checks are reused as they are; the rules added here are also handed back to Screens Review. */
+  function svCapacity(file, at, led) {
+    const out = [], mk = svMake(out, at), X = svIndex(file), extra = /* @__PURE__ */ new Map();
+    const toReview = (wallId, msg, fix) => (extra.get(wallId) ?? extra.set(wallId, []).get(wallId)).push({ severity: "fail", msg, fix, tab: "data" });
+    const procPx = /* @__PURE__ */ new Map();
+    for (const L of led) {
+      const w = L.wall, aff = { walls: [w.id] }, dataLink = { label: `Open ${w.name} data plan`, href: svScreenHref("power-data", w.id, "sub=data") };
+      for (const c of L.checks ?? []) {
+        if ((c.tab ?? "build") !== "data" && !/data|port|processor|XD|tile/i.test(c.msg)) continue;
+        mk("cap.review", `${w.id}:${hx(c.msg.replace(/\d+/g, "#"))}`, c.severity === "fail" ? "block" : c.severity === "warn" ? "warn" : "pass", { mirrored: true, text: c.msg, action: c.fix ?? "", affected: aff, evidence: [{ k: "Source", v: "Screens Review", src: "screen data plan" }], link: { label: "Open Screens Review", href: svScreenHref("review", w.id) } });
+      }
+      const tilePx = L.tilePx ?? null, limit = svNum(w.data?.pxPerPort);
+      const strings = w.data?.mode === "manual" ? w.data?.strings ?? [] : [];
+      const key = (t) => `${t[0]},${t[1]}`;
+      if (tilePx && limit) {
+        const over = [];
+        const counts = strings.length ? strings.map((s) => ({ port: s.xdPortId, n: s.tiles.length })) : L.tilesPerPort ? [{ port: null, n: L.tilesPerPort }] : [];
+        for (const s of counts) if (s.n * tilePx > limit) over.push(s);
+        const ev = [{ k: "Limit", v: `${limit.toLocaleString()} px per port`, src: "Screens \u203A Data (library figure: 525,000 px at 8 bits per colour, 60 Hz)" }, { k: "Tile", v: `${tilePx.toLocaleString()} px (full-size tile; part-size tiles carry fewer)`, src: L.tileName ?? "tile record" }, { k: "Heaviest string", v: `${Math.max(0, ...counts.map((s) => s.n))} tiles = ${(Math.max(0, ...counts.map((s) => s.n)) * tilePx).toLocaleString()} px at most`, src: "data map" }];
+        if (over.length) {
+          const t = `${w.name}: ${over.length} data string${over.length === 1 ? "" : "s"} over the port limit (${over.slice(0, 4).map((s) => `${s.port ? svPortName(file, s.port) : "auto run"}: ${(s.n * tilePx).toLocaleString()} px`).join("; ")}; limit ${limit.toLocaleString()} px)`;
+          mk("cap.port", w.id, "block", { mirrored: true, text: t, action: "Split the string across ports.", affected: { ...aff, ports: over.map((s) => s.port).filter(Boolean) }, evidence: ev, link: dataLink });
+          toReview(w.id, t, "Split the string across ports.");
+        } else if (counts.length) mk("cap.port", w.id, "pass", { text: `${w.name}: every data string is within ${limit.toLocaleString()} px per port`, affected: aff, evidence: ev });
+      }
+      // tile map
+      if (strings.length) {
+        const seen = /* @__PURE__ */ new Map(), dup = [];
+        for (const s of strings) for (const t of s.tiles) {
+          const k = key(t);
+          if (seen.has(k)) dup.push(k);
+          seen.set(k, s.xdPortId);
+        }
+        if (dup.length) {
+          const t = `${w.name}: ${dup.length} tile${dup.length === 1 ? " is" : "s are"} on more than one data string (${dup.slice(0, 6).map((k) => `C${+k.split(",")[0] + 1} R${+k.split(",")[1] + 1}`).join(", ")})`;
+          mk("cap.map", `${w.id}:dup`, "block", { mirrored: true, text: t, action: "Remove the tile from one string.", affected: aff, link: dataLink });
+          toReview(w.id, t, "Remove the tile from one string.");
+        }
+      }
+      if (L.unmapped > 0) mk("cap.map", `${w.id}:unmapped`, "block", { text: `${w.name}: ${L.unmapped} tile${L.unmapped === 1 ? " has" : "s have"} no primary data string`, action: "Assign the tiles to a data string.", affected: aff, link: dataLink });
+      else if (strings.length || L.runs) mk("cap.map", w.id, "pass", { text: `${w.name}: every tile is on one primary data string`, confidence: w.data?.mode === "manual" && L.confirmed === false ? "planned" : "confirmed", affected: aff });
+      const bk = L.backup && typeof L.backup === "object" ? Object.values(L.backup) : [];
+      if (bk.length) {
+        const have = new Set(bk.flat().map(String)), need = strings.flatMap((s) => s.tiles.map(key));
+        const miss = need.filter((k) => !have.has(k));
+        if (miss.length) {
+          const t = `${w.name}: ${miss.length} tile${miss.length === 1 ? " has" : "s have"} no backup data path`;
+          mk("cap.backup", w.id, "block", { mirrored: true, text: t, action: "Complete the backup strings, or turn the backup off.", affected: aff, link: dataLink });
+          toReview(w.id, t, "Complete the backup strings, or turn the backup off.");
+        } else mk("cap.backup", w.id, "pass", { text: `${w.name}: every tile has a backup data path`, affected: aff });
+      } else mk("cap.backup", w.id, "na", { text: `${w.name}: no backup data path is planned`, affected: aff });
+      // pixels per processor and trunk use
+      const trunks = /* @__PURE__ */ new Map();
+      for (const [xd, pid] of Object.entries(w.data?.fibre ?? {})) {
+        const dev = file.ports?.[pid]?.deviceId;
+        if (!dev) continue;
+        (trunks.get(pid) ?? trunks.set(pid, []).get(pid)).push(xd);
+        const e = procPx.get(dev) ?? procPx.set(dev, { px: 0, walls: [], trunks: /* @__PURE__ */ new Map() }).get(dev);
+        if (!e.walls.includes(w.id)) {
+          e.walls.push(w.id);
+          e.px += (L.tiles ?? 0) * (tilePx ?? 0);
+        }
+        (e.trunks.get(pid) ?? e.trunks.set(pid, []).get(pid)).push(`${w.name} ${file.devices?.[xd]?.label ?? "XD"}`);
+      }
+    }
+    for (const [dev, e] of procPx) {
+      const d = file.devices[dev], prof = file.gearProfiles?.[d?.profileId], max = svPx((prof?.rows ?? []).find((r) => /max pixels/i.test(r[0]))?.[1]);
+      const aff = { devices: [dev], walls: e.walls }, names = e.walls.map((id) => file.ledWalls[id]?.name).join(", ");
+      const ev = [{ k: "Load", v: `${e.px.toLocaleString()} px across ${names}`, src: "tile counts \u00D7 pixels per tile" }, { k: "Capacity", v: max ? `${max.toLocaleString()} px` : "not in the library", src: prof?.name ?? "processor record" }];
+      if (!max) mk("cap.proc", dev, "unverified", { blocks: false, text: `${d.label}: pixel capacity is not in its definition, so ${e.px.toLocaleString()} px cannot be checked`, action: "Add the capacity to the processor's definition.", affected: aff, evidence: ev });
+      else if (e.px > max) {
+        const t = `${d.label}: ${e.px.toLocaleString()} px across ${names} is over its ${max.toLocaleString()} px capacity`;
+        mk("cap.proc", dev, "block", { mirrored: true, text: t, action: "Move a screen to another processor.", affected: aff, evidence: ev, link: { label: "Open Screens Review", href: svScreenHref("review", e.walls[0]) } });
+        for (const id of e.walls) toReview(id, t, "Move a screen to another processor.");
+      } else mk("cap.proc", dev, "pass", { text: `${d.label}: ${e.px.toLocaleString()} of ${max.toLocaleString()} px used by ${names}`, affected: aff, evidence: ev });
+      for (const [pid, xs] of e.trunks) if (xs.length > 1) {
+        const t = `${svPortName(file, pid)} is assigned to ${xs.length} distribution units (${xs.join(", ")}); a trunk output feeds one`;
+        mk("cap.trunk", pid, "block", { mirrored: true, text: t, action: "Give each distribution unit its own processor output.", affected: { ...aff, ports: [pid] }, link: { label: "Open Screens Review", href: svScreenHref("review", e.walls[0]) } });
+        for (const id of e.walls) toReview(id, t, "Give each distribution unit its own processor output.");
+      }
+      // mode: the library per-port figure is stated at 8 bpc, 60 Hz
+      for (const p of (X.byDev.get(dev) ?? []).filter((q2) => q2.dir !== "out" && (X.byDst.has(q2.id) || X.iface(q2.id)))) {
+        const path = svResolve(file, p.id, file.routes ?? {}, X), PF = svPathFormat(file, path, X);
+        const fps = PF.fmt ? PF.fmt.exact[0] / PF.fmt.exact[1] : null, bits = svNum(PF.detail?.bitDepth);
+        if (fps != null && fps > 60.5 || bits != null && bits > 8) mk("cap.port", `${dev}:mode`, "unverified", { blocks: false, text: `${d.label} is fed ${PF.fmt?.key ?? ""}${bits ? ` at ${bits} bits` : ""}. The per-port pixel figure in the library is stated at 8 bits per colour and 60 Hz, so port capacity in this mode is not verified.`, action: "Enter the per-port pixel limit for this mode in each screen's data plan, then acknowledge with the source of the figure.", affected: aff, link: { label: "Open Screens Review", href: svScreenHref("review", e.walls[0]) } });
+      }
+    }
+    return { out, extra };
+  }
+  var svMemo = {};
+  var svCache = /* @__PURE__ */ new WeakMap();
+  var svBusy = /* @__PURE__ */ new WeakSet();
+  var svStats = { runs: 0, ran: {} };
+  function svOnce(showId, cat, deps, fn) {
+    const m = svMemo[cat];
+    if (m && m.showId === showId && m.deps.length === deps.length && m.deps.every((d, i) => d === deps[i])) return m.val;
+    svStats.ran[cat] = (svStats.ran[cat] ?? 0) + 1;
+    const val = fn();
+    svMemo[cat] = { showId, deps, val };
+    return val;
+  }
+  /** Run (or reuse) the validation. ctx.led is the derived screen list; it is fetched when not given. A category is recalculated only when a record it reads has changed. */
+  function runValidation(file, ctx = {}) {
+    if (!file?.production) return { results: [], cats: svSummary([]), extra: /* @__PURE__ */ new Map(), model: null, at: now(), partial: true };
+    const hit = svCache.get(file);
+    if (hit) return hit;
+    if (svBusy.has(file)) return { results: [], cats: svSummary([]), extra: /* @__PURE__ */ new Map(), model: null, at: now(), partial: true };
+    let led = ctx.led;
+    if (!led) {
+      try {
+        led = A().derive(file)?.derived?.led ?? [];
+      } catch {
+        led = [];
+      }
+      const again = svCache.get(file);
+      if (again) return again;
+    }
+    led = led.map((L) => L.__sv ? L.__sv : L);
+    svStats.runs++;
+    svBusy.add(file);
+    const P = file.production, id = file.show?.id ?? "show", at = now();
+    const safe = (cat, deps, fn) => {
+      try {
+        return svOnce(id, cat, deps, fn);
+      } catch (e) {
+        console.error(`GENLOCK system review: ${cat}`, e);
+        return { out: [], failed: String(e?.message ?? e) };
+      }
+    };
+    const S = safe("signal", [file.ports, file.cables, file.routes, file.routeMeta, file.devices, file.gearProfiles, file.ledWalls, file.showfile, P.interfaces, P.routing], () => svSignal(file, at));
+    const Rr = safe("reach", [file.ports, file.cables, file.routes, file.devices, file.venue, file.ledWalls, P.interfaces], () => svReach(file, at, led));
+    const Pw = safe("power", [file.ledWalls, file.devices, file.ports, file.cables, file.gearProfiles, P.power, P.interfaces], () => svPower(file, at, led));
+    const Cp = safe("capacity", [file.ledWalls, file.devices, file.ports, file.cables, file.routes, file.gearProfiles, P.interfaces], () => svCapacity(file, at, led));
+    const Tr = safe("transport", [file.cables, file.truck, P.equipment], () => svTransport(file, at));
+    const Pc = safe("processing", [file.cables, file.devices, file.ports, file.ledWalls, file.show], () => svProcessing(file, at));
+    const acks = P.validation?.acks ?? {};
+    const results = [...S.out, ...Rr.out, ...Pw.out, ...Cp.out, ...Tr.out, ...Pc.out].map((r) => {
+      const a = acks[r.id];
+      if (!a) return r.ack ? { ...r, ack: null, acked: false, stale: false } : r;
+      const live = a.sig === r.sig && !r.noAck && (r.status === "warn" || r.status === "unverified" && !r.blocks);
+      return { ...r, ack: a, acked: live, stale: !live };
+    });
+    for (const [cat, x2] of [["routing", S], ["reach", Rr], ["power", Pw], ["capacity", Cp], ["transport", Tr], ["processing", Pc]]) if (x2.failed) results.push({ id: `engine:${cat}`, rule: "engine", ruleVersion: 1, ruleName: "Validation ran", cat, status: "unverified", severity: "major", blocks: true, confidence: "unknown", affected: { devices: [], ports: [], cables: [], walls: [], circuits: [], boundaries: [] }, evidence: [], text: `This category could not be evaluated (${x2.failed}). Nothing in it is treated as passing.`, action: "", link: null, noAck: true, at, sig: "engine" });
+    let rev = null;
+    const getRev = () => {
+      if (rev == null) try {
+        rev = A().binder?.rev?.(file) ?? "";
+      } catch {
+        rev = "";
+      }
+      return rev;
+    };
+    for (const r of results) Object.defineProperty(r, "rev", { get: getRev, enumerable: false, configurable: true });
+    const V = { results, extra: Cp.extra ?? /* @__PURE__ */ new Map(), model: Pw.model ?? null, at, get rev() {
+      return getRev();
+    }, legacy: P.lifecycle?.mode === "legacy" };
+    V.cats = svSummary(results);
+    svBusy.delete(file);
+    svCache.set(file, V);
+    return V;
+  }
+  var svOpen = (r) => r.status === "block" || r.status === "unverified" || r.status === "warn" && !r.acked;
+  function svSummary(results) {
+    const cats = {};
+    for (const [k, name] of SV_CATS) {
+      const rows = results.filter((r) => r.cat === k);
+      const n = { block: 0, unverified: 0, warn: 0, pass: 0, na: 0, acked: 0, blocking: 0 };
+      for (const r of rows) {
+        n[r.status]++;
+        if (r.acked) n.acked++;
+        if (r.blocks) n.blocking++;
+      }
+      const live = rows.filter((r) => r.status !== "na");
+      const state = n.block ? "block" : n.unverified ? "unverified" : n.warn - n.acked > 0 ? "warn" : live.length ? "pass" : "na";
+      cats[k] = { key: k, name, rows, n, state, complete: n.blocking === 0, text: !rows.length ? "Nothing in the show to check" : [n.block ? `${n.block} blocking` : null, n.unverified ? `${n.unverified} not verified` : null, n.warn ? `${n.warn} warning${n.warn === 1 ? "" : "s"}${n.acked ? ` (${n.acked} acknowledged)` : ""}` : null, n.pass ? `${n.pass} pass` : null, n.na ? `${n.na} not applicable` : null].filter(Boolean).join(" \u00B7 ") };
+    }
+    return cats;
+  }
+  /** Results that belong to one screen: its wall, its tiles' circuits, the equipment cabled to it and the supply behind it. */
+  function svForScreen(file, wallId, V = runValidation(file)) {
+    const devs = /* @__PURE__ */ new Set();
+    for (const c of Object.values(file.cables ?? {})) if (String(c.origin ?? "").startsWith(`led:${wallId}:`)) for (const pid of [c.source_port_id, c.destination_port_id]) {
+      const d = file.ports?.[pid]?.deviceId;
+      if (d) devs.add(d);
+    }
+    for (const b of file.ledWalls?.[wallId]?.power?.breakouts ?? []) {
+      const d = file.ports?.[b.distroPortId]?.deviceId;
+      if (d) devs.add(d);
+    }
+    const mine = (r) => r.affected.walls.includes(wallId) || !r.affected.walls.length && r.affected.devices.some((d) => devs.has(d));
+    const results = V.results.filter(mine);
+    return { results, cats: svSummary(results), at: V.at, rev: V.rev, model: V.model };
+  }
+  // ---- writes: only the facts the checks need, stored on the records they describe ----
+  var svProd = (file) => file.production;
+  function svAck(file, id, { by, reason, at = now() } = {}) {
+    const r = runValidation(file).results.find((x2) => x2.id === id);
+    if (!r) throw new Error("That result is no longer current.");
+    if (r.noAck || r.status === "block" || r.status === "unverified" && r.blocks) throw new Error("This result cannot be acknowledged. It has to be corrected or verified.");
+    if (!String(by ?? "").trim() || !String(reason ?? "").trim()) throw new Error("A name and a reason are needed.");
+    const P = svProd(file);
+    ((P.validation ?? (P.validation = {})).acks ?? (P.validation.acks = {}))[id] = { by: String(by).trim(), reason: String(reason).trim(), at, sig: r.sig, text: r.text };
+    log(file, "ack-validation", id);
+    return true;
+  }
+  function svUnack(file, id) {
+    if (svProd(file).validation?.acks?.[id]) delete svProd(file).validation.acks[id];
+  }
+  function svSetPortVideo(file, portId, patch) {
+    const p = file.ports?.[portId];
+    if (!p) throw new Error("That port is no longer in the show.");
+    const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== "" && v != null && !(Array.isArray(v) && !v.length)));
+    if ("format" in patch) {
+      if (patch.format && !svFormat(patch.format)) throw new Error("Give the format as resolution, scan and frame rate, for example 1080p59.94.");
+      patch.format ? p.format = svFormat(patch.format).key : delete p.format;
+    }
+    if ("lockFormat" in patch) {
+      if (patch.lockFormat && !svFormat(patch.lockFormat)) throw new Error("Give the format as resolution, scan and frame rate, for example 1080p59.94.");
+      patch.lockFormat ? p.lockFormat = svFormat(patch.lockFormat).key : delete p.lockFormat;
+    }
+    if ("acceptsFormats" in patch) {
+      const list = (Array.isArray(patch.acceptsFormats) ? patch.acceptsFormats : String(patch.acceptsFormats ?? "").split(/[,;]+/)).map((s) => svFormat(s)?.key).filter(Boolean);
+      list.length ? p.acceptsFormats = [...new Set(list)] : delete p.acceptsFormats;
+    }
+    if (patch.video) {
+      const v = clean({ ...p.video ?? {}, ...patch.video });
+      Object.keys(v).length ? p.video = v : delete p.video;
+    }
+    if (patch.caps) {
+      const c = clean({ ...p.caps ?? {}, ...patch.caps });
+      Object.keys(c).length ? p.caps = c : delete p.caps;
+    }
+    return true;
+  }
+  function svSetIntent(file, destPortId, patch) {
+    const P = svProd(file), R = P.routing ?? (P.routing = {}), I = R.intent ?? (R.intent = {});
+    const cur = { ...I[destPortId] ?? {}, ...patch };
+    for (const k of Object.keys(cur)) if (!cur[k]) delete cur[k];
+    Object.keys(cur).length ? I[destPortId] = cur : delete I[destPortId];
+  }
+  /** The backup routing preset is one of the show's saved route presets, flagged as the backup. Created on first use. */
+  function svBackupPreset(file, create = false) {
+    const P = svProd(file), id = P.routing?.backupPreset;
+    let pr = (file.showfile?.presets ?? []).find((p) => p.id === id) ?? null;
+    if (!pr && create) {
+      file.showfile ?? (file.showfile = { cues: [], macros: [], surfaces: [], playback: [] });
+      (file.showfile.presets ?? (file.showfile.presets = [])).push(pr = { id: A().newId(), name: "Backup routing", xp: {} });
+      (P.routing ?? (P.routing = {})).backupPreset = pr.id;
+    }
+    return pr;
+  }
+  function svSetBackupRoute(file, outId, inId) {
+    const o = file.ports?.[outId], i = inId ? file.ports?.[inId] : null;
+    if (!o || inId && (!i || i.deviceId !== o.deviceId || i.dir === "out")) throw new Error("A crosspoint joins an input to an output on the same device.");
+    const pr = svBackupPreset(file, true);
+    pr.xp = { ...pr.xp ?? {} };
+    inId ? pr.xp[outId] = inId : delete pr.xp[outId];
+  }
+  function svSetSupply(file, devId, patch) {
+    const d = file.devices?.[devId];
+    if (!d) throw new Error("That device is no longer in the show.");
+    const next = { ...d.power ?? {} };
+    for (const k of ["volts", "ratingA", "phases", "limitPct"]) if (k in patch) {
+      const n = svNum(patch[k]);
+      if (patch[k] !== "" && patch[k] != null && !(n > 0)) throw new Error(`${k} must be a positive number.`);
+      n == null ? delete next[k] : next[k] = n;
+    }
+    if ("rotation" in patch) String(patch.rotation ?? "").trim() ? next.rotation = String(patch.rotation).trim().toUpperCase() : delete next.rotation;
+    if ("supply" in patch) patch.supply?.kind ? next.supply = { kind: patch.supply.kind, ...patch.supply.kind === "boundary" ? { boundaryId: patch.supply.boundaryId } : { note: patch.supply.note ?? "" } } : delete next.supply;
+    d.power = next;
+    log(file, "power-supply", devId);
+  }
+  function svSetBoundary(file, B, { by, at = now() } = {}) {
+    const P = svProd(file), W = P.power ?? (P.power = {}), L = W.boundaries ?? (W.boundaries = {});
+    const id = B.id ?? A().newId(), cur = L[id] ?? { id, state: "requested", history: [] };
+    const next = { ...cur };
+    for (const k of ["org", "contact", "location", "handoff", "connector", "docs", "outstanding", "touring"]) if (k in B) next[k] = typeof B[k] === "string" ? B[k].trim() : B[k];
+    for (const k of ["volts", "phases", "amps"]) if (k in B) next[k] = svNum(B[k]);
+    if (B.state && B.state !== cur.state) {
+      if (!["requested", "confirmed", "verified"].includes(B.state)) throw new Error("Unknown boundary state.");
+      if (B.state !== "requested" && !String(by ?? "").trim()) throw new Error("A name is needed to record the confirmation.");
+      next.state = B.state;
+      next.confirmed = B.state === "requested" ? null : { by: String(by).trim(), at };
+      next.history = [...cur.history ?? [], { state: B.state, by: String(by ?? "").trim(), at }].slice(-20);
+    }
+    L[id] = next;
+    log(file, "power-boundary", id);
+    return id;
+  }
+  function svRemoveBoundary(file, id) {
+    const L = svProd(file).power?.boundaries;
+    if (!L?.[id]) return;
+    delete L[id];
+    for (const d of Object.values(file.devices ?? {})) if (d.power?.supply?.boundaryId === id) {
+      d.power = { ...d.power };
+      delete d.power.supply;
+    }
+  }
+  function svSetSpec(file, profileId, patch, { by, at = now() } = {}) {
+    const P = svProd(file), W = P.power ?? (P.power = {}), S = W.specs ?? (W.specs = {});
+    const next = { ...S[profileId] ?? {} };
+    for (const k of ["maxW", "avgW", "va", "pf", "ratedA", "ratedV", "measuredW"]) if (k in patch) {
+      const n = svNum(patch[k]);
+      if (patch[k] !== "" && patch[k] != null && !(n > 0)) throw new Error("Figures must be positive numbers.");
+      if (k === "pf" && n != null && n > 1) throw new Error("Power factor is between 0 and 1.");
+      n == null ? delete next[k] : next[k] = n;
+    }
+    for (const k of ["source", "note", "halfOk"]) if (k in patch) patch[k] ? next[k] = patch[k] : delete next[k];
+    if (Object.keys(next).length) {
+      next.verified = { by: String(by ?? "").trim(), at };
+      S[profileId] = next;
+    } else delete S[profileId];
+    log(file, "power-spec", profileId);
+  }
+  function svSetPlan(file, { pf, continuousPct, by, reason, at = now() }) {
+    const P = svProd(file), W = P.power ?? (P.power = {});
+    if (pf !== void 0) {
+      const n = svNum(pf);
+      if (n == null) delete W.planPf;
+      else {
+        if (!(n > 0 && n <= 1)) throw new Error("Power factor is between 0 and 1.");
+        if (!String(by ?? "").trim() || !String(reason ?? "").trim()) throw new Error("A name and the basis for the assumption are needed.");
+        W.planPf = { value: n, by: String(by).trim(), reason: String(reason).trim(), at };
+      }
+    }
+    if (continuousPct !== void 0) {
+      const n = svNum(continuousPct);
+      if (n == null) delete W.rules;
+      else {
+        if (!(n > 0 && n <= 100)) throw new Error("The limit is a percentage from 1 to 100.");
+        if (!String(by ?? "").trim() || !String(reason ?? "").trim()) throw new Error("A name and the basis for the limit are needed.");
+        W.rules = { continuousPct: n, by: String(by).trim(), reason: String(reason).trim(), at };
+      }
+    }
+  }
+  /** Fingerprint parts for the facts a screen's validation rests on, so a confirmed screen reopens when one of them changes. */
+  function svParts(file, wallId, put) {
+    const X = svIndex(file), P = file.production ?? {};
+    for (const [dev, walls] of X.procWalls) {
+      if (!walls.has(wallId)) continue;
+      for (const p of (X.byDev.get(dev) ?? []).filter((q2) => q2.dir !== "out" && X.byDst.has(q2.id))) {
+        const path = svResolve(file, p.id, file.routes ?? {}, X);
+        put(`sv:in:${p.id}`, "B", `${svPortName(file, p.id)} format settings`, [p.lockFormat ?? null, p.acceptsFormats ?? null, p.caps ?? null, P.routing?.intent?.[p.id] ?? null]);
+        for (const h2 of path.hops) {
+          const o = file.ports[h2.out];
+          put(`sv:out:${o.id}`, "B", `${svPortName(file, o.id)} output format`, [o.format ?? null, o.video ?? null]);
+          if (h2.via === "route") put(`sv:xp:${o.id}`, "B", `Crosspoint into ${svPortName(file, o.id)}`, [h2.in]);
+        }
+      }
+    }
+    const w = file.ledWalls?.[wallId];
+    if (w) put(`sv:spec:${w.tileProfileId}`, "B", "Tile electrical figures", [P.power?.specs?.[w.tileProfileId] ?? null]);
+    for (const b of w?.power?.breakouts ?? []) {
+      const d = file.devices?.[file.ports?.[b.distroPortId]?.deviceId];
+      if (!d) continue;
+      const pw = d.power ?? {};
+      put(`sv:supply:${d.id}`, "B", `${d.label} supply`, [pw.volts ?? null, pw.ratingA ?? null, pw.phases ?? null, pw.limitPct ?? null, pw.rotation ?? null, pw.supply ?? null]);
+      const B = pw.supply?.boundaryId ? P.power?.boundaries?.[pw.supply.boundaryId] : null;
+      if (B) put(`sv:bnd:${B.id}`, "B", `External power from ${B.org}`, [B.volts, B.phases, B.amps, B.handoff, B.state]);
+    }
+    put("sv:plan", "B", "Show electrical planning basis", [P.power?.planPf?.value ?? null, P.power?.rules?.continuousPct ?? null]);
+  }
+  var sysval_exports = { CATS: SV_CATS, RULES: SV_RULES, STATUS: SV_STATUS, CONFIDENCE: SV_CONF, DISCLAIMER: SV_DISCLAIMER, run: runValidation, forScreen: svForScreen, summary: svSummary, isOpen: svOpen, resolve: svResolve, pathFormat: svPathFormat, index: svIndex, format: svFormat, spec: svSpec, powerModel: svPowerModel, ack: svAck, unack: svUnack, setPortVideo: svSetPortVideo, setIntent: svSetIntent, backupPreset: svBackupPreset, setBackupRoute: svSetBackupRoute, setSupply: svSetSupply, setBoundary: svSetBoundary, removeBoundary: svRemoveBoundary, setSpec: svSetSpec, setPlan: svSetPlan, stats: svStats, MFR: SV_MFR };
+
+  // src/production/cablerecon.js
+  // Phase 5 correction. Loom membership is explicit cable IDs; every assignment has a state; jumpers, breakouts, auxiliary
+  // connections and spare stock are reconciled from the show's own plans and equipment lines. One set of assignment functions
+  // serves single and bulk actions. Nothing here keeps a second copy of a cable.
+  var CB_STATE = { unassigned: "Unassigned", "loom-proposed": "Proposed loom assignment", "loom-confirmed": "Confirmed loom assignment", "ind-proposed": "Proposed individual run", "ind-confirmed": "Confirmed individual run", review: "Changed since confirmed: review" };
+  var cbSpec = (t) => String(t ?? "").replace(/\s*\d+(\.\d+)?\s*(\u2032|'|ft\b|feet\b|m\b).*$/i, "").trim();
+  // length is operational (it follows the route and the stock); the connection and the cable type are what a confirmation rests on
+  var cbSig = (c) => hx([c.source_port_id ?? null, c.destination_port_id ?? null, cbSpec(c.cable_type_model)]);
+  var cbLoomApi = () => A().loom ?? {};
+  function cbMember(file, c) {
+    for (const L of Object.values(file.looms ?? {})) for (const m of Object.values(L.members ?? {})) {
+      if (m.ref?.kind === "cable" && m.ref.id === c.id) return { loom: L, member: m, group: false };
+      if (m.ref?.kind === "bo") {
+        const o = String(c.origin ?? "").split(":");
+        if (o[0] === "led" && o[1] === m.ref.wallId && o[2] === "tail" && Math.floor(+o[3] / 6) === m.ref.bo) return { loom: L, member: m, group: true };
+      }
+    }
+    return null;
+  }
+  function cbState(file, c) {
+    const M = cbMember(file, c);
+    if (M) {
+      if (M.group) return { state: "loom-proposed", loom: M.loom, group: true };
+      const k = M.member.confirmed;
+      if (!k) return { state: "loom-proposed", loom: M.loom };
+      return { state: k.sig && k.sig !== cbSig(c) ? "review" : "loom-confirmed", loom: M.loom, by: k.by, at: k.at };
+    }
+    const r = c.individualRun;
+    if (r?.confirmed) return { state: r.sig && r.sig !== cbSig(c) ? "review" : "ind-confirmed", by: r.by, at: r.at };
+    if (r?.proposed) return { state: "ind-proposed" };
+    return { state: "unassigned" };
+  }
+  var cbConfirmed = (st) => st.state === "loom-confirmed" || st.state === "ind-confirmed";
+  /** What an operation would change, before anything is written. op: { kind: loom|newloom|individual|remove|clear|confirm, loomId, name } */
+  function cablePreview(file, ids, op) {
+    const rows = [], ineligible = [], confirmedAffected = [];
+    const dest = op.kind === "loom" ? file.looms?.[op.loomId] ?? null : null;
+    for (const id of ids) {
+      const c = file.cables?.[id];
+      if (!c) {
+        ineligible.push({ tag: id, why: "no longer in the show" });
+        continue;
+      }
+      const st = cbState(file, c), from = st.loom ? `loom ${st.loom.code}` : st.state.startsWith("ind") ? "individual run" : "unassigned";
+      let to = from;
+      if (op.kind === "loom") {
+        if (!dest) {
+          ineligible.push({ tag: c.cable_tag, why: "that loom is no longer in the show" });
+          continue;
+        }
+        to = `loom ${dest.code}`;
+        if (st.loom?.id === dest.id && !st.group) {
+          ineligible.push({ tag: c.cable_tag, why: `already in ${dest.code}` });
+          continue;
+        }
+      } else if (op.kind === "newloom") to = "a new loom";
+      else if (op.kind === "individual") {
+        to = "individual run";
+        if (st.state === "ind-confirmed") {
+          ineligible.push({ tag: c.cable_tag, why: "already a confirmed individual run" });
+          continue;
+        }
+      } else if (op.kind === "remove") {
+        if (!st.loom) {
+          ineligible.push({ tag: c.cable_tag, why: "not in a loom" });
+          continue;
+        }
+        to = "unassigned";
+      } else if (op.kind === "clear") {
+        if (st.state === "unassigned") {
+          ineligible.push({ tag: c.cable_tag, why: "already unassigned" });
+          continue;
+        }
+        to = "unassigned";
+      } else if (op.kind === "confirm") {
+        if (!st.loom) {
+          ineligible.push({ tag: c.cable_tag, why: "not in a loom" });
+          continue;
+        }
+        if (st.state === "loom-confirmed") {
+          ineligible.push({ tag: c.cable_tag, why: "already confirmed" });
+          continue;
+        }
+        to = `${from} (confirmed)`;
+      }
+      const row = { id, tag: c.cable_tag, from, to, state: st.state };
+      rows.push(row);
+      if (cbConfirmed(st) && op.kind !== "confirm") confirmedAffected.push(row);
+    }
+    return { count: ids.length, rows, changes: rows.filter((r) => r.from !== r.to), ineligible, confirmedAffected, dest: dest ? dest.code : op.kind === "newloom" ? op.name || "new loom" : op.kind === "individual" ? "individual runs" : null };
+  }
+  /** The one assignment function. Moves are atomic: the old membership is removed and the new one written in the same change. */
+  function cableAssign(file, ids, op, { by, at = now(), force = false } = {}) {
+    const pv = cablePreview(file, ids, op);
+    if (pv.confirmedAffected.length && !force) throw new Error(`${pv.confirmedAffected.length} confirmed assignment${pv.confirmedAffected.length === 1 ? "" : "s"} would change (${pv.confirmedAffected.slice(0, 4).map((r) => r.tag).join(", ")}). Confirm the move first.`);
+    const todo = pv.rows.map((r) => r.id);
+    if (!todo.length) return { changed: 0, preview: pv };
+    const who = String(by ?? "").trim();
+    const api = cbLoomApi();
+    let loom = null;
+    if (op.kind === "newloom") {
+      const w = op.wallId ? { kind: "led", wallId: op.wallId } : null;
+      loom = api.blankF(file, w, op.name ?? "");
+    } else if (op.kind === "loom") loom = file.looms[op.loomId];
+    if (op.kind === "loom" || op.kind === "newloom") {
+      if (!who) throw new Error("A name is needed to confirm a loom assignment.");
+      api.assignF(file, todo, loom.code);
+      for (const m of Object.values(file.looms[loom.id].members ?? {})) if (m.ref?.kind === "cable" && todo.includes(m.ref.id)) m.confirmed = { by: who, at, sig: cbSig(file.cables[m.ref.id]) };
+      for (const id of todo) delete file.cables[id].individualRun;
+    } else if (op.kind === "individual") {
+      if (!who) throw new Error("A name is needed to confirm an individual run.");
+      api.assignF(file, todo, "");
+      for (const id of todo) file.cables[id].individualRun = { confirmed: true, by: who, at, sig: cbSig(file.cables[id]) };
+    } else if (op.kind === "remove" || op.kind === "clear") {
+      api.assignF(file, todo, "");
+      if (op.kind === "clear") for (const id of todo) delete file.cables[id].individualRun;
+    } else if (op.kind === "confirm") {
+      if (!who) throw new Error("A name is needed to confirm a loom assignment.");
+      const looms = new Set(todo.map((id) => cbMember(file, file.cables[id])?.loom.id).filter(Boolean));
+      for (const lid of looms) api.explicitF(file, file.looms[lid]);
+      for (const L of Object.values(file.looms ?? {})) for (const m of Object.values(L.members ?? {})) if (m.ref?.kind === "cable" && todo.includes(m.ref.id)) m.confirmed = { by: who, at, sig: cbSig(file.cables[m.ref.id]) };
+    }
+    log(file, "cable-assign", `${op.kind} ${todo.length}`);
+    return { changed: todo.length, loomId: loom?.id ?? null, preview: pv };
+  }
+  /** Looms take a case; their cables follow through the existing loom sync. No cable or case is duplicated. */
+  function loomsToCase(file, loomIds, caseId) {
+    if (caseId && !(file.truck?.cases ?? []).some((c) => c.id === caseId)) throw new Error("That case is no longer in the show.");
+    let n = 0;
+    for (const id of loomIds) if (file.looms?.[id]) {
+      file.looms[id].caseId = caseId || null;
+      n++;
+    }
+    cbLoomApi().syncF(file);
+    return n;
+  }
+  // ---- jumper kits ----
+  var cbKits = (file) => file.production?.kits ?? {};
+  function setKitDef(file, equipmentId, def, { by, at = now() } = {}) {
+    const P = file.production, K = P.kits ?? (P.kits = {});
+    const id = def.id ?? A().newId();
+    const num = (v) => {
+      const n = svNum(v);
+      if (v !== "" && v != null && !(n >= 0)) throw new Error("Quantities must be zero or more.");
+      return n;
+    };
+    K[id] = { id, model: String(def.model ?? "").trim(), tiles: [...new Set(def.tiles ?? [])], data: { type: String(def.dataType ?? "").trim(), length: String(def.dataLength ?? "").trim(), qty: num(def.dataQty) }, power: { type: String(def.powerType ?? "").trim(), length: String(def.powerLength ?? "").trim(), qty: num(def.powerQty) }, extra: String(def.extra ?? "").trim(), source: String(def.source ?? "").trim(), revision: String(def.revision ?? "").trim(), verified: def.verified && String(by ?? "").trim() ? { by: String(by).trim(), at } : null };
+    if (equipmentId && P.equipment?.[equipmentId]) P.equipment[equipmentId].kitDef = id;
+    return id;
+  }
+  function allocateJumpers(file, { from, to, equipmentId, qty, by, at = now() }) {
+    const P = file.production, n = svNum(qty);
+    if (!(n > 0) || !Number.isInteger(n)) throw new Error("Enter a whole number of kits.");
+    if (!String(by ?? "").trim()) throw new Error("A name is needed to record the transfer.");
+    const e = P.equipment?.[equipmentId];
+    if (!e || e.ownerSystem !== from) throw new Error("That kit line is not on the screen it is being taken from.");
+    const J = screenJumpers(file, from);
+    const line = J.lines.find((l) => l.id === equipmentId);
+    if (!line || line.surplusKits < n) throw new Error(`Only ${line?.surplusKits ?? 0} of those kits are surplus on ${J.name}.`);
+    (P.jumperAlloc ?? (P.jumperAlloc = [])).push({ id: A().newId(), from, to, equipmentId, qty: n, by: String(by).trim(), at });
+    log(file, "jumper-transfer", `${n} ${e.name}`);
+  }
+  function cbLinks(chains) {
+    let std = 0, long = 0;
+    for (const t of chains) for (let i = 1; i < t.length; i++) {
+      const dc = Math.abs(t[i][0] - t[i - 1][0]), dr = Math.abs(t[i][1] - t[i - 1][1]);
+      dc + dr <= 1.001 ? std++ : long++;
+    }
+    return { std, long, total: std + long };
+  }
+  /** Jumper demand from the planned tile-to-tile connections; supply from kit lines whose contents are defined. */
+  function screenJumpers(file, ref, L0) {
+    const s = screenOf(file, ref);
+    if (!s) return null;
+    const P = file.production, w = file.ledWalls[s.links.ledWallId];
+    let L = L0;
+    if (!L) try {
+      L = A().derive(file).derived.led.find((x2) => x2.wall.id === w.id) ?? null;
+    } catch {
+      L = null;
+    }
+    const strings = w.data?.mode === "manual" ? (w.data?.strings ?? []).map((x2) => x2.tiles) : null;
+    const circuits = L?.circuits ?? w.power?.circuits ?? [];
+    const data = strings ? cbLinks(strings) : { std: Math.max(0, (L?.tiles ?? 0) - (L?.runs ?? 0) - (L?.jumpers ?? 0)), long: L?.jumpers ?? 0, total: Math.max(0, (L?.tiles ?? 0) - (L?.runs ?? 0)) };
+    const power = cbLinks(circuits);
+    const K = cbKits(file), alloc = P.jumperAlloc ?? [];
+    const lines = Object.values(P.equipment ?? {}).filter((e) => !e.removed && !e.archived && e.ownerSystem === s.id && /jumper/i.test(e.name ?? "") && e.role !== "spare").map((e) => {
+      const def = e.kitDef ? K[e.kitDef] ?? null : null, out = alloc.filter((a) => a.equipmentId === e.id && a.from === s.id).reduce((n, a) => n + a.qty, 0);
+      const kits = (qtyOf(e) || 0) - out;
+      const ok = !!def?.verified && def.data.qty != null && def.power.qty != null;
+      const compatible = !def || !def.tiles.length || def.tiles.includes(w.tileProfileId);
+      return { id: e.id, name: e.name, kits, out, def, verified: ok, compatible, data: ok && compatible ? kits * def.data.qty : 0, power: ok && compatible ? kits * def.power.qty : 0 };
+    });
+    for (const a of alloc.filter((x2) => x2.to === s.id)) {
+      const e = P.equipment?.[a.equipmentId], def = e?.kitDef ? K[e.kitDef] ?? null : null;
+      const ok = !!def?.verified, compatible = !def || !def.tiles.length || def.tiles.includes(w.tileProfileId);
+      lines.push({ id: `${a.id}`, name: `${e?.name ?? "Jumper kit"} (transferred from ${P.systems?.[a.from]?.name ?? "another screen"} by ${a.by})`, kits: a.qty, out: 0, def, verified: ok, compatible, transfer: true, data: ok && compatible ? a.qty * (def.data.qty ?? 0) : 0, power: ok && compatible ? a.qty * (def.power.qty ?? 0) : 0 });
+    }
+    const have = { data: lines.reduce((n, l) => n + l.data, 0), power: lines.reduce((n, l) => n + l.power, 0) };
+    const unverified = lines.filter((l) => !l.verified), incompatible = lines.filter((l) => l.verified && !l.compatible);
+    for (const l of lines) {
+      if (!l.verified || !l.compatible || l.transfer || !l.def) {
+        l.surplusKits = 0;
+        continue;
+      }
+      const per = Math.max(l.def.data.qty ? Math.ceil(Math.max(0, data.total - (have.data - l.data)) / l.def.data.qty) : 0, l.def.power.qty ? Math.ceil(Math.max(0, power.total - (have.power - l.power)) / l.def.power.qty) : 0);
+      l.surplusKits = Math.max(0, l.kits - per);
+    }
+    const issues = [];
+    const comp = (k, label2) => {
+      const need = (k === "data" ? data : power).total, got = have[k];
+      if (!need) return { key: k, label: label2, need, have: got, status: "na" };
+      const ack = P.jumperAck?.[s.id]?.[k];
+      if (ack && ack.need === need) return { key: k, label: label2, need, have: Math.max(got, need), status: "ack", ack, why: `Confirmed accounted for by ${ack.by}` };
+      if (incompatible.length && got < need) return { key: k, label: label2, need, have: got, status: "block", why: `${incompatible.map((l) => l.name).join(", ")} is not listed as compatible with this screen's tile` };
+      if (got >= need) return { key: k, label: label2, need, have: got, status: unverified.length ? "pass" : "pass" };
+      if (unverified.length) return { key: k, label: label2, need, have: got, status: "unverified", why: `${unverified.length} kit line${unverified.length === 1 ? "" : "s"} with contents not verified (${unverified.reduce((n, l) => n + l.kits, 0)} kits)` };
+      return { key: k, label: label2, need, have: got, status: "block", why: `${need - got} short` };
+    };
+    const rows = [comp("data", "Data jumpers"), comp("power", "Power jumpers")];
+    for (const r of rows) {
+      const a = P.jumperAck?.[s.id]?.[r.key];
+      if (a && r.status !== "ack" && r.status !== "na") {
+        r.stale = a;
+        r.why = `${r.why ?? ""} (confirmed by ${a.by} for ${a.need}; the plan now needs ${r.need}: confirm again)`;
+      }
+    }
+    for (const r of rows) {
+      if (r.status === "unverified") issues.push({ text: `${r.label}: ${r.need} needed, ${r.have} from verified kits; ${r.why}`, blocking: true, verify: true, area: "jumper" });
+      if (r.status === "block") issues.push({ text: `${r.label}: ${r.need} needed, ${r.have} supplied: ${r.why}`, blocking: true, area: "jumper", supply: true });
+    }
+    if (!lines.length && rows.some((r) => r.need > 0 && r.status !== "ack" && r.status !== "na")) issues.push({ text: `No jumper kit or jumper line is on this screen: ${data.total} data and ${power.total} power jumpers are needed`, blocking: true, area: "jumper", supply: true });
+    const surplus = lines.filter((l) => l.surplusKits > 0);
+    return { systemId: s.id, name: s.name, tile: w.tileProfileId, demand: { data, power, basis: strings ? "the manual data map and the power circuits, link by link" : "the automatic data runs and the power circuits" }, lines, have, rows, issues, surplus, spare: Object.values(P.equipment ?? {}).filter((e) => !e.removed && e.role === "spare" && /jumper/i.test(e.name ?? "")).map((e) => ({ id: e.id, name: e.name, qty: qtyOf(e) })) };
+  }
+  /** Suggested transfers: a verified, compatible surplus on another screen against a confirmed shortage here. Never applied on its own. */
+  function jumperSuggestions(file, ref) {
+    const J = screenJumpers(file, ref);
+    if (!J) return [];
+    const short = J.rows.filter((r) => r.status === "block" || r.status === "unverified");
+    if (!short.length) return [];
+    const w = file.ledWalls[screenOf(file, ref).links.ledWallId], out = [];
+    for (const o of screenSystems(file)) {
+      if (o.id === J.systemId) continue;
+      const O = screenJumpers(file, o.id);
+      for (const l of O.surplus) {
+        if (l.def.tiles.length && !l.def.tiles.includes(w.tileProfileId)) continue;
+        const need = Math.max(l.def.data.qty ? Math.ceil(Math.max(0, J.demand.data.total - J.have.data) / l.def.data.qty) : 0, l.def.power.qty ? Math.ceil(Math.max(0, J.demand.power.total - J.have.power) / l.def.power.qty) : 0);
+        if (need > 0) out.push({ from: o.id, fromName: o.name, to: J.systemId, equipmentId: l.id, name: l.name, qty: Math.min(need, l.surplusKits), available: l.surplusKits });
+      }
+    }
+    return out;
+  }
+  // ---- breakout tails ----
+  function screenBreakouts(file, ref, L0) {
+    const s = screenOf(file, ref);
+    if (!s) return null;
+    const P = file.production, w = file.ledWalls[s.links.ledWallId];
+    let L = L0;
+    if (!L) try {
+      L = A().derive(file).derived.led.find((x2) => x2.wall.id === w.id) ?? null;
+    } catch {
+      L = null;
+    }
+    const circuits = (L?.circuits ?? w.power?.circuits ?? []).filter((c) => c.length > 0).length;
+    const lines = Object.values(P.equipment ?? {}).filter((e) => !e.removed && !e.archived && e.ownerSystem === s.id && e.role !== "spare" && /breakout|fan-?out/i.test(e.name ?? ""));
+    const outsOf = (name) => {
+      const m = String(name).match(/(\d+)\s*x\s*TRUE1|to\s+(\d+)\s*x/i);
+      return m ? +(m[1] ?? m[2]) : null;
+    };
+    const perLine = lines.map((e) => ({ id: e.id, name: e.name, qty: qtyOf(e) || 0, outs: outsOf(e.name) }));
+    const outs = perLine.find((l) => l.outs)?.outs ?? null;
+    const bo = w.power?.breakouts ?? [];
+    const groups = (L?.homeruns ?? []).map((hr, i) => ({ tag: hr.hr ?? `HR-${i + 1}`, circuits: hr.circuits[1] - hr.circuits[0] + 1, range: hr.circuits, patched: !!bo[i]?.distroPortId }));
+    const covered = /* @__PURE__ */ new Set();
+    for (const g of groups) for (let c = g.range[0]; c <= g.range[1]; c++) covered.add(c);
+    const tails = Object.values(file.cables ?? {}).filter((c) => String(c.origin ?? "").startsWith(`led:${w.id}:tail:`));
+    const byIdx = /* @__PURE__ */ new Map(), byDst = /* @__PURE__ */ new Map();
+    for (const c of tails) {
+      const i = +c.origin.split(":")[3];
+      byIdx.set(i, [...byIdx.get(i) ?? [], c]);
+      if (c.destination_port_id) byDst.set(c.destination_port_id, [...byDst.get(c.destination_port_id) ?? [], c]);
+    }
+    const required = { assemblies: outs ? Math.ceil(circuits / outs) : null, tails: circuits };
+    const generated = { assemblies: bo.length, tails: tails.length };
+    const supplied = { assemblies: perLine.reduce((n, l) => n + l.qty, 0), tails: perLine.reduce((n, l) => n + l.qty * (l.outs ?? 0), 0), known: perLine.length > 0 && perLine.every((l) => l.outs) };
+    const issues = [], link = svScreenHref("power-data", w.id, "sub=power");
+    const issue = (text, blocking = true, extra = {}) => issues.push({ text, blocking, area: "breakout", href: link, ...extra });
+    const unassigned = [];
+    for (let c = 1; c <= circuits; c++) if (!covered.has(c)) unassigned.push(c);
+    if (unassigned.length) issue(`${unassigned.length} power circuit${unassigned.length === 1 ? " is" : "s are"} on no breakout (${unassigned.slice(0, 8).map((c) => `C${c}`).join(", ")})`);
+    if (outs) for (const g of groups) if (g.circuits > outs) issue(`${g.tag} carries ${g.circuits} circuits; the breakout has ${outs} outputs`);
+    const missing = [];
+    for (let i = 0; i < circuits; i++) if (!byIdx.has(i)) missing.push(i + 1);
+    if (missing.length) issue(`${missing.length} circuit${missing.length === 1 ? " has" : "s have"} no tail in the Power Plan (${missing.slice(0, 8).map((c) => `C${c}`).join(", ")})`);
+    const dupI = [...byIdx.entries()].filter(([, v]) => v.length > 1), dupD = [...byDst.entries()].filter(([, v]) => v.length > 1);
+    if (dupI.length || dupD.length) issue(`Duplicate tail assignment: ${[...dupI.map(([i, v]) => `circuit C${i + 1} has ${v.length} tails`), ...dupD.map(([, v]) => `${v.map((c) => c.cable_tag).join(" and ")} land on the same input`)].slice(0, 4).join("; ")}`);
+    if (!perLine.length && circuits) issue(`No breakout assembly is on this screen's equipment list; the topology needs ${required.assemblies ?? "?"} (${circuits} circuits)`, true, { supply: true });
+    else if (perLine.some((l) => !l.outs)) issue(`Breakout outputs are not stated for ${perLine.filter((l) => !l.outs).map((l) => l.name).join(", ")}, so supply cannot be reconciled`, true, { verify: true });
+    else if (required.assemblies != null) {
+      if (supplied.assemblies < required.assemblies) issue(`Breakout assemblies: ${required.assemblies} required by ${circuits} circuits at ${outs} outputs each, ${supplied.assemblies} supplied`, true, { supply: true });
+      else if (supplied.assemblies > required.assemblies) issue(`Breakout assemblies: ${supplied.assemblies - required.assemblies} more supplied than the topology requires (${supplied.assemblies} of ${required.assemblies})`, false, { info: true });
+      if (generated.assemblies !== required.assemblies) issue(`The Power Plan has ${generated.assemblies} breakout${generated.assemblies === 1 ? "" : "s"}; ${circuits} circuits at ${outs} outputs each need ${required.assemblies}`, generated.assemblies < required.assemblies);
+    }
+    return { systemId: s.id, circuits, outs, groups, required, generated, supplied, lines: perLine, issues, basis: outs ? `${circuits} circuits \u00F7 ${outs} outputs per assembly (from the equipment line's own description)` : `${circuits} circuits; outputs per assembly not stated` };
+  }
+  // ---- auxiliary connections: reference, control and network ----
+  var CB_AUX = [["ref", /\bref\b|genlock|sync in/i, "Video reference"], ["net", /mgmt|\blan\b|ethernet|network|control/i, "Control / management network"], ["ctl", /\bdmx\b|rs-?232|rs-?422|gpi|tally/i, "Remote control"]];
+  function setAuxNeed(file, portId, need, { by, at = now() } = {}) {
+    const P = file.production, X = P.aux ?? (P.aux = {});
+    if (!need) delete X[portId];
+    else X[portId] = { need, by: String(by ?? "").trim(), at };
+  }
+  function screenAux(file, ref) {
+    const s = screenOf(file, ref);
+    if (!s) return null;
+    const P = file.production, w = file.ledWalls[s.links.ledWallId], X = svIndex(file);
+    const devIds = [...X.procWalls].filter(([, walls]) => walls.has(w.id)).map(([d]) => d);
+    const all = Object.values(file.cables ?? {});
+    const rows = [], issues = [];
+    for (const id of devIds) for (const p of X.byDev.get(id) ?? []) {
+      if (p.dir === "out") continue;
+      const kind = CB_AUX.find(([, re]) => re.test(p.label ?? ""));
+      if (!kind) continue;
+      const cab = all.find((c) => c.source_port_id === p.id || c.destination_port_id === p.id) ?? null;
+      const set2 = P.aux?.[p.id]?.need ?? null;
+      const sync = P.sync?.[id] ?? null;
+      const need = set2 ?? (kind[0] === "ref" && sync === "genlock" ? "required" : "optional");
+      const far = cab ? svPortName(file, cab.source_port_id === p.id ? cab.destination_port_id : cab.source_port_id) : null;
+      const st = cab ? cbState(file, cab) : null;
+      const probs = [];
+      if (cab) {
+        if (!String(cab.cable_type_model ?? "").trim()) probs.push("no cable type");
+        if (!(cab.length_feet > 0)) probs.push("no length");
+        if (!cbConfirmed(st)) probs.push(CB_STATE[st.state].toLowerCase());
+      }
+      const row = { portId: p.id, deviceId: id, name: svPortName(file, p.id), kind: kind[0], kindName: kind[2], need, set: !!set2, cable: cab ? { id: cab.id, tag: cab.cable_tag, type: cab.cable_type_model, far, state: st.state } : null, physical: true, probs };
+      rows.push(row);
+      if (need === "na") continue;
+      if (!cab) issues.push({ text: `${kind[2]}: ${row.name} is ${need} and has no cable`, blocking: need === "required", area: "aux", href: svHref("signal", "plan") });
+      else if (probs.length) issues.push({ text: `${kind[2]}: ${cab.cable_tag} into ${row.name}: ${probs.join(", ")}`, blocking: need === "required", area: "aux", href: `${svHref("signal", "cables")}?cable=${encodeURIComponent(cab.id)}` });
+    }
+    return { rows, issues, cables: rows.filter((r) => r.cable && r.need !== "na").map((r) => r.cable.id) };
+  }
+  // ---- spare cable stock ----
+  function setSpareCable(file, rec) {
+    const P = file.production, S = P.spareCables ?? (P.spareCables = {});
+    const id = rec.id ?? A().newId(), cur = S[id] ?? { id, inService: [], transport: "unconfirmed" };
+    const q = svNum(rec.qty ?? cur.qty);
+    if (!(q >= 0)) throw new Error("Quantity must be zero or more.");
+    S[id] = { ...cur, type: String(rec.type ?? cur.type ?? "").trim(), connector: String(rec.connector ?? cur.connector ?? "").trim(), lengthFt: svNum(rec.lengthFt ?? cur.lengthFt), qty: q, system: rec.system ?? cur.system ?? null, dept: rec.dept ?? cur.dept ?? "led", compatible: String(rec.compatible ?? cur.compatible ?? "").trim(), supply: rec.supply ?? cur.supply ?? "company", caseId: rec.caseId ?? cur.caseId ?? null, equipmentId: rec.equipmentId ?? cur.equipmentId ?? null };
+    return id;
+  }
+  function useSpareCable(file, id, { qty = 1, forText, by, at = now() }) {
+    const r = file.production?.spareCables?.[id];
+    if (!r) throw new Error("That spare record is no longer in the show.");
+    const used = (r.inService ?? []).reduce((n, x2) => n + x2.qty, 0);
+    if (qty > r.qty - used) throw new Error(`Only ${r.qty - used} of these spares are available.`);
+    if (!String(by ?? "").trim()) throw new Error("A name is needed.");
+    r.inService = [...r.inService ?? [], { id: A().newId(), qty, for: String(forText ?? "").trim(), by: String(by).trim(), at }];
+  }
+  function returnSpareCable(file, id, useId) {
+    const r = file.production?.spareCables?.[id];
+    if (r) r.inService = (r.inService ?? []).filter((x2) => x2.id !== useId);
+  }
+  function spareCables(file, systemId = null) {
+    const P = file.production, shared = new Set(Object.values(P.systems ?? {}).filter((x2) => x2.dept === "screens" && x2.type === "shared").map((x2) => x2.id));
+    const recs = Object.values(P.spareCables ?? {}).filter((r) => !systemId || !r.system || r.system === systemId).map((r) => {
+      const used = (r.inService ?? []).reduce((n, x2) => n + x2.qty, 0);
+      return { ...r, used, available: r.qty - used, caseName: (file.truck?.cases ?? []).find((c) => c.id === r.caseId)?.name ?? null };
+    });
+    const linked = new Set(recs.map((r) => r.equipmentId).filter(Boolean));
+    const lines = Object.values(P.equipment ?? {}).filter((e) => !e.removed && !e.archived && e.role === "spare" && (!systemId || e.ownerSystem === systemId || shared.has(e.ownerSystem)) && CABLE_RE.test(`${e.name ?? ""}`) && !/tile|dolly|frame|processor|distribution unit/i.test(e.name ?? "") && !linked.has(e.id)).map((e) => ({ id: e.id, name: e.name, qty: qtyOf(e) || 0, caseId: e.caseId ?? null }));
+    return { records: recs, lines, totals: { designated: recs.reduce((n, r) => n + r.qty, 0), inService: recs.reduce((n, r) => n + r.used, 0), available: recs.reduce((n, r) => n + r.available, 0), unrecorded: lines.reduce((n, l) => n + l.qty, 0) } };
+  }
+  function spareFromLine(file, equipmentId, systemId = null) {
+    const e = file.production?.equipment?.[equipmentId];
+    if (!e) throw new Error("That equipment line is no longer in the show.");
+    const len = String(e.name).match(/(\d+(?:\.\d+)?)\s*(?:'|\u2032|ft)/);
+    return setSpareCable(file, { type: cableSpec(e.name), lengthFt: len ? +len[1] : null, qty: qtyOf(e) || 0, system: systemId, equipmentId, caseId: e.caseId ?? null, supply: e.supply ?? "company" });
+  }
+  // ---- the consolidated reconciliation ----
+  function cableParts(file, s, R) {
+    return hx([R.cables.map((c) => [c.id, c.state, c.loomCode ?? null, cbSig(file.cables[c.id])]), R.rows.map((r) => [r.key, r.need, r.have]), R.jumpers.rows.map((r) => [r.key, r.need, r.have, r.status]), [R.breakouts.required, R.breakouts.supplied.assemblies], R.aux.rows.map((r) => [r.portId, r.need, r.cable?.id ?? null])]);
+  }
+  function screenCables2(file, ref, base) {
+    const s = screenOf(file, ref);
+    const K = base;
+    if (!s || !K) return K;
+    const P = file.production, w = file.ledWalls[s.links.ledWallId];
+    let L = null;
+    try {
+      L = A().derive(file).derived.led.find((x2) => x2.wall.id === w.id) ?? null;
+      if (L?.__sv) L = L.__sv;
+    } catch {
+    }
+    const J = screenJumpers(file, s.id, L), B = screenBreakouts(file, s.id, L), AX = screenAux(file, s.id), SP = spareCables(file, s.id);
+    const ids = /* @__PURE__ */ new Set([...Object.values(file.cables ?? {}).filter((c) => String(c.origin ?? "").startsWith(`led:${w.id}:`)).map((c) => c.id), ...AX.cables]);
+    // the incoming feed cable belongs to the screen's cable set too
+    const X = svIndex(file), feeds = [];
+    for (const [dev, walls] of X.procWalls) {
+      if (!walls.has(w.id)) continue;
+      const ins = (X.byDev.get(dev) ?? []).filter((p) => p.dir !== "out" && !svNonVideoPort(p));
+      const cab = ins.flatMap((p) => X.byDst.get(p.id) ?? [])[0] ?? null, itf = ins.map((p) => X.iface(p.id)).find(Boolean) ?? null;
+      if (cab) ids.add(cab.id);
+      feeds.push({ deviceId: dev, name: file.devices[dev].label, cable: cab ? cab.cable_tag : null, external: itf ? { provider: itf.provider, portId: itf.portId, cable: itf.cable ?? null } : null });
+    }
+    const kindOf = (c) => String(c.origin ?? "").startsWith(`led:${w.id}:`) ? String(c.origin).split(":")[2] : AX.cables.includes(c.id) ? "aux" : "feed";
+    const cables = [...ids].map((id) => file.cables[id]).filter(Boolean).map((c) => {
+      const st = cbState(file, c);
+      return { id: c.id, tag: c.cable_tag, type: c.cable_type_model, kind: kindOf(c), state: st.state, loomId: st.loom?.id ?? null, loomCode: st.loom?.code ?? null, group: !!st.group, by: st.by ?? null, sibs: (cbLoomApi().sibs?.(file, c.id) ?? []).filter((x2) => x2 !== c.id) };
+    }).sort((a, b) => String(a.tag).localeCompare(String(b.tag), void 0, { numeric: true }));
+    const n = (st) => cables.filter((c) => c.state === st).length;
+    const issues = K.issues.filter((i) => !/needs? a loom or an individual-run decision|Inter-tile jumper kits/.test(i.text));
+    const add = (text, blocking, extra = {}) => issues.push({ text, blocking, area: "cables", ...extra });
+    if (n("unassigned")) add(`${n("unassigned")} cable${n("unassigned") === 1 ? " is" : "s are"} unassigned`, true, { filter: "unassigned" });
+    if (n("loom-proposed")) add(`${n("loom-proposed")} loom assignment${n("loom-proposed") === 1 ? " is" : "s are"} proposed, not confirmed`, true, { filter: "loom", verify: true });
+    if (n("ind-proposed")) add(`${n("ind-proposed")} individual run${n("ind-proposed") === 1 ? " is" : "s are"} proposed, not confirmed`, true, { filter: "individual", verify: true });
+    if (n("review")) add(`${n("review")} confirmed cable${n("review") === 1 ? " has" : "s have"} changed since confirmation and need review`, true, { verify: true });
+    const multi = cables.filter((c) => Object.values(file.looms ?? {}).filter((Lm) => Object.values(Lm.members ?? {}).some((m) => m.ref?.kind === "cable" && m.ref.id === c.id)).length > 1);
+    if (multi.length) add(`${multi.length} cable${multi.length === 1 ? " is" : "s are"} in more than one loom: ${multi.slice(0, 4).map((c) => c.tag).join(", ")}`, true);
+    issues.push(...J.issues, ...B.issues, ...AX.issues);
+    for (const f of feeds) if (f.external && !f.external.cable?.type) add(`${f.name}: the feed comes from ${f.external.provider}; the show-side cable that connects it is not recorded`, false, { verify: true, iface: f.external.portId });
+    const rows = K.rows.filter((r) => r.key !== "jumper" && r.key !== "tail");
+    rows.push({ key: "tail", label: "Breakout tails", need: B.required.tails, have: B.generated.tails, missing: Math.max(0, B.required.tails - B.generated.tails), note: "one per power circuit, from the Power Plan topology" });
+    rows.push({ key: "bo", label: "Breakout assemblies", need: B.required.assemblies, have: B.supplied.assemblies, missing: B.required.assemblies == null ? 0 : Math.max(0, B.required.assemblies - B.supplied.assemblies), note: `${B.basis}; the Power Plan generates ${B.generated.assemblies}` });
+    for (const r of J.rows) rows.push({ key: `j-${r.key}`, label: r.label, need: r.need, have: r.have, missing: r.status === "block" ? Math.max(0, r.need - r.have) : 0, status: r.status, ack: r.ack ?? null, stale: r.stale ?? null, note: `${J.demand[r.key].std} adjacent and ${J.demand[r.key].long} longer links, from ${J.demand.basis}` });
+    const req = AX.rows.filter((r) => r.need === "required");
+    rows.push({ key: "aux", label: "Reference, control and network (required)", need: req.length, have: req.filter((r) => r.cable).length, missing: req.filter((r) => !r.cable).length, note: `${AX.rows.filter((r) => r.need === "optional").length} optional, ${AX.rows.filter((r) => r.need === "na").length} not applicable` });
+    const blocking = issues.filter((i) => i.blocking);
+    const C = s.cablesConfirmed ?? null;
+    const out = { ...K, rows, cables, issues, jumpers: J, breakouts: B, aux: AX, spares: SP, feeds, blocking: blocking.length };
+    const fp = cableParts(file, s, out);
+    out.confirmed = C && C.fp === fp && !blocking.length ? C : null;
+    out.stale = !!C && !out.confirmed;
+    out.fp = fp;
+    out.ok = !blocking.length && !!out.confirmed;
+    out.canConfirm = !blocking.length && !out.confirmed;
+    out.summary = { required: rows.reduce((t, r) => t + (r.need ?? 0), 0), assigned: cables.filter((c) => c.state !== "unassigned").length, unassigned: n("unassigned"), loom: cables.filter((c) => c.loomId).length, individual: n("ind-confirmed"), jumpers: J.demand.data.total + J.demand.power.total, breakout: B.required.assemblies, aux: AX.rows.filter((r) => r.need !== "na").length, external: feeds.filter((f) => f.external).length, spares: SP.totals.available, shortages: issues.filter((i) => i.supply).length + rows.filter((r) => r.missing).length, unverified: issues.filter((i) => i.verify).length, blocking: blocking.length };
+    return out;
+  }
+  function confirmCables(file, ref, { by, at = now() } = {}) {
+    const R = screenCables(file, ref);
+    if (!R) throw new Error("That screen is no longer in the show.");
+    if (R.blocking) throw new Error(`Cable Reconciliation has ${R.blocking} blocking item${R.blocking === 1 ? "" : "s"}: ${R.issues.find((i) => i.blocking).text}`);
+    if (!String(by ?? "").trim()) throw new Error("A name is needed to confirm Cable Reconciliation.");
+    const s = file.production.systems[R.systemId];
+    s.cablesConfirmed = { by: String(by).trim(), at, fp: R.fp };
+    log(file, "confirm-cables", R.systemId);
+    return s.cablesConfirmed;
+  }
+  function withdrawCables(file, ref) {
+    const s = screenOf(file, ref);
+    if (s?.cablesConfirmed) delete file.production.systems[s.id].cablesConfirmed;
+  }
+  /** What Phase 6 reads: looms with their case and members, individual runs, spare records, kit lines. Nothing is re-entered. */
+  function cablesForTransport(file, ref) {
+    const R = screenCables(file, ref);
+    if (!R) return null;
+    const looms = [...new Set(R.cables.map((c) => c.loomId).filter(Boolean))].map((id) => {
+      const L = file.looms[id];
+      return { id, code: L.code, caseId: L.caseId ?? null, cables: R.cables.filter((c) => c.loomId === id).map((c) => c.id) };
+    });
+    return { systemId: R.systemId, looms, individual: R.cables.filter((c) => !c.loomId).map((c) => ({ id: c.id, tag: c.tag, caseId: file.cables[c.id].case_id ?? null, state: c.state })), spares: R.spares.records.map((r) => ({ id: r.id, type: r.type, lengthFt: r.lengthFt, qty: r.qty, available: r.available, caseId: r.caseId, transport: r.transport })), kits: R.jumpers.lines.map((l) => ({ id: l.id, name: l.name, kits: l.kits })), breakouts: R.breakouts.lines };
+  }
+  var cables_exports = { STATES: CB_STATE, state: cbState, preview: cablePreview, assign: cableAssign, loomsToCase, setKitDef, allocateJumpers, jumpers: screenJumpers, jumperSuggestions, breakouts: screenBreakouts, aux: screenAux, setAuxNeed, spares: spareCables, setSpare: setSpareCable, useSpare: useSpareCable, returnSpare: returnSpareCable, spareFromLine, confirm: confirmCables, withdraw: withdrawCables, forTransport: cablesForTransport,
+    /** The app's own loom picker asks first when a confirmed assignment would move. */
+    guardMove(file, ids, code) {
+      try {
+        const L = Object.values(file.looms ?? {}).find((x2) => x2.code === code) ?? null;
+        const pv = cablePreview(file, ids, code ? L ? { kind: "loom", loomId: L.id } : { kind: "newloom", name: code } : { kind: "remove" });
+        if (!pv.confirmedAffected.length) return false;
+        GLProd.ui?.openCableMove?.(ids, code, pv);
+        return true;
+      } catch (e) {
+        console.error("GENLOCK cable move guard", e);
+        return false;
+      }
+    },
+    /** A pick made in the app's own loom picker is a deliberate assignment: it is recorded as confirmed when the user's name is known. */
+    afterAssign(file, ids, loomId) {
+      const who = whoAmI();
+      for (const id of ids) {
+        const c = file.cables?.[id];
+        if (!c) continue;
+        if (loomId) {
+          delete c.individualRun;
+          if (who) for (const m of Object.values(file.looms[loomId]?.members ?? {})) if (m.ref?.kind === "cable" && m.ref.id === id) m.confirmed = { by: who, at: now(), sig: cbSig(c) };
+        }
+      }
+    }
+  };
+
+  // src/production/screentransport.js
+  // Phase 6. How each piece of a screen's equipment travels. One arrangement per equipment line, stored on the line itself;
+  // transport items are the show's existing truck cases, carts and racks. Truck positions stay in Truck Pack.
+  var TR_KIND = { existing: "In a case, cart, dolly or rack", shared: "Shared package", external: "Supplied by others", none: "Not travelling" };
+  var trCases = (file) => file.truck?.cases ?? [];
+  var trCap = (name) => {
+    const m = String(name ?? "").match(/\u00B7\s*(\d+)\s*(tiles|frames)/i) ?? String(name ?? "").match(/\((\d+)\s*per\s*dolly\)/i) ?? String(name ?? "").match(/(\d+)-pack/i);
+    return m ? +m[1] : null;
+  };
+  function trItems(file, s) {
+    const w = file.ledWalls[s.links.ledWallId], P = file.production;
+    const mine = new Set(Object.values(P.equipment ?? {}).filter((e) => !e.removed && !e.archived && e.ownerSystem === s.id && e.kind === "case" && e.legacy?.caseId).map((e) => e.legacy.caseId));
+    return trCases(file).filter((c) => String(c.origin ?? "").startsWith(`led:${w.id}:`) || mine.has(c.id)).map((c) => ({ id: c.id, name: c.name, kind: c.kind, origin: String(c.origin ?? "").split(":")[2] ?? null, capacity: trCap(c.name), place: placeOfCase(file, c.id) }));
+  }
+  /** Proposals only: read from records that already tie an item to its transport (a device's rack, a line's case, the wall's own cart plan). */
+  function trSuggest(file, s, e, items, w) {
+    const d = e.legacy?.deviceId ? file.devices?.[e.legacy.deviceId] : null;
+    if (d?.rack?.rackId) {
+      const rc = trCases(file).find((c) => c.rackId === d.rack.rackId);
+      return { kind: "existing", parts: rc ? [{ caseId: rc.id, qty: 1 }] : [], rack: file.racks?.[d.rack.rackId]?.name ?? "rack", derived: true, why: "mounted in this rack" };
+    }
+    if (e.caseId && trCases(file).some((c) => c.id === e.caseId)) return { kind: "existing", parts: [{ caseId: e.caseId, qty: qtyOf(e) || 1 }], why: "the line's recorded case" };
+    if (d && file.gearProfiles?.[d.profileId]?.kind === "xd") {
+      const xc = items.filter((c) => c.origin === "xd");
+      if (xc.length) return { kind: "existing", parts: [{ caseId: xc[0].id, qty: 1 }], why: "the screen's distribution-unit case" };
+    }
+    if (e.kind === "line" && e.role === "primary" && (qtyOf(e) || 0) >= (w.cols || 0) * (w.rows || 0) * 0.5) {
+      const carts = items.filter((c) => c.origin === "carts" || c.origin === "tiles");
+      if (carts.length) {
+        let left = qtyOf(e) || 0;
+        const parts = [];
+        for (const c of carts) {
+          if (left <= 0) break;
+          const n = Math.min(left, c.capacity ?? left);
+          parts.push({ caseId: c.id, qty: n });
+          left -= n;
+        }
+        return { kind: "existing", parts, why: "the screen's cart plan", short: left };
+      }
+    }
+    return null;
+  }
+  function screenTransport(file, ref) {
+    const s = screenOf(file, ref);
+    if (!s) return null;
+    const P = file.production, w = file.ledWalls[s.links.ledWallId], items = trItems(file, s), caseBy = new Map(trCases(file).map((c) => [c.id, c]));
+    const eq = Object.values(P.equipment ?? {}).filter((e) => !e.removed && !e.archived && e.ownerSystem === s.id);
+    const virtual = (e) => {
+      const d = e.legacy?.deviceId ? file.devices?.[e.legacy.deviceId] : null;
+      return !!d && !d.profileId && !file.gearProfiles?.[d.profileId];
+    };
+    const lines = [], issues = [];
+    const issue = (text, blocking = true, extra = {}) => issues.push({ text, blocking, area: "transport", ...extra });
+    const load = /* @__PURE__ */ new Map();
+    for (const e of eq) {
+      if (e.kind === "case" || e.kind === "rack") continue;
+      if (e.role === "case" && e.kind === "line") continue;
+      if (virtual(e)) continue;
+      const qty = qtyOf(e) || 1, a = e.arrange ?? null, sug = a ? null : trSuggest(file, s, e, items, w);
+      const eff = a ?? (sug?.derived ? { ...sug, state: "confirmed" } : null);
+      const row = { id: e.id, name: e.name, qty, role: e.role, kind: e.kind, arrange: a, suggestion: a ? null : sug, state: a ? a.state ?? "confirmed" : sug?.derived ? "confirmed" : sug ? "proposed" : "unresolved", text: "", probs: [] };
+      if (eff?.kind === "existing") {
+        const parts = eff.parts ?? [], sum = parts.reduce((n, p) => n + (p.qty || 0), 0);
+        const gone = parts.filter((p) => !caseBy.has(p.caseId));
+        row.text = eff.rack ? `in ${eff.rack}` : parts.length ? [...new Set(parts.map((p) => caseBy.get(p.caseId)?.name ?? "a case no longer in the show"))].slice(0, 2).join(", ") + (parts.length > 2 ? ` and ${new Set(parts.map((p) => p.caseId)).size - 2} more` : "") : "no transport item chosen";
+        if (a) {
+          if (gone.length) row.probs.push("its case is no longer in the show");
+          if (!parts.length) row.probs.push("no transport item chosen");
+          else if (sum < qty) row.probs.push(`${qty - sum} of ${qty} not placed`);
+          else if (sum > qty) row.probs.push(`${sum} placed but the line has ${qty}`);
+          for (const p of parts) if (caseBy.has(p.caseId)) load.set(p.caseId, [...load.get(p.caseId) ?? [], { name: e.name, qty: p.qty, primary: e.role === "primary" }]);
+        }
+      } else if (eff?.kind === "shared") {
+        row.text = `shared package: ${eff.note || "not described"}`;
+        if (!String(eff.note ?? "").trim()) row.probs.push("the shared package is not named");
+      } else if (eff?.kind === "external") {
+        row.text = `${eff.provider || "provider not stated"} \u00B7 ${eff.delivery || "delivery not stated"}`;
+        if (!String(eff.provider ?? "").trim()) row.probs.push("no provider");
+        if (!String(eff.delivery ?? "").trim()) row.probs.push("no delivery arrangement");
+      } else if (eff?.kind === "none") {
+        row.text = `not travelling: ${eff.reason || "no reason given"}`;
+        if (!String(eff.reason ?? "").trim()) row.probs.push("no reason given");
+      }
+      if (row.state === "confirmed" && row.probs.length) row.state = "problem";
+      lines.push(row);
+    }
+    const n = (st) => lines.filter((l) => l.state === st).length;
+    if (n("unresolved")) issue(`${n("unresolved")} equipment line${n("unresolved") === 1 ? " has" : "s have"} no travel arrangement`, true, { filter: "unresolved" });
+    if (n("proposed")) issue(`${n("proposed")} suggested arrangement${n("proposed") === 1 ? " is" : "s are"} not confirmed`, true, { filter: "proposed" });
+    for (const l of lines.filter((x2) => x2.state === "problem")) issue(`${l.name}: ${l.probs.join("; ")}`, true, { filter: "problem" });
+    // capacity of carts and cases that state one
+    for (const it of items) {
+      const L = load.get(it.id) ?? [], prim = L.filter((x2) => x2.primary).reduce((t, x2) => t + x2.qty, 0);
+      it.contents = L;
+      it.loaded = prim;
+      if (it.capacity != null && prim > it.capacity) issue(`${it.name} holds ${it.capacity}; ${prim} are assigned to it`, true, { item: it.id });
+    }
+    // quoted dollies and carts against the cart records
+    const quoted = eq.filter((e) => e.kind === "line" && e.role === "case" && /dolly|cart/i.test(e.name ?? "") && !/side/i.test(e.name ?? ""));
+    const carts = items.filter((c) => c.kind === "cart");
+    const links = P.transportLinks ?? {};
+    const dolly = { quoted: quoted.map((e) => ({ id: e.id, name: e.name, qty: qtyOf(e) || 0, per: trCap(e.name), linked: (links[e.id]?.caseIds ?? []).filter((id) => caseBy.has(id)) })), carts: carts.map((c) => ({ id: c.id, name: c.name, capacity: c.capacity })), extra: Object.entries(links).filter(([id, v]) => !quoted.some((e) => e.id === id) && (v.caseIds ?? []).some((cid) => carts.some((c) => c.id === cid))).map(([id, v]) => ({ id, name: P.equipment?.[id]?.name ?? "line", qty: qtyOf(P.equipment?.[id] ?? {}) || 0, linked: v.caseIds.filter((cid) => carts.some((c) => c.id === cid)) })) };
+    const qN = dolly.quoted.reduce((t, e) => t + e.qty, 0), linkedSet = new Set([...dolly.quoted, ...dolly.extra].flatMap((e) => e.linked));
+    dolly.quotedQty = qN;
+    dolly.unlinked = carts.filter((c) => !linkedSet.has(c.id)).length;
+    if (carts.length || qN) {
+      const dupe = [...dolly.quoted, ...dolly.extra].flatMap((e) => e.linked).filter((id, i, a) => a.indexOf(id) !== i);
+      if (dupe.length) issue(`${new Set(dupe).size} cart record${new Set(dupe).size === 1 ? " is" : "s are"} linked to more than one quoted line`, true);
+      for (const e of [...dolly.quoted, ...dolly.extra]) if (e.linked.length > e.qty) issue(`${e.name}: ${e.linked.length} carts linked to a line of ${e.qty}`, true);
+      if (dolly.unlinked) issue(`${dolly.unlinked} of ${carts.length} cart record${carts.length === 1 ? "" : "s"} ${dolly.unlinked === 1 ? "is" : "are"} not tied to a quoted dolly or cart line (${qN} quoted on this screen)`, true, { dolly: true });
+      const loose = dolly.quoted.filter((e) => e.linked.length < e.qty).reduce((t, e) => t + e.qty - e.linked.length, 0);
+      if (loose && !dolly.unlinked) issue(`${loose} quoted doll${loose === 1 ? "y has" : "ies have"} no cart record: more were quoted than the cart plan uses`, false, { dolly: true });
+    }
+    // cables: looms and individual runs need a case; spares are listed for confirmation here
+    let cab = null;
+    try {
+      cab = cablesForTransport(file, s.id);
+    } catch (e) {
+      console.error("GENLOCK screen transport: cables", e);
+    }
+    const cables = { looms: [], loose: [], spares: [] };
+    if (cab) {
+      cables.looms = cab.looms.map((L) => ({ ...L, caseName: caseBy.get(L.caseId)?.name ?? null }));
+      cables.loose = cab.individual.map((c) => ({ ...c, caseName: caseBy.get(c.caseId)?.name ?? null }));
+      cables.spares = cab.spares.map((r) => ({ ...r, caseName: caseBy.get(r.caseId)?.name ?? null }));
+      const nl = cables.looms.filter((L) => !L.caseName), ni = cables.loose.filter((c) => !c.caseName), ns = cables.spares.filter((r) => !r.caseName && r.qty > 0);
+      if (nl.length) issue(`${nl.length} loom${nl.length === 1 ? " has" : "s have"} no transport case: ${nl.map((L) => L.code).join(", ")}`, true, { href: svScreenHref("power-data", w.id, "sub=cables") });
+      if (ni.length) issue(`${ni.length} individual cable run${ni.length === 1 ? " has" : "s have"} no case: ${ni.slice(0, 5).map((c) => c.tag).join(", ")}${ni.length > 5 ? "\u2026" : ""}`, true, { cables: ni.map((c) => c.id) });
+      if (ns.length) issue(`${ns.length} spare cable record${ns.length === 1 ? " has" : "s have"} no case`, true, { spares: ns.map((r) => r.id) });
+    }
+    const empty = items.filter((it) => it.kind !== "rack" && !(it.contents ?? []).length && !cables.looms.some((L) => L.caseId === it.id) && !(caseBy.get(it.id)?.items ?? []).length && !(caseBy.get(it.id)?.contents ?? []).length);
+    if (empty.length) issue(`${empty.length} transport item${empty.length === 1 ? " has" : "s have"} nothing assigned: ${empty.slice(0, 3).map((it) => it.name).join(", ")}${empty.length > 3 ? "\u2026" : ""}`, false);
+    const blocking = issues.filter((i) => i.blocking).length;
+    return { systemId: s.id, wallId: w.id, name: s.name, lines, items, dolly, cables, issues, blocking, ok: !blocking, summary: { lines: lines.length, confirmed: n("confirmed"), proposed: n("proposed"), unresolved: n("unresolved"), problems: n("problem"), items: items.length, placedInTruck: items.filter((it) => it.place?.placed).length } };
+  }
+  function setArrangement(file, ids, arr, { by, at = now() } = {}) {
+    const who = String(by ?? "").trim();
+    if (!who) throw new Error("A name is needed to record a travel arrangement.");
+    if (!TR_KIND[arr.kind]) throw new Error("Unknown arrangement.");
+    if (arr.kind === "external" && (!String(arr.provider ?? "").trim() || !String(arr.delivery ?? "").trim())) throw new Error("Give the provider and how it is delivered.");
+    if (arr.kind === "none" && !String(arr.reason ?? "").trim()) throw new Error("Give the reason it is not travelling.");
+    if (arr.kind === "shared" && !String(arr.note ?? "").trim()) throw new Error("Name the shared package it travels in.");
+    let n = 0;
+    for (const id of ids) {
+      const e = file.production.equipment?.[id];
+      if (!e) continue;
+      const qty = qtyOf(e) || 1;
+      const base = { kind: arr.kind, state: "confirmed", by: who, at };
+      if (arr.kind === "existing") {
+        const parts = arr.parts ?? (arr.caseId ? [{ caseId: arr.caseId, qty }] : []);
+        if (!parts.length) throw new Error("Choose a case, cart, dolly or rack.");
+        for (const p of parts) if (!trCases(file).some((c) => c.id === p.caseId)) throw new Error("That transport item is no longer in the show.");
+        e.arrange = { ...base, parts: parts.map((p) => ({ caseId: p.caseId, qty: p.qty })) };
+        e.caseId = parts.length === 1 ? parts[0].caseId : e.caseId ?? null;
+      } else if (arr.kind === "shared") e.arrange = { ...base, note: String(arr.note).trim() };
+      else if (arr.kind === "external") e.arrange = { ...base, provider: String(arr.provider).trim(), delivery: String(arr.delivery).trim() };
+      else e.arrange = { ...base, reason: String(arr.reason).trim() };
+      n++;
+    }
+    log(file, "transport-arrange", `${arr.kind} ${n}`);
+    return n;
+  }
+  /** Accept the suggestions for these lines as they stand. */
+  function confirmSuggested(file, ids, { by, at = now() } = {}) {
+    const who = String(by ?? "").trim();
+    if (!who) throw new Error("A name is needed to confirm a travel arrangement.");
+    let n = 0;
+    const done = /* @__PURE__ */ new Map();
+    for (const id of ids) {
+      const e = file.production.equipment?.[id], s = e ? screenOf(file, e.ownerSystem) : null;
+      if (e?.arrange?.state === "proposed") {
+        e.arrange = { ...e.arrange, state: "confirmed", by: who, at };
+        n++;
+        continue;
+      }
+      if (!e || !s || e.arrange) continue;
+      const sug = trSuggest(file, s, e, done.get(s.id) ?? done.set(s.id, trItems(file, s)).get(s.id), file.ledWalls[s.links.ledWallId]);
+      if (!sug || sug.derived) continue;
+      e.arrange = { kind: "existing", state: "confirmed", parts: sug.parts, by: who, at, from: sug.why };
+      n++;
+    }
+    return n;
+  }
+  function clearArrangement(file, ids) {
+    for (const id of ids) if (file.production.equipment?.[id]?.arrange) delete file.production.equipment[id].arrange;
+  }
+  function newTransportItem(file, ref, { name, by }) {
+    const s = screenOf(file, ref);
+    if (!s) throw new Error("That screen is no longer in the show.");
+    if (!String(name ?? "").trim()) throw new Error("Name the transport item.");
+    const w = file.ledWalls[s.links.ledWallId];
+    const c = A().truck.blankF(file, String(name).trim(), `led:${w.id}:added`);
+    log(file, "transport-item", c.name);
+    return c.id;
+  }
+  var TR_PRESET = { caddy: { label: (n) => `${n} cable caddy`, note: "Added in Screen Transport as this screen's cable caddy. Size and weight are the standard cable caddy until measured." }, lowboy: { label: () => "ROE low boy accessories case", note: "Added in Screen Transport. Size and weight have not been entered: they show the standard trunk until measured." } };
+  /** The screen's own cable caddy or ROE low boy accessories case: the existing one if the screen has it, otherwise a new truck case. */
+  function presetTransportItem(file, ref, kind) {
+    const s = screenOf(file, ref), P = TR_PRESET[kind];
+    if (!s || !P) throw new Error("That transport item is not available.");
+    const w = file.ledWalls[s.links.ledWallId], origin = `led:${w.id}:${kind}`;
+    const have = trCases(file).find((c) => c.origin === origin);
+    if (have) return have.id;
+    const c = A().truck.blankF(file, kind === "caddy" ? `${s.name} cable caddy` : `ROE low boy accessories case \u00B7 ${s.name}`, origin);
+    c.note = P.note;
+    if (kind === "caddy") {
+      c.caddy = "screen";
+      c.label = "OMEGA CADDY";
+    }
+    log(file, "transport-item", c.name);
+    return c.id;
+  }
+  function linkDollies(file, equipmentId, caseIds, { by, at = now() } = {}) {
+    const P = file.production, e = P.equipment?.[equipmentId];
+    if (!e) throw new Error("That line is no longer in the show.");
+    if (!String(by ?? "").trim()) throw new Error("A name is needed.");
+    if (caseIds.length > (qtyOf(e) || 0)) throw new Error(`${e.name} is a line of ${qtyOf(e) || 0}; ${caseIds.length} carts cannot be tied to it.`);
+    const L = P.transportLinks ?? (P.transportLinks = {});
+    for (const [id, v] of Object.entries(L)) if (id !== equipmentId) v.caseIds = (v.caseIds ?? []).filter((c) => !caseIds.includes(c));
+    if (caseIds.length) L[equipmentId] = { caseIds: [...caseIds], by: String(by).trim(), at };
+    else delete L[equipmentId];
+  }
+  function setCableCase(file, cableIds, caseId) {
+    if (!trCases(file).some((c) => c.id === caseId)) throw new Error("That case is no longer in the show.");
+    for (const id of cableIds) if (file.cables?.[id] && !file.cables[id].loomId) file.cables[id].case_id = caseId;
+  }
+  function setSpareCase(file, spareIds, caseId) {
+    for (const id of spareIds) if (file.production.spareCables?.[id]) {
+      file.production.spareCables[id].caseId = caseId;
+      file.production.spareCables[id].transport = "confirmed";
+    }
+  }
+  var transport2_exports = { KINDS: TR_KIND, screen: screenTransport, arrange: setArrangement, confirmSuggested, clear: clearArrangement, newItem: newTransportItem, presetItem: presetTransportItem, linkDollies, setCableCase, setSpareCase };
+
+  // src/production/ledtemplates.js
+  // Phase 8. Complete LED system templates, kept in the same template library as every other template. A template carries the
+  // screen's design and its policies; never another show's equipment IDs, ports, approvals, tests or revisions.
+  var LT_KIND = "led-system";
+  var LT_KEEP_VERSIONS = 10;
+  var ltOriginKind = (c) => String(c.origin ?? "").split(":")[2] ?? null;
+  function ltTiles(w) {
+    return (w.cols || 0) * (w.rows || 0);
+  }
+  /** One screen's portable design and policies. */
+  function ltScreen(file, s) {
+    const P = file.production, w = file.ledWalls[s.links.ledWallId], tiles = ltTiles(w);
+    const tplApi = A().tpl ?? {};
+    let dataMap = null;
+    try {
+      dataMap = w.data?.mode === "manual" ? tplApi.dataMap?.(file, w.id) ?? null : null;
+    } catch (e) {
+      console.error("GENLOCK template: data map", e);
+    }
+    const models = [w.tileProfileId, ...(w.mix?.items ?? []).map((m) => m.model)].filter(Boolean);
+    const profiles = Object.fromEntries([...new Set(models)].map((id) => [id, file.gearProfiles?.[id] ? clone(file.gearProfiles[id]) : null]).filter(([, v]) => v));
+    const items = Object.values(P.equipment ?? {}).filter((e) => !e.removed && !e.archived && e.ownerSystem === s.id && e.kind === "line").map((e) => {
+      const it = stripItem(e), q = qtyOf(e) || 0;
+      if (tiles && q === tiles) it.per = "tile";
+      const a = e.arrange;
+      if (a && a.kind !== "existing") it.travel = { kind: a.kind, note: a.note ?? "", provider: a.provider ?? "", delivery: a.delivery ?? "", reason: a.reason ?? "" };
+      const def = e.kitDef ? P.kits?.[e.kitDef] : null;
+      if (def) it.kit = { model: def.model, tiles: def.tiles, dataType: def.data.type, dataLength: def.data.length, dataQty: def.data.qty, powerType: def.power.type, powerLength: def.power.length, powerQty: def.power.qty, extra: def.extra, source: def.source, revision: def.revision };
+      return it;
+    });
+    const mine = new Set(Object.values(file.cables ?? {}).filter((c) => String(c.origin ?? "").startsWith(`led:${w.id}:`)).map((c) => c.id));
+    const looms = Object.values(file.looms ?? {}).map((L) => {
+      const kinds = {};
+      for (const m of Object.values(L.members ?? {})) if (m.ref?.kind === "cable" && mine.has(m.ref.id)) {
+        const k = ltOriginKind(file.cables[m.ref.id]);
+        kinds[k] = (kinds[k] ?? 0) + 1;
+      } else if (m.ref?.kind === "bo" && m.ref.wallId === w.id) kinds.tail = (kinds.tail ?? 0) + 6;
+      return { name: L.name || L.code, kinds, caseName: (file.truck?.cases ?? []).find((c) => c.id === L.caseId)?.name ?? null };
+    }).filter((L) => Object.keys(L.kinds).length);
+    const X = svIndex(file), aux = [];
+    for (const [dev, walls] of X.procWalls) if (walls.has(w.id)) for (const p of X.byDev.get(dev) ?? []) {
+      const need = P.aux?.[p.id]?.need;
+      if (need) aux.push({ label: p.label, need });
+    }
+    const wall = { tileProfileId: w.tileProfileId, cols: w.cols, rows: w.rows, sparesPct: w.sparesPct, rigging: w.rigging, curve: w.curve ? clone(w.curve) : null, mix: w.mix ? { ...clone(w.mix), items: (w.mix.items ?? []).map(({ id, ...m }) => m) } : null, power: { entry: w.power?.entry, tilesPerCircuit: w.power?.tilesPerCircuit, volts: w.power?.volts, breakerAmps: w.power?.breakerAmps, circuits: w.power?.circuits ? clone(w.power.circuits) : null }, data: { mode: w.data?.mode, order: w.data?.order, start: w.data?.start, pxPerPort: w.data?.pxPerPort, xdCount: w.data?.xdCount, backup: !!w.data?.backupOf, backupOf: w.data?.backupOf ? clone(w.data.backupOf) : null, autoBackup: w.data?.autoBackup ?? null }, transport: clone(w.transport ?? {}), output: w.output ? { canvasW: w.output.canvasW, canvasH: w.output.canvasH, show: clone(w.output.show ?? {}) } : null, supportKit: w.supportKit ? clone(w.supportKit) : null };
+    return { name: s.name, wall, dataMap, profiles, items, looms, validation: { aux, backupData: !!w.data?.backupOf, motorCount: (w.motorAssign ?? []).length || null }, tiles };
+  }
+  /** Shared processing and distribution the screens use: kept as preferences, matched against the show at apply. */
+  function ltShared(file, systems) {
+    const X = svIndex(file), devs = /* @__PURE__ */ new Set();
+    for (const s of systems) {
+      const wid = s.links.ledWallId;
+      for (const [dev, walls] of X.procWalls) if (walls.has(wid)) devs.add(dev);
+      for (const b of file.ledWalls[wid]?.power?.breakouts ?? []) {
+        const d = file.ports?.[b.distroPortId]?.deviceId;
+        if (d) devs.add(d);
+      }
+    }
+    return [...devs].map((id) => {
+      const d = file.devices[id], prof = file.gearProfiles?.[d.profileId];
+      const walls = [...X.procWalls.get(id) ?? []].map((w) => systems.findIndex((s) => s.links.ledWallId === w)).filter((i) => i >= 0);
+      return { name: prof?.name ?? d.label, label: d.label, profileId: d.profileId || null, profile: prof ? clone(prof) : null, kind: prof?.kind ?? null, screens: walls };
+    });
+  }
+  /** Match each shared preference to one of the show's own units: same model first, then same kind. A unit is used once. */
+  function ltMatchShared(file, shared) {
+    const used = /* @__PURE__ */ new Set(), kindOf = (d) => file.gearProfiles?.[d.profileId]?.kind ?? (/\bdistro\b/i.test(d.label ?? "") ? "distro" : /\bproc(essor)?\b/i.test(d.label ?? "") ? "ledproc" : null), devs = Object.values(file.devices ?? {});
+    const out = shared.map((sh) => {
+      let d = devs.find((x2) => !used.has(x2.id) && sh.profileId && x2.profileId === sh.profileId), how = "same model";
+      if (!d && sh.kind && ["ledproc", "distro"].includes(sh.kind)) {
+        d = devs.find((x2) => !used.has(x2.id) && kindOf(x2) === sh.kind);
+        how = "same kind, different model";
+      }
+      if (d) used.add(d.id);
+      return { sh, dev: d ?? null, how };
+    });
+    return out;
+  }
+  function ltPayload(file, systemIds) {
+    const systems = systemIds.map((id) => screenOf(file, id)).filter(Boolean);
+    if (!systems.length) throw new Error("Choose at least one screen.");
+    const screens = systems.map((s) => ltScreen(file, s));
+    return { screens, shared: ltShared(file, systems), from: { show: file.show?.name ?? "", at: now() } };
+  }
+  /** Save as a new template, or as the next version of an existing one. The template list uses the existing library. */
+  function saveLedTemplate(file, systemIds, { name, note = "", by = "", id = null } = {}) {
+    const pay = ltPayload(file, systemIds);
+    const old = id ? userTemplates().find((t) => t.id === id && t.kind === LT_KIND) : null;
+    const version = (old?.version ?? 0) + 1;
+    const nm = String(name ?? old?.name ?? "").trim() || (pay.screens.length === 1 ? `${pay.screens[0].name} LED system` : `${pay.screens.length}-screen LED system`);
+    const tiles = pay.screens.map((x2) => `${x2.wall.cols}\u00D7${x2.wall.rows} ${x2.profiles[x2.wall.tileProfileId]?.name ?? "tile"}`).join(" + ");
+    const rec = { id: old?.id, kind: LT_KIND, level: "system", dept: "screens", name: nm, description: `Complete LED system: ${tiles}. Saved from ${pay.from.show || "a show"}.`, version, ...pay, systems: pay.screens.map((x2) => ({ name: x2.name, type: "led-wall", screen: true, items: x2.items.map((it) => ({ ...it, qty: it.per === "tile" ? x2.tiles : it.qty })) })), versions: [...(old?.versions ?? []).slice(-(LT_KEEP_VERSIONS - 1)), { version, at: now(), by: String(by).trim(), note: String(note).trim(), from: pay.from.show, payload: pay }] };
+    return saveUserTemplate(rec);
+  }
+  var ltVersionOf = (t, v) => {
+    if (t.inTeam) {
+      const x2 = (t.versions ?? []).find((y) => y.version === +(v || t.version));
+      return x2 ? LTS.payloads.get(`${t.id}:${x2.key}`) ?? null : null;
+    }
+    return v && v !== t.version ? t.versions?.find((x2) => x2.version === +v)?.payload ?? null : { screens: t.screens, shared: t.shared, from: t.from };
+  };
+  /** What applying would do, before anything is written. */
+  function previewLedTemplate(file, t, { version = null, screens: specs = [], payload = null } = {}) {
+    const pay = payload ?? ltVersionOf(t, version);
+    if (!pay) throw new Error("That version is no longer kept.");
+    const out = { screens: [], reuse: [], add: [], notes: [] };
+    pay.screens.forEach((S, i) => {
+      const sp = specs[i] ?? {}, cols = +sp.cols || S.wall.cols, rows = +sp.rows || S.wall.rows, same = cols === S.wall.cols && rows === S.wall.rows;
+      const keep = [], redo = [];
+      (S.dataMap ? same ? keep : redo : []).push("manual data map");
+      (S.wall.power.circuits ? same ? keep : redo : []).push("power circuits");
+      (S.wall.curve ? cols === S.wall.cols ? keep : redo : []).push("curve");
+      (S.wall.mix ? same ? keep : redo : []).push("mixed-tile layout");
+      out.screens.push({ name: sp.name || S.name, cols, rows, tiles: cols * rows, keep, redo, items: S.items.length, looms: S.looms.length, kits: S.items.filter((x2) => x2.kit).length, travel: S.items.filter((x2) => x2.travel).length });
+    });
+    for (const m of ltMatchShared(file, pay.shared)) (m.dev ? out.reuse : out.add).push(m.dev ? { name: m.sh.name, as: `${m.dev.label}${m.how !== "same model" ? `, ${m.how}` : ""}` } : { name: m.sh.name, label: m.sh.label });
+    if (pay.shared.length) out.notes.push("Processors and distribution are matched to the show's own equipment by model. A matched unit is not added again; its connections are made in the Screens tool.");
+    return out;
+  }
+  /** Apply inside a commit. Every record is new; nothing confirmed, approved, tested or published is carried over. */
+  function applyLedTemplate(file, t, { version = null, screens: specs = [], by = "", payload = null } = {}) {
+    const pay = payload ?? ltVersionOf(t, version);
+    if (!pay) throw new Error("That version is no longer kept.");
+    const v = version ? +version : t.version;
+    if (!isActive(file, "screens")) addDepartment(file, "screens");
+    const tplApi = A().tpl;
+    if (!tplApi) throw new Error("The Screens tool is not available.");
+    const report = { screens: [], added: 0, reused: [], sharedAdded: [], looms: 0, kits: 0, travel: 0, dropped: [] };
+    for (const S of pay.screens) for (const [id, prof] of Object.entries(S.profiles ?? {})) if (!file.gearProfiles[id]) file.gearProfiles[id] = clone(prof);
+    const made = [];
+    pay.screens.forEach((S, i) => {
+      const sp = specs[i] ?? {}, name = String(sp.name || S.name).trim(), cols = +sp.cols || S.wall.cols, rows = +sp.rows || S.wall.rows;
+      if (!(cols > 0 && rows > 0)) throw new Error(`${name}: columns and rows must be whole numbers above zero.`);
+      const same = cols === S.wall.cols && rows === S.wall.rows;
+      const wid = makeWall(file, name), w = file.ledWalls[wid], W = clone(S.wall);
+      Object.assign(w, { tileProfileId: W.tileProfileId, cols, rows, sparesPct: W.sparesPct ?? w.sparesPct, rigging: W.rigging ?? w.rigging, transport: { ...w.transport, ...W.transport ?? {} } });
+      w.power = { ...w.power, entry: W.power.entry ?? w.power.entry, tilesPerCircuit: W.power.tilesPerCircuit ?? w.power.tilesPerCircuit, volts: W.power.volts ?? w.power.volts, breakerAmps: W.power.breakerAmps ?? w.power.breakerAmps, breakouts: [] };
+      if (W.power.circuits && same) w.power.circuits = W.power.circuits;
+      w.data = { ...w.data, order: W.data.order ?? w.data.order, start: W.data.start ?? w.data.start, pxPerPort: W.data.pxPerPort ?? w.data.pxPerPort, xdCount: W.data.xdCount ?? w.data.xdCount, mode: "auto", fibre: {}, strings: [] };
+      // the backup data path is by distribution-unit number, so it carries over; the data map's approval does not
+      if (W.data.backupOf) w.data.backupOf = clone(W.data.backupOf);
+      if (W.data.autoBackup != null) w.data.autoBackup = W.data.autoBackup;
+      // a manual map is laid on distribution units by number: set the mode and count before the first sync so the units exist
+      if (S.dataMap && same) {
+        w.data.mode = "manual";
+        w.data.xdCount = W.data.xdCount ?? w.data.xdCount;
+      }
+      if (W.curve && cols === S.wall.cols) w.curve = W.curve;
+      if (W.mix && same) w.mix = { ...W.mix, items: (W.mix.items ?? []).map((m) => ({ ...m, id: uid() })) };
+      if (W.output) w.output = { canvasW: W.output.canvasW, canvasH: W.output.canvasH, canvasName: "", canvasX: 0, canvasY: 0, show: W.output.show };
+      if (W.supportKit) w.supportKit = W.supportKit;
+      w.notes = `Built from the template \u201C${t.name}\u201D v${v}.`;
+      const dropped = [];
+      if (!same && S.dataMap) dropped.push("manual data map (size changed: automatic runs are used)");
+      if (!same && S.wall.power.circuits) dropped.push("power circuits (size changed: recalculated)");
+      if (S.wall.curve && cols !== S.wall.cols) dropped.push("curve (column count changed)");
+      if (S.wall.mix && !same) dropped.push("mixed-tile layout (size changed)");
+      const sys = addSystem(file, "screens", { name, type: "led-wall", origin: "template" });
+      sys.links = { ...sys.links, ledWallId: wid };
+      sys.templateId = t.id;
+      sys.fromTemplate = { id: t.id, name: t.name, version: v, at: now(), by: String(by).trim() };
+      made.push({ S, sys, wid, same, dropped, name });
+    });
+    // the Screens tool's own sync makes each screen's distribution units, breakouts and cables
+    tplApi.sync(file);
+    for (const M of made) {
+      const { S, sys, wid, same } = M;
+      if (S.dataMap && same) try {
+        tplApi.applyDataMap(file, wid, S.dataMap);
+      } catch (e) {
+        console.error("GENLOCK template: data map", e);
+        M.dropped.push("manual data map (could not be placed: automatic runs are used)");
+      }
+      const tiles = ltTiles(file.ledWalls[wid]);
+      const items = S.items.map(({ per, travel, kit, ...it }) => ({ ...it, qty: per === "tile" ? tiles : it.qty, supply: "tbd" }));
+      const lines = applyItems(file, { dept: "screens", systemId: sys.id, items, origin: "template", templateId: t.id });
+      report.added += lines.length;
+      S.items.forEach((it, k) => {
+        const e = lines[k];
+        if (!e) return;
+        if (it.kit) {
+          setKitDef(file, e.id, { ...it.kit, verified: false }, {});
+          report.kits++;
+        }
+        if (it.travel) {
+          e.arrange = { kind: it.travel.kind, state: "proposed", note: it.travel.note, provider: it.travel.provider, delivery: it.travel.delivery, reason: it.travel.reason, from: `template ${t.name} v${v}` };
+          report.travel++;
+        }
+      });
+      // standard loom structure: proposed looms holding this screen's new cables of the same kinds
+      const cab = Object.values(file.cables ?? {}).filter((c) => String(c.origin ?? "").startsWith(`led:${wid}:`));
+      const used = /* @__PURE__ */ new Set();
+      for (const L of S.looms) {
+        const ids = [];
+        for (const [k, n] of Object.entries(L.kinds)) ids.push(...cab.filter((c) => !used.has(c.id) && ltOriginKind(c) === k).slice(0, n).map((c) => c.id));
+        if (!ids.length) continue;
+        ids.forEach((id) => used.add(id));
+        const X2 = A().loom.blankF(file, { kind: "led", wallId: wid }, L.name);
+        A().loom.assignF(file, ids, X2.code);
+        report.looms++;
+      }
+      const P = file.production;
+      const X = svIndex(file);
+      for (const a of S.validation.aux ?? []) for (const [dev, walls] of X.procWalls) if (walls.has(wid)) {
+        const p = (X.byDev.get(dev) ?? []).find((q2) => q2.label === a.label);
+        if (p && !P.aux?.[p.id]) setAuxNeed(file, p.id, a.need, { by: `template ${t.name}` });
+      }
+      report.screens.push({ name: M.name, wallId: wid, systemId: sys.id, tiles, cables: cab.length, dropped: M.dropped });
+    }
+    // shared processing and distribution: reuse the show's own by model, otherwise add one requirement line, once
+    const shared = Object.values(file.production.systems).find((s) => s.dept === "screens" && s.type === "shared" && !s.archived) ?? null;
+    for (const m of ltMatchShared(file, pay.shared)) {
+      const sh = m.sh;
+      if (m.dev) {
+        report.reused.push(`${sh.name} (as ${m.dev.label}${m.how !== "same model" ? `, ${m.how}` : ""})`);
+        continue;
+      }
+      if (sh.profile && sh.profileId && !file.gearProfiles[sh.profileId]) file.gearProfiles[sh.profileId] = clone(sh.profile);
+      const [e] = applyItems(file, { dept: "screens", systemId: shared?.id ?? null, items: [{ name: sh.name, qty: 1, role: "primary", category: sh.kind === "ledproc" ? "LED processing" : sh.kind === "distro" ? "Power distribution" : "Screen equipment", supply: "tbd", profileId: sh.profileId }], origin: "template", templateId: t.id });
+      if (e) report.sharedAdded.push(sh.name);
+    }
+    log(file, "apply-led-template", `${t.name} v${v}`);
+    return report;
+  }
+  /** Duplicate a screen through the same path: the screen's design becomes an unsaved template and is applied once. */
+  function duplicateScreen(file, ref, { name } = {}) {
+    const s = screenOf(file, ref);
+    if (!s) throw new Error("That screen is no longer in the show.");
+    const pay = ltPayload(file, [s.id]);
+    pay.shared = [];
+    const t = { id: null, kind: LT_KIND, name: `${s.name} (copy)`, version: 1, ...pay };
+    return applyLedTemplate(file, t, { screens: [{ name: name || `${s.name} copy` }] });
+  }
+  /** A screen built from a template knows its version and whether the library holds a newer one. */
+  function screenTemplateInfo(file, ref) {
+    const s = screenOf(file, ref), ft = s?.fromTemplate;
+    if (!ft) return null;
+    const t = ft.id ? ledtpl_exports.list().find((x2) => x2.id === ft.id) : null;
+    return { ...ft, latest: t?.version ?? null, newer: !!t && t.version > ft.version, missing: !!ft.id && !t && (typeof LTS === "undefined" || LTS.ready), team: !!t?.inTeam };
+  }
+  var ledtpl_exports = { KIND: LT_KIND, payload: ltPayload, save: saveLedTemplate, preview: previewLedTemplate, apply: applyLedTemplate, duplicate: duplicateScreen, info: screenTemplateInfo, list: () => {
+    ltsInit();
+    const local = userTemplates().filter((t) => t.kind === LT_KIND), seen = new Set(local.map((t) => t.id));
+    return [...local, ...LTS.list.filter((t) => !seen.has(t.id))];
+  }, team: { state: () => LTS, save: (...a) => saveLedTemplateShared(...a), share: (t) => shareLocalTemplate(t), remove: (t) => deleteSharedTemplate(t), load: (t, v) => ltsLoadPayload(t, v) } };
 
   // src/production/exports.js
   var exports_exports = {};
@@ -4175,6 +8618,44 @@
     const out = [];
     for (const [key2, dir] of [["ins", "in"], ["outs", "out"], ["net", "bidi"]]) for (const s of p[key2] ?? []) out.push({ ...parsePortSpec(s), dir });
     return out;
+  }
+  // Connection points as they are on the units (owner's panel photos, 2026-12-16).
+  var KNOWN_PORTS = {
+    "cus-goose-gigacore-30i": { net: [...Array.from({ length: 24 }, (_, i) => `Port ${i + 1} · RJ45`), ...Array.from({ length: 6 }, (_, i) => `Port ${25 + i} · SFP+`)], ins: [], outs: [], src: "front panel: ports 1-24 RJ45, ports 25-30 SFP+" },
+    "cus-goose-lilliput-rm7026": { ins: ["Display 1 SDI In · BNC", "Display 1 HDMI In · HDMI", "Display 2 SDI In · BNC", "Display 2 HDMI In · HDMI", "Tally · D-sub"], outs: ["Display 1 SDI Out · BNC", "Display 1 HDMI Out · HDMI", "Display 2 SDI Out · BNC", "Display 2 HDMI Out · HDMI"], net: ["LAN · RJ45"], src: "rear panel: Tally (D-sub), LAN, DC In, and SDI In/Out + HDMI In/Out for Display 2 and Display 1" }
+  };
+  /** Labels used by the first pass (v396), before the panel photos: renamed in place so cables stay attached. */
+  function knownPortRename(profileId, label2) {
+    let m;
+    if (profileId === "cus-goose-gigacore-30i") {
+      if (m = /^RJ45 (\d+)$/.exec(label2)) return `Port ${m[1]}`;
+      if (m = /^SFP\+ (\d+)$/.exec(label2)) return `Port ${24 + +m[1]}`;
+    } else if (profileId === "cus-goose-lilliput-rm7026") {
+      if (m = /^Screen ([12]) 12G-SDI (In|Out)$/.exec(label2)) return `Display ${m[1]} SDI ${m[2]}`;
+      if (m = /^Screen ([12]) HDMI (In|Out)$/.exec(label2)) return `Display ${m[1]} HDMI ${m[2]}`;
+    }
+    return null;
+  }
+  var knownSpec = (k) => JSON.stringify([k.ins, k.outs, k.net]);
+  var isFirstPass = (g) => (g.ports?.net ?? []).some((s) => /^RJ45 1 /.test(s)) || (g.ports?.ins ?? []).some((s) => /^Screen 1 /.test(s));
+  /** Fill the connection points of known definitions that have none (or the first-pass set), and give their devices those ports. Never touches a definition or device that carries other ports. */
+  function applyKnownPorts(file) {
+    const gp = file?.gearProfiles;
+    if (!gp) return file;
+    const todo = Object.keys(KNOWN_PORTS).filter((id) => gp[id] && (!profilePorts(gp[id]).length || isFirstPass(gp[id])) && JSON.stringify([gp[id].ports?.ins ?? [], gp[id].ports?.outs ?? [], gp[id].ports?.net ?? []]) !== knownSpec(KNOWN_PORTS[id]));
+    const mine = Object.values(file.devices ?? {}).filter((d) => KNOWN_PORTS[d.profileId]);
+    const devs = mine.filter((d) => !Object.values(file.ports ?? {}).some((q2) => q2.deviceId === d.id));
+    const ids = new Map(mine.map((d) => [d.id, d.profileId]));
+    const ren = Object.values(file.ports ?? {}).filter((q2) => ids.has(q2.deviceId) && (knownPortRename(ids.get(q2.deviceId), q2.label) || q2.label === "Tally" && q2.connector !== "D-sub"));
+    if (!todo.length && !devs.length && !ren.length) return file;
+    const out2 = { ...file, gearProfiles: { ...gp }, ports: { ...file.ports ?? {} } };
+    for (const id of todo) {
+      const k = KNOWN_PORTS[id];
+      out2.gearProfiles[id] = { ...gp[id], ports: { ins: k.ins, outs: k.outs, net: k.net }, notes: `${String(gp[id].notes ?? "").replace(/\s*Connection points:.*$/, "")} Connection points: ${k.src}.`.trim() };
+    }
+    for (const q2 of ren) out2.ports[q2.id] = { ...q2, label: knownPortRename(ids.get(q2.deviceId), q2.label) ?? q2.label, ...q2.label === "Tally" ? { connector: "D-sub" } : {} };
+    for (const d of devs) ensureDevicePorts(out2, d.id);
+    return out2;
   }
   function ensureDevicePorts(file, deviceId) {
     const dev = file.devices?.[deviceId];
@@ -7816,10 +12297,32 @@ ${xref}
     LABEL: () => LABEL,
     LAYER: () => LAYER
   });
-  var BUNDLE = "v385";
-  var LAYER = "2.0.0";
+  var BUNDLE = "v413";
+  var LAYER = "2.1.0-data.23";
   var LABEL = `GENLOCK ${BUNDLE} \xB7 production/engineering ${LAYER}`;
   var CHANGELOG = [
+    { v: "2.1.0-data.23", date: "2026-12-17", notes: ["Screen builder, phase 8: complete LED system templates in the existing template library. Save one or several screens (with shared processing kept as preferences) as a versioned template; apply it with only names and sizes; duplicate a screen through the same path. Nothing confirmed, approved, tested or published is carried over."] },
+    { v: "2.1.0-data.22", date: "2026-12-17", notes: ["Screen builder, phase 7: the Screens section of Production scope can be confirmed only when every screen is Builder Complete. A confirmed section reopens when one of its screens does, and names the screen."] },
+    { v: "2.1.0-data.21", date: "2026-12-16", notes: ["Screen builder, phase 6: Screen Transport. Every equipment line gets one travel arrangement (a case, cart, dolly or rack; a shared package; supplied by others; or not travelling, with a reason). Quoted dollies are tied to the cart records, capacities are checked, and looms, individual runs and spare cables need a case. The Transport stage now blocks until it is resolved, and it works before Truck Pack opens."] },
+    { v: "2.1.0-data.20", date: "2026-12-16", notes: ["Cable Reconciliation corrected: a loom holds exactly the cables assigned to it, every assignment is proposed or confirmed, bulk actions preview before they write, jumper kits are counted from their verified contents against the planned tile-to-tile links, breakout assemblies are reconciled against the power topology, reference and control connections are required, optional or not applicable, and spare cable stock has its own records."] },
+    { v: "2.1.0-data.19", date: "2026-12-16", notes: ["System Review: one validation service for video format, signal routing, cable reach, electrical load, external boundaries and processor capacity. Formats are inherited along the path, router crosspoints have a table in the rack inspector with a backup preset, electrical loads keep watts, amperes and power factor apart, and external power is recorded as a boundary. Unknown values read Not Verified."] },
+    { v: "2.1.0-data.18", date: "2026-12-16", notes: ["Screen builder, phase 5: cable and loom reconciliation. For each screen the design's cable needs (homeruns, tails, fibre trunks, data runs with primary and backup, the incoming feed, inter-tile jumper kits) are compared with the show, and every connected cable is In a loom, an Individual run or Unassigned", "Screens \u203A Cabling \u203A Cables shows the cable completion summary under the builder bar, with bulk Assign to loom and Confirm as individual runs, the looms with their case, worksheet and test status, and spare cable stock kept apart", "No loom now reads Unassigned. An individual run counts only when someone confirms it; nothing was reclassified automatically", "A screen cannot reach Ready for Confirmation while a cable is unassigned or a required cable is missing"] },
+    { v: "2.1.0-data.17", date: "2026-12-16", notes: ["Screen builder, phase 4: planned connection validation. Each screen's video and data path (source, routing, processor input, processor outputs, distribution, data runs) and power path (distro output, homerun, breakout, tails) is read from the cable schedule, the screen's plans and the existing signal trace, and feeds the screen's status and its Power, Data and Screen Outputs stages", "Screen Outputs has a Source & Connections panel under the builder bar: source, processor input and outputs, distribution with primary and backup, the power chain, and each incomplete item with a link to the tool that fixes it", "A feed handed over by another vendor, the client or the venue can be defined as an external interface (provider, format, confirmed by). The path then starts at that input and the signal trace stops flagging it", "Planned connections only: none of this records that anything was physically connected or tested"] },
+    { v: "2.1.0-data.16", date: "2026-12-16", notes: ["Screen builder, phase 3: the screen checklist bar is now the builder progress bar. It shows eight stages on every Screens tab: Assembly Layout, Assembly Support, Power Plan, Data Plan, Screen Outputs, Cable Reconciliation, Transport and Review", "Each stage is worked out from saved records and the shared screen calculation: status, what is blocking, what is unresolved, a link to the existing tool, and one recommended next action. Nothing is ticked by hand and stages can be opened in any order", "The checks the bar used to list now appear under their stage"] },
+    { v: "2.1.0-data.15", date: "2026-12-16", notes: ["Screen builder, phase 2: one completion calculation per screen. It reads Screens Review, the show's blocking checks that name the screen or shared equipment cabled to it, the department requirements and the equipment reconciliation, and gives one state: In Progress, Ready for Confirmation, Builder Complete, Shop Verified or Show Ready", "The same status panel is shown in the Screens department workspace and at the top of Screens Review. Screens Review no longer says Ready to release: it reports only its own checks", "Confirm screen records Builder Complete with name, time and show revision, refuses while anything blocks, and reopens if the screen changes. Shop Verified reads cable test status; Show Ready reads commissioning checks; Binder release is shown separately"] },
+    { v: "2.1.0-data.14", date: "2026-12-16", notes: ["Screen builder, phase 1: Recalculate now checks each calculated requirement against what the show already holds (quote lines, devices, shared screen equipment, the cable schedule) before proposing anything. Each is classed Satisfied, Partially satisfied, Missing, Overallocated, Conflicting, Fulfilled by shared equipment or Fulfilled by a confirmed external provider, and listed in Review changes", "A requirement already met adds nothing; a partly met one proposes only the shortfall; a conflict proposes nothing until it is decided. Imported and manual records are never changed by this", "Matching uses the record's system, role, definition, I-Code and device type, with the tile model as a cross-check. Name alone is not enough"] },
+    { v: "2.1.0-data.13", date: "2026-12-16", notes: ["GigaCore 30i and Lilliput RM7026-12G connection points now match the panel photos: switch ports 1\u201324 RJ45 and 25\u201330 SFP+ on the front; monitor Tally (D-sub), LAN, DC In and SDI In/Out + HDMI In/Out for Display 2 and Display 1 on the rear. Ports added in the previous build are renamed in place", "The rack elevation draws both panels: the switch in Front, the monitor in Rear"] },
+    { v: "2.1.0-data.12", date: "2026-12-16", notes: ["Equipment lists gain a Department column between Supply and Status: the operations department that maintains and delivers the item (Cables, LED, Cameras, PPU, Cases, Rigging, Media Servers)", "Luminex GigaCore 30i and Lilliput RM7026-12G now carry their connection points: 24 RJ45 and 6 SFP+ on the switch; two 12G-SDI in and out, two HDMI in and out, Tally and LAN on the monitor. Devices that had no ports receive them", "The 3D system view is hidden from the show board for now"] },
+    { v: "2.1.0-data.11", date: "2026-12-16", notes: ["Shared data model, step 11 of 12: locking and export gates. In a new show, Venue, Truck Pack and the Show Binder stay visible but locked until every section in scope has been confirmed; the lock page lists what is outstanding. Not Applicable sections do not count. Once unlocked they stay open", "Existing shows are never locked", "For every show, legacy included, a section that is not confirmed or needs reconfirmation blocks publishing the Show Binder and issuing an engineering revision. Other exports stay available and are marked preliminary", "Preliminary venue constraints can be recorded on the Venue lock page and in Show information while the build is in progress"] },
+    { v: "2.1.0-data.10", date: "2026-12-16", notes: ["Shared data model, step 10 of 12: navigation. Home is now application-level: shows, templates, libraries and recent activity. Opening a show lands on Production scope, which carries the section status, the departments and the show board (key times, workspaces, top issues) that used to be Home", "The menu has two show groups: Production Build and Operational Planning", "One compact section chip in the header: sections confirmed of sections in scope", "Venue and Truck Pack have an Edit equipment button: one editor for an item's shared record, showing its originating section, with Edit original configuration, Review affected system and Request equipment substitution"] },
+    { v: "2.1.0-data.9", date: "2026-12-16", notes: ["Shared data model, step 9 of 12: change classes. Operational changes (Venue position, truck, cable length and route, names) never ask for reconfirmation. Technical changes (specification, wiring, rack layout, screen configuration) and scope changes (what is in the show and how many) do, for the affected section only", "Confirming a section stores a fingerprint of its technical and scope fields. Any difference shows Requires Reconfirmation with the list of what changed", "Changing a device to another definition updates its record and lists every connection that no longer fits as a blocking check, with the cable tags", "Venue and Truck Pack work is never altered by a technical or scope change"] },
+    { v: "2.1.0-data.8", date: "2026-12-16", notes: ["Shared data model, step 8 of 12: section status. Screens, Rigging, PPU, Media Servers and Additional Equipment each show Not Applicable, Not Started, In Progress, Ready for Review, Confirmed or Requires Reconfirmation, with the count of unresolved items", "Confirmation is an explicit action on Production scope or in the department header. It is refused while anything is unresolved, and is recorded with the name typed, the time and the show revision. It can be withdrawn", "Existing shows are marked Legacy \u2014 Pending Review. Nothing was confirmed automatically and nothing is locked", "Status only: no workspace is locked by this step"] },
+    { v: "2.1.0-data.7", date: "2026-12-16", notes: ["Shared data model, step 7 of 12: Show Binder. Issued copies are now kept in the show file and travel with it; copies held only in a browser are brought in the first time the Binder is opened there, if they still match their fingerprint", "Every Binder cover and every issued copy carries the source revision of the show and the time it was generated. Each issue in the list says whether it still matches the show or is outdated", "Production \u203A Validation shows which Binder blocks are generated from the show's records and which are typed text", "Renaming an item whose old name is still written in typed Binder text lists it for review, with Update text or Leave as written. Nothing typed is rewritten on its own"] },
+    { v: "2.1.0-data.6", date: "2026-12-16", notes: ["Shared data model, step 6 of 12: transport. Truck Pack owns which truck an item rides in and where. It is stored once, in the truck floor plans; no record keeps a copy", "One answer to \u201Cwhich truck\u201D for every workspace: truck, pack order from the nose, level in the stack. A racked device answers through its rack, a cased item through its case. The Production racks list now shows it", "Integrity checks added to Production \u203A Validation: a case on two trucks, a floor plan pointing at a case that is gone, or an item assigned to a case that is gone", "Moving a case between trucks changes nothing in its technical configuration"] },
+    { v: "2.1.0-data.5", date: "2026-12-16", notes: ["Shared data model, step 5 of 12: deployment. Venue owns where an item sits. The position is stored once, on its Venue piece, and the production record points at that piece instead of keeping a copy", "One answer to \u201Cwhere is it\u201D for every workspace: zone, position, orientation, and the rack a device rides in. The Production racks list now shows it", "Moving a rack, a device or a screen 3 ft or more in Venue lists the cables and loom routes that were measured for its old position, on Home and on Production \u203A Validation, until you mark the routes checked or move it back", "A rack or floor device that clearly leaves its zone for another takes the new zone, with everything racked in it, so the Binder and estimated cable lengths follow. Confirmed lengths are never changed; they are listed for re-check. Moving it back restores the old zone", "Changing a rack\u2019s zone also changes the zone of everything racked in it"] },
+    { v: "2.1.0-data.4", date: "2026-12-16", notes: ["Shared data model, step 4 of 12: a case\u2019s or rack\u2019s size and weight live on its production record. A size or weight typed in Truck Pack is written to the record in the same change; a change on the record is written to the truck case", "Truck Pack now checks the packed floor from the current sizes: two stacks that overlap, a case past the doors, wider than the trailer, or a stack over the trailer height. Before this a resized case kept its place with no warning", "Weight totals and side-to-side balance already recalculated and still do", "Review list: a rack whose truck case and Venue piece are drawn at different sizes, and a rack whose truck weight is less than its contents. Neither is changed for you", "Device weights stay on the equipment library definition; a rack\u2019s loaded weight is still a calculation from its devices"] },
+    { v: "2.1.0-data.3", date: "2026-12-16", notes: ["Shared data model, step 3 of 12: one read and write path for an item\u2019s name, department and I-Code. The production record owns them", "Renaming a rack or device anywhere now renames its record, its truck case and its Venue piece in the same change, and undo reverses all of them together. Before this a rename stayed where it was typed", "A new or removed rack, case or device gets or loses its record at once instead of at the next load", "Rack and case department assignments moved onto the record; the two separate assignment lists are gone from the show file", "A rack\u2019s I-Code is read from its case profile onto its record", "The tools still hold a working copy of each name. Those copies are written only by the shared layer until the screens that read them are moved"] },
+    { v: "2.1.0-data.2", date: "2026-12-16", notes: ["Shared data model, steps 1 and 2 of 12: every rack, truck case, device, screen and Venue piece now points at one production record. Links come only from identifiers already in the show; nothing is merged by name and no existing field is moved", "Racks and cases get their own record; a rack and its truck case share one. These records stay out of the equipment lists until the lists read from the shared record", "Record links review on Production \u203A Validation: possible duplicates and Venue-only pieces, each kept separate until you decide", "A full copy of a show is saved in this browser before a data-model step changes it, and can be downloaded from the same panel", "Decision on record: the application-level Home manages projects, shows, templates and recent activity. Once a show is opened, Production Scope is its landing page"] },
     { v: "2.0.0", date: "2026-12-15", notes: ["One build with every line of work from 14\u201315 December: the live claude.ai build (RentalWorks quote linking, readiness fixes), pre-rig truss, the GENLOCK menu folds, and today's Home, Venue, Racks and Screens changes", "Venue: In the room in the top right corner; select several pieces with Ctrl/\u2318- or Shift-click, move them together, group and ungroup from the right-click menu", "Racks 3D: cables run to a strain-relief bar 2 RU from the top, rack-to-rack cables stay at that height, others drop to the floor; hidden stretches are dashed"] },
     { v: "2.0.0-rc.5", date: "2026-12-15", notes: ["Venue 3D: racks built from the Rack builder unit by unit; XD boxes, cameras on tripods, FOH riser with tables, consoles and monitors, video world with tables, monitors and a multiviewer, stage deck with seams, skirt and stairs", "LED screens everywhere in 3D show lit content under a pixel grid with cabinet seams instead of a flat checkerboard", "Fix: the 3D render now sits under the venue pieces again (the Camera button icon had taken its place)"] },
     { v: "2.0.0-rc.4", date: "2026-12-15", notes: ["Pre-rig F-type truss drawn and packed (8 and 10 ft sections), merged with the live build", "Home: explanations behind ? buttons, Needs a look and Next actions fold to one line of counts, readiness notes on hover", "Venue 3D: scene controls in one row, Camera popover with drag/scroll sensitivity, fine steps (Shift-click, or hold Alt while dragging), exact orbit and tilt, Lock camera and Reset view", "Racks open on the Rack builder 3D view of every rack, with the cables that leave each rack drawn to their looms or destinations", "Screens \u203A Cabling: Pixel & Patch power and data report (phase balance, service sizing, Socapex loading, port capacity by frame rate and bit depth, fibre strand plan, jumpers and spares)"] },
@@ -8133,7 +12636,9 @@ ${xref}
     /** ES(): a copied show gets independent production identifiers. */
     es(file) {
       if (!file.production) return file;
-      return { ...file, production: reidentify(file.production) };
+      const np = reidentify(file.production);
+      if (np.lifecycle) np.lifecycle = { ...np.lifecycle, sections: {} };
+      return { ...file, production: np };
     },
     /** iv(): every loaded/imported/opened file is migrated once (idempotent, additive). */
     /** Before GENLOCK's own normaliser: structural repair so a damaged or newer file cannot crash startup. */
@@ -8149,17 +12654,41 @@ ${xref}
     iv(file) {
       if (!file || typeof file !== "object") return file;
       try {
+        file = applyKnownPorts(file);
+      } catch (e) {
+        console.error("GENLOCK known connection points skipped", e);
+      }
+      try {
         if (migrate_exports2.needsEngMigration(file)) file = migrate_exports2.migrateEng(file);
       } catch (e) {
         console.error("GENLOCK engineering migration failed; show left unchanged", e);
       }
-      if (!needsMigration(file)) return file;
+      const mig = needsMigration(file);
+      const sysMig = !!file.production && file.production.systemsV !== SYSTEMS_V;
+      if (!mig && !needsLinks(file) && !sysMig) return file;
       const out = { ...file };
+      if (mig) {
+        try {
+          migrate(out);
+        } catch (e) {
+          console.error("GENLOCK production migration failed; show left unchanged", e);
+          return file;
+        }
+      }
       try {
-        migrate(out);
+        if (needsLinks(out)) linkRecords(out);
       } catch (e) {
-        console.error("GENLOCK production migration failed; show left unchanged", e);
-        return file;
+        console.error("GENLOCK shared record links failed; links left as they were", e);
+        return mig ? out : file;
+      }
+      /* build by system: back the show up, then split PPU and Cameras and classify racks, once */
+      if (out.production && out.production.systemsV !== SYSTEMS_V) {
+        try {
+          schemaBackup(file, "systems0");
+          systemsMigrate(out);
+        } catch (e) {
+          console.error("GENLOCK build-by-system migration failed; show left as it was", e);
+        }
       }
       return out;
     },
@@ -8183,6 +12712,59 @@ ${xref}
         out = { ...d, plan: scopedPlan(file, d.plan), planReadiness: { done: R3.done, total: R3.total, pct: R3.pct }, production: R3 };
       } catch (e) {
         console.error("GENLOCK readiness", e);
+      }
+      try {
+        const V = runValidation(file, { led: d.derived?.led });
+        if (!V.partial && Array.isArray(out.attention)) {
+          const rows = [];
+          const ROUTE = { format: "signal", routing: "signal", reach: "signal", power: "led", boundary: "led", capacity: "led" };
+          for (const [k, name] of SV_CATS) {
+            const open = V.cats[k].rows.filter((r) => svOpen(r) && !r.mirrored).sort((a, b) => SV_RANK[b.status] - SV_RANK[a.status] || +b.blocks - +a.blocks);
+            for (const r of open.slice(0, 2)) {
+              const wallId = r.affected.walls[0] ?? null, led = ROUTE[k] === "led" && wallId;
+              rows.push({ id: `val-${r.id}`, severity: r.blocks ? "fail" : "warn", text: r.text, where: `System Review \u00B7 ${name}${r.action ? ` \u00B7 ${r.action}` : ""}`, route: led ? "led" : r.rule === "reach.physical" ? "venue" : ROUTE[k] === "led" ? "production" : ROUTE[k], ...led ? { view: "outputs", q: `?screen=${wallId}`, wallId } : {} });
+            }
+            if (open.length > 2) rows.push({ id: `val-more-${k}`, severity: open.slice(2).some((r) => r.blocks) ? "fail" : "warn", text: `${name}: ${open.length - 2} more open result${open.length === 3 ? "" : "s"}`, where: "Production \u203A Validation \u00B7 System Review", route: "production" });
+          }
+          if (rows.length) out = { ...out, attention: [...out.attention, ...rows] };
+        }
+        if (V.extra?.size && out.derived?.led) out = { ...out, derived: { ...out.derived, led: out.derived.led.map((L) => V.extra.has(L.wall.id) ? { ...L, checks: [...L.checks ?? [], ...V.extra.get(L.wall.id)], __sv: L } : L) } };
+      } catch (e) {
+        console.error("GENLOCK system review", e);
+      }
+      try {
+        const RR = routeReviewList(file);
+        if (RR.length && Array.isArray(out.attention)) out = { ...out, attention: [...out.attention, ...RR.slice(0, 12).map((r) => ({ id: `route-${r.pieceId}`, severity: "warn", text: `${r.name} moved ${r.movedFt} ft in Venue: ${[r.cables.length ? `${r.cables.length} cable${r.cables.length === 1 ? "" : "s"}` : null, r.looms.length ? `${r.looms.length} loom route${r.looms.length === 1 ? "" : "s"}` : null].filter(Boolean).join(" and ")} measured for its old position`, where: `Venue \u00B7 re-check lengths and routes${r.zoneWas ? ` \u00B7 now in ${zoneName(r.zone)}, was ${zoneName(r.zoneWas)}` : r.nearest ? ` \u00B7 now closest to ${zoneName(r.nearest)}, still assigned to ${zoneName(r.zone)}` : ""}`, route: "venue" }))] };
+      } catch (e) {
+        console.error("GENLOCK route review", e);
+      }
+      try {
+        const BR = binderReviewList(file);
+        if (BR.length && Array.isArray(out.attention)) out = { ...out, attention: [...out.attention, ...BR.slice(0, 12).map((r) => ({ id: `binder-${r.equipmentId}`, severity: "warn", text: `Show Binder still says \u201C${(r.says ?? [r.from]).join("\u201D / \u201C")}\u201D in ${r.blocks.length} typed block${r.blocks.length === 1 ? "" : "s"}; the item is now \u201C${r.to}\u201D`, where: `Production \u203A Validation \u00B7 update the text or leave it as written`, route: "production" }))] };
+      } catch (e) {
+        console.error("GENLOCK binder text review", e);
+      }
+      try {
+        const T = transportCheck(file);
+        if (T.length && Array.isArray(out.attention)) out = { ...out, attention: [...out.attention, ...T.slice(0, 12).map((x2, i) => ({ id: `transport-${i}`, severity: "warn", text: x2.text, where: "Truck pack \u00B7 checked from current sizes", route: "truck" }))] };
+      } catch (e) {
+        console.error("GENLOCK transport checks", e);
+      }
+      try {
+        const SR = substitutionReviewList(file).filter((r) => r.issues.length);
+        if (SR.length && Array.isArray(out.attention)) out = { ...out, attention: [...SR.slice(0, 12).map((r) => ({ id: `subst-${r.deviceId}`, severity: "fail", text: `${r.name}: ${r.issues.length} connection${r.issues.length === 1 ? "" : "s"} do not fit ${r.toName || "the new definition"}`, where: `Cables \u00B7 ${r.issues.flatMap((i) => i.tags).slice(0, 6).join(", ") || r.issues.map((i) => i.port).slice(0, 4).join(", ")} \u00B7 was ${r.fromName || "undefined"}`, route: "signal" })), ...out.attention] };
+      } catch (e) {
+        console.error("GENLOCK substitution review", e);
+      }
+      // the Screens section reads each screen's completion, which reads this result: hand nested calls the result so far, without the scope
+      qdCache.set(d, out);
+      try {
+        const SC = scopeStatus(file, { appReadiness: d.readiness, attention: out.attention });
+        out = { ...out, scope: SC };
+        const RC = SC.sections.filter((s) => s.applicable && s.state !== "confirmed");
+        if (RC.length && Array.isArray(out.attention)) out = { ...out, attention: [...out.attention, ...RC.map((s) => s.state === "reconfirm" && s.changes.length ? { id: `reconfirm-${s.id}`, severity: "fail", text: `${s.name} changed after it was confirmed: ${s.changes.length} ${CLASS_NAME[s.changeClass].toLowerCase()} change${s.changes.length === 1 ? "" : "s"} (${s.changes.slice(0, 2).map((c) => c.label).join("; ")}${s.changes.length > 2 ? "\u2026" : ""}). Reconfirm it before the Binder or an engineering revision is issued`, where: `Production \u00B7 Section status \u00B7 ${s.name}`, route: "production", view: "scope" } : { id: `section-${s.id}`, severity: "fail", text: `${s.name} is not confirmed (${s.label}${s.unresolved.length ? `, ${s.unresolved.length} unresolved` : ""}). The Binder and engineering revisions cannot be issued until it is`, where: `Production \u00B7 Section status \u00B7 ${s.name}`, route: "production", view: "scope" })] };
+      } catch (e) {
+        console.error("GENLOCK section status", e);
       }
       qdCache.set(d, out);
       return out;
@@ -8217,6 +12799,15 @@ ${xref}
     readiness: readiness_exports,
     templates: templates_exports,
     migrate: migrate_exports,
+    shared: shared_exports,
+    lifecycle: lifecycle_exports,
+    screens: screens_exports,
+    validate: sysval_exports,
+    proc: { SPEC: PROC_SPEC, FORMATS: PROC_FORMATS, USE: PROC_USE, SYNC: PROC_SYNC, role: procRole, model: procModel, summary: procSummary, rows: procRows, sources: procSources, compatible: procCompatible, formatCheck: procFormatCheck, inputFormat: procInputFormat, cables: procCables, far: procFar, walls: procWalls, xds: procXds, showFormat: procShowFormat, setShowFormat: procSetShowFormat, setInput: procSetInput, setExt: procSetExt, connect: procConnect, disconnect: procDisconnect, setSync: procSetSync, setRole: procSetRole, isProc: procIsProc, isXd: procIsXd, format: svFormat },
+    cables: cables_exports,
+    transport: transport2_exports,
+    ledTemplates: ledtpl_exports,
+    changes: changes_exports,
     exports: exports_exports,
     hooks,
     eng: eng_exports,
@@ -8236,6 +12827,7 @@ ${xref}
 .glp-cap{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-dim)}
 .glp-dim{color:var(--color-text-muted);font-size:12.5px}
 .glp-faint{color:var(--color-text-dim);font-size:11.5px}
+.glp-icode input{width:7.5em;font-family:var(--font-mono,ui-monospace,monospace);font-size:12px}.glp-icode .glp-mono{font-family:var(--font-mono,ui-monospace,monospace);font-size:12px}
 .glp-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .glp-sp{flex:1}
 .glp-panel{background:var(--color-panel);border:1px solid var(--color-border);border-radius:var(--radius-card);padding:14px 16px}
@@ -8247,7 +12839,7 @@ ${xref}
 .glp-btn:disabled{opacity:.45;cursor:default}
 .glp-btn[data-primary]{border-color:var(--glp-c);background:color-mix(in srgb,var(--glp-c) 16%,var(--color-panel-raised))}
 .glp-btn[data-danger]{border-color:color-mix(in srgb,var(--status-fail) 60%,transparent);color:var(--status-fail)}
-.glp-btn[data-small]{height:26px;padding:0 8px;font-size:11.5px}
+.glp-btn[data-small],.glp-cam-plot .glp-btn{height:26px;padding:0 8px;font-size:11.5px}
 .glp-link{color:var(--color-focus);cursor:pointer;background:none;border:0;padding:0;font:inherit;font-size:12.5px;text-decoration:none}
 .glp-link:hover{text-decoration:underline}
 .glp-pill{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:var(--radius-pill);border:1px solid var(--color-control);font-family:var(--font-mono);font-size:10.5px;color:var(--color-text-soft);white-space:nowrap}
@@ -8275,6 +12867,26 @@ ${xref}
 .glp-li[aria-current=true]{border-color:var(--glp-c);background:color-mix(in srgb,var(--glp-c) 10%,transparent)}
 .glp-li small{margin-left:auto;color:var(--color-text-dim);font-family:var(--font-mono);font-size:10.5px}
 .glp-tabs{display:flex;gap:2px;border-bottom:1px solid var(--color-border);flex-wrap:wrap}
+.glp-depts{margin:8px 0 4px}.glp-depts>.glp-row{margin-bottom:10px}
+.glp-dept-btns{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;align-items:start}
+.glp-dept-wrap{display:flex;flex-direction:column;gap:4px}
+.glp-dept-btn{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--color-border);border-left:3px solid var(--glp-c);border-radius:10px;background:var(--color-surface,rgba(255,255,255,.03));color:inherit;font:inherit;text-decoration:none;cursor:pointer;transition:border-color .12s,background .12s}
+.glp-dept-btn:hover,.glp-dept-btn:focus-visible{border-color:var(--glp-c);background:color-mix(in srgb,var(--glp-c) 8%,transparent)}
+.glp-dept-btn b{font-size:14px}.glp-dept-btn small{font-size:11.5px;color:var(--color-text-muted)}
+.glp-dept-btn small[data-tone=warn]{color:var(--color-warn,#f5c451)}.glp-dept-btn small[data-tone=bad]{color:var(--color-bad,#ff6b6b)}.glp-dept-btn small[data-tone=ok]{color:var(--color-ok,#3fbf7f)}.glp-dept-btn small[data-tone=info]{color:var(--color-info,#6aa9ff)}
+.glp-secchips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.glp-secchips[data-empty]{font-size:11.5px;opacity:.6}.glp-secchip{position:relative;display:inline-grid;place-items:center;width:28px;height:24px;border-radius:7px;border:1px solid;text-decoration:none}a.glp-secchip:hover,a.glp-secchip:focus-visible,.glp-secchip[data-go]:hover,.glp-secchip[data-go]:focus-visible{cursor:pointer;filter:brightness(1.25);outline:none;box-shadow:0 0 0 2px currentColor}.glp-secchips[data-plain]{gap:8px}.glp-secchips[data-plain] .glp-secchip{width:20px;height:20px;border:0;background:none;border-radius:4px}.glp-secchips[data-plain] .glp-secchip svg{width:18px;height:18px}.glp-secchips[data-plain] a.glp-secchip:hover,.glp-secchips[data-plain] a.glp-secchip:focus-visible{box-shadow:none;filter:brightness(1.4)}.glp-secchips[data-plain] .glp-secdot{top:-2px;right:-4px;width:7px;height:7px}.glp-secdot{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 2px var(--color-panel,#10151b)}.glp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.glsn{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#0B0E13;border-right:1px solid var(--color-border,#232B36);z-index:40;min-width:0;width:var(--glsn-w,232px)}.oc-shell.oc-shell:has(>.glsn){grid-template-columns:var(--glsn-w,232px) minmax(0,1fr)!important;grid-template-areas:"side top" "side gnav" "side main"!important}.oc-shell.oc-shell[data-ocsec]:has(>.glsn){grid-template-areas:"side gnav" "side main"!important}.oc-shell.oc-shell:has(>.glsn)>.glsn{grid-area:side!important}.glsn[data-col]{width:56px}.oc-danger-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed #FF6B5A44}.oc-danger-btn,.oc-danger-cancel{font:inherit;font-size:12.5px;padding:5px 10px;border-radius:7px;cursor:pointer;background:none}.oc-danger-btn{color:#FF8A7A;border:1px solid #FF6B5A66}.oc-danger-btn:hover,.oc-danger-btn[data-armed]{background:#FF6B5A1f;color:#FFB3A8}.oc-danger-cancel{color:var(--color-text-soft,#C9D1DA);border:1px solid var(--color-border,#232B36)}body:has(.glsn) .oc-ws-drawer{display:none!important}.glsn-top{display:flex;align-items:center;gap:6px;padding:8px 8px 6px;border-bottom:1px solid var(--color-border,#232B36);min-height:48px;box-sizing:border-box}.glsn[data-col] .glsn-top{justify-content:center}.glsn-show{flex:1;min-width:0;display:flex;flex-direction:column;text-decoration:none;color:var(--color-text,#E7ECF2);padding:2px 4px;border-radius:6px}.glsn-show:hover{background:#ffffff0d}.glsn-cap{font:600 10px/1.4 var(--font-mono,ui-monospace,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--color-text-faint,#7A8694)}.glsn-showname{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.glsn-tog{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--color-border,#232B36);background:none;color:var(--color-text-soft,#C9D1DA);cursor:pointer}.glsn-tog:hover{background:#ffffff10}.glsn-scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:6px 6px 10px;scrollbar-width:thin}.glsn-g{display:flex;flex-direction:column;gap:1px;margin-top:6px}.glsn-h{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;padding:6px 8px 4px;cursor:pointer;font:600 10.5px/1.3 var(--font-mono,ui-monospace,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--color-text-faint,#7A8694);text-align:left}.glsn-h:hover{color:var(--color-text,#E7ECF2)}.glsn-car{margin-left:auto;font-size:10px}.glsn-dot{width:6px;height:6px;border-radius:50%;background:#7FD6CF}.glsn-sep{height:1px;background:var(--color-border,#232B36);margin:4px 8px}.glsn-a{display:flex;align-items:center;gap:10px;min-height:32px;padding:5px 9px;border-radius:7px;color:var(--color-text-soft,#C9D1DA);text-decoration:none;font:inherit;font-size:13px;line-height:1.3;background:none;border:0;cursor:pointer;text-align:left;width:100%;box-sizing:border-box;border-left:2px solid transparent}.glsn-a:hover{background:#ffffff0d;color:var(--color-text,#E7ECF2)}.glsn-a[aria-current=page]{background:#7FD6CF1f;color:#E7ECF2;border-left-color:#7FD6CF}.glsn-a[aria-current=page] .glsn-i{color:#7FD6CF}.glsn-i{flex:none;color:var(--color-text-faint,#8A96A4)}.glsn-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.glsn[data-col] .glsn-a{justify-content:center;padding:7px 0}.glsn-ra{font-size:12.5px;min-height:28px;padding-left:12px}.glsn-rs{color:var(--color-text-faint,#7A8694)}.glsn-foot{position:relative;border-top:1px solid var(--color-border,#232B36);padding:6px}.glsn-pop{position:absolute;bottom:calc(100% + 6px);left:6px;width:240px;background:#10151B;border:1px solid var(--color-border-strong,#323C48);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:2px;box-shadow:0 16px 40px #000a;z-index:60}.glsn-pop .glsn-cap{padding:6px 6px 2px}.glsn-pa{display:block;text-align:left;font:inherit;font-size:13px;padding:6px 8px;border-radius:6px;border:0;background:none;color:var(--color-text-soft,#C9D1DA);text-decoration:none;cursor:pointer}.glsn-pa:hover{background:#ffffff10;color:#E7ECF2}.glsn-crumbs{padding:10px 24px 0}.glsn-crumbs[hidden]{display:none}.glsn-crumb{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--color-text-faint,#7A8694);flex-wrap:wrap}.glsn-crumb a{color:var(--color-text-soft,#C9D1DA);text-decoration:none}.glsn-crumb a:hover{text-decoration:underline}.glsn-crumb [aria-current]{color:var(--color-text,#E7ECF2)}.glsn-crumb-g{font:600 10.5px/1.3 var(--font-mono,ui-monospace,monospace);letter-spacing:.12em;text-transform:uppercase}.glsn-hub{max-width:1180px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:14px}.glsn-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.glsn-tile{display:flex;flex-direction:column;gap:3px;padding:12px;border:1px solid var(--color-border,#232B36);border-radius:10px;text-decoration:none;color:var(--color-text,#E7ECF2);background:#10151B}.glsn-tile:hover{border-color:#7FD6CF88;background:#121a21}.glsn-tile span{font-size:12.5px}@media (width<=720px){.glsn{position:fixed;left:0;top:0;bottom:0}.oc-shell.oc-shell:has(>.glsn){grid-template-columns:56px minmax(0,1fr)!important}.glsn:not([data-col]){width:232px;box-shadow:0 0 40px #000c}}@media print{.glsn,.glsn-crumbs{display:none!important}.oc-shell.oc-shell:has(>.glsn){grid-template-columns:0 1fr!important}}.glppu-sub{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 10px;padding:4px;border:1px solid var(--color-border,#232B36);border-radius:10px;background:#0E1218}.glppu-sub button{font:inherit;font-size:12.5px;padding:6px 11px;border-radius:7px;border:0;background:none;color:var(--color-text-soft,#C9D1DA);cursor:pointer;white-space:nowrap}.glppu-sub button:hover{background:#ffffff0d}.glppu-sub button[aria-selected=true]{background:var(--glp-c,#38BDF8)22;color:#E7ECF2;box-shadow:inset 0 0 0 1px var(--glp-c,#38BDF8)}.glppu-io{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}.glppu-t td{vertical-align:top}.gls-btn{font:inherit;font-size:12px;padding:4px 10px;border-radius:7px;border:1px solid #7FD6CF;color:#7FD6CF;background:none;cursor:pointer}.gls-btn:hover{background:#7FD6CF1A}.gls-veil{position:fixed;inset:0;z-index:9000;background:rgba(5,7,10,.72);display:flex;align-items:flex-start;justify-content:center;padding:24px;overflow:auto}.gls{width:min(1500px,100%);background:#0B0E13;border:1px solid #2A3340;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;color:#E7ECF2}.gls-head{display:flex;align-items:center;gap:10px}.gls-head h2{margin:0;font-size:20px}.gls-body{display:grid;grid-template-columns:300px minmax(0,1fr) 290px;gap:14px;align-items:start}.gls-left,.gls-right,.gls-mid{display:flex;flex-direction:column;gap:8px;min-width:0}.gls-plan{width:100%;height:auto;max-height:340px;background:#0E1218;border:1px solid #2A3340;border-radius:10px}.gls-sec{fill:#2A3039;stroke:#4A5462;stroke-width:.6;cursor:pointer}.gls-sec:hover{fill:#334050}.gls-sec[data-on]{fill:#1E4B4A;stroke:#7FD6CF;stroke-width:1.2}.gls-lab{fill:#C9D1DA;pointer-events:none;font-family:ui-monospace,monospace}.gls-num{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px}.gls-num span{color:#9AA6B2}.gls-num input[type=number]{width:80px}.gls-num input[type=range]{flex:1;max-width:150px}.gls-cv{width:100%;height:auto;border-radius:10px;border:1px solid #2A3340;background:#0E1218}.gls-save{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.gls-save input{flex:1;min-width:160px}.gls-vps{display:flex;flex-wrap:wrap;gap:6px}.gls-vp{display:inline-flex;border:1px solid #2A3340;border-radius:999px;overflow:hidden}.gls-vp button{font:inherit;font-size:12px;background:none;border:0;color:#C9D1DA;padding:3px 8px;cursor:pointer}.gls-vp button+button{border-left:1px solid #2A3340;color:#9AA6B2}.gls-setup{display:flex;flex-direction:column;gap:10px}.gls-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.gls-grid fieldset{border:1px solid #2A3340;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px}.gls-grid legend{font-size:12px;color:#9AA6B2;padding:0 4px}@media (max-width:1100px){.gls-body,.gls-grid{grid-template-columns:1fr}}.gln-secstrip{display:flex;flex-direction:column;gap:4px;margin:6px 0 2px}.gln-secstrip .gln-lad div{font-size:10px;padding:3px 2px}.gln-secwarn{font-size:12px;color:#FFC53D;text-decoration:none}.gln-secnote{font-size:12px;color:#9AA6B2;text-decoration:none}.gln-secwarn:hover,.gln-secnote:hover{text-decoration:underline}.gln{display:flex;flex-direction:column;gap:12px}.gln-cap{font-family:var(--font-mono,ui-monospace,monospace);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#7E8896}.gln-layers{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.gln-lay{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--color-border,#2a3340);background:none;color:inherit;cursor:pointer}.gln-lay[aria-pressed=true]{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}.gln-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}.gln-grid[data-rail]{grid-template-columns:280px minmax(0,1fr) 320px}.gln-rail,.gln-insp{display:flex;flex-direction:column;gap:6px;position:sticky;top:8px;max-height:calc(100vh - 120px);overflow:auto}.gln-main{min-width:0;display:flex;flex-direction:column;gap:14px}.gln-lanes{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;padding:10px;border:1px solid var(--color-border,#2a3340);border-radius:12px;background:rgba(255,255,255,.015)}.gln-lane{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px;min-width:0}.gln-wires{position:absolute;left:0;top:0;pointer-events:none;z-index:0}.gln-wn{font-size:10.5px;fill:#C9D1DA;paint-order:stroke;stroke:#0B0E13;stroke-width:3px}.gln-st{position:relative;display:grid;grid-template-columns:auto 1fr;gap:0 8px;align-items:center;text-align:left;font:inherit;color:inherit;background:#141A21;border:1px solid #2A3340;border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:7px 9px;cursor:pointer;min-width:0}.gln-st b{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gln-st small{grid-column:1/-1;font-size:11px;color:#9AA6B2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gln-st .gln-ports{grid-column:1/-1;font-size:10.5px;color:#7E8896;font-family:var(--font-mono,ui-monospace,monospace)}.gln-st[data-on]{background:#1B2430;border-color:var(--c);box-shadow:0 0 0 1px var(--c)}.gln-st[data-dim]{filter:saturate(.35) brightness(.62)}.gln .gln-st small,.gln .gln-iss small,.gln .gln-ih small{color:#9AA6B2}.gln .gln-st .gln-ports{color:#7E8896}.gln-st:hover{opacity:1;border-color:#4A5462}.gln-code{font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;font-weight:600;letter-spacing:.06em;padding:1px 5px;border-radius:4px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)}.gln-flag{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%}.gln-infra{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 12px;align-items:start;padding:10px;border:1px solid var(--color-border,#2a3340);border-radius:12px}.gln-chip{font:inherit;font-size:11.5px;padding:2px 8px;margin:0 4px 4px 0;border-radius:999px;border:1px solid #2A3340;background:none;color:#C9D1DA;cursor:pointer}.gln-chip[data-s=ok]{border-color:#3DDC9766;color:#3DDC97}.gln-chip[data-s=gap]{border-color:#FF6B6B;color:#FF6B6B}.gln-iss{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#141A21;border:1px solid #2A3340;border-radius:8px;padding:7px 9px;cursor:pointer}.gln-iss[aria-pressed=true]{border-color:#7FD6CF;background:#7FD6CF14}.gln-iss>i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}.gln-iss small{display:block;color:#9AA6B2;font-size:11.5px;margin-top:2px}.gln-card{border:1px solid #2A3340;border-radius:10px;padding:9px 10px;background:rgba(255,255,255,.02);display:flex;flex-direction:column;gap:6px}.gln-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;padding:2px 0;border-top:1px solid #1A212B}.gln-row:first-of-type{border-top:0}.gln-ih{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-left:4px solid var(--c);background:#141A21;border-radius:0 8px 8px 0}.gln-ih b{display:block}.gln-ih small{color:#9AA6B2}.gln-lad{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.gln-lad div{font-size:10.5px;text-align:center;padding:5px 2px;border-radius:6px;border:1px solid #2A3340;color:#7E8896;line-height:1.2}.gln-lad div[data-s=done]{border-color:#3DDC97;color:#3DDC97}.gln-lad div[data-s=open]{border-color:#FFC53D;color:#FFC53D}.gln-fix{display:flex;flex-direction:column;gap:8px}.gln-len{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px}.gln-len input{width:80px}@media (max-width:1100px){.gln-grid,.gln-grid[data-rail]{grid-template-columns:1fr}.gln-rail,.gln-insp{position:static;max-height:none}.gln-lanes{grid-template-columns:repeat(2,minmax(0,1fr))}}.glp-card[data-rich]{grid-column:span 2}.glc-seg{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.glc-seg button{font:inherit;font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid var(--color-border,#2a3340);background:none;color:inherit;cursor:pointer}.glc-seg button[aria-checked=true]{border-color:var(--glp-c,#22C3A6);background:color-mix(in srgb,var(--glp-c,#22C3A6) 16%,transparent)}.glc-ok{color:#3FBF7F;font-size:11px}.glc-unv{color:#F2A33A;font-size:11px}.glc-rec{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:4px}.glc-rec li{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--color-border,#2a3340);border-radius:8px;font-size:12.5px}.glc-rec li[data-b]{border-color:#E5484D}.glc-steps{margin-bottom:10px}.glc-callout{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 12px;margin:8px 0;border:1px solid var(--glp-c,#22C3A6);border-radius:10px;background:color-mix(in srgb,var(--glp-c,#22C3A6) 8%,transparent)}.glc-callout>div{flex:1;min-width:240px}.glc-callout p{margin:2px 0 0}.glp-modal:has(.glc-match){width:min(1200px,96vw);max-width:none}.glc-match{overflow:auto;max-height:60vh}.glc-match table{min-width:980px}.glc-match td{vertical-align:top}.glc-match td small{display:block;margin-top:3px}.glc-match select{max-width:220px}.glc-match tr[data-off] td{opacity:.45}.glc-body .glp-panel{margin-bottom:10px}.glp-showhead{align-items:flex-end}.glp .glp-head h2.glp-showline{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-size:28px;line-height:1.15;font-weight:700;margin:4px 0 2px;letter-spacing:-.01em}.glp-showline>i{font-style:normal;opacity:.35;font-weight:400}.glp-add-dept{grid-column:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;cursor:pointer;font:inherit;color:#fff;border-style:dashed;border-color:rgba(255,255,255,.45);background:transparent}.glp-add-dept:hover,.glp-add-dept:focus-visible{border-color:#fff;background:rgba(255,255,255,.05)}.glp-add-plus{font-size:28px;line-height:1;font-weight:300}html.ocgsb-on,html.ocgsb-on body{overflow:hidden}.glp-scr-sum{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px}.glp-scr-sum [data-tone=ok] b{color:var(--color-ok,#3fbf7f)}.glp-scr-sum [data-tone=warn] b{color:var(--color-warn,#f5c451)}.glp-scr-sum [data-tone=bad] b{color:var(--color-bad,#ff6b6b)}.glp-scr-resume{font:inherit;font-size:12.5px;padding:4px 8px;border-radius:8px;border:1px solid var(--glp-c);background:transparent;color:inherit}@media (max-width:820px){.glp-card[data-rich],.glp-add-dept{grid-column:auto}}
+.glp-dept-stat{color:inherit;text-decoration:none}.glp-dept-next{font-size:12.5px;color:var(--color-warn,#f5c451);text-decoration:none;line-height:1.35}.glp-dept-next:hover{text-decoration:underline}.glp-dept-next b{margin-right:3px}
+.glp-dept-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:2px}.glp-dept-stat{display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:6px;padding:5px 7px;border-radius:7px;background:rgba(255,255,255,.03);border:1px solid transparent}.glp-dept-stat:hover,.glp-dept-stat:focus-visible{border-color:var(--glp-c)}
+.glp-dept-stat span{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-muted)}.glp-dept-stat b{font-size:15px;grid-row:1/3;grid-column:2;align-self:center}.glp-dept-stat small{font-size:11px;color:var(--color-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.glp-card .glp-dept-stat small{color:var(--color-text-muted,#8b95a3)}.glp-card .glp-dept-stat[data-tone=warn] small{color:var(--color-warn,#f5c451)}
+.glp-dept-btn[data-off]{border-style:dashed;border-left-style:solid;opacity:.75}.glp-dept-btn[data-off]:hover{opacity:1}
+.glp-dept-rm{align-self:flex-start;font-size:12px;color:var(--color-bad,#ff6b6b)}
+.glp-next-slot:empty{display:none}.glp-next-slot{margin-top:18px}
+.glp-sys-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:10px 0}
+.glp-sys-tile{display:flex;flex-direction:column;gap:2px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.glp-sys-tile b{font-size:22px;font-weight:600}
+.glp-sys-tile small,.glp-sys-tile .glp-cap{color:var(--color-text-muted)}
+.glp-sys tr[data-foreign] td{background:color-mix(in srgb,var(--glp-c) 6%,transparent)}
+.glp-sys .glp-tabs{margin:6px 0 10px}
 .glp-tab{background:none;border:0;border-bottom:2px solid transparent;padding:8px 10px;color:var(--color-text-muted);font:inherit;font-size:12.5px;cursor:pointer}
 .glp-tab[aria-selected=true]{color:var(--color-text);border-bottom-color:var(--glp-c)}
 .glp-table{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -8448,6 +13060,41 @@ tr[data-skip]{opacity:.45}
 .glp-fold[data-folded] .glp-fold-car{transform:rotate(-90deg)}
 .glp-fold-n{margin-left:auto;font-family:var(--font-mono);font-size:10px;color:var(--color-text-dim);letter-spacing:0}
 .glp-fold-list{display:grid;gap:1px}
+.glp-pin{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;min-width:236px;width:max-content;max-width:min(86vw,340px)}
+.glp-pin-rest,.glp-pin .ocnm-grp,.glp-pin[data-mode=text] .glp-pin-list{grid-template-columns:minmax(0,1fr)}
+.glp-pin-top{display:flex;align-items:center;gap:6px;padding:2px 2px 4px}
+.glp-pin-seg{display:flex;border:1px solid var(--color-control);border-radius:8px;overflow:hidden}
+.glp-pin-seg button,.glp-pin-edit{all:unset;box-sizing:border-box;cursor:pointer;min-height:30px;padding:0 11px;display:flex;align-items:center;font-size:12px;color:var(--color-text-muted)}
+.glp-pin-seg button+button{border-left:1px solid var(--color-control)}
+.glp-pin-seg button[aria-pressed=true]{background:var(--color-hover);color:var(--color-text);font-weight:600}
+.glp-pin-edit{margin-left:auto;border-radius:8px;color:var(--color-text-soft)}
+.glp-pin-edit:hover,.glp-pin-seg button:hover{color:var(--color-text)}
+.glp-pin-edit[aria-pressed=true]{background:var(--color-brand-seafoam);color:#0b0e13;font-weight:600}
+.glp-pin-seg button:focus-visible,.glp-pin-edit:focus-visible,.glp-pin-more:focus-visible{outline:2px solid var(--color-focus);outline-offset:-2px}
+.glp-pin-hint{margin:0;padding:2px 10px 4px;font-size:11.5px;line-height:1.4;color:var(--color-text-muted);white-space:normal;width:0;min-width:100%}
+.glp-pin-read{padding:0 6px 2px;font-size:12px;font-weight:600;color:var(--color-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:228px}
+.glp-pin .ocnm-grp+.ocnm-grp,.glp-pin-rest>.ocnm-grp:first-child{border-top:1px solid var(--color-border);padding-top:4px}
+.glp-pin-grp{border-top:1px solid var(--color-border);padding-top:4px}
+.glp-pin-list{display:grid;gap:1px}
+.glp-pin-rest{display:grid;gap:4px}
+.glp-pin-rest[hidden]{display:none}
+.glp-pin .glp-pin-a{display:flex;align-items:center;gap:9px;min-height:36px}
+.glp-pin-t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.glp-pin-m{flex:none;margin-left:auto;font-size:15px;line-height:1;color:var(--color-text-faint)}
+.glp-pin-a[data-pinned] .glp-pin-m{color:var(--status-marginal)}
+.glp-pin-more{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;min-height:34px;padding:0 10px;border-top:1px solid var(--color-border);cursor:pointer;font-size:12.5px;font-weight:600;color:var(--color-text-soft)}
+.glp-pin-more:hover{color:var(--color-text);background:var(--color-hover)}
+.glp-pin-more[aria-expanded=false] .glp-fold-car{transform:rotate(-90deg)}
+.glp-pin-more:disabled{cursor:default;opacity:.6}
+.glp-pin[data-mode=icons] .glp-pin-list{grid-template-columns:repeat(5,44px);gap:2px;padding:2px 3px}
+.glp-pin[data-mode=icons] .glp-pin-a{position:relative;justify-content:center;width:44px;height:44px;min-height:0;padding:0;border-radius:10px;color:var(--tool,var(--color-text-soft))}
+#ocgn-menu .glp-pin[data-mode=icons] .glp-pin-a::before{content:none}
+#ocgn-menu .glp-pin[data-mode=icons] .glp-pin-a[aria-current]{box-shadow:inset 0 0 0 1.5px var(--tool,var(--color-control-strong));background:color-mix(in srgb,var(--tool,#e7ecf2) 14%,transparent)}
+.glp-pin[data-mode=icons] .glp-pin-a:hover{background:var(--color-hover)}
+.glp-pin-i{flex:none;display:block}
+.glp-pin-mono{font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:.02em}
+.glp-pin[data-mode=icons] .glp-pin-m{position:absolute;top:1px;right:3px;font-size:12px}
+.glp-pin[data-mode=icons][data-edit] .glp-pin-a:not([data-pinned]){opacity:.6}
 .glp-trello{width:min(820px,100%)}
 .glp-trello textarea{width:100%;min-height:220px;resize:vertical;font-family:var(--font-mono);font-size:12px;line-height:1.5;padding:8px 10px;border-radius:var(--radius-control);border:1px solid var(--color-control);background:var(--color-bg-deep);color:var(--color-text)}
 .glp-trello input,.glp-trello select{height:32px;padding:0 10px;border-radius:var(--radius-control);border:1px solid var(--color-control);background:var(--color-bg-deep);color:var(--color-text);font:inherit;font-size:12.5px;min-width:0}
@@ -8512,7 +13159,7 @@ tr[data-skip]{opacity:.45}
     t._h = setTimeout(() => t.hidden = true, 5e3);
   }
   var href = (tool, view) => "#" + A().Ku(tool, view);
-  var prodHref = (slug) => "#" + A().Ku("production", slug);
+  var prodHref = (slug) => slug === "switching" || slug === "engineering" ? "#" + A().Ku("production", "ppu") + `?tab=${slug}` : "#" + A().Ku("production", slug);
   function Link({ to, children, ...rest }) {
     return h(A().Link, { to: to.replace(/^#/, ""), ...rest }, children);
   }
@@ -8524,7 +13171,38 @@ tr[data-skip]{opacity:.45}
       localStorage.setItem("oncue.screens.sel", wallId);
     } catch {
     }
+    if (view === "wall") {
+      // Design opens the build walkthrough at its first step, with the builder bar open
+      try {
+        localStorage.setItem("genlock.builder.min", "0");
+      } catch {
+      }
+      location.hash = `#${A().Ku("led", "build")}?sec=layout&screen=${wallId}&walk=1`;
+      return;
+    }
     go(href("led", view));
+  }
+  var WALK_ORDER = ["layout", "support", "power", "data", "outputs", "cables", "transport", "review"];
+  function walkStageOfHash(hash) {
+    const q2 = (k) => new RegExp(`[?&]${k}`).test(hash);
+    if (/^#\/led\/build/.test(hash)) return q2("stage=transport") ? "transport" : q2("sec=support") ? "support" : "layout";
+    if (/^#\/led\/power-data/.test(hash)) return q2("sub=cables") ? "cables" : q2("sub=data") ? "data" : "power";
+    if (/^#\/led\/outputs/.test(hash)) return "outputs";
+    if (/^#\/led\/review/.test(hash)) return q2("step=cables") ? "cables" : "review";
+    return null;
+  }
+  /** What the Support step carries for rigging: read from the screen's own rigging choice, support lines and motor records. */
+  function walkRigging(file, wallId) {
+    const w = file.ledWalls?.[wallId];
+    if (!w) return null;
+    let run = null;
+    try {
+      run = (A().loom?.motorRun?.(file) ?? []).find((x2) => x2.wallId === wallId) ?? null;
+    } catch {
+    }
+    const asg = w.motorAssign ?? [];
+    const looms = Object.values(file.looms ?? {}).filter((L) => L.scope?.kind === "rig" && L.scope.wallId === wallId);
+    return { flown: w.rigging === "flown", motors: run?.m ?? 0, controllers: run?.ctl ?? 0, lines: asg.length, approved: asg.filter((a) => a.approved).length, looms: looms.length, cased: looms.filter((L) => L.caseId).length };
   }
   var safeFileName = (name) => String(name ?? "export").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w .()+-]+/g, "-").replace(/-{2,}/g, "-").replace(/\s{2,}/g, " ").replace(/^[-. ]+|[-. ]+(?=\.[^.]+$)/g, "").trim() || "export";
   function download(name0, text, type = "text/csv") {
@@ -8588,9 +13266,25 @@ tr[data-skip]{opacity:.45}
       )
     );
   }
+  // several panels carry a host; only the first one mounted draws the dialog, so it never opens twice
+  var mhOwners = [];
   function ModalHost() {
     const m = useModal();
-    return m ? h(m.component, m.props ?? {}) : null;
+    const me = useMemo(() => ({}), []);
+    const [, bump] = useState(0);
+    useEffect(() => {
+      mhOwners.push(me);
+      const on = () => bump((n) => n + 1);
+      addEventListener("glp-modal-host", on);
+      return () => {
+        mhOwners = mhOwners.filter((x2) => x2 !== me);
+        removeEventListener("glp-modal-host", on);
+        dispatchEvent(new Event("glp-modal-host"));
+      };
+    }, []);
+    if (!m) return null;
+    if (mhOwners.length && mhOwners[0] !== me) return null;
+    return h(m.component, m.props ?? {});
   }
   var Empty = ({ title, children }) => h("div", { className: "glp-empty" }, h("h3", null, title), children);
   var Stat = ({ n, label: label2 }) => h("div", { className: "glp-stat" }, h("strong", null, n), h("small", null, label2));
@@ -8616,7 +13310,24 @@ tr[data-skip]{opacity:.45}
 
   // src/production/ui/scope.js
   var deptSlug = (id) => id;
-  var deptHref = (id) => prodHref(deptSlug(id));
+  var deptHref = (id) => id === "screens" ? screensOpenHref() : prodHref(deptSlug(id));
+  /** Opening Screens from Production Scope: no screens yet -> the Add a screen window; otherwise the selected screen's assembly layout. */
+  function screensOpenHref() {
+    try {
+      const f = A().store.getState().file, ids = Object.keys(f?.ledWalls ?? {});
+      if (!ids.length) return `#${A().Ku("led", "build")}?sec=layout&setup=1`;
+      let sel = null, opened = true;
+      try {
+        sel = localStorage.getItem("oncue.screens.sel");
+        opened = !!(JSON.parse(localStorage.getItem("oncue.scrsetup.seen") ?? "{}") ?? {})[`open:${f?.show?.id ?? ""}`];
+      } catch {
+      }
+      /* Screens opens on the live screen systems dashboard; building happens in the Guided Screen Builder */
+      return `#${A().Ku("led", "overview")}`;
+    } catch {
+      return prodHref("screens");
+    }
+  }
   var DESC = {
     screens: "LED walls and screen systems: design, processing, data, power, cable & support gear.",
     rigging: "Truss, motors, ground support and rigging hardware. Planning only.",
@@ -8772,7 +13483,55 @@ tr[data-skip]{opacity:.45}
       )
     );
   }
+  var lockWrapped = /* @__PURE__ */ new WeakMap();
   function routeGate(toolKey, slug, src, comp) {
+    const inner = routeGateDept(toolKey, slug, src, comp);
+    if (!LOCKED_TOOLS[toolKey] || !inner) return inner;
+    let byTool = lockWrapped.get(inner);
+    if (!byTool) lockWrapped.set(inner, byTool = {});
+    if (byTool[toolKey]) return byTool[toolKey];
+    const Locked = (props) => {
+      const f = useFile();
+      const S2 = useScope(f);
+      const lk = f.production ? lockState(f, S2) : { locked: false };
+      return lk.locked ? h(LockGate, { tool: toolKey, lock: lk, scope: S2 }) : h(inner, props);
+    };
+    Locked.displayName = "GLProdLock";
+    return byTool[toolKey] = Locked;
+  }
+  var VC_FIELDS = [["trim", "Trim height / low steel (ft)"], ["rigging", "Rigging capacity and point limits"], ["power", "Power service available"], ["dock", "Dock, doors and access"], ["notes", "Other constraints"]];
+  /** Venue facts that planning needs before Venue opens. Operational: never asks a section to reconfirm. */
+  function VenueConstraints() {
+    const f = useFile();
+    const v = f.production?.venueConstraints ?? {};
+    const set2 = (k, val) => commit("Preliminary venue constraint", (x2) => {
+      var _a;
+      ((_a = x2.production).venueConstraints ?? (_a.venueConstraints = {}))[k] = val;
+    }, ["home"]);
+    return h(
+      "div",
+      { className: "glp-panel", id: "glp-venue-constraints", style: { textAlign: "left" } },
+      h("h3", null, "Preliminary venue constraints"),
+      h("p", { className: "glp-faint" }, "What the building allows, for use while the production is being built. The full Venue workspace takes over once the scope is confirmed."),
+      h("div", { className: "glp-form" }, h(Field, { label: "Venue" }, h(Input, { value: f.show?.venueName ?? "", onCommit: (val) => commit("Set venue", (x2) => {
+        x2.show.venueName = val;
+      }, ["home", "binder"]) })), VC_FIELDS.map(([k, l]) => h(Field, { key: k, label: l, wide: k === "notes" }, h(Input, { value: v[k] ?? "", onCommit: (val) => set2(k, val) }))))
+    );
+  }
+  function LockGate({ tool, lock, scope }) {
+    return h(
+      "div",
+      { className: "glp glp-gate", "data-lock": tool },
+      h(ModalHost),
+      h("span", { className: "glp-cap" }, "Locked"),
+      h("h2", null, `${LOCKED_TOOLS[tool]} opens when the production scope is confirmed`),
+      h("p", { className: "glp-dim" }, "Venue, Truck Pack and the Show Binder work from the confirmed build. They unlock together when every section in scope has been confirmed. Sections that are Not Applicable do not count."),
+      h("ul", { className: "glp-dim", style: { textAlign: "left", display: "inline-block" } }, lock.reasons.map((r, i) => h("li", { key: i, "data-reason": r.section ?? "scope" }, r.text))),
+      h("div", { className: "glp-row", style: { justifyContent: "center" } }, h(Link, { to: prodHref("scope"), className: "glp-btn", "data-primary": true }, "Open Production scope"), scope.sections.filter((s) => s.canConfirm).map((s) => h(Btn, { key: s.id, onClick: () => openConfirmSection(s.id) }, `Confirm ${s.name}`))),
+      tool === "venue" && h(VenueConstraints)
+    );
+  }
+  function routeGateDept(toolKey, slug, src, comp) {
     const tool = src ?? toolKey;
     const depts = deptForTool(tool, slug);
     if (!depts || !comp) return comp;
@@ -8853,6 +13612,7 @@ tr[data-skip]{opacity:.45}
     if (meta.notes) file.show.notes = meta.notes;
     if (!file.production) return file;
     file.production = clone(file.production);
+    file.production.lifecycle = { mode: "standard", since: now(), sections: {} };
     if (l.glScope?.length) {
       setScope(file, l.glScope);
       file.production.origin = "scope";
@@ -8894,6 +13654,7 @@ tr[data-skip]{opacity:.45}
     }
   }
   function recalc(systemId) {
+    if (GLProd.auto?.ui?.recalc) return GLProd.auto.ui.recalc(systemId);
     const f = getFile();
     const s = f.production.systems[systemId];
     const fn = calculatorFor(s.dept);
@@ -8944,12 +13705,13 @@ tr[data-skip]{opacity:.45}
         "div",
         { className: "glp-head" },
         h("div", null, h("span", { className: "glp-cap" }, d.parent ? `PPU \xB7 ${d.name}` : "Department"), h("h2", null, d.name)),
-        rev ? h(Pill, { tone: "warn" }, "review migrated") : h(Pill, { tone: R3?.pct === 100 ? "ok" : "warn" }, `${R3?.pct ?? 0}% ready`),
+        h(SectionStatus, { dept }),
         h("span", { className: "glp-dim" }, `${st.systems} ${d.systemNoun}${st.systems === 1 ? "" : "s"} \xB7 ${st.equipment} items`),
         h("span", { className: "glp-sp" }),
         d.systemTypes.filter((t) => t.id !== "shared").length > 1 ? h(Select, { value: "", onChange: (v) => v && add(v), options: [["", `+ Add ${d.systemNoun}`], ...d.systemTypes.map((t) => [t.id, t.name])], "aria-label": `Add ${d.systemNoun}` }) : h(Btn, { primary: true, onClick: () => add(d.systemTypes[0]?.id) }, `+ Add ${d.systemNoun}`),
         h(Btn, { onClick: () => openModal({ component: TemplateApplyModal, props: { dept } }) }, "Apply template"),
         h(Btn, { onClick: () => {
+          if (dept === "screens" && screenSystems(getFile()).length) return openModal({ component: LedTemplateSaveModal, props: {} });
           const t = saveUserTemplate(deptToTemplate(getFile(), dept));
           toast(`Saved \u201C${t.name}\u201D to your templates.`);
         } }, "Save as template"),
@@ -8963,6 +13725,7 @@ tr[data-skip]{opacity:.45}
         h(Btn, { small: true, primary: true, onClick: () => commit(`Mark ${d.name} reviewed`, (x2) => markReviewed(x2, dept)) }, "Mark reviewed")
       ),
       d.notice && h("div", { className: "glp-note" }, d.notice),
+      GLProd.auto?.ui?.DeptExtras && h(GLProd.auto.ui.DeptExtras, { dept }),
       d.links.length > 0 && h("div", { className: "glp-row" }, h("span", { className: "glp-cap" }, "Design tools"), d.links.map((l) => h(Link, { key: l.label, to: href(l.tool, l.view), className: "glp-btn", "data-small": "" }, l.label))),
       dependencyList(f).filter((x2) => x2.dept === dept).map((dep) => h("div", { key: dep.key, className: "glp-panel" }, h(DependencyControl, { dep }))),
       !systems.length && !loose.length && dept !== "additional" ? h(
@@ -9033,15 +13796,19 @@ tr[data-skip]{opacity:.45}
           }
         }, sys.dept === "screens" ? ["led", "home"] : ["home"]) }, "Duplicate"),
         h(Btn, { onClick: () => {
+          if (sys.dept === "screens" && screenOf(getFile(), sys.id)) return openModal({ component: LedTemplateSaveModal, props: { systemIds: [sys.id] } });
           const t = saveUserTemplate(systemToTemplate(getFile(), sys.id));
           toast(`Saved \u201C${t.name}\u201D to your templates.`);
         } }, "Save as template"),
         h(Btn, { danger: true, onClick: () => {
+          if (GLProd.auto?.ui?.removeSystem) return GLProd.auto.ui.removeSystem(sys);
           const r = commit(`Remove ${sys.name}`, (x2) => removeSystem(x2, sys.id));
           r.ok && toast(r.result === "deleted" ? `${sys.name} removed.` : `${sys.name} archived (it has records). Restore it from the list.`);
         } }, "Remove")
       ),
+      sys.dept === "screens" && sys.type !== "shared" && h(ScreenStatusPanel, { id: sys.id }),
       h(ConfigPanel, { sys }),
+      GLProd.auto?.ui?.SystemExtras && h(GLProd.auto.ui.SystemExtras, { sys }),
       h(GearTabs, { items, dept: sys.dept, systemId: sys.id, notes: sys.notes, onNotes: (v) => set2("Edit notes", (s) => s.notes = v) }),
       h(SystemConnections, { sys })
     );
@@ -9135,7 +13902,8 @@ tr[data-skip]{opacity:.45}
         h(Pill, null, `${w.data?.xdCount ?? 0} XD \xB7 ${w.data?.mode ?? "auto"} data`),
         h(Pill, null, `${w.power?.breakouts?.length ?? 0} power breakouts`)
       ),
-      h("div", { className: "glp-row", style: { marginTop: 8 } }, h("span", { className: "glp-cap" }, "Open in"), L("Design", "wall"), L("Processing", "led-processing"), L("Data mapping", "data-plan"), L("Power", "power-plan"), L("Cable & support gear", "cable-support-gear"), L("Rigging / ground support", "ground-support")),
+      h("div", { className: "glp-row", style: { marginTop: 8 } }, h("span", { className: "glp-cap" }, "Open in"), L("Design", "wall"), L("Processing", "led-processing"), L("Data mapping", "data-plan"), L("Power", "power-plan"), L("Cable & support gear", "cable-support-gear")),
+      h("p", { className: "glp-faint", style: { margin: "6px 0 0" } }, "Design opens the build walkthrough: Layout, then Support with the rigging package, then Power plan and Data plan, through to Review."),
       dep && dep.status === "outstanding" && h("p", { className: "glp-faint" }, "Rigging for this screen is outstanding: add a Rigging department, or record who supplies it (above).")
     );
   }
@@ -9193,7 +13961,7 @@ tr[data-skip]{opacity:.45}
     const f = useFile();
     const racks = Object.values(f.racks ?? {});
     if (!racks.length) return h("p", { className: "glp-faint" }, "Racks are shared resources: build one in Racks and assign it here. No other department is needed.");
-    const asg = f.production.rackAssignments ?? {};
+    const asg = rackAssignMap(f);
     return h(
       "div",
       null,
@@ -9217,6 +13985,50 @@ tr[data-skip]{opacity:.45}
       tab === "notes" ? onNotes ? h("textarea", { defaultValue: notes ?? "", onBlur: (e) => onNotes(e.target.value), "aria-label": "Equipment notes", style: { marginTop: 8 } }) : h("p", { className: "glp-faint" }, "Notes live on each system.") : F2(h(GearTable, { rows, dept }), h(AddItem, { dept, systemId, role: tab }))
     );
   }
+  var ICODE_REF = [["27827", "Comet - Server Rack - Container"], ["27826", "Comet - Server Rack"], ["20597", "Tripp Lite Basic 100-240v C13/C19 Rackmount Power Strip"], ["21288", "7\" Lilliput Dual RM7026-12G SDI/HDMI 3RU Rackmount Monitor"], ["21289", "7\" Lilliput Dual RM7026-12G SDI/HDMI 3RU Rackmount Monitor PSU"], ["10270", "Brainstorm SR112 Time Code Distripalyzer with TCG"], ["11047", "Brainstorm SR112 PSU"], ["15445", "AdderLink XDIP-POE Single Link HDMI & USB Extender over IP"], ["15446", "AdderLink 1U - 19 inch Rack Mount Kit"], ["10052", "40x40 Blackmagic Smart Videohub SDI Router (12G)"], ["18062", "48-Port Netgear AV Line M4250 GSM4248PX 40G8XF PoE+ 960W (40x 1G/8x SFP+)"], ["23589", "D3 GX 3+"], ["17978", "VFC IP Output Card"], ["18541", "D3 IP VFC SFP (12G HDBNC)"], ["17965", "Sonifex AVN-AIO4 4-Input and 4-Output Dante Interface PoE"], ["10610", "XLR 3P Cable 6'"], ["12590", "AJA GEN10 HD/SD/AES Sync Generator"], ["12603", "1x6 AJA C10DA Analog Video/Tri-Level Sync Distribution Amp"], ["19299", "Intel NUC Vivid Canyon Computer (i5, 32gb, 2Tb)"], ["19309", "Intel Vivid Canyon NUC Computer PSU (19v / 6.2a / 120w)"], ["22413", "Tripp Lite SUINT3000LCD2U 3000VA / 2700W Double Conversion UPS 208/230V"], ["20406", "Club3D CAC-1080 DisplayPort 1.4 (M) to HDMI 2.0b (F) Adapter"], ["27825", "Comet - FOH Rack - Container"], ["27824", "Comet - FOH Rack"], ["18229", "Server Control Rack 4RU"], ["17936", "12-Port Netgear AV Line M4250 GSM4212UX 10G2XF PoE++ 720W (8x 1G PoE++/2x 1G/2x SFP+)"], ["10448", "Computer Mouse (Wired)"], ["10446", "Computer Keyboard (Wired)"], ["12715", "Audinate Dante AVIO 2x Analog Output Adapter"], ["23846", "Audinate Dante AVIO 2x Analog Input Adapter"]];
+  var ICODE_ACC = /\b(psu|kit|container|card|adapter|cable)\b/i;
+  function icodeOf(f, e) {
+    if (e.rwRef?.icode) return { code: e.rwRef.icode, src: "rw" };
+    if (e.rwRef?.quote || e.rwRef?.rowId) {
+      for (const q2 of Object.values(f.quoteImports ?? {})) {
+        if (e.rwRef.quote && String(q2.quoteNo ?? q2.id) !== String(e.rwRef.quote)) continue;
+        const ids = e.rwRef.rows ?? (e.rwRef.rowId ? [e.rwRef.rowId] : []);
+        const r = (q2.rows ?? []).find((x2) => ids.includes(x2.id) && x2.code);
+        if (r) return { code: r.code, src: "quote", why: `Quote ${q2.quoteNo ?? ""} line` };
+      }
+    }
+    const txt = [e.name, e.manufacturer, e.model].filter(Boolean).join(" ");
+    const words = [...new Set(txt.toLowerCase().split(/[\s,()\/·″"]+/).filter((t) => t.length >= 4 && !/^(rack|dual|mount|unit|front|rear|spare)$/.test(t)))];
+    const model = words.filter((t) => t.length >= 5 && /\d/.test(t) && /[a-z]/.test(t) && !/^\d+x\d+$/.test(t));
+    if (!words.length) return null;
+    const acc = ICODE_ACC.test(txt);
+    const hits = ICODE_REF.filter(([, d]) => {
+      const dl = d.toLowerCase();
+      if (!acc && ICODE_ACC.test(d)) return false;
+      return model.some((t) => dl.includes(t)) || words.filter((t) => dl.includes(t)).length >= 3;
+    });
+    const score = ([, d]) => { const dl = d.toLowerCase(); return model.filter((t) => dl.includes(t)).length * 10 + words.filter((t) => dl.includes(t)).length; };
+    const top = Math.max(0, ...hits.map(score)), best = hits.filter((x2) => score(x2) === top);
+    const codes = [...new Set(best.map(([c]) => c))];
+    return codes.length === 1 ? { code: codes[0], src: "ref", why: `Fuse order line: ${best[0][1]}` } : null;
+  }
+  /** The operations department that maintains and delivers an item. Read from what the item is, not stored. */
+  var CABLE_RE = /\b(cable|cables|loom|snake|socapex|soca|fib(er|re)|tail|jumper|breakout|ethercon|opticalcon|powercon|true1|dmx|bnc|hdmi|cat ?[56]e?|cat6a)\b/i;
+  function opsDept(file, e) {
+    if (e.kind === "case" || e.role === "case" && e.kind !== "rack") return "Cases";
+    if (e.kind === "rack") return "PPU";
+    const text = `${e.category ?? ""} ${e.name ?? ""}`;
+    if (/cable/i.test(e.category ?? "") || e.role === "support" && CABLE_RE.test(text) && !/safety/i.test(text)) return "Cables";
+    const d = e.ownerDept;
+    if (e.legacy?.deviceId && file.devices?.[e.legacy.deviceId]?.rack && !/led|tile/i.test(e.category ?? "")) return "PPU";
+    if (d === "screens") return "LED";
+    if (d === "cameras") return "Cameras";
+    if (d === "switching" || d === "engineering") return "PPU";
+    if (d === "rigging") return "Rigging";
+    if (d === "servers") return "Media Servers";
+    if (e.legacy?.deviceId && file.devices?.[e.legacy.deviceId]?.rack) return "PPU";
+    return "";
+  }
   function GearTable({ rows, dept, showOwner }) {
     const f = useFile();
     if (!rows.length) return h("p", { className: "glp-faint", style: { margin: "10px 0" } }, "Nothing here yet.");
@@ -9225,7 +14037,7 @@ tr[data-skip]{opacity:.45}
     return h(
       "table",
       { className: "glp-table" },
-      h("thead", null, h("tr", null, ["Item", showOwner ? "Owner" : null, "Qty", "Supply", "Status", "Origin", ""].filter((x2) => x2 !== null).map((x2, i) => h("th", { key: i, className: x2 === "Qty" ? "glp-num" : void 0 }, x2)))),
+      h("thead", null, h("tr", null, ["Item", "I-Code", showOwner ? "Owner" : null, "Qty", "Supply", "Department", "Status", "Origin", ""].filter((x2) => x2 !== null).map((x2, i) => h("th", { key: i, className: x2 === "Qty" ? "glp-num" : void 0 }, x2)))),
       h("tbody", null, rows.map((e) => {
         const foreign = dept && e.ownerDept !== dept;
         return h(
@@ -9239,6 +14051,11 @@ tr[data-skip]{opacity:.45}
             e.calcStale ? " \xB7 no longer calculated" : "",
             e.legacyGone ? " \xB7 removed in the design tools" : ""
           )),
+          (() => {
+            const ic = icodeOf(f, e), v = ic?.code ?? "";
+            const tip = ic ? ic.src === "rw" ? "I-Code on this record" : `${ic.why} \xB7 edit to keep` : "No known I-Code: leave blank until it is on a quote or order";
+            return h("td", { className: "glp-icode", title: tip }, foreign ? h("span", { className: "glp-mono" }, v || "—") : h(Input, { value: v, placeholder: "—", size: 8, "aria-label": `I-Code of ${e.name}`, onCommit: (nv) => act2(`I-Code of ${e.name}`, (x2) => updateEquipment(x2, e.id, { rwRef: nv.trim() ? { ...e.rwRef ?? {}, icode: nv.trim() } : (() => { const o = { ...e.rwRef ?? {} }; delete o.icode; return Object.keys(o).length ? o : null; })() })) }), ic && ic.src !== "rw" && h("div", { className: "glp-faint" }, ic.src === "quote" ? "from quote" : "from Fuse order"));
+          })(),
           showOwner && h("td", { className: "glp-faint" }, OWNER_NAME(e.ownerDept), e.ownerSystem ? ` / ${sysName(e.ownerSystem)}` : ""),
           h(
             "td",
@@ -9247,6 +14064,7 @@ tr[data-skip]{opacity:.45}
             e.calcKey && h("div", { className: "glp-faint", title: "Calculated requirement" }, e.override ? h("span", { className: e.override.calcChanged ? "glp-warn" : void 0 }, `calc ${e.calcQty}${e.override.calcChanged ? " (changed)" : ""} \xB7 `, h("button", { type: "button", className: "glp-link", onClick: () => act2("Use calculated quantity", (x2) => setOverride(x2, e.id, null)) }, "reset")) : "calculated")
           ),
           h("td", null, foreign ? h("span", { className: "glp-faint" }, SUPPLY_SOURCES.find((s) => s.id === e.supply)?.name) : h(Select, { value: e.supply, onChange: (v) => act2(`Supply of ${e.name}`, (x2) => updateEquipment(x2, e.id, { supply: v })), options: SUP2, "aria-label": "Supply source" })),
+          h("td", { className: "glp-faint", "data-opsdept": opsDept(f, e) || void 0, title: "Operations department that maintains and delivers this item" }, opsDept(f, e) || "\u2014"),
           h("td", null, h(Select, { value: e.status, onChange: (v) => act2(`Mark ${e.name} ${v}`, (x2) => updateEquipment(x2, e.id, { status: v })), options: [["unconfirmed", "Unconfirmed"], ["confirmed", "Confirmed"]], "aria-label": "Confirmation" })),
           h("td", null, h(Badge, { k: e.origin }, ORIGINS[e.origin] ?? e.origin)),
           h(
@@ -9351,6 +14169,262 @@ tr[data-skip]{opacity:.45}
       h("div", { className: "glp-row" }, h(Btn, { primary: true, onClick: save4 }, "Save connection"))
     );
   }
+  // ---- LED system templates (Phase 8), inside the existing Save as template / Apply template flow ----
+  // ---- Team library for LED system templates (shared database kept with this GENLOCK page) ----
+  // ledTemplates/<id>                 one small record per template: name, description, version list
+  // ledTemplates/<id>/versions/<key>  one record per version: the template design
+  var LTS = { db: null, user: null, tried: false, ready: false, list: [], err: null, canWrite: null, payloads: /* @__PURE__ */ new Map(), unsub: null };
+  var ltsPing = () => {
+    try {
+      dispatchEvent(new Event("glp-lt-shared"));
+    } catch {
+    }
+  };
+  function ltsInit() {
+    if (LTS.tried) return;
+    LTS.tried = true;
+    const use = globalThis.claude?.use;
+    if (typeof use !== "function") {
+      LTS.ready = true;
+      return;
+    }
+    Promise.resolve(use("db")).then(async (db) => {
+      LTS.db = db ?? null;
+      if (!db) {
+        LTS.ready = true;
+        ltsPing();
+        return;
+      }
+      try {
+        LTS.user = await use("user");
+        const c = await LTS.user?.can?.("data.write");
+        LTS.canWrite = c ?? null;
+      } catch {
+      }
+      const timer = setTimeout(() => {
+        LTS.ready = true;
+        ltsPing();
+      }, 1e4);
+      LTS.unsub = db.collection("ledTemplates").onSnapshot((snap) => {
+        LTS.list = snap.docs.map((d) => ({ ...d.data(), id: d.id, inTeam: true, user: true })).filter((t) => t.kind === LT_KIND);
+        if (!snap.metadata?.fromCache) {
+          clearTimeout(timer);
+          LTS.ready = true;
+        }
+        ltsPing();
+      }, (e) => {
+        clearTimeout(timer);
+        LTS.err = e?.code ?? "unavailable";
+        LTS.ready = true;
+        ltsPing();
+      });
+    }).catch(() => {
+      LTS.ready = true;
+      ltsPing();
+    });
+  }
+  setTimeout(() => {
+    try {
+      ltsInit();
+    } catch {
+    }
+  }, 0);
+  function useSharedTemplates() {
+    const [, bump] = useState(0);
+    useEffect(() => {
+      ltsInit();
+      const on = () => bump((n) => n + 1);
+      addEventListener("glp-lt-shared", on);
+      return () => removeEventListener("glp-lt-shared", on);
+    }, []);
+    return LTS;
+  }
+  var ltsKey = (id, key) => `${id}:${key}`;
+  /** The design for one version: from this browser for a local template, from the team library for a shared one. */
+  async function ltsLoadPayload(t, version) {
+    if (!t.inTeam) return ltVersionOf(t, version);
+    const v = (t.versions ?? []).find((x2) => x2.version === +version);
+    if (!v) throw new Error("That version is no longer kept.");
+    const k = ltsKey(t.id, v.key);
+    if (LTS.payloads.has(k)) return LTS.payloads.get(k);
+    if (!LTS.db) throw new Error("The team library is not available here.");
+    const snap = await LTS.db.doc(`ledTemplates/${t.id}/versions/${v.key}`).get();
+    if (!snap.exists) throw new Error("That version could not be read from the team library.");
+    const pay = snap.data().payload;
+    LTS.payloads.set(k, pay);
+    return pay;
+  }
+  var LTS_NOPERM = "You can use team templates but not change the team library. Ask the GENLOCK owner for Contributor or Editor access.";
+  var ltsWhy = (e) => {
+    if (e?.code === "invalid_argument") LTS.canWrite = false;
+    ltsPing();
+    return e?.code === "quota_exceeded" ? "The team library is full: delete an old template first." : e?.code === "invalid_argument" ? LTS_NOPERM : e?.code === "resource_exhausted" ? "Too many saves at once. Wait a moment and save again." : e?.code === "unavailable" ? "The team library could not be reached. Check the connection and try again." : "The team library refused the change (" + (e?.code ?? "unknown") + ").";
+  };
+  var ltsGate = (pay) => {
+    if (!LTS.db) throw new Error("The team library is not available here.");
+    if (LTS.canWrite === false) throw new Error(LTS_NOPERM);
+    if (pay && JSON.stringify(pay).length > 24e4) throw new Error("This LED system is too large to share in one template. Save it in this browser, or save the screens as separate templates.");
+  };
+  function ltsHeader(rec, versions) {
+    return { kind: LT_KIND, level: "system", dept: "screens", name: rec.name, description: rec.description, version: rec.version, versions, systems: (rec.systems ?? []).map((s) => ({ name: s.name, type: s.type, items: [] })), updatedAt: now() };
+  }
+  /** Save to the team library: a new template, or the next version of a shared one. */
+  async function saveLedTemplateShared(file, systemIds, { name, note = "", by = "", id = null } = {}) {
+    const pay = ltPayload(file, systemIds);
+    ltsGate(pay);
+    let head = null;
+    if (id) {
+      const s = await LTS.db.doc(`ledTemplates/${id}`).get();
+      head = s.exists ? s.data() : null;
+      if (!head) throw new Error("That shared template is no longer in the team library.");
+    }
+    const tid = id ?? A().newId(), version = (head?.version ?? 0) + 1, key = `v${version}-${uid().slice(0, 6)}`;
+    const nm = String(name ?? head?.name ?? "").trim() || (pay.screens.length === 1 ? `${pay.screens[0].name} LED system` : `${pay.screens.length}-screen LED system`);
+    const tiles = pay.screens.map((x2) => `${x2.wall.cols}\u00D7${x2.wall.rows} ${x2.profiles[x2.wall.tileProfileId]?.name ?? "tile"}`).join(" + ");
+    const rec = { name: nm, description: `Complete LED system: ${tiles}. Saved from ${pay.from.show || "a show"}.`, version, systems: pay.screens.map((x2) => ({ name: x2.name, type: "led-wall" })) };
+    const versions = [...(head?.versions ?? []), { version, key, at: now(), by: String(by).trim(), note: String(note).trim(), from: pay.from.show }];
+    const drop = versions.slice(0, Math.max(0, versions.length - LT_KEEP_VERSIONS));
+    try {
+      await LTS.db.doc(`ledTemplates/${tid}/versions/${key}`).set({ version, payload: pay });
+      await LTS.db.doc(`ledTemplates/${tid}`).set(ltsHeader(rec, versions.slice(-LT_KEEP_VERSIONS)));
+    } catch (e) {
+      throw new Error(ltsWhy(e));
+    }
+    for (const v of drop) LTS.db.doc(`ledTemplates/${tid}/versions/${v.key}`).delete().catch(() => {
+    });
+    LTS.payloads.set(ltsKey(tid, key), pay);
+    return { id: tid, name: nm, version };
+  }
+  /** Move a template saved in this browser into the team library, keeping its id, versions and history. */
+  async function shareLocalTemplate(t) {
+    if (t.inTeam) return t;
+    ltsGate(null);
+    for (const v of t.versions ?? []) ltsGate(v.payload);
+    const versions = [];
+    try {
+      for (const v of t.versions ?? []) {
+        const key = `v${v.version}-${uid().slice(0, 6)}`;
+        await LTS.db.doc(`ledTemplates/${t.id}/versions/${key}`).set({ version: v.version, payload: v.payload });
+        versions.push({ version: v.version, key, at: v.at, by: v.by ?? "", note: v.note ?? "", from: v.from ?? "" });
+      }
+      await LTS.db.doc(`ledTemplates/${t.id}`).set(ltsHeader(t, versions));
+    } catch (e) {
+      throw new Error(ltsWhy(e));
+    }
+    deleteUserTemplate(t.id);
+    return t;
+  }
+  async function deleteSharedTemplate(t) {
+    if (!t.inTeam) return;
+    ltsGate(null);
+    try {
+      await LTS.db.doc(`ledTemplates/${t.id}`).delete();
+    } catch (e) {
+      throw new Error(ltsWhy(e));
+    }
+    for (const v of t.versions ?? []) LTS.db.doc(`ledTemplates/${t.id}/versions/${v.key}`).delete().catch(() => {
+    });
+  }
+  // ---- LED system templates (Phase 8), inside the existing Save as template / Apply template flow ----
+  function LedTemplateSaveModal({ systemIds = null }) {
+    const f = useFile(), all = screenSystems(f), L = useSharedTemplates();
+    const local = userTemplates().filter((t) => t.kind === LT_KIND), shared = L.list;
+    const teamOk = !!L.db && L.canWrite !== false;
+    const [v, setV] = useState({ ids: systemIds ?? all.map((s) => s.id), name: "", note: "", by: whoAmI(), as: "", team: true });
+    const [busy, setBusy] = useState(false);
+    const target = v.as ? [...shared, ...local].find((t) => t.id === v.as) ?? null : null;
+    const toTeam = target ? !!target.inTeam : teamOk && v.team;
+    const save = async () => {
+      try {
+        if (!v.ids.length) throw new Error("Choose at least one screen.");
+        setBusy(true);
+        const t = toTeam ? await saveLedTemplateShared(getFile(), v.ids, { name: v.name, note: v.note, by: v.by, id: target?.id ?? null }) : saveLedTemplate(getFile(), v.ids, { name: v.name, note: v.note, by: v.by, id: target?.id ?? null });
+        if (v.by.trim()) setMe(v.by.trim());
+        closeModal();
+        toast(`Saved \u201C${t.name}\u201D v${t.version} ${toTeam ? "to the team library" : "in this browser"}.`);
+      } catch (e) {
+        setBusy(false);
+        toast(String(e.message ?? e), true);
+      }
+    };
+    return h(
+      Modal,
+      { title: "Save as an LED system template", footer: F2(h(Btn, { primary: true, disabled: busy, onClick: save }, busy ? "Saving\u2026" : "Save template"), h(Btn, { onClick: () => {
+        closeModal();
+        const t = saveUserTemplate(systemIds?.length === 1 ? systemToTemplate(getFile(), systemIds[0]) : deptToTemplate(getFile(), "screens"));
+        toast(`Saved \u201C${t.name}\u201D (equipment only) to your templates.`);
+      } }, "Equipment list only"), h(Btn, { onClick: closeModal }, "Cancel")) },
+      h("p", { className: "glp-dim" }, "Keeps the screen's design and its rules: tile and frames, size, curve, power and data topology, equipment and spares, kit contents, loom structure, transport policies and connection requirements. It never keeps this show's equipment IDs, port connections, approvals, test results or published revisions."),
+      h("div", { id: "glp-tpl-screens" }, h("b", null, "Screens"), all.map((s) => h("label", { key: s.id, style: { display: "block" } }, h("input", { type: "checkbox", checked: v.ids.includes(s.id), onChange: () => setV({ ...v, ids: v.ids.includes(s.id) ? v.ids.filter((x2) => x2 !== s.id) : [...v.ids, s.id] }) }), ` ${s.name}`))),
+      v.ids.length > 1 && h("p", { className: "glp-faint" }, "A multi-screen template: shared processors and distribution are kept once, as preferences matched to the show's equipment when applied."),
+      h("div", { className: "glp-form", id: "glp-tpl-save" }, h(Field, { label: "Save as" }, h("select", { value: v.as, "aria-label": "Save as", onChange: (e) => setV({ ...v, as: e.target.value }) }, h("option", { value: "" }, "A new template"), shared.map((t) => h("option", { key: t.id, value: t.id }, `New version of \u201C${t.name}\u201D \u00B7 team (now v${t.version})`)), local.map((t) => h("option", { key: t.id, value: t.id }, `New version of \u201C${t.name}\u201D \u00B7 this browser (now v${t.version})`)))), !v.as && h(Field, { label: "Template name" }, h("input", { value: v.name, "aria-label": "Template name", placeholder: "e.g. V8T 17x8 curved upstage", onChange: (e) => setV({ ...v, name: e.target.value }) })), h(Field, { label: "What changed / note", wide: true }, h("input", { value: v.note, "aria-label": "Note", onChange: (e) => setV({ ...v, note: e.target.value }) })), h(Field, { label: "Your name" }, h("input", { value: v.by, "aria-label": "Your name", onChange: (e) => setV({ ...v, by: e.target.value }) }))),
+      !v.as && h("label", { id: "glp-tpl-team", style: { display: "block", marginTop: 6 } }, h("input", { type: "checkbox", disabled: !teamOk, checked: teamOk && v.team, "aria-label": "Share with the team", onChange: (e) => setV({ ...v, team: e.target.checked }) }), " Share with the team"),
+      h("p", { className: "glp-faint", id: "glp-tpl-team-note" }, teamOk ? "Shared templates are kept with this GENLOCK page: everyone who can open it sees and applies them; Contributors and Editors can save new versions." : L.db ? "You can view the team library but not save to it: ask the page's owner for Contributor or Editor access. This template will be saved in this browser only." : "The team library is not available here (for example, when signed out), so this template will be saved in this browser only.")
+    );
+  }
+  function LedTemplateApply({ t, onDone }) {
+    const f = useFile(), L = useSharedTemplates();
+    const [ver, setVer] = useState(String(t.version));
+    const [pay, setPay] = useState(() => t.inTeam ? null : ltVersionOf(t, t.version));
+    const [loadErr, setLoadErr] = useState(null);
+    const [specs, setSpecs] = useState(() => pay ? pay.screens.map((S) => ({ name: S.name, cols: S.wall.cols, rows: S.wall.rows })) : null);
+    const [busy, setBusy] = useState(false);
+    useEffect(() => {
+      let live = true;
+      setLoadErr(null);
+      ltsLoadPayload(t, +ver).then((p) => {
+        if (!live) return;
+        setPay(p);
+        setSpecs((old) => old && old.length === p.screens.length ? old : p.screens.map((S) => ({ name: S.name, cols: S.wall.cols, rows: S.wall.rows })));
+      }).catch((e) => live && setLoadErr(String(e.message ?? e)));
+      return () => {
+        live = false;
+      };
+    }, [t.id, ver]);
+    let pv = null, err = loadErr;
+    if (pay && specs && !err) try {
+      pv = previewLedTemplate(f, t, { version: +ver, screens: specs, payload: pay });
+    } catch (e) {
+      err = String(e.message ?? e);
+    }
+    const set2 = (i, k, x2) => setSpecs(specs.map((s, j) => j === i ? { ...s, [k]: x2 } : s));
+    const apply = () => {
+      const taken = new Set(screenSystems(f).map((s) => s.name.toLowerCase()));
+      const dup = specs.find((s) => taken.has(String(s.name).trim().toLowerCase()));
+      if (dup) return toast(`A screen named \u201C${dup.name}\u201D is already in the show. Give the new one another name.`, true);
+      const r = commit(`Apply LED system template ${t.name} v${ver}`, (x2) => applyLedTemplate(x2, t, { version: +ver, screens: specs, by: whoAmI(), payload: pay }), ["led", "home", "signal", "truck", "binder"]);
+      if (r.ok) {
+        closeModal();
+        const R2 = r.result;
+        toast(`${t.name} v${ver}: ${R2.screens.length} screen${R2.screens.length === 1 ? "" : "s"}, ${R2.added} equipment lines, ${R2.looms} proposed looms${R2.reused.length ? `, reused ${R2.reused.length} shared unit${R2.reused.length === 1 ? "" : "s"}` : ""}. Nothing is confirmed.`);
+        onDone?.(R2);
+      }
+    };
+    const share = async () => {
+      setBusy(true);
+      try {
+        await shareLocalTemplate(t);
+        toast(`\u201C${t.name}\u201D is now in the team library.`);
+        closeModal();
+      } catch (e) {
+        setBusy(false);
+        toast(String(e.message ?? e), true);
+      }
+    };
+    return h(
+      "div",
+      { id: "glp-tpl-apply", "data-template": t.name, "data-shared": t.inTeam ? "team" : "browser" },
+      h("p", { className: "glp-dim" }, t.description),
+      h("div", { className: "glp-row", style: { flexWrap: "wrap" } }, h(Pill, { tone: t.inTeam ? "ok" : "info" }, t.inTeam ? "Team library" : "This browser only"), h("span", null, "Version"), h("select", { value: ver, "aria-label": "Template version", onChange: (e) => setVer(e.target.value) }, [...(t.versions ?? [])].reverse().map((x2) => h("option", { key: x2.version, value: String(x2.version) }, `v${x2.version}${x2.version === t.version ? " (latest)" : ""} \u00B7 ${String(x2.at).slice(0, 10)}${x2.by ? ` \u00B7 ${x2.by}` : ""}${x2.note ? ` \u00B7 ${x2.note.slice(0, 40)}` : ""}`))), !t.inTeam && L.db && L.canWrite !== false && h(Btn, { small: true, disabled: busy, onClick: share }, "Move to the team library")),
+      !pay && !err && h("p", { className: "glp-dim" }, "Loading this version from the team library\u2026"),
+      pay && specs && h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Screen name", "Columns", "Rows", "Kept from the template", "Recalculated"].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, pay.screens.map((S, i) => h("tr", { key: i, "data-tpl-screen": i }, h("td", null, h("input", { value: specs[i]?.name ?? "", "aria-label": `Screen ${i + 1} name`, onChange: (e) => set2(i, "name", e.target.value) })), h("td", null, h("input", { value: specs[i]?.cols ?? "", "aria-label": `Screen ${i + 1} columns`, style: { width: 50 }, onChange: (e) => set2(i, "cols", e.target.value) })), h("td", null, h("input", { value: specs[i]?.rows ?? "", "aria-label": `Screen ${i + 1} rows`, style: { width: 50 }, onChange: (e) => set2(i, "rows", e.target.value) })), h("td", { className: "glp-dim" }, pv?.screens[i]?.keep.join(", ") || "\u2014"), h("td", { className: "glp-dim" }, pv?.screens[i]?.redo.join(", ") || "\u2014"))))),
+      pv && h("div", { className: "glp-dim" }, pv.screens.map((s) => `${s.name}: ${s.tiles} tiles, ${s.items} equipment lines, ${s.looms} looms, ${s.kits} kit definitions`).join(" \u00B7 ")),
+      pv && (pv.reuse.length > 0 || pv.add.length > 0) && h("div", { className: "glp-dim", id: "glp-tpl-shared" }, pv.reuse.length > 0 && h("div", null, h("b", null, "Uses the show's own: "), pv.reuse.map((x2) => `${x2.name} (${x2.as})`).join(", ")), pv.add.length > 0 && h("div", null, h("b", null, "Adds one requirement line for: "), pv.add.map((x2) => x2.name).join(", "))),
+      err && h("div", { className: "glp-note" }, err),
+      h("p", { className: "glp-faint" }, "Everything is created as new, unconfirmed records: kit contents need verifying, looms and travel arrangements are proposals, and the screen starts In Progress. Processor and distribution connections are made in the Screens tool."),
+      h(Btn, { primary: true, onClick: apply, disabled: !!err || !pv }, `Build ${(pay?.screens.length ?? 1) === 1 ? "the screen" : `${pay.screens.length} screens`} from v${ver}`)
+    );
+  }
   function TemplateApplyModal({ dept = null, systemId = null, level = null }) {
     const f = useFile();
     const list = allTemplates().filter((t2) => (level ? t2.level === level : t2.level !== "show") && (!t2.dept || !dept || t2.dept === dept));
@@ -9376,10 +14450,10 @@ tr[data-skip]{opacity:.45}
       Modal,
       {
         title: "Apply a template",
-        footer: F2(h(Btn, { primary: true, disabled: !t, onClick: apply }, missing.length ? `Add ${missing.map((d) => getDept(d).name).join(", ")} and apply` : "Apply"), h(Btn, { onClick: closeModal }, "Cancel"))
+        footer: t?.kind === LT_KIND ? h(Btn, { onClick: closeModal }, "Cancel") : F2(h(Btn, { primary: true, disabled: !t, onClick: apply }, missing.length ? `Add ${missing.map((d) => getDept(d).name).join(", ")} and apply` : "Apply"), h(Btn, { onClick: closeModal }, "Cancel"))
       },
-      h(Select, { value: id, onChange: setId, options: list.map((x2) => [x2.id, `${x2.name} \xB7 ${x2.level}${x2.user ? " \xB7 saved" : ""}`]) }),
-      pv && h(
+      h(Select, { value: id, onChange: setId, options: list.map((x2) => [x2.id, x2.kind === LT_KIND ? `${x2.name} \xB7 LED system v${x2.version} \xB7 ${x2.inTeam ? "team" : "this browser"}` : `${x2.name} \xB7 ${x2.level}${x2.user ? " \xB7 saved" : ""}`]) }),
+      t?.kind === LT_KIND ? h(LedTemplateApply, { t, key: t.id }) : pv && h(
         "div",
         null,
         h("p", { className: "glp-dim" }, t.description),
@@ -9522,9 +14596,11 @@ tr[data-skip]{opacity:.45}
       }
     }, [f]);
     const add = h("a", { href: A().Ku ? "#" + A().Ku("production", "add").replace(/^#/, "") : "#/", className: "gle-hdr gle-hdr-add", onClick: (e) => e.stopPropagation(), title: "Add equipment: library, venue, packages, another show, import" }, "+ Add");
-    if (!d || !d.objs) return add;
+    const S9 = useScope(f);
+    const chip = S9.applicable ? h("a", { href: prodHref("scope"), className: "gle-hdr", "data-life-chip": S9.mode, onClick: (e) => e.stopPropagation(), "data-warn": S9.allConfirmed ? void 0 : "1", title: `Section status: ${S9.label}. ${S9.confirmed} of ${S9.applicable} sections confirmed, ${S9.unresolved} unresolved. Open Production scope.` }, `Sections ${S9.confirmed}/${S9.applicable}`) : null;
+    if (!d || !d.objs) return F2(chip, add);
     const txt = d.hard ? `Eng \xB7 ${d.hard} blocking` : d.warn ? `Eng \xB7 ${d.warn} warnings` : d.unv ? `Eng \xB7 ${d.unv} unverified` : "Eng \xB7 clear";
-    return F2(add, h("a", {
+    return F2(chip, add, h("a", {
       href: "#" + A().Ku("production", "validation").replace(/^#/, ""),
       className: "gle-hdr",
       onClick: (e) => e.stopPropagation(),
@@ -9657,6 +14733,114 @@ tr[data-skip]{opacity:.45}
       h("p", { className: "glp-faint" }, LABEL)
     );
   }
+  function RecordLinksPanel() {
+    const f = useFile();
+    const p = f.production ?? {};
+    const L = p.links;
+    const [backs, setBacks] = useState(null);
+    const [all, setAll] = useState(false);
+    R2().useEffect(() => {
+      let live = true;
+      listSchemaBackups(f.show?.id).then((b) => live && setBacks(b));
+      return () => {
+        live = false;
+      };
+    }, [f.show?.id]);
+    if (!L) return null;
+    const A = linkAudit(f);
+    const review = p.linkReview ?? [];
+    const open = review.filter((r) => r.state === "open");
+    const setState = (id, state) => commit(state === "dismissed" ? "Keep records separate" : "Reopen record link review", (x2) => {
+      const r = (x2.production.linkReview ?? []).find((y) => y.id === id);
+      if (r) {
+        r.state = state;
+        r.by = whoAmI();
+        r.at = (/* @__PURE__ */ new Date()).toISOString();
+      }
+    });
+    const shown = all ? review : open;
+    return h(
+      "section",
+      { className: "glp-panel", id: "glp-record-links" },
+      h("div", { className: "glp-row" }, h("h3", null, "Shared records · links"), h("span", { className: "glp-sp" }), h("span", { className: "glp-faint" }, A.ok ? "Every reference resolves" : `${A.orphans.length} broken reference${A.orphans.length === 1 ? "" : "s"} · ${A.duplicates.length} duplicate${A.duplicates.length === 1 ? "" : "s"} · ${A.unlinked.length} unlinked`)),
+      h("p", { className: "glp-dim" }, `Each rack, truck case, device, screen and Venue piece now points at one production record: ${A.counts.racks} rack${A.counts.racks === 1 ? "" : "s"}, ${A.counts.cases} case${A.counts.cases === 1 ? "" : "s"}, ${A.counts.devices} device${A.counts.devices === 1 ? "" : "s"}, ${A.counts.walls} screen${A.counts.walls === 1 ? "" : "s"} and ${A.counts.pieces} Venue piece${A.counts.pieces === 1 ? "" : "s"} linked. Links come only from identifiers already in the show. Nothing was merged by name, and no existing field was moved.`),
+      !A.ok && h("ul", { className: "glp-dim" }, [...A.orphans.slice(0, 12).map((o) => `${o.store} · ${o.name ?? o.id}: points at ${o.missing}, which is not in the show`), ...A.duplicates.slice(0, 6).map((d) => `Two records claim ${d.ref}`), ...A.unlinked.slice(0, 12).map((u) => `${u.store} · ${u.name ?? u.id}: no production record`)].map((t, i) => h("li", { key: i }, t))),
+      h("div", { className: "glp-row" }, h("span", { className: "glp-cap" }, `To review · ${open.length}`), h("span", { className: "glp-sp" }), review.length > open.length && h(Btn, { small: true, onClick: () => setAll(!all) }, all ? "Open only" : `Show ${review.length - open.length} kept separate`)),
+      shown.length ? h(
+        "table",
+        { className: "glp-table" },
+        h("thead", null, h("tr", null, ["Type", "Record", "Why it needs a look", "Possible match", ""].map((x2) => h("th", { key: x2 }, x2)))),
+        h("tbody", null, shown.map((r) => h(
+          "tr",
+          { key: r.id },
+          h("td", null, r.type),
+          h("td", null, r.name),
+          h("td", { className: "glp-dim" }, r.reason),
+          h("td", { className: "glp-dim" }, r.candidates?.length ? r.candidates.map((c) => `${c.name} (${c.why})`).join("; ") : "—"),
+          h("td", null, r.state === "open" ? h(Btn, { small: true, onClick: () => setState(r.id, "dismissed"), title: "Leave these as separate records" }, "Keep separate") : h(Btn, { small: true, onClick: () => setState(r.id, "open") }, "Reopen"))
+        )))
+      ) : h("p", { className: "glp-faint" }, "Nothing to review."),
+      routeReviewList(f).length > 0 && h("div", { className: "glp-cap", style: { marginTop: 10 } }, `Moved in Venue \u00B7 routes to re-check \u00B7 ${routeReviewList(f).length}`),
+      routeReviewList(f).length > 0 && h(
+        "table",
+        { className: "glp-table" },
+        h("thead", null, h("tr", null, ["Item", "Moved", "Measured for the old position", ""].map((x2) => h("th", { key: x2 }, x2)))),
+        h("tbody", null, routeReviewList(f).map((r) => h(
+          "tr",
+          { key: r.pieceId },
+          h("td", null, r.name),
+          h("td", { className: "glp-dim" }, `${r.movedFt} ft${r.zoneWas ? ` \u00B7 now in ${zoneName(r.zone)}, was ${zoneName(r.zoneWas)}` : r.nearest ? ` \u00B7 now closest to ${zoneName(r.nearest)}, still assigned to ${zoneName(r.zone)}` : ""}`),
+          h("td", { className: "glp-dim" }, [r.cables.length ? `${r.cables.length} cable${r.cables.length === 1 ? "" : "s"}: ${r.cables.slice(0, 8).map((id) => f.cables?.[id]?.cable_tag).filter(Boolean).join(", ")}${r.cables.length > 8 ? "\u2026" : ""}` : null, r.looms.length ? `${r.looms.length} loom route${r.looms.length === 1 ? "" : "s"}` : null].filter(Boolean).join(" \u00B7 ")),
+          h("td", null, h(Btn, { small: true, onClick: () => commit(`Routes checked for ${r.name}`, (x2) => clearRouteReview(x2, r.pieceId)), title: "Lengths and routes are right for the new position" }, "Routes checked"))
+        )))
+      ),
+      substitutionReviewList(f).length > 0 && h("div", { className: "glp-cap", style: { marginTop: 10 } }, `Substituted equipment · ${substitutionReviewList(f).length}`),
+      substitutionReviewList(f).length > 0 && h(
+        "table",
+        { className: "glp-table", id: "glp-substitutions" },
+        h("thead", null, h("tr", null, ["Item", "Was → now", "Connections that do not fit", ""].map((x2) => h("th", { key: x2 }, x2)))),
+        h("tbody", null, substitutionReviewList(f).map((r) => h(
+          "tr",
+          { key: r.deviceId },
+          h("td", null, r.name),
+          h("td", { className: "glp-dim" }, `${r.fromName || "—"} → ${r.toName || "—"}`),
+          h("td", { className: "glp-dim" }, r.issues.length ? r.issues.slice(0, 6).map((i) => `${i.port}: ${i.reason}${i.tags.length ? ` (${i.tags.join(", ")})` : ""}`).join("; ") : "All connections fit"),
+          h("td", null, h(Btn, { small: true, disabled: r.issues.length > 0, title: r.issues.length ? "Move or remove the cables that do not fit first" : "Every connection fits the new definition", onClick: () => commit(`Substitution checked for ${r.name}`, (x2) => clearSubstitutionReview(x2, r.deviceId)) }, "Connections checked"))
+        )))
+      ),
+      h("div", { className: "glp-cap", style: { marginTop: 10 }, id: "glp-binder-sources" }, "Show Binder · where each block comes from"),
+      (() => {
+        const B = binderSources(f);
+        const BR = binderReviewList(f);
+        return h(
+          R2().Fragment,
+          null,
+          h("p", { className: "glp-dim" }, `${B.generated} of ${B.total} blocks are generated from the show's records and follow every change. ${B.typed} are typed text, tables and checklists: they stay as written until someone edits them.`),
+          h("details", null, h("summary", { className: "glp-faint" }, "By section"), h(
+            "table",
+            { className: "glp-table" },
+            h("thead", null, h("tr", null, ["Section", "Generated", "Typed"].map((x2) => h("th", { key: x2 }, x2)))),
+            h("tbody", null, B.sections.map((s) => h("tr", { key: s.id }, h("td", null, `${s.id} · ${s.name}`), h("td", null, s.generated || "—"), h("td", null, s.typed || "—"))))
+          )),
+          BR.length > 0 && h(
+            "table",
+            { className: "glp-table", id: "glp-binder-review" },
+            h("thead", null, h("tr", null, ["Renamed item", "Typed text still says", "Where", ""].map((x2) => h("th", { key: x2 }, x2)))),
+            h("tbody", null, BR.map((r) => h(
+              "tr",
+              { key: r.equipmentId },
+              h("td", null, r.to),
+              h("td", { className: "glp-dim" }, (r.says ?? [r.from]).join(" / ")),
+              h("td", { className: "glp-dim" }, r.blocks.slice(0, 6).map((b) => b.where).join("; ") + (r.blocks.length > 6 ? "…" : "")),
+              h("td", null, h(Btn, { small: true, onClick: () => commit(`Update Binder text: ${r.from} to ${r.to}`, (x2) => applyBinderRename(x2, r.equipmentId)), title: "Replace the old name in these typed blocks" }, "Update text"), " ", h(Btn, { small: true, onClick: () => commit(`Leave Binder text as written for ${r.to}`, (x2) => clearBinderReview(x2, r.equipmentId)) }, "Leave as written"))
+            )))
+          )
+        );
+      })(),
+      h("div", { className: "glp-cap", style: { marginTop: 10 } }, "Backups taken before a data-model step"),
+      backs === null ? h("p", { className: "glp-faint" }, "Loading…") : backs.length ? h("ul", { className: "glp-dim" }, backs.map((b) => h("li", { key: b.key }, `${b.name || "Show"} · as it was before step ${b.from + 1} · ${String(b.at).replace("T", " ").slice(0, 16)} `, h(Btn, { small: true, onClick: () => download(`${b.name || "show"} backup before data step ${b.from + 1}.json`, b.json, "application/json") }, "Download")))) : h("p", { className: "glp-faint" }, "None on this device. A backup is saved here the first time a show from an earlier build is opened.")
+    );
+  }
   function ValidationView() {
     const f = useFile();
     const F0 = useFindings();
@@ -9665,6 +14849,7 @@ tr[data-skip]{opacity:.45}
     const counts3 = eng_exports.validate.counts(F0);
     const shown = F0.filter((x2) => (!sev || x2.severity === sev) && (!text || `${x2.title} ${x2.detail}`.toLowerCase().includes(text.toLowerCase())));
     return F2(
+      h("div", { className: "glp-panel", style: { marginBottom: 10 } }, h(SystemReview, {})),
       h(
         "div",
         { className: "glp-head" },
@@ -9672,6 +14857,8 @@ tr[data-skip]{opacity:.45}
         h("span", { className: "glp-sp" }),
         eng_exports.validate.SEVERITIES.map((s) => h(Btn, { key: s, small: true, "data-primary": sev === s || void 0, onClick: () => setSev(sev === s ? "" : s) }, `${eng_exports.validate.SEV_NAME[s]} ${counts3[s]}`))
       ),
+      GLProd.auto?.ui?.ValidationExtras && h(GLProd.auto.ui.ValidationExtras),
+      h(RecordLinksPanel),
       h("input", { placeholder: "Filter findings", value: text, onChange: (e) => setText(e.target.value), className: "gle-search" }),
       shown.length ? h(
         "table",
@@ -9698,6 +14885,12 @@ tr[data-skip]{opacity:.45}
     const [cmp, setCmp] = useState(revs.at(-1)?.no ?? null);
     const diff = useMemo(() => cmp ? eng_exports.revisions.compare(f, cmp) : null, [f, cmp]);
     const doIssue = () => {
+      let S9 = null;
+      try {
+        S9 = A().derive(getFile()).scope;
+      } catch {
+      }
+      if (S9 && S9.applicable && !S9.allConfirmed) return toast(`Not issued: ${S9.sections.filter((s) => s.applicable && s.state !== "confirmed").map((s) => `${s.name} is ${s.label}`).join("; ")}. Confirm on Production scope first.`, true);
       const r = commit(`Issue ${kind} revision`, (x2) => eng_exports.revisions.issue(x2, { label: label2, kind, by: whoAmI() }), ["home", "binder"]);
       if (r.ok) {
         setLabel("");
@@ -12072,6 +17265,11 @@ tr[data-skip]{opacity:.45}
     }
   }
   var appBase = () => location.href.split("#")[0];
+  function PrelimNote() {
+    const S9 = useScope(useFile());
+    if (!S9.applicable || S9.allConfirmed) return null;
+    return h("div", { className: "glp-note", id: "glp-prelim" }, `Preliminary: ${S9.sections.filter((s) => s.applicable && s.state !== "confirmed").map((s) => `${s.name} is ${s.label}`).join("; ")}. Anything exported now is a working document. The Show Binder and engineering revisions cannot be issued until every section in scope is confirmed.`);
+  }
   function ExportsView() {
     const f = useFile();
     const st = useMemo(() => eng_exports.exports.revStamp(f), [f]);
@@ -12090,6 +17288,7 @@ tr[data-skip]{opacity:.45}
     const row = (name, note, buttons) => h("tr", null, h("td", null, h("strong", null, name), note ? h("div", { className: "glp-faint" }, note) : null), h("td", { className: "gle-actions" }, buttons.map(([label2, fn]) => h(Btn, { key: label2, small: true, onClick: run(fn) }, label2))));
     return F2(
       h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Engineering"), h("h2", null, "Exports & labels")), h("span", { className: "glp-sp" }), h(Link, { to: q("revisions"), className: "glp-btn", "data-small": true }, "Revisions")),
+      h(PrelimNote),
       h(
         "div",
         { className: "gle-card", "data-draft": st.draft || void 0 },
@@ -12403,14 +17602,17 @@ tr[data-skip]{opacity:.45}
   // src/production/ui/views.js
   var SUPN = Object.fromEntries(SUPPLY_SOURCES.map((s) => [s.id, s.name]));
   var fname = (f, s) => `${(f.show?.name || "show").replace(/[^\w-]+/g, "_")}_${s}`;
-  var fixHref = (r) => r.fix?.prod ? prodHref(r.fix.prod) : r.fix?.tool ? href(r.fix.tool, r.fix.view) : null;
+  var fixHref = (r) => r.fix?.href ? r.fix.href : r.fix?.prod ? prodHref(r.fix.prod) : r.fix?.tool ? href(r.fix.tool, r.fix.view) : null;
   var VIEWS = [
     ["overview", "Overview"],
     ["scope", "Production scope"],
     ["info", "Show information"],
-    ...DEPARTMENTS.filter((d) => !d.container).map((d) => [d.id, d.parent ? `PPU \xB7 ${d.name}` : d.name]),
+    /* build by system: the six production system workspaces, then the PPU departments for old links */
+    ...SCOPE_SECTIONS.map((s) => [s.id, s.name]),
+    ...DEPARTMENTS.filter((d) => d.parent).map((d) => [d.id, `PPU \xB7 ${d.name}`]),
     ["shared", "Shared resources"],
     ["equipment", "Equipment"],
+    ["system-map", "System map"],
     ["connections", "Signal & connections"],
     ["power", "Power summary"],
     ["rentalworks", "RentalWorks"],
@@ -12418,7 +17620,7 @@ tr[data-skip]{opacity:.45}
     ["templates", "Templates"],
     ["pm", "PM workspace"],
     ["add", "+ Add to show"],
-    ["rack", "Rack builder"],
+    ["rack", "Rack engineering"],
     ["patch", "Patch panels"],
     ["cabling", "Show cabling"],
     ["flow", "Signal flow"],
@@ -12428,11 +17630,225 @@ tr[data-skip]{opacity:.45}
     ["scan", "Find a label"],
     ["trace", "Signal trace"],
     ["validation", "Validation"],
-    ["revisions", "Revisions"]
+    ["revisions", "Revisions"],
+    ["library", "Library & templates"],
+    ["integrations", "Integrations"]
   ].map(([slug, name]) => ({ id: `glp-${slug}`, slug, name, board: "", summary: "" }));
+  /* ---- build by system: one workspace pattern for every production system ---- */
+  var SYS_TABS = [["overview", "Overview"], ["config", "Configuration"], ["equipment", "Equipment & packages"], ["racks", "Racks"], ["connections", "Connections"], ["cables", "Cables"], ["transport", "Support & transport"], ["review", "Review"]];
+  var secById = (id) => SCOPE_SECTIONS.find((s) => s.id === id) ?? null;
+  var sysHref = (id, tab) => prodHref(id) + (tab && tab !== "overview" ? `?tab=${tab}` : "");
+  var rackBuilderHref = (secId, rackId) => `#${A().Ku("racks", "builder")}?system=${secId}${rackId ? `&rack=${rackId}` : ""}`;
+  /** Racks that belong to a section: owned by one of its departments, or holding equipment one of them owns (hosted). Each rack once. */
+  function sectionRacks(file, sec) {
+    const m = rackAssignMap(file), eq = Object.values(file.production?.equipment ?? {});
+    const own = (d) => sec.depts.includes(d);
+    const out2 = [];
+    for (const r of Object.values(file.racks ?? {})) {
+      const owner = m[r.id]?.dept ?? "shared";
+      const devs = Object.values(file.devices ?? {}).filter((d) => d.rack?.rackId === r.id);
+      const mine = devs.filter((d) => { const e = eq.find((x2) => x2.legacy?.deviceId === d.id && !x2.removed); return e && own(e.ownerDept); });
+      const queued = (file.production?.systemReview ?? []).some((q2) => q2.state === "open" && q2.rackId === r.id && (q2.sections ?? []).includes(sec.id));
+      if (own(owner) || mine.length || queued) out2.push({ rack: r, owner, owned: own(owner), devices: devs, mine, ownerName: owner === "shared" ? "Shared" : owner === OWNER_UNASSIGNED ? "Not assigned" : sectionOfDept(owner)?.name ?? getDept(owner)?.name ?? owner });
+    }
+    return out2;
+  }
+  /** Where an equipment item physically is, separate from which system owns it. */
+  function locationOf(file, e) {
+    const d = e.legacy?.deviceId ? file.devices?.[e.legacy.deviceId] : null;
+    const r = d?.rack?.rackId ? file.racks?.[d.rack.rackId] : null;
+    const owner = r ? rackAssignMap(file)[r.id]?.dept ?? "shared" : null;
+    const cs = e.caseId ? (file.truck?.cases ?? []).find((c) => c.id === e.caseId) : null;
+    return { rack: r, ru: d?.rack?.ru ?? null, rackOwner: owner, rackSection: owner && owner !== "shared" ? sectionOfDept(owner)?.id ?? null : null, case: cs };
+  }
+  function sectionEquipment(file, sec) {
+    const seen = /* @__PURE__ */ new Set(), out2 = [];
+    for (const d of sec.depts) for (const e of equipmentForDept(file, d)) if (!seen.has(e.id)) { seen.add(e.id); out2.push(e); }
+    return out2;
+  }
+  function sectionCables(file, sec) {
+    const seen = /* @__PURE__ */ new Set(), out2 = [];
+    for (const d of sec.depts) for (const c of legacyCablesFor(file, d)) if (!seen.has(c.id)) { seen.add(c.id); out2.push(c); }
+    return out2;
+  }
+  function sectionCases(file, sec) {
+    const m = caseAssignMap(file);
+    return (file.truck?.cases ?? []).filter((c) => sec.depts.includes(m[c.id]?.dept) || sec.depts.includes(c.dept === "led" ? "screens" : c.dept));
+  }
+  function nextAction(st, sec) {
+    if (!st) return null;
+    if (st.undecided) return { text: `Decide whether ${sec.name} is in this show`, tab: "overview" };
+    if (!st.applicable) return st.conflicts?.length ? { text: `Marked Not Applicable but holds ${st.conflicts.join(" and ")}`, tab: "overview" } : null;
+    if (st.queue?.length) return { text: `Choose the owner of ${st.queue.length} rack${st.queue.length === 1 ? "" : "s"} in the review queue`, tab: "racks" };
+    if (st.state === "none") return { text: `Add the first ${getDept(sec.depts[0]).systemNoun}`, tab: "config" };
+    if (st.state === "needs") return { text: "Review what was set up from the existing show, then mark each department reviewed", tab: "config" };
+    const u = st.unresolved[0];
+    if (u) return { text: u.label, tab: "review" };
+    if (st.canConfirm) return { text: st.state === "reconfirm" ? "Review the changes and reconfirm" : "Everything is resolved: confirm the section", tab: "review" };
+    return null;
+  }
+  function SysScopeDecision({ sec, st }) {
+    const [who, setWho] = useState(whoAmI());
+    const [why, setWhy] = useState("");
+    return h(
+      "div",
+      { className: "glp-panel" },
+      h("h3", null, st.na ? `${sec.name} is Not Applicable` : `${sec.name} is not in this show's scope`),
+      st.na ? h("p", { className: "glp-dim" }, `Decided ${fmtWhen(st.na.at)} by ${st.na.by}${st.na.reason ? ` \u00B7 ${st.na.reason}` : ""}.`) : h("p", { className: "glp-dim" }, "Add it to the scope to plan it here, or record that this show does not have it."),
+      st.conflicts?.length > 0 && h("div", { className: "glp-note" }, `Conflicts with that decision: ${st.conflicts.join("; ")}. Move or remove them, or add ${sec.name} to the scope.`),
+      h(
+        "div",
+        { className: "glp-row" },
+        h(Btn, { primary: true, onClick: () => commit(`Add ${sec.name} to the scope`, (x2) => { for (const d of sec.depts) addDepartment(x2, d); }, ["home"]) }, `Add ${sec.name} to the scope`),
+        !st.na && F2(
+          h("input", { value: who, onChange: (e) => setWho(e.target.value), placeholder: "Your name", "aria-label": "Your name", style: { width: 140 } }),
+          h("input", { value: why, onChange: (e) => setWhy(e.target.value), placeholder: "Reason (optional)", "aria-label": "Reason", style: { width: 220 } }),
+          h(Btn, { disabled: !who.trim(), onClick: () => commit(`${sec.name}: Not Applicable`, (x2) => { markNotApplicable(x2, sec.id, { by: who, reason: why }); }) }, "Mark Not Applicable")
+        ),
+        st.na && h(Btn, { onClick: () => commit(`${sec.name}: scope reopened`, (x2) => { clearNotApplicable(x2, sec.id, { by: whoAmI() }); }) }, "Undo Not Applicable")
+      )
+    );
+  }
+  function SysWorkspace({ id }) {
+    const f = useFile();
+    const sec = secById(id);
+    const S2 = useScope(f);
+    const st = S2.sections.find((s) => s.id === id);
+    const tab0 = (() => { try { return new URLSearchParams(location.hash.split("?")[1] ?? "").get("tab"); } catch { return null; } })();
+    const TABS = sysTabsFor(id);
+    const tabA = id === "ppu" ? ppuTabAlias(tab0) : tab0;
+    const [tab, setTab] = useState(TABS.some(([k]) => k === tabA) ? tabA : "overview");
+    useEffect(() => { const on = () => { try { const t0 = new URLSearchParams(location.hash.split("?")[1] ?? "").get("tab"); const t = id === "ppu" ? ppuTabAlias(t0) : t0; if (t && TABS.some(([k]) => k === t)) setTab(t); } catch {} }; addEventListener("hashchange", on); return () => removeEventListener("hashchange", on); }, [id]);
+    if (!sec || !st || !f.production) return null;
+    const color = getDept(sec.depts[0])?.color;
+    const next0 = nextAction(st, sec);
+    const next = next0 && id === "ppu" && next0.tab === "config" ? { ...next0, tab: st.active.includes("switching") ? "switching" : "engineering" } : next0;
+    const pick = (k) => { setTab(k); try { history.replaceState(null, "", sysHref(id, k)); } catch {} };
+    const head = h(
+      "div",
+      { className: "glp-head" },
+      h("div", null, h("span", { className: "glp-cap" }, "Production system"), h("h2", null, sec.name)),
+      h(Pill, { tone: st.tone }, st.label),
+      st.applicable && st.unresolved.length > 0 && h("span", { className: "glp-dim" }, `${st.unresolved.length} unresolved`),
+      h("span", { className: "glp-sp" }),
+      st.canConfirm && h(Btn, { small: true, primary: true, onClick: () => openConfirmSection(st.id) }, st.state === "reconfirm" ? "Reconfirm" : "Confirm section"),
+      h(LinkBtn, { small: true, to: prodHref("scope") }, "Production scope")
+    );
+    const nextBar = next && h("div", { className: "glp-note glp-row", "data-next": "" }, h("b", null, "Next: "), h("span", null, next.text), h("span", { className: "glp-sp" }), next.tab !== tab && h(Btn, { small: true, onClick: () => pick(next.tab) }, "Go"));
+    if (!st.applicable) return h("div", { className: "glp glp-page glp-sys", "data-sys": id, style: { "--glp-c": color } }, h(ModalHost), head, nextBar, h(SysScopeDecision, { sec, st }));
+    const body = { overview: SysOverview, config: SysConfig, switching: PpuSwitching, engineering: PpuEngineering, equipment: SysEquipment, racks: SysRacks, connections: SysConnections, cables: SysCables, transport: SysTransport, review: SysReview, ...GLProd.cam?.tabs ?? {} }[tab] ?? SysOverview;
+    const cq = id === "cameras" ? new URLSearchParams(location.hash.split("?")[1] ?? "") : null;
+    return h(
+      "div",
+      { className: "glp glp-page glp-sys", "data-sys": id, style: { "--glp-c": color } },
+      cq?.get("cgb") && cq.get("cam") && h(CamBuilder, { sysId: cq.get("cam"), stage: cq.get("cgb"), key: "cgb" }),
+      h(ModalHost),
+      head,
+      nextBar,
+      h("div", { className: "glp-tabs", role: "tablist", "aria-label": `${sec.name} workspace` }, TABS.map(([k, n]) => h("button", { key: k, type: "button", role: "tab", className: "glp-tab", "aria-selected": tab === k, onClick: () => pick(k) }, n))),
+      h(body, { sec, st, go: pick })
+    );
+  }
+  function SysOverview({ sec, st, go: pick }) {
+    const f = useFile();
+    const systems = st.active.flatMap((d) => systemsOf(f, d).map((s) => ({ ...s, deptName: getDept(d).name })));
+    const eq = sectionEquipment(f, sec), racks = sectionRacks(f, sec), cables = sectionCables(f, sec), cases = sectionCases(f, sec);
+    const conns = [...new Set(st.active.flatMap((d) => connectionsFor(f, d)))];
+    const tile = (k, label2, n, sub) => h("button", { key: k, type: "button", className: "glp-panel glp-sys-tile", onClick: () => pick(k) }, h("span", { className: "glp-cap" }, label2), h("b", null, n), sub && h("small", { className: "glp-faint" }, sub));
+    return F2(
+      h("div", { className: "glp-sys-tiles" },
+        tile(sec.id === "ppu" ? "switching" : "config", st.active.length > 1 ? "Systems" : `${cap(getDept(st.active[0]).systemNoun)}s`, systems.filter((s) => s.type !== "shared").length, st.active.map((d) => getDept(d).name).join(" \u00B7 ")),
+        tile("equipment", "Equipment records", eq.length, `${eq.filter((e) => e.kind === "instance").length} devices \u00B7 ${eq.filter((e) => e.kind === "line").length} lines`),
+        tile("racks", "Racks", racks.length, `${racks.filter((r) => r.owned).length} owned \u00B7 ${racks.filter((r) => !r.owned).length} hosting this system's gear`),
+        tile("connections", "Connections", conns.length, "planned system connections"),
+        tile("cables", "Cables", cables.length, `${cables.filter((c) => c.loomId).length} in looms`),
+        tile("transport", "Cases", cases.length, `${cases.filter((c) => { try { return placeOfCase(f, c.id).placed; } catch { return false; } }).length} on a truck`)
+      ),
+      systems.length > 0 && h("div", { className: "glp-panel" }, h("h3", null, "Systems"), h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Name", "Department", "Type", "Equipment"].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, systems.map((s) => h("tr", { key: s.id }, h("td", null, s.name), h("td", null, s.deptName), h("td", null, getDept(s.dept).systemTypes.find((t) => t.id === s.type)?.name ?? s.type), h("td", null, equipmentForSystem(f, s.id).length)))))),
+      sec.id === "cameras" && h(CamReconcilePanel),
+    );
+  }
+  function SysConfig({ sec, st }) {
+    const [d, setD] = useState(st.active[0]);
+    const cur = st.active.includes(d) ? d : st.active[0];
+    return F2(
+      sec.id === "screens" && h("div", { className: "glp-row" }, h(LinkBtn, { primary: true, small: true, to: screensOpenHref() }, "Open the Screens builder"), h(LinkBtn, { small: true, to: "#" + A().Ku("led", "power-data") }, "Power & data"), h(LinkBtn, { small: true, to: rackBuilderHref("screens") }, "Processing racks")),
+      st.active.length > 1 && h("div", { className: "glp-tabs", role: "tablist", "aria-label": "Department" }, st.active.map((x2) => h("button", { key: x2, type: "button", role: "tab", className: "glp-tab", "aria-selected": cur === x2, onClick: () => setD(x2) }, getDept(x2).name))),
+      h(DeptWorkspace, { key: cur, dept: cur })
+    );
+  }
+  function SysEquipment({ sec }) {
+    const f = useFile();
+    const eq = sectionEquipment(f, sec);
+    const placed = eq.filter((e) => e.legacy?.deviceId);
+    return F2(
+      h("div", { className: "glp-panel" }, h("h3", null, "Equipment and packages"), h("p", { className: "glp-faint" }, "One record per item, shared with every workspace that uses it. Shared infrastructure shows here and in each system that depends on it, counted once."), h(GearTabs, { items: eq, dept: sec.depts[0], systemId: null })),
+      placed.length > 0 && h("div", { className: "glp-panel" }, h("h3", null, "Owned here, located there"), h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Item", "Owner", "Rack", "Rack belongs to", "Case"].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, placed.map((e) => {
+        const L = locationOf(f, e);
+        const foreign = L.rackSection && L.rackSection !== sec.id;
+        return h("tr", { key: e.id, "data-foreign": foreign || void 0 }, h("td", null, e.name), h("td", null, getDept(e.ownerDept)?.name ?? e.ownerDept), h("td", null, L.rack ? h(Link, { to: rackBuilderHref(sec.id, L.rack.id) }, `${L.rack.name}${L.ru ? ` \u00B7 U${L.ru}` : ""}`) : h("span", { className: "glp-faint" }, "Not in a rack")), h("td", null, L.rack ? foreign ? h(Pill, { tone: "info" }, secById(L.rackSection)?.name) : L.rackOwner === "shared" ? "Shared" : sec.name : "\u2014"), h("td", null, L.case?.name ?? "\u2014"));
+      }))))
+    );
+  }
+  /** Delete a rack from a system workspace with the rack builder's own removal: two clicks, the second names what goes. LED-driven gear stays in the show unracked; Undo brings it all back. */
+  function RackDeleteBtn({ rack }) {
+    const [armed, setArmed] = useState(false);
+    if (!armed) return h(Btn, { small: true, danger: true, onClick: () => setArmed(true), "aria-label": `Delete ${rack.name}` }, "Delete");
+    const P = A().rackRemoval?.(rack.id);
+    const what = P ? [P.drop.length && `${P.drop.length} unit${P.drop.length === 1 ? "" : "s"}`, P.panels && `${P.panels} patch panel${P.panels === 1 ? "" : "s"}`, P.cables && `${P.cables} cable${P.cables === 1 ? "" : "s"}`].filter(Boolean).join(", ") : "";
+    return F2(
+      h(Btn, { small: true, danger: true, autoFocus: true, onClick: () => { setArmed(false); A().removeRack?.(rack.id); }, title: what ? `Deletes ${rack.name} with ${what}${P.keep.length ? `; ${P.keep.join(", ")} stay in the show, unracked` : ""}. Undo brings it back.` : `Deletes ${rack.name}. Undo brings it back.` }, what ? `Delete rack + ${what}` : "Click to delete"),
+      h(Btn, { small: true, onClick: () => setArmed(false) }, "Cancel")
+    );
+  }
+  function SysRacks({ sec, st }) {
+    const f = useFile();
+    const racks = sectionRacks(f, sec);
+    const queue = st.queue ?? [];
+    const [who] = useState(whoAmI());
+    return F2(
+      h("div", { className: "glp-row" }, h(LinkBtn, { primary: true, small: true, to: rackBuilderHref(sec.id) }, `Open the rack builder \u00B7 ${sec.name}`), sec.id === "ppu" && h(LinkBtn, { small: true, to: "#" + A().Ku("racks", "ppu-plan") }, "Plan PPU racks"), sec.id === "ppu" && h(LinkBtn, { small: true, to: "#" + A().Ku("racks", "rack-templates") }, "PPU rack templates"), h(LinkBtn, { small: true, to: "#" + A().Ku("racks", "engineering") }, "All racks"), h("span", { className: "glp-faint" }, "The one rack builder, opened on this system's racks; the full equipment library stays available.")),
+      queue.length > 0 && h("div", { className: "glp-panel", "data-queue": "" }, h("h3", null, `Migration review \u00B7 ${queue.length}`), queue.map((q2) => h("div", { key: q2.id, className: "glp-row" }, h("b", null, q2.name), h("span", { className: "glp-dim" }, q2.reason), h("span", { className: "glp-sp" }), h(Select, { value: "", "aria-label": `Owner of ${q2.name}`, onChange: (v) => v && commit(`${q2.name} belongs to ${getDept(v === "shared" ? "additional" : v)?.name ?? v}`, (x2) => { resolveSystemReview(x2, q2.id, { dept: v, by: who }); }), options: [["", "Choose owner\u2026"], ...q2.owners.filter((o) => isActive(f, o)).map((o) => [o, `${sectionOfDept(o).name} \u00B7 ${getDept(o).name}`]), ...(isActive(f, "additional") ? [["additional", "Utility & Support"]] : []), [OWNER_SHARED, "Shared"]] }), h(Btn, { small: true, onClick: () => commit(`Keep ${q2.name} as it is`, (x2) => { resolveSystemReview(x2, q2.id, { by: who }); }) }, "Keep as is")))),
+      racks.length ? h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Rack", "RU", "Owner", "Devices (owner when another system)", ""].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, racks.map((r) => h("tr", { key: r.rack.id }, h("td", null, h("b", null, r.rack.name)), h("td", null, r.rack.ru ?? "\u2014"), h("td", null, r.owned ? sec.name : h(Pill, { tone: "info" }, r.ownerName)), h("td", null, r.devices.map((d) => { const e = Object.values(f.production.equipment).find((x2) => x2.legacy?.deviceId === d.id && !x2.removed); const o = e?.ownerDept && !sec.depts.includes(e.ownerDept) && e.ownerDept !== OWNER_SHARED && e.ownerDept !== OWNER_UNASSIGNED ? sectionOfDept(e.ownerDept)?.name : null; return o ? `${d.label} (${o})` : d.label; }).join(", ") || "\u2014"), h("td", { className: "glp-row", style: { gap: 6, flexWrap: "nowrap" } }, h(LinkBtn, { small: true, to: rackBuilderHref(sec.id, r.rack.id) }, "Open"), h(RackDeleteBtn, { rack: r.rack })))))) : h(Empty, { title: `No ${sec.name} racks yet` }, h("p", { className: "glp-dim" }, "Open the rack builder to add one; it is assigned to this system."))
+    );
+  }
+  function SysConnections({ sec, st }) {
+    const f = useFile();
+    const list = [...new Set(st.active.flatMap((d) => connectionsFor(f, d)))];
+    const end = (ep) => ep?.external ? `External \u00B7 ${ep.label ?? ep.name ?? ""}` : `${getDept(ep?.dept)?.name ?? ""}${ep?.systemId && f.production.systems[ep.systemId] ? ` \u00B7 ${f.production.systems[ep.systemId].name}` : ""}`;
+    return h("div", { className: "glp-panel" }, h("h3", null, "Incoming and outgoing connections"), h("p", { className: "glp-faint" }, "Planned connections between this system and others. Cross-system detail, signal paths and the global connection model come in Phase Two."), list.length ? h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["From", "To", "Signal", "Cable"].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, list.map((c) => h("tr", { key: c.id }, h("td", null, end(c.from)), h("td", null, end(c.to)), h("td", null, c.signal ?? c.type ?? "\u2014"), h("td", null, c.cableId ? f.cables?.[c.cableId]?.cable_tag ?? "assigned" : "\u2014"))))) : h("p", { className: "glp-dim" }, "No planned connections yet."), h("div", { className: "glp-row" }, h(LinkBtn, { small: true, to: prodHref("connections") }, "Signal & connections"), h(LinkBtn, { small: true, to: "#" + A().Ku("signal", "flow") }, "Signal flow")));
+  }
+  function SysCables({ sec }) {
+    const f = useFile();
+    const list = sectionCables(f, sec);
+    const loomOf = (c) => c.loomId ? f.looms?.[c.loomId]?.code ?? c.loom : c.loom;
+    const caseName = (id) => (f.truck?.cases ?? []).find((x2) => x2.id === id)?.name;
+    return h("div", { className: "glp-panel" }, h("div", { className: "glp-row" }, h("h3", null, `Cables \u00B7 ${list.length}`), h("span", { className: "glp-sp" }), h(LinkBtn, { small: true, to: "#" + A().Ku("signal", "cables") }, "Cable schedule"), h(LinkBtn, { small: true, to: "#" + A().Ku("racks", "loom-plan") }, "Loom plan")), list.length ? h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Tag", "Length", "Loom", "Case"].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, list.slice(0, 200).map((c) => h("tr", { key: c.id }, h("td", null, c.cable_tag), h("td", null, c.length_ft ? `${c.length_ft}\u2032${c.length_est ? " est" : ""}` : c.length ?? "\u2014"), h("td", null, loomOf(c) ?? "\u2014"), h("td", null, c.case_id ? caseName(c.case_id) ?? "\u2014" : h(Pill, { tone: "warn" }, "no case")))))) : h("p", { className: "glp-dim" }, "No cables yet."), list.length > 200 && h("p", { className: "glp-faint" }, `First 200 of ${list.length}.`));
+  }
+  function SysTransport({ sec }) {
+    const f = useFile();
+    const cases = sectionCases(f, sec);
+    const eq = sectionEquipment(f, sec);
+    const supply = {};
+    for (const e of eq) supply[e.supply ?? "unset"] = (supply[e.supply ?? "unset"] ?? 0) + 1;
+    return F2(
+      h("div", { className: "glp-panel" }, h("h3", null, "Supply"), h("div", { className: "glp-row", style: { flexWrap: "wrap" } }, Object.entries(supply).map(([k, n]) => h(Pill, { key: k, tone: k === "tbd" || k === "unset" ? "warn" : void 0 }, `${SUPPLY_SOURCES.find((x2) => x2.id === k)?.name ?? "Not set"} \u00B7 ${n}`)))),
+      h("div", { className: "glp-panel" }, h("div", { className: "glp-row" }, h("h3", null, `Cases \u00B7 ${cases.length}`), h("span", { className: "glp-sp" }), h(LinkBtn, { small: true, to: "#" + A().Ku("truck") }, "Truck Pack")), cases.length ? h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Case", "Size (in)", "Weight", "Truck"].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, cases.map((c) => {
+        let pl = null;
+        try { pl = placeOfCase(f, c.id); } catch {}
+        return h("tr", { key: c.id }, h("td", null, c.name), h("td", null, [c.d, c.w, c.h].every((x2) => x2 > 0) ? `${c.d} \u00D7 ${c.w} \u00D7 ${c.h}` : h(Pill, { tone: "warn" }, "missing")), h("td", null, c.lb > 0 ? `${c.lb} lb${c.est ? " est" : ""}` : h(Pill, { tone: "warn" }, "missing")), h("td", null, pl?.placed ? `${pl.truckName ?? `Truck ${pl.truck}`} \u00B7 stack ${pl.order}` : h(Pill, { tone: "warn" }, "not loaded")));
+      }))) : h("p", { className: "glp-dim" }, "No cases yet."))
+    );
+  }
+  function SysReview({ sec, st }) {
+    const fixTo = (r) => r.fix?.href ?? (r.fix?.prod ? prodHref(r.fix.prod) : r.fix?.tool ? "#" + A().Ku(r.fix.tool, r.fix.view ?? void 0) : null);
+    return h("div", { className: "glp-panel" }, h("div", { className: "glp-row" }, h("h3", null, `Completion review \u00B7 ${st.reqs.length - st.unresolved.length} of ${st.reqs.length} met`), h("span", { className: "glp-sp" }), h(SectionStatus, { dept: sec.depts.find((d) => st.active.includes(d)) ?? sec.depts[0] })), st.reqs.map((r) => h(Req, { key: r.id, r, fixTo: fixTo(r) })), st.changes.length > 0 && h("div", { className: "glp-note" }, h("b", null, "Changed since confirmation"), h("ul", null, st.changes.slice(0, 12).map((c) => h("li", { key: c.key }, changeText(c))))), (st.history ?? []).length > 0 && h("details", null, h("summary", { className: "glp-cap" }, `History \u00B7 ${st.history.length}`), h("ul", null, st.history.slice().reverse().map((x2, i) => h("li", { key: i, className: "glp-dim" }, `${fmtWhen(x2.at)} \u00B7 ${x2.action}${x2.by ? ` \u00B7 ${x2.by}` : ""}${x2.reason ? ` \u00B7 ${x2.reason}` : ""}`)))));
+  }
   function View({ slug }) {
+    if (secById(slug)) return h("div", { className: "glp glp-page" }, h(SysWorkspace, { key: slug, id: slug }));
+    if (slug === "switching" || slug === "engineering") return h(PpuRedirect, { tab: slug });
     if (getDept(slug)) return h(DeptWorkspace, { dept: slug });
-    const P = { overview: Overview2, scope: ScopeView, info: InfoView, shared: SharedView, equipment: EquipmentView, connections: ConnectionsView, power: PowerView, rentalworks: RentalWorksView, readiness: ReadinessView, templates: TemplatesView, pm: PMView, rack: RackView, patch: PatchView, cabling: CablingView, trace: TraceView, validation: ValidationView, revisions: RevisionsView, add: AddView, flow: FlowView, looms: LoomsView, exports: ExportsView, scan: ScanView, crew: CrewView }[slug] ?? Overview2;
+    const P = { overview: Overview2, scope: ScopeView, info: InfoView, shared: SharedView, equipment: EquipmentView, connections: ConnectionsView, "system-map": SystemMapView, power: PowerView, rentalworks: RentalWorksView, library: LibraryView, integrations: IntegrationsView, readiness: ReadinessView, templates: TemplatesView, pm: PMView, rack: RackView, patch: PatchView, cabling: CablingView, trace: TraceView, validation: ValidationView, revisions: RevisionsView, add: AddView, flow: FlowView, looms: LoomsView, exports: ExportsView, scan: ScanView, crew: CrewView }[slug] ?? Overview2;
     return h("div", { className: "glp glp-page" }, h(ModalHost), h(P));
   }
   function Dashboard() {
@@ -12440,10 +17856,6 @@ tr[data-skip]{opacity:.45}
     const R3 = useReadiness(f);
     if (!f.production) return null;
     const active = activeDepts(f);
-    const sum = summary(f);
-    const deps = dependencyList(f);
-    const outDeps = deps.filter((d) => d.status === "outstanding");
-    const rel = f.binder?.published;
     return h(
       "section",
       { className: "glp glp-dash", "aria-label": "Production" },
@@ -12452,10 +17864,10 @@ tr[data-skip]{opacity:.45}
         "div",
         { className: "glp-head" },
         h("h2", null, "Production"),
-        !R3.empty && h(Pill, { tone: R3.pct === 100 ? "ok" : "warn", title: `${R3.done} of ${R3.total} requirements` }, `${R3.pct}% ready`),
+        !R3.empty && h(Pill, { tone: R3.pct === 100 ? "ok" : "warn", title: `${R3.done} of ${R3.total} Production Scope requirements. Engineering, shop testing and commissioning are tracked separately.` }, `${R3.pct}% of scope requirements`),
+        (() => { let n = 0, u = 0; try { const I = netIssues(f); n = I.filter((i) => i.sev !== "unv").length; u = I.length - n; } catch {} return h(Link, { to: prodHref("system-map"), className: "glp-pill", "data-tone": n ? "warn" : u ? "info" : "ok", title: "Open the System map" }, n ? `System map \u00B7 ${n} open${u ? ` \u00B7 ${u} not verified` : ""}` : u ? `System map \u00B7 ${u} not verified` : "System map \u00B7 nothing open"); })(),
         h("span", { className: "glp-sp" }),
-        h(Btn, { primary: true, onClick: () => openAddDepartment() }, "+ Add department"),
-        h(Btn, { onClick: () => openModal({ component: ShowTemplateModal }) }, "Apply show template"),
+        h(LinkBtn, { to: prodHref("system-map") }, "System map"),
         h(LinkBtn, { to: prodHref("scope") }, "Production scope")
       ),
       !active.length ? h(
@@ -12473,24 +17885,73 @@ tr[data-skip]{opacity:.45}
           } }, "Add Standalone Equipment")
         )
       ) : F2(
-        h(
-          "div",
-          { className: "glp-strip" },
-          h("span", null, h("b", null, active.length), " departments"),
-          h("span", null, h("b", null, Object.values(f.production.systems).filter((s) => !s.archived && isActive(f, s.dept)).length), " systems"),
-          h("span", null, h("b", null, sum.total), " items \xB7 ", h("b", null, sum.pull), " company pull"),
-          h("span", null, h("b", null, `${sum.confirmed}/${sum.confirmed + sum.unconfirmed}`), " confirmed"),
-          outDeps.length > 0 && h("span", { className: "glp-bad" }, `${outDeps.length} missing dependenc${outDeps.length > 1 ? "ies" : "y"}`),
-          sum.unassigned > 0 && h(Link, { to: prodHref("equipment"), className: "glp-warn" }, `${sum.unassigned} unassigned item${sum.unassigned > 1 ? "s" : ""} to review`),
-          sum.shared > 0 && h("span", null, h("b", null, sum.shared), " shared"),
-          h("span", null, "Release: ", h("b", null, rel ? `binder ${rel.version} published` : "not released"))
-        ),
-        h("div", { className: "glp-grid" }, active.map((id) => h(DeptCard, { key: id, id, R: R3 })))
+        h("div", { className: "glp-grid" }, active.map((id) => h(DeptCard, { key: id, id, R: R3 })), h("button", { type: "button", className: "glp-card glp-add-dept", style: { "--glp-c": "#FFFFFF" }, onClick: () => openAddDepartment(), "aria-label": "Add department" }, h("span", { className: "glp-add-plus", "aria-hidden": "true" }, "+"), h("b", null, "Add department"))),
+        GLProd.auto?.ui?.Scopes && h(GLProd.auto.ui.Scopes)
       )
+    );
+  }
+  /** The Screens card on Production overview carries the Screens system overview: status, next action, and each figure once, every one opening its own workspace tab. */
+  function ScreensDeptCard({ f, d, sec, ss, addSys }) {
+    const noun = sec.depts.length > 1 ? "Systems" : cap(d.systemNoun) + "s";
+    const act = sec.depts.filter((x2) => isActive(f, x2));
+    const screens = act.flatMap((x2) => systemsOf(f, x2)).filter((s) => s.type !== "shared");
+    const eq = sectionEquipment(f, sec), racks = sectionRacks(f, sec), cables = sectionCables(f, sec), cases = sectionCases(f, sec);
+    const conns = [...new Set(act.flatMap((x2) => connectionsFor(f, x2)))];
+    const onTruck = cases.filter((c) => { try { return placeOfCase(f, c.id).placed; } catch { return false; } }).length;
+    const looms = cables.filter((c) => c.loomId).length, devs = eq.filter((e) => e.kind === "instance").length, owned = racks.filter((r) => r.owned).length;
+    const names = new Map();
+    for (const s of screens) names.set(s.name, (names.get(s.name) ?? 0) + 1);
+    const next = nextAction(ss, sec);
+    const stat = (tab, label2, n, sub, tone) => h(Link, { key: tab, to: sysHref(sec.id, tab), className: "glp-dept-stat", "data-tone": tone, title: `Open ${sec.name} \u203A ${label2}` }, h("span", null, label2), h("b", null, n), h("small", null, sub || "\u00A0"));
+    return h(
+      "div",
+      { className: "glp-card", "data-rich": "", style: { "--glp-c": d.color } },
+      h("div", { className: "glp-row" }, h("b", null, d.parent ? `PPU \u00B7 ${d.name}` : d.name), h("span", { className: "glp-sp" }), h(Pill, { tone: ss.tone }, ss.label), ss.unresolved.length > 0 && h("span", { className: "glp-faint" }, `${ss.unresolved.length} unresolved`)),
+      h(NetSectionStrip, { f, sec, ss }),
+      next && h(Link, { to: sysHref(sec.id, next.tab), className: "glp-dept-next" }, h("b", null, "Next:"), next.text, " \u2192"),
+      h("div", { className: "glp-dept-stats" },
+        stat("config", noun, screens.length, [...names].map(([n, k]) => k > 1 ? `${n} \u00D7${k}` : n).join(" \u00B7 ") || "none yet"),
+        stat("equipment", "Equipment", eq.length, `${devs} device${devs === 1 ? "" : "s"}`),
+        stat("racks", "Racks", racks.length, racks.length ? `${owned} owned` : ""),
+        stat("connections", "Connections", conns.length, conns.length ? "planned" : "none planned"),
+        stat("cables", "Cables", cables.length, `${looms} in looms`, cables.length && !looms ? "warn" : void 0),
+        stat("transport", "Cases", cases.length, `${onTruck} on a truck`, cases.length && onTruck < cases.length ? "warn" : void 0)
+      ),
+      sec.id === "screens" ? h(ScreensCardActions, { f }) : sec.id === "cameras" ? h(CamCardActions, { f }) : h("div", { className: "glp-row" }, h(LinkBtn, { to: prodHref(sec.id), small: true, primary: true }, "Open department"), h(Btn, { small: true, onClick: addSys }, `+ Add ${d.systemNoun}`), sec.id === "cameras" && A().CamPlotBtn && h("span", { className: "glp-cam-plot" }, h(A().CamPlotBtn, { cls: "glp-btn", linkCls: "glp-btn" })))
+    );
+  }
+  /** Screens card: every screen's guided build, read from the same stage checks the builder shows. Add opens the Setup assistant here; Create opens the Guided Screen Builder. */
+  function ScreensCardActions({ f }) {
+    let D = null;
+    try { D = A().useDerived(); } catch {}
+    const rows = useMemo(() => Object.values(f.ledWalls ?? {}).map((w) => {
+      let G = null;
+      try { G = guidedStages(f, w.id, { attention: D?.attention, appReadiness: D?.readiness, derivedLed: D?.derived?.led ?? null, checks: (D?.derived?.led ?? []).find((x2) => x2.wall.id === w.id)?.checks ?? [], visited: A().gsbProgress?.(w.id)?.visited }); } catch (e) { console.error("GENLOCK screens card", e); }
+      return { w, G, confirmed: !!G?.completion?.confirmed, last: A().gsbProgress?.(w.id)?.stage ?? null };
+    }), [f, D]);
+    const [pick, setPick] = useState("");
+    const open = rows.filter((r) => !r.confirmed), blk = rows.reduce((a, r) => a + (r.G?.blocking ?? 0), 0), first = open[0];
+    const issueAt = rows.find((r) => r.G?.blocking) ?? first;
+    const go = (h2) => { location.hash = h2; };
+    const resume = (r) => go(A().gsbHref(r.w.id, r.last ?? r.G?.next?.key ?? "setup"));
+    return F2(
+      A().ScrSetupHost && h(A().ScrSetupHost),
+      rows.length > 0 && h("div", { className: "glp-scr-sum" },
+        h("span", { "data-tone": rows.length - open.length === rows.length ? "ok" : void 0 }, h("b", null, rows.length - open.length), " confirmed"),
+        h("span", { "data-tone": open.length ? "warn" : void 0 }, h("b", null, open.length), " in progress"),
+        h("span", { "data-tone": blk ? "bad" : void 0 }, h("b", null, blk), ` blocking issue${blk === 1 ? "" : "s"}`),
+        first && h("span", { className: "glp-faint" }, `Next: ${first.w.name} \u203A ${first.G?.next?.name ?? "Final Review"}`)),
+      h("div", { className: "glp-row", style: { flexWrap: "wrap" } },
+        h(Btn, { small: true, primary: !rows.length, onClick: () => A().scrAdd((id) => go(A().gsbHref(id, "setup"))) }, "+ Add screen"),
+        rows.length > 0 && h(LinkBtn, { small: true, to: "#" + A().Ku("led", "overview") }, "Open Screens"),
+        open.length === 1 && h(Btn, { small: true, primary: true, onClick: () => resume(open[0]) }, `Resume ${open[0].w.name}`),
+        open.length > 1 && h("select", { className: "glp-scr-resume", "aria-label": "Resume a screen build", value: pick, onChange: (e) => { const r = rows.find((x2) => x2.w.id === e.target.value); setPick(""); r && resume(r); } }, h("option", { value: "" }, `Resume build\u2026 (${open.length})`), open.map((r) => h("option", { key: r.w.id, value: r.w.id }, `${r.w.name} \u00B7 ${r.G ? GSB_LABEL[r.G.stages.find((x2) => x2.key === (r.last ?? r.G.next?.key))?.status ?? "progress"] : ""}${r.last ? ` \u00B7 at ${GSB_STAGES.find((x2) => x2[0] === r.last)?.[1]}` : ""}`))),
+        blk > 0 && issueAt && h(Btn, { small: true, onClick: () => go(A().gsbHref(issueAt.w.id, issueAt.G?.stages.find((x2) => x2.blocking.length)?.key ?? "review")) }, "Review issues"))
     );
   }
   function DeptCard({ id, R: R3 }) {
     const f = useFile();
+    const S3 = useScope(f);
     const d = getDept(id);
     const st = deptStats(f, id);
     const r = R3.depts?.[id];
@@ -12499,6 +17960,8 @@ tr[data-skip]{opacity:.45}
     const addSys = () => {
       location.hash = deptHref(id);
     };
+    const rsec = ["screens", "cameras", "rigging", "engineering", "switching", "servers"].includes(id) ? sectionOfDept(id) : null, rss = rsec ? S3.sections.find((x2) => x2.id === rsec.id) : null;
+    if (rsec && rss?.applicable) return h(ScreensDeptCard, { f, d, sec: rsec, ss: rss, addSys });
     return h(
       "div",
       { className: "glp-card", style: { "--glp-c": d.color } },
@@ -12544,7 +18007,7 @@ tr[data-skip]{opacity:.45}
     const f = useFile();
     const R3 = useReadiness(f);
     return F2(
-      h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Show overview"), h("h2", null, f.show?.name || "Untitled show")), h("span", { className: "glp-dim" }, [f.show?.client, f.show?.venueName, f.show?.city, f.show?.showDate].filter(Boolean).join(" \xB7 "))),
+      h("div", { className: "glp-head glp-showhead" }, h("div", null, h("span", { className: "glp-cap" }, "Show overview"), h("h2", { className: "glp-showline" }, h("span", null, f.show?.name || "Untitled show"), ...[[f.show?.venueName, f.show?.city].filter(Boolean).join(", "), (() => { const d = f.show?.showDate; if (!d) return ""; const t = new Date(d + "T12:00:00"); return isNaN(t) ? d : t.toLocaleDateString(void 0, { weekday: "short", day: "numeric", month: "short", year: "numeric" }); })()].filter(Boolean).map((x2, i) => F2(h("i", { key: "s" + i, "aria-hidden": "true" }, "\u00B7"), h("span", { key: "v" + i }, x2)))), f.show?.client && h("span", { className: "glp-dim" }, `Client: ${f.show.client}`))),
       h(Dashboard),
       f.production?.migration && h(
         "div",
@@ -12555,33 +18018,1180 @@ tr[data-skip]{opacity:.45}
       R3.review.length > 0 && h("div", { className: "glp-panel" }, R3.review.map((r) => h(Req, { key: r.id, r, fixTo: fixHref(r) })))
     );
   }
+  function useScope(f) {
+    let d = null;
+    try {
+      d = A().useDerived();
+    } catch {
+    }
+    return d?.scope ?? scopeStatus(f, {});
+  }
+  function showRev() {
+    try {
+      return A().binder?.rev?.() ?? null;
+    } catch {
+      return null;
+    }
+  }
+  var fmtWhen = (s) => String(s ?? "").replace("T", " ").slice(0, 16);
+  function ConfirmSectionModal({ id }) {
+    const f = useFile();
+    const S2 = useScope(f);
+    const st = S2.sections.find((s) => s.id === id);
+    const [name, setName] = useState(whoAmI());
+    const rev = showRev();
+    if (!st) return null;
+    const go2 = () => {
+      const by = name.trim();
+      if (!by) return toast("Type your name to record the confirmation.", true);
+      setMe(by);
+      const d = A().derive(getFile());
+      const r = commit(`Confirm ${st.name}`, (x2) => confirmSection(x2, id, { by, rev, ctx: { appReadiness: d.readiness, attention: d.attention } }));
+      if (r.ok) {
+        closeModal();
+        toast(`${st.name} confirmed.`);
+      }
+    };
+    return h(
+      Modal,
+      { title: `Confirm ${st.name}?`, footer: F2(h(Btn, { primary: true, onClick: go2, disabled: !st.canConfirm }, "Confirm section"), h(Btn, { onClick: closeModal }, "Cancel")) },
+      h("p", { className: "glp-dim" }, `You are confirming that ${st.name} is complete and correct as it stands in this show: ${st.reqs.length} check${st.reqs.length === 1 ? "" : "s"} met, nothing unresolved.`),
+      st.changes.length > 0 && h("div", { className: "glp-dim" }, h("b", null, `Changed since it was last confirmed (${st.changes.length})`), h("ul", null, st.changes.slice(0, 8).map((c) => h("li", { key: c.key }, changeText(c))), st.changes.length > 8 && h("li", null, `+ ${st.changes.length - 8} more`))),
+      h("p", { className: "glp-dim" }, `Recorded with your name, the time${rev ? ` and show revision ${rev}` : ""}. The name is typed on this device and is not verified.`),
+      h(Field, { label: "Your name" }, h("input", { value: name, onChange: (e) => setName(e.target.value), autoFocus: true, "aria-label": "Your name", onKeyDown: (e) => e.key === "Enter" && go2() }))
+    );
+  }
+  var openConfirmSection = (id) => openModal({ component: ConfirmSectionModal, props: { id } });
+  var withdrawSection = (st) => commit(`Withdraw confirmation of ${st.name}`, (x2) => withdrawConfirmation(x2, st.id, { by: whoAmI(), rev: showRev() }));
+  /** One status control per section: state, unresolved count, confirm. Used on Production scope and in each department header. */
+  function SectionStatus({ dept }) {
+    const f = useFile();
+    const S2 = useScope(f);
+    const sec = sectionOfDept(dept);
+    const st = sec ? S2.sections.find((s) => s.id === sec.id) : null;
+    if (!st) return null;
+    return F2(
+      h(Link, { to: prodHref("scope"), className: "glp-pill", "data-tone": st.tone, "data-life": st.state, title: `${st.name}: section status. Open Production scope` }, `${st.label}${st.unresolved.length ? ` · ${st.unresolved.length} unresolved` : st.changes.length ? ` · ${st.changes.length} changed` : ""}`),
+      st.canConfirm && h(Btn, { small: true, primary: true, onClick: () => openConfirmSection(st.id) }, st.state === "reconfirm" ? "Reconfirm" : "Confirm section")
+    );
+  }
+  function SectionLifecyclePanel() {
+    const f = useFile();
+    const S2 = useScope(f);
+    const [open, setOpen] = useState(null);
+    return h(
+      "section",
+      { className: "glp-panel", id: "glp-lifecycle", "data-mode": S2.mode },
+      h("div", { className: "glp-row" }, h("h3", null, "Section status"), h(Pill, { tone: S2.allConfirmed ? "ok" : "warn" }, S2.label), h("span", { className: "glp-sp" }), h("span", { className: "glp-faint" }, `${S2.confirmed} of ${S2.applicable} confirmed · ${S2.unresolved} unresolved`)),
+      S2.legacy && !S2.allConfirmed && h("p", { className: "glp-dim" }, "This show was built before section confirmation existed. Nothing has been confirmed automatically, and Venue, Truck Pack and the Show Binder stay open. Documents already issued remain available; a section is confirmed only when someone confirms it here."),
+      h("div", { className: "glp-lc-grid" }, h("div", { id: "glp-ws-slot", className: "glp-ws-slot", "aria-label": "Workspaces" }), h(
+        "table",
+        { className: "glp-table" },
+        h("thead", null, h("tr", null, ["Section · status", "Unresolved", "Confirmation", ""].map((x2) => h("th", { key: x2 }, x2)))),
+        h("tbody", null, S2.sections.flatMap((st) => [
+          h(
+            "tr",
+            { key: st.id, "data-section": st.id, "data-life": st.state },
+            h("td", null, h("div", { className: "glp-lc-name" }, h("b", null, st.name), st.applicable && st.depts.length > 1 ? h("span", { className: "glp-faint" }, " · " + st.active.map((d) => getDept(d).name).join(" · ")) : null), h(Pill, { tone: st.tone }, st.label), st.changes.length > 0 && h("div", null, h("button", { type: "button", className: "glp-link", onClick: () => setOpen(open === st.id ? null : st.id) }, `${st.changes.length} ${CLASS_NAME[st.changeClass].toLowerCase()} change${st.changes.length === 1 ? "" : "s"} since`))),
+            h("td", null, !st.applicable ? "—" : st.unresolved.length ? h("button", { type: "button", className: "glp-link", onClick: () => setOpen(open === st.id ? null : st.id), "aria-expanded": open === st.id }, `${st.unresolved.length} of ${st.reqs.length}`) : `0 of ${st.reqs.length}`),
+            h("td", { className: "glp-dim" }, st.confirmed ? `${fmtWhen(st.confirmed.at)} · ${st.confirmed.by}${st.confirmed.rev ? ` · ${st.confirmed.rev}` : ""}` : st.applicable ? "Not confirmed" : "—"),
+            h(
+              "td",
+              null,
+              st.applicable && h(Btn, { small: true, primary: st.canConfirm, disabled: !st.canConfirm, title: st.canConfirm ? "Record your confirmation" : st.state === "confirmed" ? "Already confirmed" : st.state === "none" ? "Nothing has been set up in this section yet" : `Resolve the ${st.unresolved.length} open item${st.unresolved.length === 1 ? "" : "s"} first`, onClick: () => openConfirmSection(st.id) }, st.state === "reconfirm" ? "Reconfirm" : "Confirm"),
+              st.confirmed && F2(" ", h(Btn, { small: true, onClick: () => withdrawSection(st) }, "Withdraw")),
+              F2(" ", h(LinkBtn, { small: true, to: prodHref(st.id) }, st.applicable ? "Open" : st.undecided ? "Decide" : "View"))
+            )
+          ),
+          open === st.id && (st.unresolved.length > 0 || st.changes.length > 0) && h("tr", { key: `${st.id}-u`, "data-section-detail": st.id }, h("td", { colSpan: 4 }, st.changes.length > 0 && h("div", { className: "glp-dim" }, h("b", null, "Changed since it was confirmed"), h("ul", null, st.changes.slice(0, 12).map((c) => h("li", { key: c.key }, changeText(c))), st.changes.length > 12 && h("li", null, `+ ${st.changes.length - 12} more`))), st.unresolved.map((r) => h(Req, { key: r.id, r, fixTo: fixHref(r) }))))
+        ]))
+      )),
+      h("p", { className: "glp-faint" }, "Not Applicable is a recorded decision: on new shows every section is either in scope or marked Not Applicable, and a Not Applicable section that still holds systems or equipment is flagged. A section can be confirmed only when nothing in it is unresolved. After confirmation, a scope change (what is in the show, how many) or a technical change (specification, wiring, rack layout, screen configuration) asks for review again; an operational change (Venue position, truck, cable length) does not.")
+    );
+  }
+  // src/production/ui/sharededit.js
+  // One editor for an item's shared fields, opened from any workspace. Operational tools never edit technical fields directly.
+  function recordsForWorkspace(file, where) {
+    const eq = Object.values(file.production?.equipment ?? {}).filter((e) => !e.removed && !e.archived);
+    if (where === "venue") {
+      const ids = new Set((file.venue?.pieces ?? []).map((x2) => x2.equipmentId).filter(Boolean));
+      return eq.filter((e) => ids.has(e.id));
+    }
+    if (where === "truck") {
+      const ids = new Set((file.truck?.cases ?? []).map((c) => c.equipmentId).filter(Boolean));
+      return eq.filter((e) => ids.has(e.id));
+    }
+    return eq.filter((e) => e.kind === "rack" || e.kind === "case" || e.legacy?.deviceId || counts(file, e));
+  }
+  var originLabel = (e) => e.ownerDept === OWNER_SHARED || e.shared ? "Shared" : e.ownerDept === OWNER_UNASSIGNED || !e.ownerDept ? "Not in a section" : sectionOfDept(e.ownerDept)?.name ?? getDept(e.ownerDept)?.name ?? e.ownerDept;
+  function SharedEditorModal({ where, id }) {
+    const f = useFile();
+    const S2 = useScope(f);
+    const [sel, setSel] = useState(id ?? null);
+    const [q2, setQ] = useState("");
+    const [sub, setSub] = useState("");
+    const all = useMemo(() => recordsForWorkspace(f, where), [f, where]);
+    const e = sel ? f.production?.equipment?.[sel] : null;
+    const list = all.filter((x2) => !q2 || `${x2.name} ${x2.model ?? ""}`.toLowerCase().includes(q2.toLowerCase())).slice(0, 60);
+    const sec = e ? sectionOfDept(e.ownerDept) : null;
+    const st = sec ? S2.sections.find((s) => s.id === sec.id) : null;
+    const put = (label2, patch) => commit(label2, (x2) => setShared(x2, e.id, patch), ["home", "truck", "venue", "racks", "binder"]);
+    const dev = e?.legacy?.deviceId ? f.devices?.[e.legacy.deviceId] : null;
+    const chk = dev && sub ? substitutionCheck(f, dev.id, sub) : null;
+    const profs = dev ? Object.values(f.gearProfiles ?? {}).filter((g) => g.id !== dev.profileId && g.kind !== "tile").sort((a, b) => String(a.name).localeCompare(String(b.name))) : [];
+    const cfgHref = !e ? null : e.kind === "rack" || dev?.rack ? prodHref("rack") : e.ownerSystem && f.production.systems?.[e.ownerSystem]?.links?.ledWallId ? href("led", "wall") : getDept(e.ownerDept) ? prodHref(e.ownerDept) : prodHref("equipment");
+    const sys = e?.ownerSystem ? f.production.systems?.[e.ownerSystem] : null;
+    const depts = [[OWNER_UNASSIGNED, "Not assigned"], [OWNER_SHARED, "Shared (all sections)"], ...activeDepts(f).map((d) => [d, getDept(d).parent ? `PPU · ${getDept(d).name}` : getDept(d).name])];
+    const go2 = (to) => {
+      closeModal();
+      location.hash = to;
+    };
+    return h(
+      Modal,
+      { title: e ? `Edit equipment · ${e.name}` : `Edit equipment${where === "venue" ? " · placed in Venue" : where === "truck" ? " · packed in Truck Pack" : ""}`, footer: F2(e && !id && h(Btn, { onClick: () => setSel(null) }, "‹ All items"), h(Btn, { onClick: closeModal }, "Close")) },
+      !e ? F2(
+        h("p", { className: "glp-dim" }, "One record per item. What you change here is the same record every workspace reads."),
+        h("input", { value: q2, onChange: (ev) => setQ(ev.target.value), placeholder: "Find an item", "aria-label": "Find an item", autoFocus: true, style: { width: "100%" } }),
+        h("table", { className: "glp-table", id: "glp-sharededit-list" }, h("thead", null, h("tr", null, ["Item", "Originating section", ""].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, list.map((x2) => h("tr", { key: x2.id }, h("td", null, x2.name), h("td", { className: "glp-dim" }, originLabel(x2)), h("td", null, h(Btn, { small: true, onClick: () => setSel(x2.id) }, "Edit")))))),
+        all.length > list.length && h("p", { className: "glp-faint" }, `${all.length - list.length} more. Type to narrow the list.`)
+      ) : F2(
+        h("div", { className: "glp-row", "data-origin": sec?.id ?? e.ownerDept }, h("span", { className: "glp-cap" }, "Originating section"), h("b", null, originLabel(e)), st && h(Pill, { tone: st.tone }, st.label), sys && h("span", { className: "glp-dim" }, `System: ${sys.name}`)),
+        st?.state === "confirmed" && h("p", { className: "glp-note" }, `${st.name} is confirmed. Size, weight, department or a substitution here will ask ${st.name} to reconfirm. The name and I-Code will not.`),
+        h(
+          "div",
+          { className: "glp-form", style: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 8 } },
+          h(Field, { label: "Name", wide: true }, h(Input, { value: e.name, onCommit: (v) => v.trim() && put(`Rename ${e.name}`, { name: v }) })),
+          h(Field, { label: "Department" }, h(Select, { value: e.ownerDept ?? OWNER_UNASSIGNED, options: depts, onChange: (v) => put(`Assign ${e.name}`, { dept: v }) })),
+          h(Field, { label: "I-Code (leave blank if unknown)" }, h(Input, { value: e.rwRef?.icode ?? "", onCommit: (v) => put(`I-Code for ${e.name}`, { icode: v }) })),
+          ...["d", "w", "h"].map((k) => h(Field, { key: k, label: { d: "Depth in", w: "Width in", h: "Height in" }[k] }, h(Input, { value: e.dims?.[k] ?? "", inputMode: "decimal", onCommit: (v) => put(`Size of ${e.name}`, { dims: { [k]: v } }) }))),
+          h(Field, { label: "Weight lb" }, h(Input, { value: e.weightLb ?? "", inputMode: "decimal", onCommit: (v) => put(`Weight of ${e.name}`, { weightLb: v }) }))
+        ),
+        e.sizeEst && h("p", { className: "glp-faint" }, "Size and weight are estimates until edited."),
+        h("p", { className: "glp-dim" }, h("b", null, "Deployment "), deploymentText(f, { equipmentId: e.id }) || "Not placed in Venue", h("br"), h("b", null, "Transport "), transportText(f, { equipmentId: e.id }) || "Not packed", h("br"), h("span", { className: "glp-faint" }, "Position is set in Venue and truck placement in Truck Pack. Neither changes the item's technical configuration.")),
+        h(
+          "div",
+          { className: "glp-row", id: "glp-sharededit-actions" },
+          (e.ownerDept === OWNER_UNASSIGNED || !e.ownerDept) && h("span", { className: "glp-note" }, "Add to Production Scope: choose a department above."),
+          cfgHref && h(Btn, { small: true, onClick: () => go2(cfgHref) }, "Edit original configuration"),
+          sec && h(Btn, { small: true, onClick: () => go2(prodHref(e.ownerDept)) }, `Review affected system${sys ? ` · ${sys.name}` : ""}`)
+        ),
+        dev && h(
+          "div",
+          { className: "glp-panel", id: "glp-sharededit-sub" },
+          h("div", { className: "glp-row" }, h("b", null, "Request equipment substitution"), h("span", { className: "glp-dim" }, `Now: ${f.gearProfiles?.[dev.profileId]?.name ?? "no definition"}`)),
+          h(Select, { value: sub, onChange: setSub, options: [["", "Choose a replacement definition"], ...profs.map((g) => [g.id, `${g.name}${g.cat ? ` · ${g.cat}` : ""}`])], "aria-label": "Replacement definition" }),
+          chk && (chk.issues.length ? h("div", { className: "glp-note" }, `${chk.issues.length} connection${chk.issues.length === 1 ? "" : "s"} would not fit ${chk.to}:`, h("ul", null, chk.issues.slice(0, 8).map((i) => h("li", { key: i.portId }, `${i.port}: ${i.reason}${i.tags.length ? ` (${i.tags.join(", ")})` : ""}`))), "Move or remove those cables first, in Cables.") : h("p", { className: "glp-dim" }, `Every connected port exists on ${chk.to}.`)),
+          chk && h(Btn, { small: true, primary: true, disabled: chk.issues.length > 0, onClick: () => {
+            const r = commit(`Substitute ${e.name}: ${chk.to}`, (x2) => {
+              const out2 = replaceDevice(x2, dev.id, sub);
+              if (out2?.error) throw new Error(out2.error);
+            }, ["racks", "signal", "home", "binder"]);
+            if (r.ok) {
+              setSub("");
+              toast(`${e.name} is now ${chk.to}.`);
+            }
+          } }, "Substitute")
+        )
+      )
+    );
+  }
+  var openSharedEditor = (props = {}) => openModal({ component: SharedEditorModal, props });
+  function EditEquipmentBtn() {
+    const hash = location.hash;
+    const where = /^#\/venue/.test(hash) ? "venue" : /^#\/truck/.test(hash) ? "truck" : null;
+    if (!where) return null;
+    return F2(h(ModalHost), h("button", { type: "button", className: "ocgn-ic glp-editeq", style: { width: "auto", padding: "0 10px", fontSize: 12 }, onClick: () => openSharedEditor({ where }), title: "Edit an item's shared record: name, department, I-Code, size and weight. Shows its originating section." }, "Edit equipment"));
+  }
+  // src/production/ui/screenstatus.js
+  function useScreenCompletion(ref) {
+    const f = useFile();
+    let d = null;
+    try {
+      d = A().useDerived();
+    } catch {
+    }
+    return useMemo(() => {
+      try {
+        return screenCompletion(f, ref, d ? { attention: d.attention, appReadiness: d.readiness } : {});
+      } catch (e) {
+        console.error("GENLOCK screen completion", e);
+        return null;
+      }
+    }, [f, ref, d]);
+  }
+  function ConfirmScreenModal({ id }) {
+    const C = useScreenCompletion(id);
+    const [name, setName] = useState(whoAmI());
+    const rev = showRev();
+    if (!C) return null;
+    const go2 = () => {
+      const by = name.trim();
+      if (!by) return toast("Type your name to record the confirmation.", true);
+      setMe(by);
+      const d = A().derive(getFile());
+      const r = commit(`Confirm ${C.name} as Builder Complete`, (x2) => confirmScreen(x2, id, { by, rev, ctx: { attention: d.attention, appReadiness: d.readiness } }), ["home", "led"]);
+      if (r.ok) {
+        closeModal();
+        toast(`${C.name} is Builder Complete.`);
+      }
+    };
+    return h(
+      Modal,
+      { title: `Confirm ${C.name}?`, footer: F2(h(Btn, { primary: true, onClick: go2, disabled: !C.canConfirm }, "Confirm screen"), h(Btn, { onClick: closeModal }, "Cancel")) },
+      h("p", { className: "glp-dim" }, `You are confirming that ${C.name} is complete as planned: ${C.checks.filter((c) => c.ok).length} check${C.checks.filter((c) => c.ok).length === 1 ? "" : "s"} met, nothing blocking${C.warnings.length ? `, ${C.warnings.length} warning${C.warnings.length === 1 ? "" : "s"} noted` : ""}.`),
+      h("p", { className: "glp-dim" }, "This is a planning confirmation. It does not record that anything was physically connected or tested, and it is separate from Shop Verified, Show Ready and Binder release."),
+      h(Field, { label: "Your name" }, h("input", { value: name, onChange: (e) => setName(e.target.value), autoFocus: true, "aria-label": "Your name", onKeyDown: (e) => e.key === "Enter" && go2() }))
+    );
+  }
+  /** The one place a screen's state is shown. Used in the Screens department workspace and in Screens Review. */
+  function ScreenStatusPanel({ id, compact }) {
+    const C = useScreenCompletion(id);
+    const [open, setOpen] = useState(false);
+    if (!C) return null;
+    const steps = [["complete", "Builder Complete", C.confirmed ? `${fmtWhen(C.confirmed.at)} \u00B7 ${C.confirmed.by}` : C.reopened ? "Reopened: confirm again" : "Not confirmed"], ["shop", "Shop Verified", C.shop.detail], ["show", "Show Ready", C.show.detail]];
+    const order = ["progress", "ready", "complete", "shop", "show"];
+    return h(
+      "div",
+      { className: "glp-panel glp-screenstatus", "data-screen": C.systemId, "data-state": C.state, style: { marginBottom: 10 } },
+      h(ModalHost),
+      h(
+        "div",
+        { className: "glp-row" },
+        h("b", null, compact ? `${C.name} \u00B7 system status` : "System status"),
+        h(Pill, { tone: C.tone }, C.label),
+        C.blocking.length > 0 && h("button", { type: "button", className: "glp-link", "aria-expanded": open, onClick: () => setOpen(!open) }, `${C.blocking.length} blocking`),
+        C.warnings.length > 0 && h("button", { type: "button", className: "glp-link", onClick: () => setOpen(!open) }, `${C.warnings.length} to review`),
+        h("span", { className: "glp-sp" }),
+        C.canConfirm && h(Btn, { small: true, primary: true, onClick: () => openModal({ component: ConfirmScreenModal, props: { id: C.systemId } }) }, "Confirm screen"),
+        C.confirmed && h(Btn, { small: true, onClick: () => commit(`Withdraw confirmation of ${C.name}`, (x2) => withdrawScreen(x2, C.systemId, { by: whoAmI() }), ["home", "led"]) }, "Withdraw")
+      ),
+      C.state === "progress" && C.blocking[0] && h("div", { className: "glp-dim" }, "Next: ", fixHref(C.blocking[0]) ? h(Link, { to: fixHref(C.blocking[0]), className: "glp-link" }, C.blocking[0].label) : C.blocking[0].label),
+      C.reopened && C.changes.length > 0 && h("div", { className: "glp-dim" }, `Changed since it was confirmed: ${C.changes.slice(0, 3).map(changeText).join("; ")}${C.changes.length > 3 ? "\u2026" : ""}`),
+      h("div", { className: "glp-faint" }, steps.map(([k, l, t], i) => h("span", { key: k, style: { marginRight: 14 } }, `${order.indexOf(C.state) >= order.indexOf(k) ? "\u2713" : "\u25CB"} ${l}: ${t}`)), h("span", null, `Binder release: ${C.release.binder ? `published ${C.release.binder}` : "not published"} (tracked separately)`)),
+      open && h("div", null, [...C.blocking, ...C.warnings].map((c) => h(Req, { key: c.id, r: { label: `${c.source}: ${c.label}${c.blocking ? "" : " (warning)"}`, done: false }, fixTo: fixHref(c) })))
+    );
+  }
+  function InterfaceModal({ portId, name }) {
+    const f = useFile();
+    const cur = f.production?.interfaces?.[portId] ?? {};
+    const [v, setV] = useState({ provider: cur.provider ?? "", format: cur.format ?? "", notes: cur.notes ?? "", by: whoAmI() });
+    const go2 = () => {
+      const r = commit(`Define external feed at ${name}`, (x2) => setInterface(x2, portId, v), ["signal", "led", "home", "binder"]);
+      if (r.ok) {
+        setMe(v.by.trim());
+        closeModal();
+        toast(`${name}: fed by ${v.provider}.`);
+      }
+    };
+    return h(
+      Modal,
+      { title: `External feed at ${name}`, footer: F2(h(Btn, { primary: true, onClick: go2 }, "Confirm interface"), cur.confirmed && h(Btn, { danger: true, onClick: () => {
+        commit(`Remove external feed at ${name}`, (x2) => clearInterface(x2, portId), ["signal", "led", "home", "binder"]);
+        closeModal();
+      } }, "Remove"), h(Btn, { onClick: closeModal }, "Cancel")) },
+      h("p", { className: "glp-dim" }, "Use this when another vendor, the client or the venue hands you the video feed. The path then starts at this input. Their equipment is not modelled."),
+      h("div", { className: "glp-form" }, h(Field, { label: "Provided by" }, h("input", { value: v.provider, onChange: (e) => setV({ ...v, provider: e.target.value }), placeholder: "Vendor, client or venue", "aria-label": "Provided by", autoFocus: true })), h(Field, { label: "Format and connection" }, h("input", { value: v.format, onChange: (e) => setV({ ...v, format: e.target.value }), placeholder: "e.g. 2160p59.94 over 12G-SDI", "aria-label": "Format and connection" })), h(Field, { label: "Notes", wide: true }, h("input", { value: v.notes, onChange: (e) => setV({ ...v, notes: e.target.value }), "aria-label": "Notes" })), h(Field, { label: "Confirmed by" }, h("input", { value: v.by, onChange: (e) => setV({ ...v, by: e.target.value }), "aria-label": "Confirmed by" })))
+    );
+  }
+  /** Compact Source & Connections panel, shown in the Screen Outputs workspace. */
+  function SourceConnectionsPanel({ wallId }) {
+    const f = useFile();
+    const X = useMemo(() => {
+      try {
+        return screenConnections(f, wallId);
+      } catch (e) {
+        console.error("GENLOCK source and connections", e);
+        return null;
+      }
+    }, [f, wallId]);
+    if (!X) return null;
+    const ok = (t) => h("span", { style: { color: "#3DDC97" } }, t);
+    const bad = (t) => h("span", { style: { color: "#FF6B5A" } }, t);
+    const src = X.issues.filter((i) => i.area !== "power");
+    const pw = X.issues.filter((i) => i.area === "power");
+    const href2 = (x2) => x2.fix?.tab ? `#${A().Ku("led", x2.fix.tab)}?${x2.fix.q ? `${x2.fix.q}&` : ""}screen=${X.wallId}` : x2.fix?.tool ? href(x2.fix.tool, x2.fix.view) : null;
+    return h(
+      "div",
+      { className: "glp", id: "glp-source-connections", "data-ok": X.ok || void 0, style: { flexBasis: "100%", fontSize: 12, borderTop: "1px solid var(--color-border)", paddingTop: 8, marginTop: 4 } },
+      h(ModalHost),
+      h("div", { className: "glp-row" }, h("b", null, "Source & Connections"), h(Pill, { tone: X.ok ? "ok" : "bad" }, X.ok ? "Planned paths complete" : `${X.issues.filter((i) => i.blocking).length} incomplete`), h("span", { className: "glp-faint" }, "Planned connections only. Nothing here records that a cable was plugged in or tested.")),
+      h(
+        "table",
+        { className: "glp-table" },
+        h("thead", null, h("tr", null, ["Processor", "Source", "Processor input", "Processor outputs", ""].map((x2) => h("th", { key: x2 }, x2)))),
+        h("tbody", null, X.processors.length ? X.processors.map((pr) => h(
+          "tr",
+          { key: pr.id, "data-proc": pr.name },
+          h("td", null, pr.name),
+          h("td", null, pr.iface ? ok(`${pr.iface.provider} \u00B7 ${pr.iface.format} (external interface, confirmed by ${pr.iface.confirmed.by})`) : svSrcText(f, pr) ?? (pr.chain.length ? `${pr.chain.map((c) => `${c.device} \u00B7 ${c.port}`).join(" \u2192 ")}${pr.chain[0].note ? ` \u00B7 ${pr.chain[0].note}` : ""}` : bad("No source connected"))),
+          h("td", null, pr.input ? `${pr.input.port} \u00B7 ${pr.input.connector}` : pr.iface ? pr.inputs.find((q2) => q2.id === pr.iface.portId)?.label ?? "\u2014" : bad("Not fed")),
+          h("td", { className: "glp-dim" }, pr.outs.length ? pr.outs.map((o) => `${o.from} \u2192 ${o.to} (${o.cable})`).join("; ") : "\u2014"),
+          h("td", { style: { whiteSpace: "nowrap" } }, !pr.input && pr.inputs[0] && h(Btn, { small: true, onClick: () => openModal({ component: InterfaceModal, props: { portId: (pr.iface?.portId ?? pr.gapPort) || pr.inputs[0].id, name: `${pr.name} \u00B7 ${pr.inputs.find((q2) => q2.id === (pr.iface?.portId ?? pr.gapPort))?.label ?? pr.inputs[0].label}` } }) }, pr.iface ? "Edit external feed" : "Define external feed"), !pr.input && !pr.iface && F2(" ", h(LinkBtn, { small: true, to: href("signal", "plan") }, "Connect a source")))
+        )) : h("tr", null, h("td", { colSpan: 5 }, bad("No processor is cabled to this screen"))))
+      ),
+      h("div", { className: "glp-dim" }, h("b", null, "Distribution "), X.distribution.length ? X.distribution.map((d) => `${d.name} (${d.role}): ${d.feed ?? "no feed"} \u00B7 ${d.runs} of ${X.runs.strings} runs cabled`).join("  \u00B7  ") : "none", X.runs.backup ? "  \u00B7  primary and backup paths required" : ""),
+      h("div", { className: "glp-dim" }, h("b", null, "Power "), X.power.length ? X.power.map((b) => `${b.tag}: ${b.distro ?? "no distro output"} \u2192 ${b.homerun ?? "no homerun"} \u2192 ${b.tails} tail${b.tails === 1 ? "" : "s"}`).join("  \u00B7  ") : "no breakouts planned", X.load ? `  \u00B7  about ${X.load.watts} W of ${X.load.cap} W per circuit${X.load.estimate ? " (tile power is an estimate)" : ""}` : ""),
+      [...src, ...pw].map((x2, i) => h(Req, { key: i, r: { label: `${x2.area === "power" ? "Power" : x2.area === "data" ? "Data" : "Source"}: ${x2.text}${x2.blocking ? "" : " (warning)"}`, done: false }, fixTo: href2(x2) }))
+    );
+  }
+  // ---- System Review: six categories from the shared validation service ----
+  var SV_TONE = { block: "bad", unverified: "warn", warn: "warn", pass: "ok", na: "info" };
+  var SV_TOUCH = ["signal", "led", "home", "binder", "racks", "venue"];
+  function useValidation() {
+    const f = useFile();
+    return [f, useMemo(() => {
+      try {
+        return runValidation(f);
+      } catch (e) {
+        console.error("GENLOCK system review", e);
+        return null;
+      }
+    }, [f])];
+  }
+  function svOpenLink(f, link) {
+    const m = link.modal;
+    if (m === "crosspoints") openModal({ component: CrosspointModal, props: { deviceId: link.deviceId } });
+    else if (m === "video") openModal({ component: VideoFormatModal, props: { deviceId: link.deviceId } });
+    else if (m === "power") openModal({ component: PowerSetupModal, props: {} });
+    else if (m === "spec") openModal({ component: ElecSpecModal, props: { profileId: link.profileId } });
+    else if (m === "boundary") openModal({ component: BoundaryModal, props: { id: link.id } });
+    else if (m === "iface") openModal({ component: InterfaceModal, props: { portId: link.portId, name: svPortName(f, link.portId) } });
+  }
+  function SvAckModal({ id, text }) {
+    const [v, setV] = useState({ by: whoAmI(), reason: "" });
+    const go2 = () => {
+      const r = commit(`Acknowledge: ${text.slice(0, 80)}`, (x2) => svAck(x2, id, v), SV_TOUCH);
+      if (r.ok) {
+        setMe(v.by.trim());
+        closeModal();
+      }
+    };
+    return h(Modal, { title: "Acknowledge this warning", footer: F2(h(Btn, { primary: true, onClick: go2 }, "Acknowledge"), h(Btn, { onClick: closeModal }, "Cancel")) }, h("p", { className: "glp-dim" }, text), h("p", { className: "glp-faint" }, "The acknowledgement is recorded with your name, the time and the reason. It reopens if the result changes."), h("div", { className: "glp-form" }, h(Field, { label: "Your name" }, h("input", { value: v.by, onChange: (e) => setV({ ...v, by: e.target.value }), "aria-label": "Your name" })), h(Field, { label: "Reason", wide: true }, h("input", { value: v.reason, onChange: (e) => setV({ ...v, reason: e.target.value }), "aria-label": "Reason", autoFocus: true }))));
+  }
+  function SvRow({ f, r }) {
+    const [more, setMore] = useState(false);
+    const canAck = !r.noAck && !r.acked && (r.status === "warn" || r.status === "unverified" && !r.blocks);
+    return h(
+      "div",
+      { "data-result": r.id, "data-status": r.status, "data-blocks": r.blocks || void 0, style: { padding: "3px 0", borderTop: "1px solid var(--color-border)" } },
+      h(
+        "div",
+        { className: "glp-row", style: { alignItems: "baseline", flexWrap: "wrap" } },
+        h(Pill, { tone: r.acked ? "info" : SV_TONE[r.status], title: r.ruleName }, r.acked ? "Acknowledged" : SV_STATUS[r.status]),
+        h("span", { style: { flex: "1 1 320px" } }, r.text),
+        h("span", { className: "glp-faint", title: "Verification confidence" }, SV_CONF[r.confidence] ?? r.confidence),
+        r.link && svOpen(r) && (r.link.href ? h("a", { className: "glp-link", href: r.link.href }, r.link.label) : h("button", { type: "button", className: "glp-link", onClick: () => svOpenLink(f, r.link) }, r.link.label)),
+        canAck && h(Btn, { small: true, onClick: () => openModal({ component: SvAckModal, props: { id: r.id, text: r.text } }) }, "Acknowledge"),
+        r.acked && h(Btn, { small: true, onClick: () => commit("Reopen warning", (x2) => svUnack(x2, r.id), SV_TOUCH) }, "Reopen"),
+        h("button", { type: "button", className: "glp-link", "aria-expanded": more, onClick: () => setMore(!more) }, more ? "Less" : "Details")
+      ),
+      r.acked && h("div", { className: "glp-faint" }, `Acknowledged by ${r.ack.by} on ${String(r.ack.at).slice(0, 10)}: ${r.ack.reason}`),
+      r.stale && h("div", { className: "glp-faint" }, `An earlier acknowledgement by ${r.ack.by} no longer applies: the result changed.`),
+      more && h(
+        "div",
+        { className: "glp-dim", style: { paddingLeft: 8 } },
+        r.action && h("div", null, h("b", null, "To correct: "), r.action),
+        r.evidence.map((e, i) => h("div", { key: i }, h("b", null, `${e.k}: `), e.v, e.src ? h("span", { className: "glp-faint" }, ` (${e.src})`) : null)),
+        h("div", { className: "glp-faint" }, `Rule ${r.rule} v${r.ruleVersion} \u00B7 ${r.id} \u00B7 ${r.blocks ? "blocks completion" : "does not block completion"} \u00B7 evaluated ${String(r.at).slice(0, 16).replace("T", " ")} \u00B7 show revision ${r.rev || "n/a"}`)
+      )
+    );
+  }
+  /** The System Review panel. With a wallId it shows that screen's results; without one, the whole show. */
+  function SystemReview({ wallId = null }) {
+    const [f, V0] = useValidation();
+    const [filter, setFilter] = useState("open");
+    const [open, setOpen] = useState(null);
+    if (!V0 || !f.production || !V0.cats?.format) return null;
+    const V = wallId ? svForScreen(f, wallId, V0) : V0;
+    const pass = (r) => filter === "all" ? true : filter === "open" ? svOpen(r) : filter === "blocking" ? r.blocks : r.status === "warn";
+    const cats = SV_CATS.map(([k]) => V.cats[k]);
+    const nBlock = cats.reduce((s, c) => s + c.n.blocking, 0), nOpen = V.results.filter(svOpen).length;
+    const legacy = f.production?.lifecycle?.mode === "legacy";
+    return h(
+      "div",
+      { className: "glp", id: "glp-system-review", "data-blocking": nBlock, style: { flexBasis: "100%", fontSize: 12, borderTop: "1px solid var(--color-border)", paddingTop: 8, marginTop: 4 } },
+      h(ModalHost),
+      h(
+        "div",
+        { className: "glp-row", style: { flexWrap: "wrap" } },
+        h("b", null, wallId ? "System Review" : "System Review \u00B7 whole show"),
+        h(Pill, { tone: nBlock ? "bad" : nOpen ? "warn" : "ok" }, nBlock ? `${nBlock} blocking` : nOpen ? `${nOpen} to review` : "All checks pass"),
+        [["all", "All results"], ["open", "Open issues"], ["blocking", "Blocking"], ["warn", "Warnings"]].map(([k, l]) => h("button", { key: k, type: "button", className: "glp-link", "aria-pressed": filter === k, style: filter === k ? { fontWeight: 700, textDecoration: "underline" } : void 0, onClick: () => setFilter(k) }, l)),
+        h("span", { className: "glp-sp" }),
+        wallId && h(Btn, { small: true, onClick: () => openModal({ component: IntentModal, props: { wallId } }) }, "Expected sources"),
+        h(Btn, { small: true, onClick: () => openModal({ component: PowerSetupModal, props: {} }) }, "Power supply and boundaries")
+      ),
+      legacy && h("div", { className: "glp-faint" }, "This show predates these checks. Anything it does not record reads Not Verified; nothing is treated as passing because the show is older."),
+      cats.map((c) => {
+        const rows = c.rows.filter(pass), isOpen = open === c.key;
+        return h(
+          "div",
+          { key: c.key, "data-cat": c.key, "data-state": c.state },
+          h("div", { className: "glp-row" }, h("button", { type: "button", className: "glp-link", "aria-expanded": isOpen, onClick: () => setOpen(isOpen ? null : c.key), style: { minWidth: 250, textAlign: "left" } }, `${isOpen ? "\u25BE" : "\u25B8"} ${c.name}`), h(Pill, { tone: SV_TONE[c.state] }, SV_STATUS[c.state]), h("span", { className: "glp-dim" }, c.text)),
+          isOpen && h("div", { style: { paddingLeft: 14 } }, rows.length ? rows.slice().sort((a, b) => SV_RANK[b.status] - SV_RANK[a.status]).map((r) => h(SvRow, { key: r.id, f, r })) : h("div", { className: "glp-faint" }, c.rows.length ? "Nothing matches this filter." : "Nothing in the show to check."), c.key === "power" && h("div", { className: "glp-faint" }, SV_DISCLAIMER))
+        );
+      }),
+      h("div", { className: "glp-faint" }, `Evaluated ${String(V.at).slice(0, 16).replace("T", " ")} from the show's own records. Status and verification confidence are reported separately.`)
+    );
+  }
+  function svSrcText(f, pr) {
+    try {
+      const X = svIndex(f), p = (pr.inputs ?? []).find((q2) => X.byDst.has(q2.id));
+      if (!p) return null;
+      const path = svResolve(f, p.id, f.routes ?? {}, X);
+      if (!["source", "bus"].includes(path.end)) return null;
+      const via = path.hops.slice(0, -1).reverse().map((h2) => `${f.devices[h2.device]?.label} ${f.ports[h2.out]?.label}`);
+      return [`${svPortName(f, path.source)}${path.end === "bus" ? " (program)" : ""}`, ...via].join(" \u2192 ");
+    } catch {
+      return null;
+    }
+  }
+  function svVideoPorts(f, deviceId) {
+    return Object.values(f.ports ?? {}).filter((p) => p.deviceId === deviceId && !svNonVideoPort(p) && !/rj45|ethercon|sfp|opticalcon/i.test(p.connector ?? "")).sort((a, b) => a.label.localeCompare(b.label, void 0, { numeric: true }));
+  }
+  /** Crosspoints for a router or switcher: primary (the show's routes), planned or field-confirmed, and the backup preset. */
+  function CrosspointModal({ deviceId }) {
+    const f = useFile();
+    const [all, setAll] = useState(false);
+    const dev = f.devices?.[deviceId];
+    if (!dev) return h(Modal, { title: "Crosspoints" }, h("p", null, "That device is no longer in the show."));
+    const X = svIndex(f), ports = svVideoPorts(f, deviceId), ins = ports.filter((p) => p.dir !== "out"), outs = ports.filter((p) => p.dir === "out");
+    const sw = X.isSwitcher(deviceId), preset = svBackupPreset(f);
+    const carries = (p) => {
+      const c = (X.byDst.get(p.id) ?? [])[0];
+      return c ? svPortName(f, c.source_port_id) : X.iface(p.id) ? `${X.iface(p.id).provider} (external)` : "";
+    };
+    const feeds = (p) => (X.bySrc.get(p.id) ?? []).map((c) => svPortName(f, c.destination_port_id)).join(", ");
+    const used = outs.filter((o) => X.bySrc.has(o.id) || f.routes?.[o.id] || preset?.xp?.[o.id]);
+    const shown = all || !used.length ? outs : used;
+    const setP = (o, v) => {
+      if (!v) return commit(`Clear route into ${svPortName(f, o.id)}`, (x2) => {
+        delete x2.routes[o.id];
+        if (x2.routeMeta) delete x2.routeMeta[o.id];
+      }, SV_TOUCH);
+      const e = A().store.getState().setRoute(o.id, v);
+      if (e) toast(e, true);
+    };
+    const opt = (p) => h("option", { key: p.id, value: p.id }, `${p.label}${carries(p) ? ` \u2190 ${carries(p)}` : ""}`);
+    return h(
+      Modal,
+      { title: `${sw ? "Sources" : "Crosspoints"} \u00B7 ${dev.label}`, footer: h(Btn, { onClick: closeModal }, "Done") },
+      h("p", { className: "glp-dim" }, "Planned configuration for the show. Nothing here controls the hardware. An input is never assumed to feed an output: an unset output is reported as unrouted."),
+      h("div", { style: { overflowX: "auto" } }, h(
+        "table",
+        { className: "glp-table", id: "glp-crosspoints" },
+        h("thead", null, h("tr", null, ["Output", "Feeds", "Primary input", "State", "Backup input"].map((x2) => h("th", { key: x2 }, x2)))),
+        h("tbody", null, shown.map((o) => {
+          const pgm = sw && /\bPGM\b|program/i.test(o.label), cur = f.routes?.[o.id] ?? "", conf = !!f.routeMeta?.[o.id]?.confirmed && f.routeMeta[o.id].in === cur;
+          return h(
+            "tr",
+            { key: o.id, "data-out": o.label },
+            h("td", null, o.label),
+            h("td", { className: "glp-dim" }, feeds(o) || "\u2014"),
+            h("td", null, pgm ? h("span", { className: "glp-dim" }, "Program \u00B7 follows the live cut") : h("select", { value: cur, style: { maxWidth: 190 }, "aria-label": `Primary input for ${o.label}`, onChange: (e) => setP(o, e.target.value) }, h("option", { value: "" }, "Not routed"), ins.map(opt))),
+            h("td", null, pgm || !cur ? "\u2014" : h("button", { type: "button", className: "glp-link", onClick: () => commit(`${conf ? "Mark planned" : "Confirm"}: ${svPortName(f, o.id)}`, (x2) => {
+              x2.routeMeta ?? (x2.routeMeta = {});
+              conf ? delete x2.routeMeta[o.id] : x2.routeMeta[o.id] = { in: cur, confirmed: true, at: now() };
+            }, SV_TOUCH) }, conf ? "Field-confirmed" : "Planned")),
+            h("td", null, pgm ? "\u2014" : h("select", { value: preset?.xp?.[o.id] ?? "", style: { maxWidth: 190 }, "aria-label": `Backup input for ${o.label}`, onChange: (e) => commit(`Backup route into ${svPortName(f, o.id)}`, (x2) => svSetBackupRoute(x2, o.id, e.target.value || null), SV_TOUCH) }, h("option", { value: "" }, "Same as primary"), ins.map(opt)))
+          );
+        }))
+      )),
+      used.length > 0 && used.length < outs.length && h("button", { type: "button", className: "glp-link", onClick: () => setAll(!all) }, all ? "Show outputs in use" : `Show all ${outs.length} outputs`),
+      h("p", { className: "glp-faint" }, preset ? `Backup crosspoints are kept in the route preset \u201C${preset.name}\u201D. Outputs left at \u201CSame as primary\u201D keep their primary input on the backup.` : "Setting a backup input creates a route preset named \u201CBackup routing\u201D. Primary and backup paths are then checked separately.")
+    );
+  }
+  var SV_DEPTHS = ["", "8", "10", "12"], SV_CHROMA = ["", "4:2:2", "4:4:4", "4:2:0"], SV_TRANSPORT = ["", "SDI", "HDMI", "DisplayPort", "Fibre", "ST 2110"];
+  /** Operating format per output and accepted formats per input, stored on the port records. */
+  function VideoFormatModal({ deviceId }) {
+    const f = useFile();
+    const dev = f.devices?.[deviceId];
+    if (!dev) return h(Modal, { title: "Video formats" }, h("p", null, "That device is no longer in the show."));
+    const ports = svVideoPorts(f, deviceId), X = svIndex(f);
+    const set2 = (p, patch) => commit(`Video settings on ${svPortName(f, p.id)}`, (x2) => svSetPortVideo(x2, p.id, patch), SV_TOUCH);
+    const lib = Object.keys(svApi().pl?.()?.formats ?? {});
+    const sel = (p, k, opts, grp) => h("select", { value: p[grp]?.[k] ?? "", "aria-label": `${k} ${p.label}`, onChange: (e) => set2(p, { [grp]: { [k]: e.target.value } }) }, opts.map((o) => h("option", { key: o, value: o }, o || "\u2014")));
+    const router = X.isRouter(deviceId) && !X.isSwitcher(deviceId);
+    return h(
+      Modal,
+      { title: `Video formats \u00B7 ${dev.label}`, footer: h(Btn, { onClick: closeModal }, "Done") },
+      h("p", { className: "glp-dim" }, router ? "A router passes what it is given. Leave its outputs blank: each one inherits the format of the input routed to it." : "Outputs: the format this device is set to send for this show. Inputs: what the input is set to, or what it accepts. Blank means not recorded, and is reported as Not Verified."),
+      h("datalist", { id: "glp-sv-formats" }, lib.map((k) => h("option", { key: k, value: k }))),
+      h(
+        "table",
+        { className: "glp-table", id: "glp-video-formats" },
+        h("thead", null, h("tr", null, ["Port", "", "Format", "Bit depth", "Chroma", "Transport", "Accepts (inputs)"].map((x2, i) => h("th", { key: i }, x2)))),
+        h("tbody", null, ports.map((p) => {
+          const out = p.dir === "out";
+          return h(
+            "tr",
+            { key: p.id, "data-port": p.label },
+            h("td", null, p.label),
+            h("td", { className: "glp-faint" }, out ? "OUT" : "IN"),
+            h("td", null, h(Input, { value: out ? p.format ?? "" : p.lockFormat ?? "", list: "glp-sv-formats", placeholder: out ? "e.g. 1080p59.94" : "set format", "aria-label": `Format ${p.label}`, style: { width: 110 }, onCommit: (v) => set2(p, out ? { format: v } : { lockFormat: v }) })),
+            h("td", null, out ? sel(p, "bitDepth", SV_DEPTHS, "video") : h(Input, { value: (p.caps?.bitDepths ?? []).join(", "), placeholder: "e.g. 8, 10", "aria-label": `Bit depths ${p.label}`, style: { width: 70 }, onCommit: (v) => set2(p, { caps: { bitDepths: String(v).split(/[,\s]+/).map(Number).filter((n) => n > 0) } }) })),
+            h("td", null, out ? sel(p, "chroma", SV_CHROMA, "video") : h(Input, { value: (p.caps?.chroma ?? []).join(", "), placeholder: "e.g. 4:2:2", "aria-label": `Chroma ${p.label}`, style: { width: 80 }, onCommit: (v) => set2(p, { caps: { chroma: String(v).split(/[,\s]+/).filter(Boolean) } }) })),
+            h("td", null, out ? sel(p, "transport", SV_TRANSPORT, "video") : "\u2014"),
+            h("td", null, out ? "\u2014" : h(Input, { value: (p.acceptsFormats ?? []).join(", "), placeholder: "e.g. 1080p59.94, 2160p59.94", "aria-label": `Accepts ${p.label}`, style: { width: 190 }, onCommit: (v) => set2(p, { acceptsFormats: v }) }))
+          );
+        }))
+      ),
+      h("p", { className: "glp-faint" }, "Frame rates are compared exactly: 59.94 is 60000/1001 and does not match 60.")
+    );
+  }
+  function IntentModal({ wallId }) {
+    const f = useFile(), X = svIndex(f);
+    const dests = [...X.procWalls].filter(([, w]) => w.has(wallId)).flatMap(([dev]) => (X.byDev.get(dev) ?? []).filter((p) => p.dir !== "out" && !svNonVideoPort(p) && (X.byDst.has(p.id) || X.iface(p.id))));
+    const sources = Object.values(f.ports ?? {}).filter((p) => p.dir === "out" && X.bySrc.has(p.id) && !(X.isRouter(p.deviceId) && !X.isSwitcher(p.deviceId)) && X.kind(p.deviceId) !== "ledproc");
+    const I = f.production?.routing?.intent ?? {};
+    const pick = (p, k) => h("select", { value: I[p.id]?.[k] ?? "", "aria-label": `${k} source for ${p.label}`, onChange: (e) => commit(`Expected ${k} source for ${svPortName(f, p.id)}`, (x2) => svSetIntent(x2, p.id, { [k]: e.target.value }), SV_TOUCH) }, h("option", { value: "" }, "Not stated"), sources.map((s) => h("option", { key: s.id, value: s.id }, svPortName(f, s.id))), Object.values(f.production?.interfaces ?? {}).filter((i) => i.confirmed).map((i) => h("option", { key: i.portId, value: `iface:${i.portId}` }, `${i.provider} (external feed)`)));
+    return h(
+      Modal,
+      { title: `Expected sources \u00B7 ${f.ledWalls?.[wallId]?.name ?? "screen"}`, footer: h(Btn, { onClick: closeModal }, "Done") },
+      h("p", { className: "glp-dim" }, "State which source each processor input should receive. System Review then reports a route that reaches a different source. Left unstated, only continuity is checked."),
+      dests.length ? h("table", { className: "glp-table", id: "glp-intent" }, h("thead", null, h("tr", null, ["Processor input", "Expected primary source", "Expected backup source"].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, dests.map((p) => h("tr", { key: p.id }, h("td", null, svPortName(f, p.id)), h("td", null, pick(p, "primary")), h("td", null, pick(p, "backup")))))) : h("p", null, "No processor input on this screen has a source connected yet.")
+    );
+  }
+  function BoundaryModal({ id = null }) {
+    const f = useFile();
+    const cur = id ? f.production?.power?.boundaries?.[id] ?? {} : {};
+    const [v, setV] = useState({ org: cur.org ?? "", contact: cur.contact ?? "", location: cur.location ?? "", handoff: cur.handoff ?? "", volts: cur.volts ?? "", phases: cur.phases ?? "", amps: cur.amps ?? "", connector: cur.connector ?? "", docs: cur.docs ?? "", outstanding: cur.outstanding ?? "", state: cur.state ?? "requested", by: whoAmI() });
+    const fld = (k, l, ph, wide) => h(Field, { label: l, wide }, h("input", { value: v[k], placeholder: ph, "aria-label": l, onChange: (e) => setV({ ...v, [k]: e.target.value }) }));
+    const save = () => {
+      const r = commit(`External power: ${v.org || "boundary"}`, (x2) => svSetBoundary(x2, { ...v, id: id ?? void 0 }, { by: v.by }), SV_TOUCH);
+      if (r.ok) {
+        if (v.by.trim()) setMe(v.by.trim());
+        closeModal();
+        openModal({ component: PowerSetupModal, props: {} });
+      }
+    };
+    return h(
+      Modal,
+      { title: id ? "External power boundary" : "Add external power boundary", footer: F2(h(Btn, { primary: true, onClick: save }, "Save"), id && h(Btn, { danger: true, onClick: () => {
+        commit("Remove external power boundary", (x2) => svRemoveBoundary(x2, id), SV_TOUCH);
+        closeModal();
+      } }, "Remove"), h(Btn, { onClick: closeModal }, "Cancel")) },
+      h("p", { className: "glp-dim" }, "Power handed to the show by the venue, another vendor or a generator supplier. This records the handoff only: their equipment is not added to the gear list or Truck Pack."),
+      h("div", { className: "glp-form", id: "glp-boundary-form" }, fld("org", "Supplied by", "Venue, lighting vendor, generator supplier"), fld("contact", "Responsible person or contact"), fld("location", "Location", "e.g. upstage left"), fld("handoff", "Handoff point", "e.g. company switch USL, disconnect 2"), fld("volts", "Voltage (V)", "e.g. 208"), fld("phases", "Phases", "1 or 3"), fld("amps", "Available capacity (A per phase)", "e.g. 400"), fld("connector", "Connector or termination", "e.g. camlock, tails to lugs"), fld("docs", "Supporting documents", "tech pack page, email date", true), fld("outstanding", "Outstanding requirements", "leave blank when none", true), h(Field, { label: "State" }, h("select", { value: v.state, "aria-label": "State", onChange: (e) => setV({ ...v, state: e.target.value }) }, h("option", { value: "requested" }, "Requested"), h("option", { value: "confirmed" }, "Confirmed by supplier"), h("option", { value: "verified" }, "Verified on site"))), fld("by", "Recorded by"))
+    );
+  }
+  function ElecSpecModal({ profileId }) {
+    const f = useFile(), profile = f.gearProfiles?.[profileId], S = svSpec(f, profile), cur = f.production?.power?.specs?.[profileId] ?? {};
+    const [v, setV] = useState({ maxW: cur.maxW ?? "", avgW: cur.avgW ?? "", pf: cur.pf ?? "", ratedA: cur.ratedA ?? "", ratedV: cur.ratedV ?? "", va: cur.va ?? "", measuredW: cur.measuredW ?? "", source: cur.source ?? "", note: cur.note ?? "", halfOk: !!cur.halfOk, by: whoAmI() });
+    const fld = (k, l, ph) => h(Field, { label: l }, h("input", { value: v[k], placeholder: ph, "aria-label": l, onChange: (e) => setV({ ...v, [k]: e.target.value }) }));
+    const save = () => {
+      if (!v.by.trim()) return toast("Type your name.", true);
+      const r = commit(`Electrical figures for ${profile?.name}`, (x2) => svSetSpec(x2, profileId, v, { by: v.by }), SV_TOUCH);
+      if (r.ok) {
+        setMe(v.by.trim());
+        closeModal();
+      }
+    };
+    return h(
+      Modal,
+      { title: `Electrical figures \u00B7 ${profile?.name ?? "item"}`, footer: F2(h(Btn, { primary: true, onClick: save }, "Save"), h(Btn, { onClick: closeModal }, "Cancel")) },
+      h("p", { className: "glp-dim" }, `Library: ${S.maxW == null ? "no power figure" : `${profile.w} W maximum`}${S.avgW ? `, ${S.avgW} W average` : ""} (${profile?.est ? "estimate" : "from the definition"}). Enter only what the manufacturer's sheet for this exact model and revision states, or what was measured. Blank stays unknown.`),
+      S.mfr && h("p", { className: "glp-faint" }, `Cross-check: ${S.mfr.src}${S.mfr.half ? `; ${S.mfr.half.name} ${S.mfr.half.maxW} W max / ${S.mfr.half.avgW} W average` : ""}. Power factor and input current are not stated there.`),
+      h("div", { className: "glp-form", id: "glp-spec-form" }, fld("maxW", "Maximum power (W)"), fld("avgW", "Average power (W)"), fld("pf", "Power factor", "0 to 1"), fld("ratedA", "Rated current (A)"), fld("ratedV", "at voltage (V)"), fld("va", "Apparent power (VA)"), fld("measuredW", "Measured operating load (W)"), h(Field, { label: "Source of these figures" }, h("select", { value: v.source, "aria-label": "Source", onChange: (e) => setV({ ...v, source: e.target.value }) }, ["", "manufacturer maximum", "manufacturer average", "rated current", "estimate", "measured"].map((o) => h("option", { key: o, value: o }, o || "Not stated")))), fld("note", "Document and revision"), fld("by", "Entered by"), S.mfr?.half && h("label", { className: "glp-f", style: { gridColumn: "1/-1" } }, h("input", { type: "checkbox", checked: v.halfOk, onChange: (e) => setV({ ...v, halfOk: e.target.checked }) }), " Part-size tiles in this show carry their own figure, not the full-size one"))
+    );
+  }
+  /** Planning basis, each distribution unit's supply, and the external power boundaries. */
+  function PowerSetupModal() {
+    const [f, V] = useValidation();
+    const M = V?.model;
+    const [plan, setPlan] = useState({ pf: f.production?.power?.planPf?.value ?? "", pct: f.production?.power?.rules?.continuousPct ?? "", by: whoAmI(), reason: "" });
+    if (!M) return h(Modal, { title: "Power supply and boundaries" }, h("p", null, "Nothing to show yet."));
+    const B = M.boundaries;
+    const setS = (D, patch) => commit(`Supply for ${D.name}`, (x2) => svSetSupply(x2, D.deviceId, patch), SV_TOUCH);
+    const num = (D, k, w = 60) => h(Input, { value: f.devices[D.deviceId]?.power?.[k] ?? "", "aria-label": `${k} ${D.name}`, style: { width: w }, onCommit: (v) => setS(D, { [k]: v }) });
+    const savePlan = () => {
+      const r = commit("Electrical planning basis", (x2) => svSetPlan(x2, { pf: plan.pf, continuousPct: plan.pct, by: plan.by, reason: plan.reason }), SV_TOUCH);
+      if (r.ok) {
+        setMe(plan.by.trim());
+        toast("Planning basis recorded.");
+      }
+    };
+    return h(
+      Modal,
+      { title: "Power supply and boundaries", footer: h(Btn, { onClick: closeModal }, "Done") },
+      h("p", { className: "glp-faint" }, SV_DISCLAIMER),
+      h("h3", null, "Planning basis"),
+      h("p", { className: "glp-dim" }, `Continuous-load limit: ${M.rules.pct}% (${M.rules.basis}). Power factor: ${M.planPf ? `${M.planPf.value} assumed for loads with no recorded figure, set by ${M.planPf.by}: ${M.planPf.reason}` : "no assumption recorded; loads with no figure stay Not Verified"}.`),
+      h("div", { className: "glp-form", id: "glp-plan-form" }, h(Field, { label: "Continuous-load limit (%)" }, h("input", { value: plan.pct, placeholder: "80", "aria-label": "Continuous-load limit", onChange: (e) => setPlan({ ...plan, pct: e.target.value }) })), h(Field, { label: "Planning power factor" }, h("input", { value: plan.pf, placeholder: "blank = none", "aria-label": "Planning power factor", onChange: (e) => setPlan({ ...plan, pf: e.target.value }) })), h(Field, { label: "Your name" }, h("input", { value: plan.by, "aria-label": "Basis set by", onChange: (e) => setPlan({ ...plan, by: e.target.value }) })), h(Field, { label: "Basis", wide: true }, h("input", { value: plan.reason, placeholder: "e.g. electrician's instruction, breaker rating, supplier data", "aria-label": "Basis", onChange: (e) => setPlan({ ...plan, reason: e.target.value }) }))),
+      h(Btn, { small: true, onClick: savePlan }, "Record planning basis"),
+      h("h3", null, "Distribution units"),
+      M.distros.length ? h("table", { className: "glp-table", id: "glp-distros" }, h("thead", null, h("tr", null, ["Unit", "Volts", "Phases", "Main (A)", "Limit %", "Circuit phase rotation", "Fed by", "Demand"].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, M.distros.map((D) => h("tr", { key: D.deviceId, "data-distro": D.name }, h("td", null, D.name), h("td", null, num(D, "volts")), h("td", null, num(D, "phases", 40)), h("td", null, num(D, "ratingA")), h("td", null, num(D, "limitPct", 50)), h("td", null, h(Input, { value: f.devices[D.deviceId]?.power?.rotation ?? "", placeholder: "e.g. AB, BC, CA", "aria-label": `rotation ${D.name}`, style: { width: 110 }, onCommit: (v) => setS(D, { rotation: v }) })), h("td", null, h("select", { value: D.supply?.kind === "boundary" ? `b:${D.supply.boundaryId}` : D.supply?.kind ?? "", "aria-label": `Fed by ${D.name}`, onChange: (e) => setS(D, { supply: e.target.value.startsWith("b:") ? { kind: "boundary", boundaryId: e.target.value.slice(2) } : e.target.value ? { kind: "touring" } : null }) }, h("option", { value: "" }, "Not defined"), h("option", { value: "touring" }, "Touring supply"), B.map((b) => h("option", { key: b.id, value: `b:${b.id}` }, `${b.org || "Unnamed"}${b.handoff ? ` \u00B7 ${b.handoff}` : ""}`)))), h("td", { className: "glp-dim" }, `${D.lowerBound ? "\u2265 " : ""}${svR1(D.VA / 1e3)} kVA`))))) : h("p", { className: "glp-dim" }, "No distribution unit is in use yet."),
+      h("h3", null, "External power boundaries"),
+      B.length ? h("table", { className: "glp-table", id: "glp-boundaries" }, h("tbody", null, B.map((b) => h("tr", { key: b.id }, h("td", null, b.org || "Unnamed supplier"), h("td", null, b.handoff || "\u2014"), h("td", null, `${b.volts || "?"} V \u00B7 ${b.phases || "?"}-phase \u00B7 ${b.amps || "?"} A`), h("td", null, h(Pill, { tone: b.state === "requested" || !b.state ? "warn" : "ok" }, { requested: "Requested", confirmed: "Confirmed", verified: "Verified on site" }[b.state ?? "requested"])), h("td", null, h(Btn, { small: true, onClick: () => openModal({ component: BoundaryModal, props: { id: b.id } }) }, "Edit")))))) : h("p", { className: "glp-dim" }, "None recorded."),
+      h(Btn, { small: true, onClick: () => openModal({ component: BoundaryModal, props: {} }) }, "Add external power boundary")
+    );
+  }
+  /** In the rack device inspector: the engineering settings System Review reads for this device. */
+  function DeviceEngineering({ deviceId }) {
+    const [f, V] = useValidation();
+    const dev = f.devices?.[deviceId];
+    if (!dev || !f.production) return null;
+    const X = svIndex(f), k = X.kind(deviceId), vp = svVideoPorts(f, deviceId);
+    const xp = (X.isRouter(deviceId) || X.isSwitcher(deviceId)) && vp.some((p) => p.dir === "out");
+    const pw = k === "distro" || !!dev.power?.supply;
+    if (!xp && !vp.length && !pw) return null;
+    const mine = (V?.results ?? []).filter((r) => svOpen(r) && r.affected.devices.includes(deviceId));
+    return h(
+      "div",
+      { className: "glp", id: "glp-device-eng", style: { margin: "8px 0", fontSize: 12 } },
+      h(ModalHost),
+      h("div", { className: "glp-row", style: { flexWrap: "wrap" } }, xp && h(Btn, { small: true, onClick: () => openModal({ component: CrosspointModal, props: { deviceId } }) }, X.isSwitcher(deviceId) ? "Sources" : "Crosspoints"), vp.length > 0 && h(Btn, { small: true, onClick: () => openModal({ component: VideoFormatModal, props: { deviceId } }) }, "Video formats"), pw && h(Btn, { small: true, onClick: () => openModal({ component: PowerSetupModal, props: {} }) }, "Power supply")),
+      mine.length > 0 && h("div", { className: "glp-dim" }, `System Review: ${mine.length} open on this device. ${mine[0].text}`)
+    );
+  }
+  /** Cable completion summary and the deployment decisions, shown on Screens \u203A Cabling \u203A Cables. */
+  function CableReconPanel0({ wallId }) {
+    const f = useFile();
+    const K = useMemo(() => {
+      try {
+        return screenCables(f, wallId);
+      } catch (e) {
+        console.error("GENLOCK cable reconciliation", e);
+        return null;
+      }
+    }, [f, wallId]);
+    const [sel, setSel] = useState({});
+    const [loom, setLoom] = useState("");
+    if (!K) return null;
+    const ids = K.unassigned.filter((c) => sel[c.id]).map((c) => c.id);
+    const all = K.unassigned.length > 0 && ids.length === K.unassigned.length;
+    const S9 = K.summary;
+    const allLooms = Object.values(f.looms ?? {}).sort((a, b) => String(a.code).localeCompare(String(b.code), void 0, { numeric: true }));
+    const confirm = () => {
+      const by = whoAmI() || (typeof prompt === "function" ? "" : "");
+      if (!by) return openModal({ component: NameThenModal, props: { title: `Confirm ${ids.length} individual run${ids.length === 1 ? "" : "s"}`, text: "These cables will deploy on their own, outside any loom.", onName: (n) => {
+        const r = commit(`Confirm ${ids.length} individual cable run${ids.length === 1 ? "" : "s"}`, (x2) => confirmIndividualRuns(x2, ids, { by: n }), ["signal", "led", "home"]);
+        r.ok && setSel({});
+      } } });
+      const r = commit(`Confirm ${ids.length} individual cable run${ids.length === 1 ? "" : "s"}`, (x2) => confirmIndividualRuns(x2, ids, { by }), ["signal", "led", "home"]);
+      r.ok && setSel({});
+    };
+    const assign = () => {
+      const L = allLooms.find((x2) => x2.id === loom);
+      if (!L) return;
+      try {
+        A().loomPick(ids, L.code);
+        setSel({});
+        toast(`${ids.length} cable${ids.length === 1 ? "" : "s"} added to ${L.code}.`);
+      } catch (e) {
+        toast(e.message || String(e), true);
+      }
+    };
+    return h(
+      "div",
+      { className: "glp", id: "glp-cable-recon", "data-ok": K.ok || void 0, style: { flexBasis: "100%", fontSize: 12, borderTop: "1px solid var(--color-border)", paddingTop: 8, marginTop: 4 } },
+      h(ModalHost),
+      h("div", { className: "glp-row" }, h("b", null, "Cable reconciliation"), h(Pill, { tone: K.ok ? "ok" : "bad" }, K.ok ? "Every cable accounted for and classified" : `${K.issues.filter((i) => i.blocking).length} to resolve`), h("span", { className: "glp-dim", id: "glp-cable-summary" }, `Required ${S9.required} \u00B7 accounted for ${S9.accounted} \u00B7 in looms ${S9.loom} \u00B7 individual runs ${S9.individual} \u00B7 unassigned ${S9.unassigned} \u00B7 missing ${S9.missing} \u00B7 spare stock ${S9.spare}`)),
+      h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Required by the design", "Needed", "In the show", "", "Basis"].map((x2, i) => h("th", { key: i, className: i === 1 || i === 2 ? "glp-num" : void 0 }, x2)))), h("tbody", null, K.rows.map((r) => h("tr", { key: r.key, "data-row": r.key }, h("td", null, r.label), h("td", { className: "glp-num" }, r.need ?? "\u2014"), h("td", { className: "glp-num" }, r.have), h("td", null, r.missing ? h(Pill, { tone: "bad" }, `${r.missing} missing`) : h(Pill, { tone: "ok" }, "Accounted for")), h("td", { className: "glp-faint" }, r.note))))),
+      K.unassigned.length > 0 && h(
+        "div",
+        { id: "glp-cable-unassigned" },
+        h("div", { className: "glp-row" }, h("b", null, `Unassigned \u00B7 ${K.unassigned.length}`), h("label", { className: "glp-dim" }, h("input", { type: "checkbox", checked: all, onChange: () => setSel(all ? {} : Object.fromEntries(K.unassigned.map((c) => [c.id, true]))) }), " Select all"), h("span", { className: "glp-sp" }), h(Select, { value: loom, onChange: setLoom, options: [["", allLooms.length ? "Assign to loom\u2026" : "No looms yet"], ...allLooms.map((L) => [L.id, `${L.code}${L.name ? ` \u00B7 ${L.name}` : ""}`])], "aria-label": "Loom to assign to" }), h(Btn, { small: true, disabled: !ids.length || !loom, onClick: assign }, `Assign ${ids.length || ""}`.trim()), h(Btn, { small: true, primary: true, disabled: !ids.length, onClick: confirm }, `Confirm ${ids.length || ""} as individual run${ids.length === 1 ? "" : "s"}`.replace("  ", " "))),
+        h("div", { style: { display: "flex", flexWrap: "wrap", gap: 6 } }, K.unassigned.slice(0, 80).map((c) => h("label", { key: c.id, className: "glp-pill", title: c.type }, h("input", { type: "checkbox", checked: !!sel[c.id], onChange: () => setSel({ ...sel, [c.id]: !sel[c.id] }) }), ` ${c.tag}`)))
+      ),
+      K.individual.length > 0 && h("div", { className: "glp-dim", id: "glp-cable-individual" }, h("b", null, `Individual runs \u00B7 ${K.individual.length} `), K.individual.slice(0, 30).map((c) => c.tag).join(", "), K.individual.length > 30 ? "\u2026 " : " ", h("button", { type: "button", className: "glp-link", onClick: () => commit("Reopen individual-run decisions", (x2) => clearIndividualRuns(x2, K.individual.map((c) => c.id)), ["signal", "led", "home"]) }, "Reopen all")),
+      K.looms.length > 0 && h("table", { className: "glp-table", id: "glp-cable-looms" }, h("thead", null, h("tr", null, ["Loom", "Cables", "Transport case", "Worksheet", "Tested", ""].map((x2, i) => h("th", { key: i }, x2)))), h("tbody", null, K.looms.map((L) => h("tr", { key: L.id }, h("td", null, h("b", null, L.code), L.name ? h("div", { className: "glp-faint" }, L.name) : null), h("td", null, `${L.cables} \u00B7 ${L.types} type${L.types === 1 ? "" : "s"}`), h("td", null, L.caseName ?? h("span", { style: { color: "#FFC53D" } }, "No case")), h("td", { className: "glp-dim" }, L.issued ? `rev ${L.rev ?? L.issued} issued` : "not issued"), h("td", { className: "glp-dim" }, `${L.tested} of ${L.cables}`), h("td", { className: "glp-faint" }, L.mixed ? "power and signal together" : ""))))),
+      K.spare.length > 0 && h("div", { className: "glp-dim" }, h("b", null, "Spare cable stock "), K.spare.map((e) => `${e.qty} \u00D7 ${e.name}`).join("; "), " \u00B7 kept apart from the connected cables above"),
+      K.issues.filter((i) => !i.blocking).map((x2, i) => h("div", { key: i, className: "glp-faint" }, `To review: ${x2.text}`)),
+      h("p", { className: "glp-faint", style: { margin: "4px 0 0" } }, "Create a loom, set a loom's case (including + New cable caddy), print labels and export loom worksheets with the loom tools on this tab.")
+    );
+  }
+  // ---- Cable Reconciliation panel (Phase 5 correction) ----
+  var CB_TOUCH = ["signal", "led", "home", "binder", "truck"];
+  var CB_TONE = { unassigned: "bad", "loom-proposed": "warn", "ind-proposed": "warn", review: "warn", "loom-confirmed": "ok", "ind-confirmed": "ok" };
+  var CB_OPNAME = { loom: "Assign to loom", newloom: "Create loom from selected", individual: "Confirm as individual runs", remove: "Remove from loom", clear: "Clear assignment", confirm: "Confirm loom assignment" };
+  /** Every bulk or single change is shown before it is written: what moves, what is skipped, which confirmed assignments are affected. */
+  function CablePreviewModal({ ids, op, viaPicker = null, onDone }) {
+    const f = useFile();
+    const [v, setV] = useState({ by: whoAmI(), name: op.name ?? "", ok: false });
+    const pv = cablePreview(f, ids, op);
+    const need = pv.confirmedAffected.length > 0;
+    const go2 = () => {
+      if (need && !v.ok) return toast("Tick the box to confirm moving the confirmed assignments.", true);
+      if (!v.by.trim() && op.kind !== "remove" && op.kind !== "clear") return toast("Type your name.", true);
+      if (viaPicker != null) {
+        setMe(v.by.trim());
+        closeModal();
+        A().loomPick(ids, viaPicker, true);
+        return;
+      }
+      const r = commit(`${CB_OPNAME[op.kind]}: ${pv.rows.length} cable${pv.rows.length === 1 ? "" : "s"}`, (x2) => cableAssign(x2, ids, { ...op, name: v.name }, { by: v.by, force: true }), CB_TOUCH);
+      if (r.ok) {
+        if (v.by.trim()) setMe(v.by.trim());
+        closeModal();
+        toast(`${r.result.changed} cable${r.result.changed === 1 ? "" : "s"} updated.`);
+        onDone?.();
+      }
+    };
+    return h(
+      Modal,
+      { title: CB_OPNAME[op.kind], footer: F2(h(Btn, { primary: true, onClick: go2, disabled: !pv.rows.length }, need ? "Confirm and move" : "Apply"), h(Btn, { onClick: closeModal }, "Cancel")) },
+      h("div", { id: "glp-cable-preview" }, h("p", null, h("b", null, `${pv.count} selected`), ` \u00B7 ${pv.changes.length} assignment${pv.changes.length === 1 ? "" : "s"} will change`, pv.dest ? ` \u00B7 destination: ${pv.dest}` : "", pv.ineligible.length ? ` \u00B7 ${pv.ineligible.length} skipped` : ""), pv.rows.length > 0 && h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Cable", "From", "To"].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, pv.rows.slice(0, 40).map((r) => h("tr", { key: r.id }, h("td", null, r.tag), h("td", null, r.from, r.state.endsWith("confirmed") ? h("span", { className: "glp-faint" }, " (confirmed)") : null), h("td", null, r.to))))), pv.rows.length > 40 && h("div", { className: "glp-faint" }, `and ${pv.rows.length - 40} more`), pv.ineligible.length > 0 && h("div", { className: "glp-dim" }, h("b", null, "Skipped: "), pv.ineligible.slice(0, 8).map((r) => `${r.tag} (${r.why})`).join("; ")), need && h("div", { className: "glp-note", id: "glp-cable-preview-confirmed" }, h("b", null, `${pv.confirmedAffected.length} previously confirmed assignment${pv.confirmedAffected.length === 1 ? "" : "s"} will change: `), pv.confirmedAffected.map((r) => `${r.tag} (${r.from})`).join(", "), h("label", { style: { display: "block", marginTop: 4 } }, h("input", { type: "checkbox", checked: v.ok, onChange: (e) => setV({ ...v, ok: e.target.checked }), "aria-label": "Confirm moving confirmed cables" }), " I confirm moving these cables"))),
+      h("div", { className: "glp-form" }, op.kind === "newloom" && h(Field, { label: "Loom name" }, h("input", { value: v.name, onChange: (e) => setV({ ...v, name: e.target.value }), "aria-label": "Loom name", placeholder: "optional" })), op.kind !== "remove" && op.kind !== "clear" && h(Field, { label: "Your name" }, h("input", { value: v.by, onChange: (e) => setV({ ...v, by: e.target.value }), "aria-label": "Your name" })))
+    );
+  }
+  function openCableMove(ids, code, pv) {
+    const f = A().store.getState().file, L = Object.values(f.looms ?? {}).find((x2) => x2.code === code) ?? null;
+    openModal({ component: CablePreviewModal, props: { ids, op: code ? L ? { kind: "loom", loomId: L.id } : { kind: "newloom", name: code } : { kind: "remove" }, viaPicker: code } });
+  }
+  function KitDefModal({ equipmentId }) {
+    const f = useFile(), e = f.production?.equipment?.[equipmentId], def = e?.kitDef ? f.production?.kits?.[e.kitDef] ?? {} : {};
+    const tiles = Object.values(f.gearProfiles ?? {}).filter((p) => p.kind === "tile");
+    const [v, setV] = useState({ model: def.model ?? e?.name ?? "", tiles: def.tiles ?? [], dataType: def.data?.type ?? "", dataLength: def.data?.length ?? "", dataQty: def.data?.qty ?? "", powerType: def.power?.type ?? "", powerLength: def.power?.length ?? "", powerQty: def.power?.qty ?? "", extra: def.extra ?? "", source: def.source ?? "", revision: def.revision ?? "", verified: !!def.verified, by: whoAmI() });
+    const fld = (k, l, ph) => h(Field, { label: l }, h("input", { value: v[k], placeholder: ph, "aria-label": l, onChange: (ev) => setV({ ...v, [k]: ev.target.value }) }));
+    const save = () => {
+      if (v.verified && !v.by.trim()) return toast("Type your name to verify the contents.", true);
+      const r = commit(`Kit contents: ${e?.name}`, (x2) => setKitDef(x2, equipmentId, { ...v, id: e?.kitDef ?? void 0 }, { by: v.by }), CB_TOUCH);
+      if (r.ok) {
+        if (v.by.trim()) setMe(v.by.trim());
+        closeModal();
+      }
+    };
+    return h(
+      Modal,
+      { title: `Kit contents \u00B7 ${e?.name ?? "kit"}`, footer: F2(h(Btn, { primary: true, onClick: save }, "Save"), h(Btn, { onClick: closeModal }, "Cancel")) },
+      h("p", { className: "glp-dim" }, "Enter what one kit actually contains, from the kit list or by opening one. Nothing is assumed: until the contents are verified, this kit's jumpers are not counted."),
+      h("div", { className: "glp-form", id: "glp-kit-form" }, fld("model", "Kit model or inventory identifier"), fld("revision", "Kit revision"), fld("dataType", "Data jumper type", "e.g. etherCON"), fld("dataLength", "Data jumper length"), fld("dataQty", "Data jumpers per kit"), fld("powerType", "Power jumper type", "e.g. TRUE1"), fld("powerLength", "Power jumper length"), fld("powerQty", "Power jumpers per kit"), fld("extra", "Additional components"), fld("source", "Source document"), h("div", { className: "glp-f", style: { gridColumn: "1/-1" } }, "Compatible tile", h("div", null, tiles.map((t) => h("label", { key: t.id, style: { marginRight: 12 } }, h("input", { type: "checkbox", checked: v.tiles.includes(t.id), onChange: () => setV({ ...v, tiles: v.tiles.includes(t.id) ? v.tiles.filter((x2) => x2 !== t.id) : [...v.tiles, t.id] }) }), ` ${t.name}`)))), h("label", { className: "glp-f", style: { gridColumn: "1/-1" } }, h("input", { type: "checkbox", checked: v.verified, "aria-label": "Contents verified", onChange: (ev) => setV({ ...v, verified: ev.target.checked }) }), " I have verified these contents"), fld("by", "Verified by"))
+    );
+  }
+  /** Jumpers: the user confirms the power or data jumpers are accounted for. The confirmation holds while the planned count stays the same. */
+  function JumperAck({ r, sid }) {
+    const k = String(r.key).replace(/^j-/, "");
+    if (r.status === "pass") return h(Pill, { tone: "ok" }, "Met");
+    if (!sid) return h(Pill, { tone: r.missing ? "bad" : "warn" }, r.missing ? `${r.missing} missing` : "Not verified");
+    const save = (by) => commit(`${r.label}: ${r.need} confirmed accounted for by ${by}`, (x) => {
+      const P = x.production;
+      if (!P) return;
+      P.jumperAck ??= {};
+      P.jumperAck[sid] = { ...P.jumperAck[sid] ?? {}, [k]: { by, at: (/* @__PURE__ */ new Date()).toISOString(), need: r.need } };
+    }, ["led", "home"]);
+    const undo = () => commit(`${r.label}: confirmation withdrawn`, (x) => {
+      const J = x.production?.jumperAck?.[sid];
+      if (J) delete J[k];
+    }, ["led", "home"]);
+    const go = () => {
+      const by = whoAmI();
+      if (by) return save(by);
+      openModal({ component: NameThenModal, props: { title: `Confirm ${r.label.toLowerCase()}`, text: `${r.need} ${r.label.toLowerCase()} are accounted for on this screen.`, onName: (n) => save(n) } });
+    };
+    if (r.status === "ack") return h("span", { className: "glp-row", style: { gap: 6 } }, h(Pill, { tone: "ok", title: r.ack?.at ? `Confirmed ${r.ack.at.slice(0, 16).replace("T", " ")}` : void 0 }, `Confirmed \u00B7 ${r.ack?.by ?? ""}`), h("button", { type: "button", className: "glp-link", onClick: undo, "aria-label": `Withdraw the ${r.label.toLowerCase()} confirmation` }, "Undo"));
+    return h("span", { className: "glp-row", style: { gap: 6, flexWrap: "wrap" } }, r.stale ? h(Pill, { tone: "warn", title: `Confirmed by ${r.stale.by} for ${r.stale.need}` }, `Count changed (was ${r.stale.need})`) : r.missing ? h(Pill, { tone: "bad" }, `${r.missing} missing`) : h(Pill, { tone: "warn" }, "Not verified"), h(Btn, { small: true, primary: true, onClick: go }, r.stale ? "Confirm again" : "Confirm accounted for"));
+  }
+  function CableReconPanel({ wallId }) {
+    const f = useFile();
+    const K = useMemo(() => {
+      try {
+        return screenCables(f, wallId);
+      } catch (e) {
+        console.error("GENLOCK cable reconciliation", e);
+        return null;
+      }
+    }, [f, wallId]);
+    const [sel, setSel] = useState({});
+    const [lsel, setLsel] = useState({});
+    const [filter, setFilter] = useState("all");
+    const [loom, setLoom] = useState("");
+    const [kase, setKase] = useState("");
+    const [openIss, setOpenIss] = useState(false);
+    if (!K || !K.cables) return null;
+    const S9 = K.summary;
+    const FIL = [["all", "All requirements"], ["unassigned", "Unassigned"], ["individual", "Individual runs"], ["loom", "Loomed runs"], ["supply", "Missing supply"], ["verify", "Requires verification"], ["blocking", "Blocking issues"]];
+    const cabShown = K.cables.filter((c) => filter === "all" ? true : filter === "unassigned" ? c.state === "unassigned" : filter === "individual" ? c.state.startsWith("ind") : filter === "loom" ? !!c.loomId : filter === "verify" ? c.state.endsWith("proposed") || c.state === "review" : false);
+    const issShown = K.issues.filter((i) => filter === "supply" ? i.supply : filter === "verify" ? i.verify : filter === "blocking" ? i.blocking : filter === "all" ? true : i.filter === filter);
+    const rowShown = K.rows.filter((r) => filter === "supply" ? r.missing > 0 : filter === "verify" ? r.status === "unverified" : filter === "blocking" ? r.missing > 0 || r.status === "block" || r.status === "unverified" : filter === "all");
+    const ids = K.cables.filter((c) => sel[c.id]).map((c) => c.id);
+    const lids = K.looms.filter((L) => lsel[L.id]).map((L) => L.id);
+    const allLooms = Object.values(f.looms ?? {}).sort((a, b) => String(a.code).localeCompare(String(b.code), void 0, { numeric: true }));
+    const cases = (f.truck?.cases ?? []).filter((c) => c.kind === "case" || c.caddy);
+    const run = (op) => openModal({ component: CablePreviewModal, props: { ids, op: { ...op, wallId }, onDone: () => setSel({}) } });
+    const sibs = [...new Set(K.cables.filter((c) => sel[c.id]).flatMap((c) => c.sibs))].filter((id) => !sel[id]);
+    const sug = jumperSuggestions(f, wallId);
+    const tone = K.ok ? "ok" : K.blocking ? "bad" : "warn";
+    return h(
+      "div",
+      { className: "glp", id: "glp-cable-recon", "data-ok": K.ok || void 0, "data-blocking": K.blocking, style: { flexBasis: "100%", fontSize: 12, borderTop: "1px solid var(--color-border)", paddingTop: 8, marginTop: 4 } },
+      h(ModalHost),
+      h("div", { className: "glp-row", style: { flexWrap: "wrap" } }, h("b", null, "Cable reconciliation"), h(Pill, { tone }, K.ok ? `Confirmed by ${K.confirmed.by}` : K.blocking ? `${K.blocking} blocking` : "Ready to confirm"), K.stale && h("span", { className: "glp-dim" }, "Changed since it was confirmed"), h("span", { className: "glp-sp" }), K.canConfirm && h(Btn, { small: true, primary: true, onClick: () => openModal({ component: NameThenModal, props: { title: "Confirm Cable Reconciliation", text: "Every required cable is identified, supplied and intentionally assigned for this screen.", onName: (n) => commit("Confirm Cable Reconciliation", (x2) => confirmCables(x2, wallId, { by: n }), CB_TOUCH) } }) }, "Confirm Cable Reconciliation"), K.confirmed && h(Btn, { small: true, onClick: () => commit("Withdraw Cable Reconciliation", (x2) => withdrawCables(x2, wallId), CB_TOUCH) }, "Withdraw")),
+      h("div", { className: "glp-dim", id: "glp-cable-summary" }, `Required ${S9.required} \u00B7 assigned ${S9.assigned} \u00B7 unassigned ${S9.unassigned} \u00B7 in looms ${S9.loom} \u00B7 confirmed individual runs ${S9.individual} \u00B7 jumper components ${S9.jumpers} \u00B7 breakout assemblies ${S9.breakout ?? "?"} \u00B7 auxiliary connections ${S9.aux} \u00B7 external feeds ${S9.external} \u00B7 spares available ${S9.spares} \u00B7 shortages ${S9.shortages} \u00B7 unverified ${S9.unverified} \u00B7 blocking ${S9.blocking}`),
+      h("div", { className: "glp-row", id: "glp-cable-filters", style: { flexWrap: "wrap" } }, FIL.map(([k, l]) => h("button", { key: k, type: "button", className: "glp-link", "aria-pressed": filter === k, style: filter === k ? { fontWeight: 700, textDecoration: "underline" } : void 0, onClick: () => setFilter(k) }, l))),
+      rowShown.length > 0 && h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Required by the design", "Needed", "In the show", "", "Basis"].map((x2, i) => h("th", { key: i, className: i === 1 || i === 2 ? "glp-num" : void 0 }, x2)))), h("tbody", null, rowShown.map((r) => h("tr", { key: r.key, "data-row": r.key }, h("td", null, r.label), h("td", { className: "glp-num" }, r.need ?? "\u2014"), h("td", { className: "glp-num" }, r.have), h("td", null, /^j-/.test(r.key) && r.need > 0 ? h(JumperAck, { r, sid: K.jumpers?.systemId }) : r.status === "unverified" ? h(Pill, { tone: "warn" }, "Not verified") : r.missing ? h(Pill, { tone: "bad" }, `${r.missing} missing`) : r.status === "na" || r.need === 0 ? h(Pill, { tone: "info" }, "None needed") : h(Pill, { tone: "ok" }, "Met")), h("td", { className: "glp-faint" }, r.note))))),
+      issShown.length > 0 && h("div", { id: "glp-cable-issues" }, h("button", { type: "button", className: "glp-link", "aria-expanded": openIss, onClick: () => setOpenIss(!openIss) }, `${openIss ? "\u25BE" : "\u25B8"} ${issShown.filter((i) => i.blocking).length} blocking, ${issShown.filter((i) => !i.blocking).length} to review`), (openIss || issShown.length <= 4) && issShown.map((x2, i) => h("div", { key: i, className: x2.blocking ? void 0 : "glp-faint", "data-issue": x2.area }, x2.blocking ? "\u25CF " : "\u25CB ", x2.text, " ", x2.href ? h("a", { className: "glp-link", href: x2.href }, x2.area === "breakout" ? "Open Power Plan" : "Open") : x2.iface ? h("button", { type: "button", className: "glp-link", onClick: () => openModal({ component: InterfaceModal, props: { portId: x2.iface, name: svPortName(f, x2.iface) } }) }, "Edit the external feed") : x2.area === "transport" ? null : x2.filter ? h("button", { type: "button", className: "glp-link", onClick: () => setFilter(x2.filter) }, "Show them") : null))),
+      cabShown.length > 0 && filter !== "supply" && filter !== "blocking" && h(
+        "div",
+        { id: "glp-cable-list" },
+        h("div", { className: "glp-row", style: { flexWrap: "wrap" } }, h("b", null, `Cables \u00B7 ${cabShown.length}`), h("label", { className: "glp-dim" }, h("input", { type: "checkbox", "aria-label": "Select all shown", checked: cabShown.length > 0 && cabShown.every((c) => sel[c.id]), onChange: (e) => setSel(e.target.checked ? { ...sel, ...Object.fromEntries(cabShown.map((c) => [c.id, true])) } : {}) }), " Select all shown"), h("span", { className: "glp-dim" }, ids.length ? `${ids.length} selected` : ""), h("span", { className: "glp-sp" }), ids.length > 0 && F2(h(Btn, { small: true, onClick: () => run({ kind: "newloom" }) }, "Create loom from selected"), h(Select, { value: loom, onChange: setLoom, options: [["", allLooms.length ? "Existing loom\u2026" : "No looms yet"], ...allLooms.map((L) => [L.id, `${L.code}${L.name ? ` \u00B7 ${L.name.slice(0, 30)}` : ""}`])] }), h(Btn, { small: true, disabled: !loom, onClick: () => run({ kind: "loom", loomId: loom }) }, "Assign / move to loom"), h(Btn, { small: true, onClick: () => run({ kind: "confirm" }) }, "Confirm loom assignment"), h(Btn, { small: true, onClick: () => run({ kind: "individual" }) }, "Confirm as individual runs"), h(Btn, { small: true, onClick: () => run({ kind: "remove" }) }, "Remove from loom"), h(Btn, { small: true, onClick: () => run({ kind: "clear" }) }, "Clear assignment"))),
+        sibs.length > 0 && h("div", { className: "glp-faint", id: "glp-cable-suggest" }, `Suggested grouping: ${sibs.length} more run${sibs.length === 1 ? "" : "s"} on the same distribution unit are not selected. `, h("button", { type: "button", className: "glp-link", onClick: () => setSel({ ...sel, ...Object.fromEntries(sibs.map((id) => [id, true])) }) }, "Add them to the selection")),
+        h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["", "Cable", "Use", "Type", "Assignment", "Loom"].map((x2, i) => h("th", { key: i }, x2)))), h("tbody", null, cabShown.slice(0, 80).map((c) => h("tr", { key: c.id, "data-cable": c.tag, "data-state": c.state }, h("td", null, h("input", { type: "checkbox", "aria-label": `Select ${c.tag}`, checked: !!sel[c.id], onChange: () => setSel({ ...sel, [c.id]: !sel[c.id] }) })), h("td", null, c.tag), h("td", { className: "glp-faint" }, { hr: "homerun", tail: "tail", fibre: "fibre", run: "data run", aux: "auxiliary", feed: "video feed" }[c.kind] ?? c.kind), h("td", { className: "glp-faint" }, c.type), h("td", null, h(Pill, { tone: CB_TONE[c.state] }, CB_STATE[c.state]), c.group ? h("span", { className: "glp-faint" }, " as a breakout group") : null), h("td", null, c.loomCode ?? "\u2014"))))),
+        cabShown.length > 80 && h("div", { className: "glp-faint" }, `Showing 80 of ${cabShown.length}. Select all shown still selects every one.`)
+      ),
+      K.looms.length > 0 && (filter === "all" || filter === "loom") && h("div", { id: "glp-cable-looms" }, h("div", { className: "glp-row" }, h("b", null, "Looms"), h("span", { className: "glp-sp" }), lids.length > 0 && F2(h(Select, { value: kase, onChange: setKase, options: [["", "Case\u2026"], ...cases.map((c) => [c.id, c.name])] }), h(Btn, { small: true, disabled: !kase, onClick: () => {
+        const r = commit(`Assign ${lids.length} loom${lids.length === 1 ? "" : "s"} to a case`, (x2) => loomsToCase(x2, lids, kase), CB_TOUCH);
+        r.ok && (setLsel({}), toast(`${lids.length} loom${lids.length === 1 ? "" : "s"} assigned; their cables follow.`));
+      } }, "Assign selected looms to case"))), h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["", "Loom", "Cables", "Transport case", "Worksheet", "Tested"].map((x2, i) => h("th", { key: i }, x2)))), h("tbody", null, K.looms.map((L) => h("tr", { key: L.id, "data-loom": L.code }, h("td", null, h("input", { type: "checkbox", "aria-label": `Select loom ${L.code}`, checked: !!lsel[L.id], onChange: () => setLsel({ ...lsel, [L.id]: !lsel[L.id] }) })), h("td", null, h("b", null, L.code), L.name ? h("div", { className: "glp-faint" }, L.name) : null), h("td", null, `${L.cables} \u00B7 ${L.types} type${L.types === 1 ? "" : "s"}`), h("td", null, L.caseName ?? h("span", { style: { color: "#FF6B5A" } }, "No case")), h("td", null, L.issued ? `Rev ${L.rev ?? L.issued}` : "Not issued"), h("td", null, `${L.tested} of ${L.cables}`)))))),
+      (filter === "all" || filter === "supply" || filter === "verify") && h("div", { id: "glp-cable-jumpers" }, h("b", null, "Jumper kits "), h("span", { className: "glp-dim" }, `Needs ${K.jumpers.demand.data.total} data and ${K.jumpers.demand.power.total} power jumpers, counted from ${K.jumpers.demand.basis}.`), K.jumpers.lines.map((l) => h("div", { key: l.id, className: "glp-row", "data-kit": l.name }, h("span", null, `${l.kits} \u00D7 ${l.name}`), l.verified ? h(Pill, { tone: l.compatible ? "ok" : "bad" }, l.compatible ? `${l.def.data.qty} data + ${l.def.power.qty} power per kit` : "Not compatible with this tile") : h(Pill, { tone: "warn" }, "Contents not verified"), !l.transfer && h(Btn, { small: true, onClick: () => openModal({ component: KitDefModal, props: { equipmentId: l.id } }) }, l.def ? "Edit kit contents" : "Define kit contents"), l.surplusKits > 0 && h("span", { className: "glp-faint" }, `${l.surplusKits} kits more than this screen needs`))), sug.map((x2, i) => h("div", { key: i, className: "glp-row", "data-suggest": x2.fromName }, h("span", { className: "glp-dim" }, `Suggested: transfer ${x2.qty} \u00D7 ${x2.name} from ${x2.fromName} (${x2.available} surplus there).`), h(Btn, { small: true, onClick: () => openModal({ component: NameThenModal, props: { title: "Transfer jumper kits", text: `${x2.qty} \u00D7 ${x2.name} move from ${x2.fromName} to this screen. Both screens' counts change.`, onName: (n) => commit("Transfer jumper kits", (y) => allocateJumpers(y, { ...x2, by: n }), CB_TOUCH) } }) }, "Confirm transfer")))),
+      (filter === "all" || filter === "verify" || filter === "blocking") && K.aux.rows.length > 0 && h("div", { id: "glp-cable-aux" }, h("b", null, "Reference, control and network"), h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Connection", "Kind", "Needed for this show", "Cable"].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, K.aux.rows.map((r) => h("tr", { key: r.portId, "data-aux": r.name }, h("td", null, r.name), h("td", { className: "glp-faint" }, r.kindName), h("td", null, h("select", { value: r.need, "aria-label": `Need for ${r.name}`, onChange: (e) => commit(`${r.name}: ${e.target.value}`, (x2) => setAuxNeed(x2, r.portId, e.target.value, { by: whoAmI() }), CB_TOUCH) }, h("option", { value: "required" }, "Required"), h("option", { value: "optional" }, "Optional"), h("option", { value: "na" }, "Not applicable")), r.set ? null : h("span", { className: "glp-faint" }, " default")), h("td", null, r.cable ? `${r.cable.tag} \u2190 ${r.cable.far}` : h("span", { className: "glp-dim" }, "No cable")))))), h("div", { className: "glp-faint" }, "Physical cables only. Devices that talk over a switch need a cable to the switch, not to each other.")),
+      (filter === "all" || filter === "supply") && h("div", { id: "glp-cable-spares" }, h("b", null, "Spare cable stock "), h("span", { className: "glp-dim" }, `${K.spares.totals.designated} designated \u00B7 ${K.spares.totals.inService} moved into service \u00B7 ${K.spares.totals.available} available. Case and truck confirmation happens in Transport.`), K.spares.records.map((r) => h("div", { key: r.id, className: "glp-row", "data-spare": r.type }, h("span", null, `${r.qty} \u00D7 ${r.type}${r.lengthFt ? ` ${r.lengthFt} ft` : ""}`), h("span", { className: "glp-faint" }, `${r.available} available${r.used ? `, ${r.used} in service (${(r.inService ?? []).map((u) => u.for).filter(Boolean).join("; ")})` : ""}${r.caseName ? ` \u00B7 ${r.caseName}` : " \u00B7 no case yet"}`), r.available > 0 && h(Btn, { small: true, onClick: () => openModal({ component: NameThenModal, props: { title: "Put a spare into service", text: `One ${r.type} leaves spare stock for this screen.`, onName: (n) => commit("Spare cable into service", (x2) => useSpareCable(x2, r.id, { qty: 1, forText: `${K.name}`, by: n }), CB_TOUCH) } }) }, "Put one into service"))), K.spares.lines.length > 0 && h("div", { className: "glp-faint" }, `Spare lines on the equipment list not yet recorded as spare cable stock: `, K.spares.lines.map((l) => h("span", { key: l.id, style: { marginRight: 10 } }, `${l.qty} \u00D7 ${l.name} `, h("button", { type: "button", className: "glp-link", onClick: () => commit("Record spare cable stock", (x2) => spareFromLine(x2, l.id, null), CB_TOUCH) }, "Record"))))),
+      h("p", { className: "glp-faint", style: { margin: "4px 0 0" } }, "Loom worksheets, labels and routes stay in the loom tools on this tab. Looms hold exactly the cables assigned to them.")
+    );
+  }
+  // ---- Screen Transport panel (Phase 6) ----
+  var TR_TOUCH = ["led", "truck", "home", "binder", "signal"];
+  var TR_TONE = { confirmed: "ok", proposed: "warn", unresolved: "bad", problem: "bad" };
+  var TR_STATE = { confirmed: "Arranged", proposed: "Suggested", unresolved: "No arrangement", problem: "Needs correction" };
+  function ArrangeModal({ ids, kind, onDone }) {
+    const [v, setV] = useState({ note: "", provider: "", delivery: "", reason: "", name: "", by: whoAmI() });
+    const fld = (k, l, ph) => h(Field, { label: l, wide: true }, h("input", { value: v[k], placeholder: ph, "aria-label": l, onChange: (e) => setV({ ...v, [k]: e.target.value }) }));
+    const go2 = () => {
+      const r = commit(`${TR_KIND[kind]}: ${ids.length} line${ids.length === 1 ? "" : "s"}`, (x2) => setArrangement(x2, ids, { kind, ...v }, { by: v.by }), TR_TOUCH);
+      if (r.ok) {
+        setMe(v.by.trim());
+        closeModal();
+        onDone?.();
+      }
+    };
+    return h(Modal, { title: `${TR_KIND[kind]} \u00B7 ${ids.length} line${ids.length === 1 ? "" : "s"}`, footer: F2(h(Btn, { primary: true, onClick: go2 }, "Record"), h(Btn, { onClick: closeModal }, "Cancel")) }, h("div", { className: "glp-form", id: "glp-arrange-form" }, kind === "shared" && fld("note", "Shared package it travels in", "e.g. Fuse LED support package, order 372116"), kind === "external" && fld("provider", "Provided by", "vendor, venue or client"), kind === "external" && fld("delivery", "Delivery", "where and when it arrives"), kind === "none" && fld("reason", "Reason it is not travelling", "e.g. stays at the shop as bench spare"), h(Field, { label: "Your name" }, h("input", { value: v.by, "aria-label": "Your name", onChange: (e) => setV({ ...v, by: e.target.value }) }))));
+  }
+  function ScreenTransportPanel({ wallId }) {
+    const f = useFile();
+    const T = useMemo(() => {
+      try {
+        return screenTransport(f, wallId);
+      } catch (e) {
+        console.error("GENLOCK screen transport", e);
+        return null;
+      }
+    }, [f, wallId]);
+    const [sel, setSel] = useState({});
+    const [filter, setFilter] = useState("all");
+    const [item, setItem] = useState("");
+    const [ccase, setCcase] = useState("");
+    if (!T) return null;
+    const who = () => whoAmI();
+    const withName = (title, text, fn) => who() ? fn(who()) : openModal({ component: NameThenModal, props: { title, text, onName: fn } });
+    const shown = T.lines.filter((l) => filter === "all" || l.state === filter);
+    const ids = T.lines.filter((l) => sel[l.id]).map((l) => l.id);
+    const allCases = (f.truck?.cases ?? []).filter((c) => c.dept === "led" || T.items.some((it) => it.id === c.id));
+    const S9 = T.summary;
+    const spareDollies = Object.values(f.production?.equipment ?? {}).filter((e) => !e.removed && e.kind === "line" && /dolly|cart/i.test(e.name ?? "") && !/side/i.test(e.name ?? "") && e.ownerSystem !== T.systemId && screenOf(f, e.ownerSystem) == null && f.production.systems?.[e.ownerSystem]?.dept === "screens");
+    const linkedAll = new Set(Object.values(f.production?.transportLinks ?? {}).flatMap((v) => v.caseIds ?? []));
+    const freeCarts = T.dolly.carts.filter((c) => !linkedAll.has(c.id));
+    const tie = (e, n) => withName("Tie carts to the quoted line", `${n} cart record${n === 1 ? "" : "s"} will be tied to ${e.name}.`, (by) => commit(`Tie ${n} cart${n === 1 ? "" : "s"} to ${e.name}`, (x2) => linkDollies(x2, e.id, [...(x2.production.transportLinks?.[e.id]?.caseIds ?? []), ...freeCarts.slice(0, n).map((c) => c.id)], { by }), TR_TOUCH));
+    return h(
+      "div",
+      { className: "glp", id: "glp-screen-transport", "data-ok": T.ok || void 0, "data-blocking": T.blocking, style: { flexBasis: "100%", fontSize: 12, borderTop: "1px solid var(--color-border)", paddingTop: 8, marginTop: 4 } },
+      h(ModalHost),
+      h("div", { className: "glp-row", style: { flexWrap: "wrap" } }, h("b", null, "Screen Transport"), h(Pill, { tone: T.ok ? "ok" : "bad" }, T.ok ? "Every item has a travel arrangement" : `${T.blocking} to resolve`), h("span", { className: "glp-dim", id: "glp-transport-summary" }, `${S9.confirmed} of ${S9.lines} equipment lines arranged \u00B7 ${S9.proposed} suggested \u00B7 ${S9.unresolved} unresolved \u00B7 ${S9.items} transport items \u00B7 ${S9.placedInTruck} placed in a truck`)),
+      h("div", { className: "glp-faint" }, "How each item travels. Truck positions are set in Truck Pack once the production scope is confirmed; nothing here needs it to be open."),
+      h("div", { className: "glp-row", id: "glp-transport-filters" }, [["all", "All"], ["unresolved", "Unresolved"], ["proposed", "Suggested"], ["problem", "Needs correction"], ["confirmed", "Arranged"]].map(([k, l]) => h("button", { key: k, type: "button", className: "glp-link", "aria-pressed": filter === k, style: filter === k ? { fontWeight: 700, textDecoration: "underline" } : void 0, onClick: () => setFilter(k) }, l))),
+      T.issues.map((x2, i) => h("div", { key: i, className: x2.blocking ? void 0 : "glp-faint", "data-issue": "transport" }, x2.blocking ? "\u25CF " : "\u25CB ", x2.text, " ", x2.href ? h("a", { className: "glp-link", href: x2.href }, "Open Cable reconciliation") : x2.filter ? h("button", { type: "button", className: "glp-link", onClick: () => setFilter(x2.filter) }, "Show them") : null)),
+      h(
+        "div",
+        { id: "glp-transport-lines" },
+        h("div", { className: "glp-row", style: { flexWrap: "wrap" } }, h("b", null, `Equipment \u00B7 ${shown.length}`), h("label", { className: "glp-dim" }, h("input", { type: "checkbox", "aria-label": "Select all shown", checked: shown.length > 0 && shown.every((l) => sel[l.id]), onChange: (e) => setSel(e.target.checked ? Object.fromEntries(shown.map((l) => [l.id, true])) : {}) }), " Select all shown"), h("span", { className: "glp-sp" }), ids.length > 0 && F2(h(Btn, { small: true, onClick: () => withName("Confirm suggested arrangements", "The suggested case, cart or rack is recorded for each selected line.", (by) => {
+          const r = commit("Confirm suggested travel arrangements", (x2) => confirmSuggested(x2, ids, { by }), TR_TOUCH);
+          r.ok && setSel({});
+        }) }, "Confirm suggested"), h(Select, { value: item, onChange: setItem, options: [["", "Case, cart or rack\u2026"], ["__caddy", `${allCases.some((c) => c.origin === `led:${wallId}:caddy`) ? "" : "+ "}${T.name} cable caddy`], ["__lowboy", `${allCases.some((c) => c.origin === `led:${wallId}:lowboy`) ? "" : "+ "}ROE low boy accessories case`], ...allCases.filter((c) => c.origin !== `led:${wallId}:caddy` && c.origin !== `led:${wallId}:lowboy`).map((c) => [c.id, c.name.slice(0, 44)])] }), h(Btn, { small: true, disabled: !item, onClick: () => withName("Assign to a transport item", "The selected lines travel in this item.", (by) => {
+          const r = commit("Assign lines to a transport item", (x2) => setArrangement(x2, ids, { kind: "existing", caseId: item.startsWith("__") ? presetTransportItem(x2, wallId, item.slice(2)) : item }, { by }), TR_TOUCH);
+          r.ok && (setSel({}), setItem(""));
+        }) }, "Put in this item"), h(Btn, { small: true, onClick: () => openModal({ component: NameThenModal, props: { title: "New transport item", text: "Type a name for the new case. It is added to the show's cases and the selected lines are placed in it. (This field is the item's name.)", onName: (nm) => {
+          const r = commit(`New transport item ${nm}`, (x2) => {
+            const id = newTransportItem(x2, wallId, { name: nm });
+            setArrangement(x2, ids, { kind: "existing", caseId: id }, { by: whoAmI() || nm });
+          }, TR_TOUCH);
+          r.ok && setSel({});
+        } } }) }, "New transport item"), ["shared", "external", "none"].map((k) => h(Btn, { key: k, small: true, onClick: () => openModal({ component: ArrangeModal, props: { ids, kind: k, onDone: () => setSel({}) } }) }, TR_KIND[k])), h(Btn, { small: true, onClick: () => commit("Clear travel arrangements", (x2) => clearArrangement(x2, ids), TR_TOUCH) }, "Clear"))),
+        h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["", "Item", "Qty", "Travel arrangement", ""].map((x2, i) => h("th", { key: i }, x2)))), h("tbody", null, shown.slice(0, 80).map((l) => h("tr", { key: l.id, "data-line": l.name, "data-state": l.state }, h("td", null, h("input", { type: "checkbox", "aria-label": `Select ${l.name}`, checked: !!sel[l.id], onChange: () => setSel({ ...sel, [l.id]: !sel[l.id] }) })), h("td", null, l.name), h("td", { className: "glp-num" }, l.qty), h("td", null, h(Pill, { tone: TR_TONE[l.state] }, TR_STATE[l.state]), " ", l.state === "proposed" ? h("span", { className: "glp-dim" }, l.suggestion ? `${l.suggestion.parts.length} item${l.suggestion.parts.length === 1 ? "" : "s"} from ${l.suggestion.why}${l.suggestion.short ? `; ${l.suggestion.short} would not fit` : ""}` : `${l.text} (from ${l.arrange?.from ?? "a template"})`) : h("span", { className: "glp-dim" }, l.text)), h("td", { className: "glp-faint" }, l.probs.join("; ")))))),
+        shown.length > 80 && h("div", { className: "glp-faint" }, `Showing 80 of ${shown.length}.`)
+      ),
+      T.items.length > 0 && h("div", { id: "glp-transport-items" }, h("b", null, "Transport items"), h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Item", "Holds", "Assigned", "Truck"].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, T.items.map((it) => h("tr", { key: it.id, "data-item": it.name }, h("td", null, it.name), h("td", null, it.capacity ?? "\u2014"), h("td", { className: "glp-dim" }, (it.contents ?? []).length ? it.contents.map((c) => `${c.qty} \u00D7 ${c.name.slice(0, 40)}`).join("; ") : T.cables.looms.filter((L) => L.caseId === it.id).map((L) => `loom ${L.code}`).join(", ") || "\u2014"), h("td", { className: "glp-dim" }, it.place?.placed ? `${it.place.truckName ?? "Truck"} \u00B7 position ${it.place.order}` : "Not placed yet")))))),
+      (T.dolly.carts.length > 0 || T.dolly.quoted.length > 0) && h("div", { id: "glp-transport-dollies" }, h("b", null, "Quoted dollies and cart records "), h("span", { className: "glp-dim" }, `${T.dolly.quotedQty} quoted on this screen \u00B7 ${T.dolly.carts.length} cart record${T.dolly.carts.length === 1 ? "" : "s"} from the cart plan \u00B7 ${T.dolly.unlinked} not tied`), [...T.dolly.quoted, ...T.dolly.extra].map((e) => h("div", { key: e.id, className: "glp-row", "data-dolly": e.name }, h("span", null, `${e.qty} \u00D7 ${e.name}`), h("span", { className: "glp-faint" }, `${e.linked.length} cart record${e.linked.length === 1 ? "" : "s"} tied`), e.linked.length < e.qty && freeCarts.length > 0 && h(Btn, { small: true, onClick: () => tie(e, Math.min(e.qty - e.linked.length, freeCarts.length)) }, `Tie ${Math.min(e.qty - e.linked.length, freeCarts.length)} cart record${Math.min(e.qty - e.linked.length, freeCarts.length) === 1 ? "" : "s"}`), e.linked.length > 0 && h("button", { type: "button", className: "glp-link", onClick: () => commit("Untie carts", (x2) => linkDollies(x2, e.id, [], { by: whoAmI() || "user" }), TR_TOUCH) }, "Untie"))), freeCarts.length > 0 && spareDollies.filter((e) => !T.dolly.extra.some((x2) => x2.id === e.id)).map((e) => h("div", { key: e.id, className: "glp-row", "data-dolly-spare": e.name }, h("span", { className: "glp-dim" }, `Shared stock: ${qtyOf(e)} \u00D7 ${e.name} (${e.role})`), h(Btn, { small: true, onClick: () => tie(e, Math.min(qtyOf(e) || 0, freeCarts.length)) }, `Tie ${Math.min(qtyOf(e) || 0, freeCarts.length)} cart record${Math.min(qtyOf(e) || 0, freeCarts.length) === 1 ? "" : "s"} to it`)))),
+      h("div", { id: "glp-transport-cables" }, h("b", null, "Cables "), h("span", { className: "glp-dim" }, `${T.cables.looms.filter((L) => L.caseName).length} of ${T.cables.looms.length} looms in a case \u00B7 ${T.cables.loose.filter((c) => c.caseName).length} of ${T.cables.loose.length} individual runs in a case \u00B7 ${T.cables.spares.filter((r) => r.caseName).length} of ${T.cables.spares.length} spare records in a case`), (T.cables.loose.some((c) => !c.caseName) || T.cables.spares.some((r) => !r.caseName)) && h("div", { className: "glp-row" }, h(Select, { value: ccase, onChange: setCcase, options: [["", "Case\u2026"], ...allCases.filter((c) => c.kind !== "cart" && c.kind !== "rack").map((c) => [c.id, c.name.slice(0, 44)])] }), T.cables.loose.some((c) => !c.caseName) && h(Btn, { small: true, disabled: !ccase, onClick: () => commit("Case for individual cable runs", (x2) => setCableCase(x2, T.cables.loose.filter((c) => !c.caseName).map((c) => c.id), ccase), TR_TOUCH) }, `Put ${T.cables.loose.filter((c) => !c.caseName).length} individual runs in it`), T.cables.spares.some((r) => !r.caseName) && h(Btn, { small: true, disabled: !ccase, onClick: () => commit("Case for spare cables", (x2) => setSpareCase(x2, T.cables.spares.filter((r) => !r.caseName).map((r) => r.id), ccase), TR_TOUCH) }, `Put ${T.cables.spares.filter((r) => !r.caseName).length} spare records in it`)), h("div", { className: "glp-faint" }, "A loom's case is set once, in Cable reconciliation; its cables follow it."))
+    );
+  }
+  function NameThenModal({ title, text, onName }) {
+    const [name, setName] = useState("");
+    const go2 = () => {
+      const n = name.trim();
+      if (!n) return toast("Type your name.", true);
+      setMe(n);
+      closeModal();
+      onName(n);
+    };
+    return h(Modal, { title, footer: F2(h(Btn, { primary: true, onClick: go2 }, "Confirm"), h(Btn, { onClick: closeModal }, "Cancel")) }, h("p", { className: "glp-dim" }, text), h(Field, { label: "Your name" }, h("input", { value: name, onChange: (e) => setName(e.target.value), autoFocus: true, "aria-label": "Your name", onKeyDown: (e) => e.key === "Enter" && go2() })));
+  }
+  /** The screen checklist, expanded: eight stages, collapsible, the same on every Screens tab. */
+  function BuilderProgress({ wallId, checks }) {
+    const f = useFile();
+    const [min, setMin] = useState(() => {
+      try {
+        return localStorage.getItem("genlock.builder.min") === "1";
+      } catch {
+        return false;
+      }
+    });
+    const toggle = () => setMin((v) => {
+      try {
+        localStorage.setItem("genlock.builder.min", v ? "0" : "1");
+      } catch {
+      }
+      return !v;
+    });
+    let d = null;
+    try {
+      d = A().useDerived();
+    } catch {
+    }
+    const [open, setOpen] = useState(null);
+    const [hash, setHash] = useState(() => location.hash);
+    useEffect(() => {
+      const on = () => setHash(location.hash);
+      addEventListener("hashchange", on);
+      return () => removeEventListener("hashchange", on);
+    }, []);
+    const [wslot, setWslot] = useState(null);
+    useEffect(() => {
+      const t = document.getElementById("glp-walk-slot");
+      if (t !== wslot) setWslot(t);
+    });
+    const S2 = useMemo(() => {
+      try {
+        return screenStages(f, wallId, { attention: d?.attention, appReadiness: d?.readiness, checks, derivedLed: d?.derived?.led ?? null });
+      } catch (e) {
+        console.error("GENLOCK builder stages", e);
+        return null;
+      }
+    }, [f, wallId, d, checks]);
+    if (!S2) return null;
+    const C = S2.completion;
+    const col = { done: "#3DDC97", todo: "#FFC53D", blocked: "#FF6B5A" };
+    const dot = (c) => ({ background: c, flex: "none", width: 8, height: 8, borderRadius: "50%", display: "inline-block" });
+    const cur = S2.stages.find((x2) => x2.key === open);
+    const order = WALK_ORDER.map((k) => S2.stages.find((x2) => x2.key === k)).filter(Boolean);
+    const here = walkStageOfHash(hash), wi = order.findIndex((x2) => x2.key === here), ws = wi >= 0 ? order[wi] : null;
+    const prev = wi > 0 ? order[wi - 1] : null, nxt = wi >= 0 && wi < order.length - 1 ? order[wi + 1] : null;
+    const short = (n) => n.replace(/^Assembly \u2014 /, "");
+    const RG = here === "support" ? walkRigging(f, wallId) : null;
+    let TI = null;
+    try {
+      TI = screenTemplateInfo(f, wallId);
+    } catch {
+    }
+    const openHere = ws ? ws.blocking.length + ws.unresolved.length : 0;
+    return h(
+      "div",
+      { className: "glp-builder", role: "region", "aria-label": "Builder progress", "data-min": min || void 0, "data-state": C.state, style: { display: "flex", alignItems: "flex-start", gap: 10, padding: "10px 14px", border: "1px solid var(--color-border)", borderRadius: 10, background: "var(--color-panel,transparent)", flexWrap: "wrap", margin: "8px 0" } },
+      h(ModalHost),
+      h("button", { type: "button", className: "oc-chk-h", "aria-expanded": !min, title: min ? "Show builder progress" : "Minimize builder progress", onClick: toggle }, h("i", { style: dot(C.blocking.length ? col.blocked : S2.done === 8 ? col.done : col.todo) }), `Builder \u00B7 ${C.name} \u00B7 ${S2.done}/8 \u00B7 ${C.label}`, h("span", { "aria-hidden": "true" }, min ? "\u25B8" : "\u25BE")),
+      !min && h("ul", { className: "oc-chk-l", style: { maxHeight: "none" } }, S2.stages.map((x2, i) => h("li", { key: x2.key }, h("button", { type: "button", "data-stage": x2.key, "data-status": x2.status, "aria-expanded": open === x2.key, "aria-current": open === x2.key || void 0, title: `${x2.name}: ${x2.status === "done" ? "complete" : x2.status === "blocked" ? `${x2.blocking.length} blocking` : `${x2.unresolved.length} unresolved`} \u00B7 ${x2.done}`, onClick: () => setOpen(open === x2.key ? null : x2.key) }, h("i", { style: dot(col[x2.status]) }), h("span", { className: "oc-chk-m" }, `${i + 1} ${x2.name}`), h("small", null, x2.status === "done" ? "\u2713" : x2.status === "blocked" ? `${x2.blocking.length} blocking` : `${x2.unresolved.length} open`))))),
+      TI && h("div", { className: "glp-faint", id: "glp-from-template", style: { flexBasis: "100%", fontSize: 12 } }, `Built from the template \u201C${TI.name}\u201D v${TI.version}`, TI.newer ? ` \u00B7 v${TI.latest} is now in your templates; this screen is not changed by it` : TI.missing ? " \u00B7 that template is no longer in the team library or this browser" : ""),
+      ws && ((el) => here === "layout" && wslot && wslot.isConnected && A().createPortal ? A().createPortal(el, wslot) : el)(h(
+        "div",
+        { className: "glp", id: "glp-walk", "data-step": ws.key, style: { flexBasis: "100%", fontSize: 12, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", padding: "4px 0" } },
+        h("b", null, `Step ${wi + 1} of ${order.length} \u00B7 ${short(ws.name)}`),
+        h("span", { className: "glp-dim" }, ws.status === "done" ? "Complete" : `${openHere} open in this step${ws.blocking[0] || ws.unresolved[0] ? `: ${(ws.blocking[0] ?? ws.unresolved[0]).slice(0, 110)}` : ""}`),
+        h("span", { className: "glp-sp" }),
+        prev && h("a", { href: prev.href, className: "glp-btn", "data-small": true, "data-walk": "back" }, `\u2190 ${short(prev.name)}`),
+        nxt ? h("a", { href: nxt.href, className: "glp-btn", "data-small": true, "data-primary": true, "data-walk": "next" }, `Next: ${short(nxt.name)} \u2192`) : h("span", { className: "glp-dim" }, "Last step"),
+        RG && h("div", { id: "glp-walk-rigging", className: "glp-dim", style: { flexBasis: "100%" } }, h("b", null, "Rigging package \u00B7 "), RG.flown ? `Flown: ${RG.motors} motor${RG.motors === 1 ? "" : "s"} and ${RG.controllers} controller${RG.controllers === 1 ? "" : "s"} from the rigging estimate below \u00B7 ${RG.looms ? `${RG.looms} motor loom${RG.looms === 1 ? "" : "s"}, ${RG.cased} with a case` : "no motor loom yet"} \u00B7 ${RG.lines ? `${RG.approved} of ${RG.lines} motor lines approved` : "no motor lines recorded"}. ` : "Ground supported: the stacking hardware is in the rigging estimate below. ", RG.flown && "Open \u201CMotor looms\u201D in the rigging view below to record and approve them.")
+      )),
+      !min && S2.next && !cur && h("div", { className: "oc-chk-ok", style: { flexBasis: "100%" } }, "Next: ", h("a", { href: S2.next.href, className: "glp-link" }, `${S2.next.stage}: ${S2.next.action ?? "open"}`), C.canConfirm && S2.next.stage === "Review" ? h("button", { type: "button", className: "glp-btn", "data-small": true, "data-primary": true, style: { marginLeft: 10 }, onClick: () => openModal({ component: ConfirmScreenModal, props: { id: C.systemId } }) }, "Confirm screen") : null),
+      !min && !S2.next && h("span", { className: "oc-chk-ok", style: { flexBasis: "100%" } }, `All eight stages complete \u00B7 ${C.label}. ${C.shop.detail} \u00B7 ${C.show.detail}`),
+      !min && cur && h(
+        "div",
+        { className: "glp", "data-stage-detail": cur.key, style: { flexBasis: "100%", fontSize: 12, padding: "4px 0 2px" } },
+        h("div", { className: "glp-row" }, h("b", null, cur.name), h("span", { className: "glp-dim" }, cur.done), h("span", { className: "glp-sp" }), h("a", { href: cur.href, className: "glp-btn", "data-small": true }, `Open ${cur.name.replace(/^Assembly \u2014 /, "")} \u2192`), cur.key === "review" && C.canConfirm && h("button", { type: "button", className: "glp-btn", "data-small": true, "data-primary": true, onClick: () => openModal({ component: ConfirmScreenModal, props: { id: C.systemId } }) }, "Confirm screen")),
+        cur.blocking.map((t, i) => h("div", { key: `b${i}`, style: { color: col.blocked } }, `Blocking: ${t}`)),
+        cur.unresolved.map((t, i) => h("div", { key: `u${i}` }, `Unresolved: ${t}`)),
+        cur.notes.slice(0, 4).map((t, i) => h("div", { key: `n${i}`, className: "glp-faint" }, `To review: ${t}`)),
+        cur.status === "done" && !cur.notes.length && h("div", { className: "glp-faint" }, "Complete. Nothing open."),
+        null
+      ),
+      !min && /[?&]stage=transport/.test(location.hash) && h(ScreenTransportPanel, { wallId }),
+      !min && /^#\/led\/outputs/.test(location.hash) && h(SystemReview, { wallId }),
+      !min && /^#\/led\/outputs/.test(location.hash) && h(SourceConnectionsPanel, { wallId }),
+      !min && /^#\/led\/review/.test(hash) && h(CableReconPanel, { wallId }),
+      !min && /^#\/led\/(review|power-data)/.test(hash) && h(RwOrderCheck, { wallId, only: /^#\/led\/power-data/.test(hash) ? (/sub=power/.test(hash) ? "power" : /sub=data/.test(hash) ? "data" : null) : null })
+    );
+  }
+  /* ---- RentalWorks order check: the screens' planned cables (from the Power and Data plans) against the imported RentalWorks order ---- */
+  var RWC_FAM = [
+    ["barrel", "etherCON barrel (F-F coupler)", "data", (t) => /barrel|coupler/i.test(t) && /ethercon|rj-?45|f-?f|female/i.test(t)],
+    ["twofer", "TRUE1 2-fer", "power", (t) => /true ?1/i.test(t) && /2-?fer|two-?fer|y-?cable|splitter/i.test(t)],
+    ["fibre", "opticalCON fibre", "data", (t) => /opticalcon|\bfib(er|re)\b/i.test(t) && !/smpte|camera/i.test(t)],
+    ["run", "etherCON data cable", "data", (t) => /ethercon|\bcat ?5e?\b|\bcat ?6a?\b/i.test(t) && !/barrel|coupler|panel|adapter/i.test(t)],
+    ["hr", "Socapex homerun", "power", (t) => /socapex|\bsoca\b|19-?pin/i.test(t) && !/breakout|bo\b|fan ?out|panel/i.test(t)],
+    ["tail", "powerCON TRUE1 tail", "power", (t) => /true ?1/i.test(t) && !/2-?fer|two-?fer|y-?cable|splitter|panel|adapter|coupler/i.test(t)]
+  ];
+  function rwcFam(text) {
+    const t = String(text ?? "");
+    for (const [k, label, grp, test] of RWC_FAM) if (test(t)) return { k, label, grp };
+    return null;
+  }
+  function rwcLen(text, ft) {
+    const m = /(\d+(?:\.\d+)?)\s*(?:'|\u2019|\u2032|ft\b|feet\b|foot\b)/i.exec(String(text ?? ""));
+    if (m) return Math.round(Number(m[1]));
+    return Number(ft) > 0 ? Math.round(Number(ft)) : null;
+  }
+  function rwcCheck(f, wallId) {
+    const walls = Object.values(f.ledWalls ?? {});
+    const need = new Map();
+    const bump = (key, base, wid, n = 1) => {
+      const r = need.get(key) ?? need.set(key, { ...base, here: 0, all: 0, types: new Set() }).get(key);
+      r.all += n;
+      if (wid === wallId) r.here += n;
+      return r;
+    };
+    for (const c of Object.values(f.cables ?? {})) {
+      const o = String(c.origin ?? "");
+      if (!o.startsWith("led:")) continue;
+      const [, wid, kind] = o.split(":");
+      if (!walls.some((w) => w.id === wid)) continue;
+      const fam = rwcFam(c.cable_type_model) ?? (kind === "run" ? { k: "run", label: "etherCON data cable", grp: "data" } : kind === "hr" ? { k: "hr", label: "Socapex homerun", grp: "power" } : kind === "tail" ? { k: "tail", label: "powerCON TRUE1 tail", grp: "power" } : /^fibre/.test(kind ?? "") ? { k: "fibre", label: "opticalCON fibre", grp: "data" } : null);
+      if (!fam) continue;
+      const len = rwcLen(c.cable_type_model, c.length_feet);
+      bump(`${fam.k}|${len ?? ""}`, { fam: fam.k, label: fam.label, grp: fam.grp, len }, wid).types.add(c.cable_type_model || fam.label);
+      if (kind === "run") bump("barrel|", { fam: "barrel", label: "etherCON barrel (F-F coupler)", grp: "data", len: null }, wid).types.add("etherCON barrel \u00B7 female to female coupler");
+    }
+    const quotes = Object.values(f.quoteImports ?? {}).filter((q) => (q.rows ?? []).length);
+    const have = new Map();
+    for (const q of quotes) for (const r of q.rows ?? []) {
+      if (r.role === "container") continue;
+      const fam = rwcFam(`${r.description ?? ""} ${r.category ?? ""}`);
+      if (!fam) continue;
+      const len = fam.k === "barrel" ? null : rwcLen(r.description);
+      const key = `${fam.k}|${len ?? ""}`;
+      const x = have.get(key) ?? have.set(key, { qty: 0, lines: [] }).get(key);
+      x.qty += Number(r.qty) || 0;
+      x.lines.push({ quote: q.quoteNo ?? q.id, code: r.code ?? "", description: r.description ?? "", qty: Number(r.qty) || 0 });
+    }
+    const rows = [...need.entries()].map(([key, r]) => {
+      const hv = have.get(key);
+      const onOrder = hv?.qty ?? 0;
+      const codes = [...new Set((hv?.lines ?? []).map((l) => l.code).filter(Boolean))];
+      return { key, ...r, types: [...r.types], onOrder, lines: hv?.lines ?? [], icode: codes.length === 1 ? codes[0] : "", short: Math.max(0, r.all - onOrder), over: Math.max(0, onOrder - r.all) };
+    }).sort((a, b) => a.grp.localeCompare(b.grp) || a.fam.localeCompare(b.fam) || (a.len ?? 0) - (b.len ?? 0));
+    const extra = [...have.entries()].filter(([k]) => !need.has(k)).map(([key, x]) => ({ key, ...x }));
+    return { rows, extra, quotes: quotes.map((q) => q.quoteNo ?? q.id), hasQuote: quotes.length > 0 };
+  }
+  function RwOrderCheck({ wallId, only }) {
+    const f = useFile();
+    const [open, setOpen] = useState(false);
+    const R = useMemo(() => {
+      try {
+        return rwcCheck(f, wallId);
+      } catch (e) {
+        console.error("GENLOCK RentalWorks order check", e);
+        return null;
+      }
+    }, [f, wallId]);
+    if (!R) return null;
+    const wall = f.ledWalls?.[wallId];
+    const rows = R.rows.filter((r) => !only || r.grp === only);
+    const short = rows.filter((r) => r.short > 0);
+    const name = (r) => `${r.label}${r.len ? ` \u00B7 ${r.len} ft` : ""}`;
+    const addText = () => short.map((r) => `${r.short} \u00D7 ${r.types[0] ?? name(r)}${r.icode ? ` (I-Code ${r.icode})` : ""}`).join("\n");
+    const copy = async () => {
+      const t = `Add to RentalWorks order${R.quotes.length ? ` ${R.quotes.join(", ")}` : ""} \u00B7 ${f.show?.name ?? "show"}\n${addText()}`;
+      try {
+        await navigator.clipboard.writeText(t);
+        toast(`Add list copied: ${short.length} line${short.length === 1 ? "" : "s"}.`);
+      } catch {
+        toast("The browser blocked the clipboard. Use Download add list instead.", true);
+      }
+    };
+    const csv = () => {
+      const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const body = [["I-Code", "Description", "Qty to add", "Needed (all screens)", "On order", "Group"].map(q).join(","), ...short.map((r) => [r.icode, r.types[0] ?? name(r), r.short, r.all, r.onOrder, r.grp].map(q).join(","))].join("\n");
+      try {
+        const u = URL.createObjectURL(new Blob([body], { type: "text/csv" }));
+        const a = document.createElement("a");
+        a.href = u;
+        a.download = `${String(f.show?.name || "show").replace(/[^\w.-]+/g, "-")}_rentalworks-add-list.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(u), 4e3);
+      } catch {
+        toast("The browser blocked the download.", true);
+      }
+    };
+    const title = only === "power" ? "Power cables vs RentalWorks order" : only === "data" ? "Data cables vs RentalWorks order" : "Cables vs RentalWorks order";
+    const tone = !R.hasQuote ? "warn" : short.length ? "bad" : "ok";
+    const status = !R.hasQuote ? "No order imported" : short.length ? `${short.length} to add` : "Order covers every planned cable";
+    return h(
+      "div",
+      { className: "glp", id: "glp-rw-check", "data-only": only || void 0, style: { flexBasis: "100%", fontSize: 12, borderTop: "1px solid var(--color-border)", paddingTop: 8, marginTop: 4 } },
+      h("div", { className: "glp-row", style: { flexWrap: "wrap" } }, h("b", null, title), h(Pill, { tone }, status), h("span", { className: "glp-dim" }, `${rows.reduce((a, r) => a + r.here, 0)} on ${wall?.name ?? "this screen"} \u00B7 ${rows.reduce((a, r) => a + r.all, 0)} across all screens`), h("span", { className: "glp-sp" }), h(Btn, { small: true, onClick: () => setOpen(!open), "aria-expanded": open }, open ? "Hide check" : R.hasQuote ? "Check the order" : "Show planned counts")),
+      open && h(
+        "div",
+        null,
+        h("p", { className: "glp-faint", style: { margin: "4px 0" } }, "Planned counts come straight from the Power and Data plans: every homerun, tail, fibre and data run on the cable schedule, by stock length, plus one etherCON barrel per data run. The order is the whole show, so it is compared with the total across all screens. ", R.hasQuote ? `Compared with RentalWorks ${R.quotes.length === 1 ? "order" : "orders"} ${R.quotes.join(", ")}, matched by cable type and length.` : "Import the RentalWorks order PDF in Production \u203A RentalWorks to check it."),
+        h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Cable", "This screen", "All screens", "On order", "Result", "I-Code"].map((x, i) => h("th", { key: i, className: i >= 1 && i <= 3 ? "glp-num" : void 0 }, x)))), h("tbody", null, rows.map((r) => h("tr", { key: r.key, "data-short": r.short > 0 || void 0 }, h("td", { title: r.types.join(" \u00B7 ") }, name(r), h("span", { className: "glp-faint" }, ` \u00B7 ${r.grp}`)), h("td", { className: "glp-num" }, r.here), h("td", { className: "glp-num" }, r.all), h("td", { className: "glp-num" }, R.hasQuote ? r.onOrder : "\u2014"), h("td", null, !R.hasQuote ? h("span", { className: "glp-dim" }, "no order") : r.short ? h(Pill, { tone: "bad" }, `Add ${r.short}`) : r.over ? h(Pill, { tone: "ok" }, `OK \u00B7 ${r.over} spare`) : h(Pill, { tone: "ok" }, "OK")), h("td", { className: "glp-dim" }, r.icode || "\u2014"))))),
+        R.hasQuote && short.length > 0 && h("div", { className: "glp-row", style: { flexWrap: "wrap", marginTop: 6 } }, h("b", null, `Add to the RentalWorks order \u00B7 ${short.length} line${short.length === 1 ? "" : "s"}`), h(Btn, { small: true, primary: true, onClick: copy }, "Copy add list"), h(Btn, { small: true, onClick: csv }, "Download add list (.csv)"), h("span", { className: "glp-faint" }, "I-Codes appear only where the order already carries that exact cable. Blank means look it up in RentalWorks.")),
+        R.hasQuote && !only && R.extra.length > 0 && h("details", null, h("summary", { className: "glp-faint" }, `Cable lines on the order with no matching planned cable \u00B7 ${R.extra.length}`), h("ul", { className: "glp-faint" }, R.extra.map((x) => h("li", { key: x.key }, `${x.qty} \u00D7 ${x.lines[0]?.description ?? x.key}`))))
+      )
+    );
+  }
+  var ScreenVerdict = ({ wallId }) => h("div", { className: "glp", style: { marginBottom: 8 } }, h(ScreenStatusPanel, { id: wallId, compact: true }));
+
   function ScopeView() {
     const f = useFile();
     const active = activeDepts(f);
     const archived = archivedDepts(f);
+    const [mg, setMg] = useState(false);
+    const S2 = useScope(f);
     if (location.hash.includes("add=1")) setTimeout(() => {
       history.replaceState(null, "", location.hash.replace(/[?&]add=1/, ""));
       openAddDepartment();
     }, 0);
     return F2(
-      h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Show overview"), h("h2", null, "Production scope")), h("span", { className: "glp-sp" }), h(Btn, { primary: true, onClick: () => openAddDepartment() }, "+ Add department")),
-      h("p", { className: "glp-dim" }, "Departments in scope get a workspace, navigation, dashboard card, readiness checks and report sections. Departments out of scope contribute nothing. Removing a populated department archives it so it can be restored."),
-      h("div", { className: "glp-grid" }, topLevel().flatMap((d) => d.container ? childrenOf(d.id) : [d]).map((d) => {
-        const on = active.includes(d.id);
-        const arc = archived.includes(d.id);
-        const st = deptStats(f, d.id);
-        return h(
-          "div",
-          { key: d.id, className: "glp-card", "data-off": !on || void 0, style: { "--glp-c": d.color } },
-          h("div", { className: "glp-row" }, h("b", null, d.parent ? `PPU \xB7 ${d.name}` : d.name), h("span", { className: "glp-sp" }), h(Pill, { tone: on ? "ok" : arc ? "warn" : void 0 }, on ? "In scope" : arc ? "Archived" : "Not in scope")),
-          on && h("div", { className: "glp-faint" }, `${st.systems} systems \xB7 ${st.equipment} items`),
-          h(
-            "div",
-            { className: "glp-row" },
-            on ? F2(h(LinkBtn, { to: deptHref(d.id), small: true, primary: true }, "Open"), h(Btn, { small: true, danger: true, onClick: () => openRemoval(d.id) }, "Remove\u2026")) : arc ? h(Btn, { small: true, primary: true, onClick: () => commit(`Restore ${d.name}`, (x2) => restoreDepartment(x2, d.id)) }, "Restore archived department") : h(Btn, { small: true, onClick: () => commit(`Add ${d.name}`, (x2) => addDepartment(x2, d.id)) }, `+ Add ${d.name}`)
-          )
-        );
-      }))
+      h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Show overview"), h("h2", null, "Production scope")), h("span", { className: "glp-sp" })),
+      A().ShowBoard && h("div", { className: "glp-showboard", id: "glp-showboard" }, h(A().ShowBoard)),
+      /* production scope: the department cards replace the section status table and sit on the page as buttons. In-scope departments always show; Add departments shows every department, Hide departments only what is in the show. */
+      h(
+        "section",
+        { className: "glp-depts", id: "glp-lifecycle", "data-mode": S2.mode, "aria-label": "Departments" },
+        h("div", { className: "glp-row" }, h("h3", null, "Departments"), h(Pill, { tone: S2.allConfirmed ? "ok" : "warn" }, S2.label), h("span", { className: "glp-faint" }, `${S2.confirmed} of ${S2.applicable} sections confirmed \xB7 ${S2.unresolved} unresolved`), h("span", { className: "glp-sp" }), h(Btn, { primary: !mg, onClick: () => setMg(!mg), "aria-expanded": mg }, mg ? "Hide departments" : "+ Add departments")),
+        h("div", { id: "glp-ws-slot", className: "glp-ws-slot", hidden: true }),
+        mg && h("p", { className: "glp-dim" }, "Departments in scope get a workspace, navigation, dashboard card, readiness checks and report sections. Departments out of scope contribute nothing. Removing a populated department archives it so it can be restored."),
+        (() => {
+          const all = topLevel().flatMap((d) => d.container ? childrenOf(d.id) : [d]);
+          const shown = mg ? all : all.filter((d) => active.includes(d.id));
+          if (!shown.length) return h("p", { className: "glp-dim" }, "No departments in this show yet. Choose + Add departments to add them.");
+          return h("div", { className: "glp-dept-btns" }, shown.map((d) => {
+            const on = active.includes(d.id);
+            const arc = archived.includes(d.id);
+            const st = deptStats(f, d.id);
+            const sec = sectionOfDept(d.id);
+            const ss = sec ? S2.sections.find((x2) => x2.id === sec.id) : null;
+            const name = d.parent ? `PPU \xB7 ${d.name}` : d.name;
+            if (!on) return h(
+              "button",
+              { key: d.id, type: "button", className: "glp-dept-btn", "data-off": "", style: { "--glp-c": d.color }, onClick: () => commit(arc ? `Restore ${d.name}` : `Add ${d.name}`, (x2) => arc ? restoreDepartment(x2, d.id) : addDepartment(x2, d.id)) },
+              h("b", null, name),
+              h("small", null, arc ? "Archived \xB7 click to restore" : "Not in show \xB7 click to add")
+            );
+            return h(
+              "div",
+              { key: d.id, className: "glp-dept-wrap" },
+              h(
+                Link,
+                { to: sec ? prodHref(sec.id) : deptHref(d.id), className: "glp-dept-btn", "data-section": sec?.id, "data-life": ss?.state, style: { "--glp-c": d.color }, "aria-label": `${name}: ${ss?.label ?? ""}` },
+                h("b", null, name),
+                ss && h("small", { "data-tone": ss.tone }, ss.label + (ss.unresolved.length ? ` \xB7 ${ss.unresolved.length} unresolved` : "")),
+                h("small", null, `${st.systems} systems \xB7 ${st.equipment} items`)
+              ),
+              mg && h("button", { type: "button", className: "glp-link glp-dept-rm", onClick: () => openRemoval(d.id) }, `Remove ${d.name}\u2026`)
+            );
+          }));
+        })()
+      ),
+      h("div", { id: "glp-next-slot", className: "glp-next-slot" })
     );
   }
   var INFO = [
@@ -12611,7 +19221,8 @@ tr[data-skip]{opacity:.45}
         INFO.map(([k, l, type]) => h(Field, { key: k, label: l }, h(Input, { type: type ?? "text", value: s[k] ?? "", onCommit: (v) => set2(k, v) }))),
         h(Field, { label: "Notes", wide: true }, h("textarea", { defaultValue: s.notes ?? "", onBlur: (e) => e.target.value !== (s.notes ?? "") && set2("notes", e.target.value) }))
       )),
-      h("p", { className: "glp-faint" }, "Load-in, doors and show times stay on Home as before.")
+      h(VenueConstraints),
+      h("p", { className: "glp-faint" }, "Load-in, doors and show times are on the show board under Production scope.")
     );
   }
   function EquipmentView() {
@@ -12643,8 +19254,8 @@ tr[data-skip]{opacity:.45}
         h("span", null, h("b", null, sum.shared), " shared records (counted once)"),
         sum.overridden > 0 && h("span", null, h("b", null, sum.overridden), " overridden calculations")
       ),
-      h("div", { className: "glp-tabs" }, [["all", "Consolidated"], ["pull", "Company pull"], ["dept", "By department"], ["review", `Unassigned \xB7 ${unassigned.length}`]].map(([k, l]) => h("button", { key: k, type: "button", className: "glp-tab", "aria-selected": tab === k, onClick: () => setTab(k) }, l))),
-      tab === "review" ? h(
+      h("div", { className: "glp-tabs" }, [["all", "Consolidated"], ["pull", "Company pull"], ["dept", "By department"], ["review", `Unassigned \xB7 ${unassigned.length}`], ["reconcile", "Reconcile"]].map(([k, l]) => h("button", { key: k, type: "button", className: "glp-tab", "aria-selected": tab === k, onClick: () => setTab(k) }, l))),
+      tab === "reconcile" && GLProd.auto?.ui?.Reconcile ? h(GLProd.auto.ui.Reconcile) : tab === "review" ? h(
         "div",
         { className: "glp-panel" },
         h("p", { className: "glp-dim" }, "Records whose owner could not be worked out safely (usually from an older show or a device added in the design tools). Nothing is discarded: give each an owner, or move it to Shared resources."),
@@ -12698,8 +19309,8 @@ tr[data-skip]{opacity:.45}
         } }, "+ Add"))
       ),
       h("div", { className: "glp-panel" }, h("h3", null, "Racks"), racks.length ? h("table", { className: "glp-table" }, h("tbody", null, racks.map((r) => {
-        const a = f.production.rackAssignments?.[r.id];
-        return h("tr", { key: r.id }, h("td", null, r.name), h("td", { className: "glp-faint" }, `${r.ru ?? ""} RU`), h("td", null, h(Select, { value: a?.dept ?? "shared", onChange: (d) => commit(`Assign ${r.name}`, (x2) => assignRack(x2, r.id, d)), options: [["shared", "Shared / show"], ...activeDepts(f).map((d) => [d, getDept(d).name])] })));
+        const a = rackAssignMap(f)[r.id];
+        return h("tr", { key: r.id }, h("td", null, r.name), h("td", { className: "glp-faint" }, `${r.ru ?? ""} RU`), h("td", { className: "glp-faint", title: "Where this rack is deployed. Move it in Venue." }, deploymentText(f, { rackId: r.id })), h("td", { className: "glp-faint", title: "Which truck this rack rides in. Move it in Truck Pack." }, transportText(f, { rackId: r.id })), h("td", null, h(Select, { value: a?.dept ?? "shared", onChange: (d) => commit(`Assign ${r.name}`, (x2) => assignRack(x2, r.id, d)), options: [["shared", "Shared / show"], ...activeDepts(f).map((d) => [d, getDept(d).name])] })));
       }))) : h("p", { className: "glp-faint" }, "No racks in this show."), h(Link, { to: href("racks", "builder"), className: "glp-link" }, "Open rack builder \u2192"))
     );
   }
@@ -12715,6 +19326,7 @@ tr[data-skip]{opacity:.45}
     const ep = (x2) => x2.external ? `External \xB7 ${x2.external}` : `${getDept(x2.dept)?.name ?? x2.dept} \xB7 ${f.production.systems[x2.systemId]?.name ?? ""} ${x2.label ?? ""}`;
     return F2(
       h("div", { className: "glp-head" }, h("div", null, h("span", { className: "glp-cap" }, "Show operations"), h("h2", null, "Signal flow & connections")), h("span", { className: "glp-sp" }), h(LinkBtn, { to: href("signal", "cables") }, "Cable schedule"), h(LinkBtn, { to: href("signal", "plan") }, "Signal plan"), h(LinkBtn, { to: href("racks", "patch-panels") }, "Patch panels")),
+      h(NetConnPanel),
       h(
         "div",
         { className: "glp-panel" },
@@ -12812,6 +19424,7 @@ tr[data-skip]{opacity:.45}
           )
         );
       }) : h("p", { className: "glp-faint" }, "No RentalWorks quote imported for this show."),
+      GLProd.auto?.ui?.QuoteMatch && h(GLProd.auto.ui.QuoteMatch),
       h("div", { className: "glp-panel" }, h("h3", null, `Equipment with RentalWorks references \xB7 ${linked2.length}`), h(GearTable, { rows: linked2, showOwner: true }))
     );
   }
@@ -12883,28 +19496,46 @@ tr[data-skip]{opacity:.45}
     const it = (key2, label2, to, color) => ({ key: key2, label: label2, href: to, current: cur(to), color });
     const base = (k) => ctx2.items.find((x2) => x2.key === k);
     const showFile = dflt[dflt.length - 1];
-    const prodItems = activeDepts(file).map((d) => {
+    /* Screens is reached from Production scope (its card, the guided builder) and the Screens workspace, not this menu */
+    const prodItems = activeDepts(file).filter((d) => d !== "screens").map((d) => {
       const D2 = getDept(d);
       return it(`glp-${d}`, D2.parent ? `PPU \xB7 ${D2.name}` : D2.name, P(d), D2.color);
     });
+    const eng = [it("glp-pm", "PM workspace", P("pm")), it("glp-add", "+ Add to show", P("add")), it("glp-rack", "Rack engineering", P("rack")), it("glp-cabling", "Show cabling", P("cabling")), it("glp-flow", "Signal flow", P("flow")), it("glp-looms", "Routing, looms & cases", P("looms")), it("glp-exports", "Exports & labels", P("exports")), it("glp-crew", "Crew patch", P("crew")), it("glp-trace", "Signal trace", P("trace")), it("glp-validation", "Validation", P("validation")), it("glp-revisions", "Revisions", P("revisions"))];
+    const home = base("home");
+    let lockSfx = "";
+    try {
+      if (lockState(file).locked) lockSfx = " \u00B7 locked";
+    } catch {
+    }
     return [
-      ["", [base("home"), base("planning")].filter(Boolean)],
-      ["Show overview", [it("glp-info", "Show information", P("info")), it("glp-scope", "Production scope", P("scope"))], FOLD],
-      ["Production", [...prodItems, { key: "glp-add", label: "+ Add department", href: P("scope") + "?add=1", color: "#7FD6CF" }], FOLD],
-      ["Engineering", [it("glp-pm", "PM workspace", P("pm")), it("glp-add", "+ Add to show", P("add")), it("glp-rack", "Rack builder", P("rack")), it("glp-cabling", "Show cabling", P("cabling")), it("glp-flow", "Signal flow", P("flow")), it("glp-looms", "Routing, looms & cases", P("looms")), it("glp-exports", "Exports & labels", P("exports")), it("glp-crew", "Crew patch", P("crew")), it("glp-trace", "Signal trace", P("trace")), it("glp-validation", "Validation", P("validation")), it("glp-revisions", "Revisions", P("revisions"))], FOLD],
-      ["Show operations", [
+      ["", [home ? { ...home, label: "Home \u00B7 shows & libraries" } : null, base("planning")].filter(Boolean)],
+      ["Production Build", [
+        it("glp-scope", "Production scope", P("scope")),
+        ...prodItems,
+        { key: "glp-add-dept", label: "+ Add department", href: P("scope") + "?add=1", color: "#7FD6CF" },
         it("glp-eq", "Equipment summary", P("equipment")),
-        { ...base("signal") ?? it("signal", "Cables", A().Ku("signal", "cables")), label: "Signal flow & patch" },
         ...Object.keys(file.racks ?? {}).length || ["engineering", "servers", "switching", "screens"].some((d) => isActive(file, d)) ? [{ ...base("racks") ?? it("racks", "Racks", A().Ku("racks")), label: "Racks" }] : [],
+        { ...base("signal") ?? it("signal", "Cables", A().Ku("signal", "cables")), label: "Cable schedule" },
         it("glp-power", "Power summary", P("power")),
-        ...base("venue") ? [base("venue")] : [],
-        { ...base("truck") ?? it("truck", "Truck pack", A().Ku("truck")), label: "Cases & truck pack" },
-        it("glp-rw", "RentalWorks", P("rentalworks")),
-        it("glp-ready", "Readiness & release", P("readiness")),
-        ...base("binder") ? [base("binder")] : []
+        it("glp-rw", "RentalWorks", P("rentalworks"))
+      ], FOLD],
+      ["Production Build \u00B7 Engineering", eng, FOLD],
+      ["Operational Planning", [
+        ...base("venue") ? [{ ...base("venue"), label: `${base("venue").label}${lockSfx}` }] : [],
+        { ...base("truck") ?? it("truck", "Truck pack", A().Ku("truck")), label: `Cases & truck pack${lockSfx}` },
+        ...base("binder") ? [{ ...base("binder"), label: `${base("binder").label}${lockSfx}` }] : [],
+        it("glp-ready", "Readiness & release", P("readiness"))
       ], FOLD],
       showFile
     ];
+  }
+  /** GENLOCK menu once the left toolbar carries navigation: Shows, show file, linked apps and Integrations only. */
+  function navMenuGroups(file, ctx2, dflt) {
+    if (!Array.isArray(dflt)) return dflt;
+    const home = ctx2?.items?.find((x2) => x2.key === "home");
+    const top = [home ? { ...home, label: "Shows" } : null, { key: "glp-integrations", label: "Integrations", href: A().Ku("production", "integrations"), current: location.hash.startsWith("#/production/integrations"), color: "#C9A227" }].filter(Boolean);
+    return [["", top], ...dflt.slice(1)];
   }
   function navSplit(file, tool, items, dflt) {
     if (tool !== "production" || !file?.production) return dflt;
@@ -12912,7 +19543,7 @@ tr[data-skip]{opacity:.45}
     const keep = items.filter((x2) => !getDept(x2.key) || active.has(x2.key));
     const by = new Map(keep.map((x2) => [x2.key, x2]));
     const pick2 = (ks) => ks.map((k) => by.get(k)).filter(Boolean);
-    const depts = DEPARTMENTS.filter((d) => active.has(d.id)).map((d) => d.id);
+    const depts = DEPARTMENTS.filter((d) => active.has(d.id) && d.parent !== "ppu").map((d) => d.id);
     const rowDepts = depts.length <= 2 ? depts : depts.slice(0, 2);
     return {
       row: pick2(["overview", ...rowDepts, "equipment"]),
@@ -12988,6 +19619,223 @@ tr[data-skip]{opacity:.45}
         )
       )
     );
+  }
+
+  // src/production/ui/menupins.js
+  // GENLOCK menu: a short pinned list first, everything else behind More, shown as text or as icons.
+  var PIN_G = "\u0001sections";
+  var PIN_KEY = "genlock.menu.prefs";
+  var PIN_SEED = ["planning", "glp-pm", "signal", "racks"];
+  var PIN_MAX = 8;
+  var PIN_ICONS = {
+    home: "M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6",
+    planning: "M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h4",
+    production: "M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z",
+    "glp-info": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v6M12 7.4v.6",
+    "glp-scope": "M4 6h9M4 12h9M4 18h9M16 6l1.5 1.5L20.5 4.5M16 12l1.5 1.5 3-3M16 18l1.5 1.5 3-3",
+    "glp-screens": "M3 4h18v12H3zM9 4v12M15 4v12M3 10h18M8 20h8M12 16v4",
+    "glp-rigging": "M3 4h18M3 8h18M3 4l3 4 3-4 3 4 3-4 3 4 3-4M12 8v5M14.5 15.5a2.5 2.5 0 1 1-2.5-2.5",
+    "glp-ppu": "M3 8h12v9H3zM15 11l6-3v9l-6-3M6 8V6h4v2",
+    "glp-cameras": "M3 8h12v9H3zM15 11l6-3v9l-6-3M6 8V6h4v2",
+    "glp-switching": "M3 7h4l10 10h4M3 17h4l3.5-3.5M13.5 10.5L17 7h4",
+    "glp-engineering": "M14.5 5.5a4 4 0 0 0-5 5L4 16l2 2 5.5-5.5a4 4 0 0 0 5-5L14 10l-2-2z",
+    "glp-servers": "M4 5h16v6H4zM4 13h16v6H4zM7 8h.5M7 16h.5M11 8h6M11 16h6",
+    "glp-additional": "M4 6h16v12H4zM8 12h.5M12 12h.5M16 12h.5",
+    "glp-add": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8v8M8 12h8",
+    "glp-pm": "M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z",
+    "glp-rack": "M4 3h10v18H4zM4 8h10M4 13h10M19 5v6M16 8h6",
+    "glp-cabling": "M4 5h4v5H4zM16 14h4v5h-4zM8 7.5h2a3 3 0 0 1 3 3v3a3 3 0 0 0 3 3",
+    "glp-flow": "M3 9h5v6H3zM16 4h5v5h-5zM16 15h5v5h-5zM8 12h4M12 6.5v11M12 6.5h4M12 17.5h4",
+    "glp-looms": "M3 7c5 0 4 5 9 5s4-5 9-5M3 12h18M3 17c5 0 4-5 9-5s4 5 9 5",
+    "glp-exports": "M12 15V4M8 8l4-4 4 4M5 14v6h14v-6",
+    "glp-crew": "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M3 19c0-3 2.7-5 6-5s6 2 6 5M16 5.2a3 3 0 0 1 0 5.6M17.5 14.3c2 .6 3.5 2.3 3.5 4.7",
+    "glp-trace": "M5 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4M19 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4M5 8v5a4 4 0 0 0 4 4h8",
+    "glp-validation": "M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6zM9 12l2 2 4-4",
+    "glp-revisions": "M4.5 9a8 8 0 1 1-.5 3M4 4v5h5M12 8v4l3 2",
+    "glp-eq": "M4 7.5l8-4.5 8 4.5-8 4.5zM4 7.5v9l8 4.5 8-4.5v-9M12 12v9",
+    signal: "M3 12h3l2.5-6 4 12 3-9 1.5 3h4",
+    racks: "M6 3h12v18H6zM6 9h12M6 15h12M9 6h6M9 12h6M9 18h6",
+    "glp-power": "M13 3L5 13h6l-1 8 8-10h-6z",
+    venue: "M12 21s-6-5.5-6-10.5a6 6 0 1 1 12 0C18 15.5 12 21 12 21M12 8.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4",
+    truck: "M2 6h11v10H2zM13 10h4l4 3v3h-8M6.5 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4M17 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4",
+    "glp-rw": "M4 6v12M7.5 6v12M10 6v12M13.5 6v12M16 6v12M20 6v12",
+    "glp-ready": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8 12l3 3 5-6",
+    binder: "M6 3h12v18H6zM9.5 3v18M12.5 8h3M12.5 12h3",
+    "sf-x": "M7 3h7l4 4v14H7zM14 3v4h4M12 18v-6M9.5 14.5L12 12l2.5 2.5",
+    "sf-i": "M7 3h7l4 4v14H7zM14 3v4h4M12 12v6M9.5 15.5L12 18l2.5-2.5",
+    "gl-suite": "M14 4h6v6M20 4l-9 9M18 13v6H5V6h6",
+    "gl-suite-x": "M4 12l16-8-6 16-3-7z",
+    trl: "M4 4h16v16H4zM8 8h3v8H8zM13 8h3v5h-3z",
+    led: "M3 4h18v12H3zM9 4v12M15 4v12M3 10h18M8 20h8M12 16v4",
+    servers: "M4 5h16v6H4zM4 13h16v6H4zM7 8h.5M7 16h.5M11 8h6M11 16h6",
+    ppu: "M3 8h12v9H3zM15 11l6-3v9l-6-3M6 8V6h4v2"
+  };
+  function pinIcon(x2) {
+    const k = String(x2.key ?? "");
+    const d = PIN_ICONS[k] ?? (k.startsWith("trl-") ? PIN_ICONS.trl : null);
+    if (d) return h("svg", { className: "glp-pin-i", viewBox: "0 0 24 24", width: 22, height: 22, fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, h("path", { d }));
+    const words = String(x2.label ?? "").replace(/[^A-Za-z0-9 ]+/g, " ").trim().split(/\s+/).filter(Boolean);
+    const mono = ((words[0]?.[0] ?? "") + (words[1]?.[0] ?? words[0]?.[1] ?? "")).toUpperCase() || "\xB7";
+    return h("span", { className: "glp-pin-i glp-pin-mono", "aria-hidden": "true" }, mono);
+  }
+  function readPrefs() {
+    try {
+      const v = JSON.parse(localStorage.getItem(PIN_KEY) ?? "{}");
+      return v && typeof v === "object" ? v : {};
+    } catch {
+      return {};
+    }
+  }
+  function writePrefs(v) {
+    try {
+      localStorage.setItem(PIN_KEY, JSON.stringify(v));
+    } catch {
+    }
+  }
+  function pinWrap(groups) {
+    if (!Array.isArray(groups)) return groups;
+    return [[PIN_G, groups, { fold: true }]];
+  }
+  function pinIndex(groups) {
+    const seen = {};
+    const flat = [];
+    const out = groups.filter(Boolean).map(([g, L, o]) => [g, (L ?? []).filter((x2) => x2 && x2.key !== "home").map((x2) => {
+      const n = seen[x2.key] = (seen[x2.key] ?? 0) + 1;
+      const y = { ...x2, id: n > 1 ? `${x2.key}~${n}` : String(x2.key) };
+      flat.push(y);
+      return y;
+    }), o]);
+    return { out, flat };
+  }
+  function PinMenu({ L: groups, menuId, close }) {
+    const [prefs, setPrefs] = useState(readPrefs);
+    const [edit, setEdit] = useState(false);
+    const [read, setRead] = useState("");
+    const [folded, setFolded] = useState(readFolded);
+    const save = (patch) => {
+      const next = { ...readPrefs(), ...patch };
+      writePrefs(next);
+      setPrefs(next);
+    };
+    const { out, flat } = pinIndex(groups);
+    const by = new Map(flat.map((x2) => [x2.id, x2]));
+    const icons = prefs.mode === "icons";
+    let pinIds = Array.isArray(prefs.pins) ? prefs.pins.filter((id) => by.has(id)) : null;
+    if (!pinIds) {
+      pinIds = PIN_SEED.filter((id) => by.has(id));
+      for (const x2 of flat) {
+        if (pinIds.length >= 5) break;
+        if (!x2.act && !pinIds.includes(x2.id)) pinIds.push(x2.id);
+      }
+    }
+    const pinned = pinIds.map((id) => by.get(id));
+    const here = flat.find((x2) => x2.current && !x2.act);
+    const hereExtra = here && !pinIds.includes(here.id) ? here : null;
+    const moreOpen = edit || !!prefs.more;
+    const rest = flat.length - pinned.length;
+    const togglePin = (x2) => {
+      if (pinIds.includes(x2.id)) return save({ pins: pinIds.filter((id) => id !== x2.id) });
+      if (pinIds.length >= PIN_MAX) return toast(`${PIN_MAX} pins is the limit. Unpin one first.`);
+      save({ pins: [...pinIds, x2.id] });
+    };
+    const toggleFold = (g) => {
+      const next = { ...readFolded(), [g]: !folded[g] };
+      writeFolded(next);
+      setFolded(next);
+    };
+    const Link2 = A().Link;
+    const item = (x2, where) => {
+      const isPin = pinIds.includes(x2.id);
+      return h(
+        Link2,
+        {
+          key: `${where}-${x2.id}`,
+          to: x2.href,
+          replace: x2.replace,
+          className: "ocnm-a glp-pin-a",
+          style: x2.color ? { "--tool": x2.color } : void 0,
+          "data-col": x2.color ? "" : void 0,
+          "data-pinned": edit && isPin ? "" : void 0,
+          "data-lab": x2.label,
+          "aria-current": x2.current && !x2.act ? "page" : void 0,
+          "aria-label": edit ? `${isPin ? "Unpin" : "Pin"} ${x2.label}` : icons ? x2.label : void 0,
+          title: icons ? x2.label : void 0,
+          onClick: (e) => {
+            if (edit) {
+              e.preventDefault();
+              togglePin(x2);
+              return;
+            }
+            if (x2.act) {
+              e.preventDefault();
+              x2.act();
+            }
+            close?.();
+          }
+        },
+        icons && pinIcon(x2),
+        !icons && h("span", { className: "glp-pin-t" }, x2.label),
+        edit && h("span", { className: "glp-pin-m", "aria-hidden": "true" }, isPin ? "★" : "☆")
+      );
+    };
+    const hover = (e) => {
+      const a = e.target?.closest?.("a[data-lab]");
+      setRead(a ? a.getAttribute("data-lab") : "");
+    };
+    return h(
+      "div",
+      { className: "glp-pin", "data-mode": icons ? "icons" : "text", "data-edit": edit ? "" : void 0, onMouseOver: icons ? hover : void 0, onFocus: icons ? hover : void 0, onMouseLeave: icons ? () => setRead("") : void 0 },
+      h(
+        "div",
+        { className: "glp-pin-top" },
+        h(
+          "div",
+          { className: "glp-pin-seg", role: "group", "aria-label": "Show the menu as" },
+          h("button", { type: "button", "aria-pressed": !icons, onClick: () => save({ mode: "text" }) }, "Text"),
+          h("button", { type: "button", "aria-pressed": icons, onClick: () => save({ mode: "icons" }) }, "Icons")
+        ),
+        h("button", { type: "button", className: "glp-pin-edit", "aria-pressed": edit, onClick: () => setEdit(!edit), title: edit ? "Finish choosing pins" : "Choose which sections stay pinned" }, edit ? "Done" : "Edit pins")
+      ),
+      edit && h("p", { className: "glp-pin-hint" }, `Pick the sections to keep on top. ${pinIds.length} of ${PIN_MAX} pinned.`),
+      icons && !edit && h("div", { className: "glp-pin-read", "aria-hidden": "true" }, read || here?.label || "\xA0"),
+      h(
+        "div",
+        { className: "ocnm-grp glp-pin-grp", role: "group", "aria-label": "Pinned" },
+        h("div", { className: "glp-pin-list" }, pinned.map((x2) => item(x2, "p")), hereExtra && !edit && item(hereExtra, "h")),
+        pinned.length === 0 && !hereExtra && h("p", { className: "glp-pin-hint" }, "Nothing pinned. Use Edit pins to choose.")
+      ),
+      h(
+        "button",
+        { type: "button", className: "glp-pin-more", "aria-expanded": moreOpen, "aria-controls": `${menuId}-more`, disabled: edit, onClick: () => save({ more: !prefs.more }) },
+        h("span", { className: "glp-fold-car", "aria-hidden": "true" }, "▾"),
+        h("span", null, moreOpen ? "Less" : "More"),
+        !moreOpen && h("span", { className: "glp-fold-n" }, String(rest))
+      ),
+      h(
+        "div",
+        { id: `${menuId}-more`, className: "glp-pin-rest", hidden: !moreOpen },
+        out.map(([g, items], gi) => {
+          if (!items.length) return null;
+          const isFolded = !!g && !!folded[g] && !edit;
+          const listId = `${menuId}-g${gi}`;
+          return h(
+            "div",
+            { key: gi, className: "ocnm-grp glp-fold", role: g ? "group" : void 0, "aria-label": g || void 0, "data-folded": isFolded ? "" : void 0 },
+            g && h(
+              "button",
+              { type: "button", className: "ocnm-h glp-fold-h", "aria-expanded": !isFolded, "aria-controls": listId, onClick: () => toggleFold(g) },
+              h("span", { className: "glp-fold-car", "aria-hidden": "true" }, "▾"),
+              h("span", null, g),
+              isFolded && h("span", { className: "glp-fold-n" }, String(items.length))
+            ),
+            h("div", { id: listId, className: "glp-pin-list" }, (isFolded ? [] : items).map((x2) => item(x2, "m")))
+          );
+        })
+      )
+    );
+  }
+  function MenuGroup(props) {
+    return props.g === PIN_G ? h(PinMenu, props) : h(FoldGroup, props);
   }
 
   // src/production/trello/index.js
@@ -13634,23 +20482,4655 @@ ${body}`;
     return i < 0 ? [...groups, g] : [...groups.slice(0, i), g, ...groups.slice(i)];
   }
 
+  // src/production/ui/stencilports.js
+  // The rack elevation draws these two units as blank plates. Their real panels are drawn over the plate, from the owner's panel photos.
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function stencilGiga() {
+    const o = [];
+    const rj = (x2, y) => o.push(`<rect x="${x2}" y="${y}" width="11" height="12" rx="1" fill="#0B0E13" stroke="#9AA6B2" stroke-width="0.8"/><rect x="${x2 + 3.5}" y="${y + 8}" width="4" height="3" fill="#2E3744"/>`);
+    for (let b = 0; b < 2; b++) for (let c = 0; c < 6; c++) {
+      const x2 = 196 + b * 84 + c * 13;
+      rj(x2, 9.5);
+      rj(x2, 23);
+    }
+    for (let k = 0; k < 3; k++) for (let r = 0; r < 2; r++) o.push(`<rect x="${372 + k * 22}" y="${9.5 + r * 13.5}" width="15" height="12" rx="1" fill="#0B0E13" stroke="#7FD6CF" stroke-width="0.8"/><rect x="${375 + k * 22}" y="${13 + r * 13.5}" width="9" height="5" fill="#26303B"/>`);
+    o.push(`<text x="196" y="7" font-size="5.5" fill="#9AA6B2">1–12</text><text x="280" y="7" font-size="5.5" fill="#9AA6B2">13–24</text><text x="372" y="7" font-size="5.5" fill="#7FD6CF">25–30 SFP+</text>`);
+    o.push(`<rect x="30" y="11" width="60" height="22" rx="1.5" fill="#0B0E13" stroke="#3A4350" stroke-width="0.8"/><text x="34" y="20" font-size="6" fill="#C9D1D9">GigaCore 30i</text><text x="34" y="29" font-size="6" fill="#9AA6B2">10G</text><circle cx="104" cy="28" r="3" fill="#0B0E13" stroke="#9AA6B2" stroke-width="0.8"/>`);
+    return o.join("");
+  }
+  function stencilLilliput() {
+    const o = [];
+    const bnc = (x2, y) => o.push(`<circle cx="${x2}" cy="${y}" r="7.5" fill="#0B0E13" stroke="#C9D1D9" stroke-width="1"/><circle cx="${x2}" cy="${y}" r="2.2" fill="#D9B44A"/>`);
+    const hdmi = (x2, y) => o.push(`<path d="M${x2} ${y}h22v6l-3 4h-16l-3-4Z" fill="#0B0E13" stroke="#C9D1D9" stroke-width="1"/>`);
+    const t = (x2, y, s, size = 6.5, fill = "#C9D1D9") => o.push(`<text x="${x2}" y="${y}" font-size="${size}" fill="${fill}">${s}</text>`);
+    t(60, 33, "TALLY");
+    o.push(`<path d="M92 24h34l-4 14h-26Z" fill="#0B0E13" stroke="#C9D1D9" stroke-width="1"/>`);
+    t(60, 66, "LAN");
+    o.push(`<rect x="96" y="56" width="18" height="16" rx="1" fill="#0B0E13" stroke="#C9D1D9" stroke-width="1"/><rect x="101" y="67" width="8" height="5" fill="#2E3744"/>`);
+    t(60, 107, "DC IN");
+    o.push(`<circle cx="104" cy="105" r="6" fill="#0B0E13" stroke="#C9D1D9" stroke-width="1"/><circle cx="104" cy="105" r="1.6" fill="#C9D1D9"/>`);
+    [["DISPLAY 2", 140], ["DISPLAY 1", 290]].forEach(([name, x0]) => {
+      t(x0 + 42, 80, name, 7.5);
+      t(x0 - 6, 92, "IN", 5.5, "#9AA6B2");
+      t(x0 + 9, 92, "SDI", 5.5, "#7FD6CF");
+      t(x0 + 24, 92, "OUT", 5.5, "#9AA6B2");
+      bnc(x0, 105);
+      bnc(x0 + 28, 105);
+      t(x0 + 56, 92, "IN", 5.5, "#9AA6B2");
+      t(x0 + 70, 92, "HDMI", 5.5, "#7FD6CF");
+      t(x0 + 92, 92, "OUT", 5.5, "#9AA6B2");
+      hdmi(x0 + 52, 100);
+      hdmi(x0 + 86, 100);
+    });
+    return o.join("");
+  }
+  var STENCILS = { "cus-goose-gigacore-30i": { side: "front", draw: stencilGiga, title: "Front panel: ports 1–24 RJ45, 25–30 SFP+" }, "cus-goose-lilliput-rm7026": { side: "rear", draw: stencilLilliput, title: "Rear panel: Tally, LAN, DC In, Display 2 and Display 1 SDI In/Out and HDMI In/Out" } };
+  function decorateStencils() {
+    let f;
+    try {
+      f = getFile();
+    } catch {
+      return;
+    }
+    const byLabel = new Map(Object.values(f?.devices ?? {}).filter((d) => STENCILS[d.profileId]).map((d) => [d.label, STENCILS[d.profileId]]));
+    if (!byLabel.size) return;
+    for (const svg of document.querySelectorAll('svg[class*="_elevation_"][aria-label]')) {
+      const side = /,\s*rear$/i.test(svg.getAttribute("aria-label") ?? "") ? "rear" : "front";
+      for (const g of svg.querySelectorAll("g[aria-label]")) {
+        const st = byLabel.get(String(g.getAttribute("aria-label")).split(", ")[0]);
+        const have = g.querySelector(":scope > svg.glp-stencil-ports");
+        if (!st || st.side !== side) {
+          have?.remove();
+          continue;
+        }
+        const plate = g.querySelector(":scope > svg:not(.glp-stencil-ports)");
+        if (!plate) continue;
+        const vb = plate.getAttribute("viewBox");
+        if (have && have.getAttribute("viewBox") === vb && have.getAttribute("width") === plate.getAttribute("width")) continue;
+        have?.remove();
+        const [, , w, hgt] = String(vb).split(/\s+/).map(Number);
+        const el = document.createElementNS(SVGNS, "svg");
+        for (const a of ["x", "y", "width", "height", "viewBox", "preserveAspectRatio"]) plate.getAttribute(a) != null && el.setAttribute(a, plate.getAttribute(a));
+        el.setAttribute("class", "glp-stencil-ports");
+        el.setAttribute("pointer-events", "none");
+        el.setAttribute("font-family", "inherit");
+        el.innerHTML = `<title>${st.title}</title><rect x="17" y="2.5" width="446" height="${(hgt - 5).toFixed(1)}" rx="2" fill="#141A21"/>${st.draw()}`;
+        plate.after(el);
+      }
+    }
+  }
+  var stencilQueued = false;
+  function installStencilPorts() {
+    if (typeof MutationObserver === "undefined" || globalThis.__glpStencil) return;
+    globalThis.__glpStencil = true;
+    const run = () => {
+      stencilQueued = false;
+      try {
+        decorateStencils();
+      } catch (e) {
+        console.error("GENLOCK rack stencil ports", e);
+      }
+    };
+    new MutationObserver(() => {
+      if (stencilQueued) return;
+      stencilQueued = true;
+      requestAnimationFrame(run);
+    }).observe(document.body, { childList: true, subtree: true });
+    run();
+  }
+
   // src/production/ui/index.js
-  GLProd.ui = { views: VIEWS, View, Dashboard, NewShowScope, FoldGroup };
+  GLProd.kit = { A, h, F2, useState, useMemo, useEffect, useFile, getFile, commit, toast, href, prodHref, Link, go, Btn, LinkBtn, Pill, Badge, Field, Input, Select, Modal, openModal, closeModal, Empty, Stat, hrefFor, findingsOf };
+  // ===================== Cameras: guided camera system (Cameras phase 1) =====================
+  // One camera chain = one production system (dept "cameras"). It coordinates the shared records instead of copying them:
+  //   settings.chain   the chain's own choices (models by name or library id, transport, format, services)
+  //   links.cameraDeviceId   the camera head device the Camera Plot, racks and cables use (one identity)
+  //   chain.ccuDeviceId / rcpDeviceId / ptzDeviceId   existing control devices (often in a PPU rack); their records stay one record
+  var CAM_STAGES = [["setup", "Setup"], ["lens", "Camera & Lens"], ["support", "Build & Support"], ["control", "Control & Engineering"], ["signal", "Signal & Synchronization"], ["power", "Power & Communications"], ["plot", "Camera Plot"], ["cables", "Cable Reconciliation"], ["transport", "Transport & Supply"], ["review", "Final Review"]];
+  var CAM_TYPE = {
+    hard: { name: "Broadcast hard camera", lens: "interchangeable", body: ["camera"], transports: ["smpte", "triax", "fiber"], control: "ccu", support: true, demands: true, services: true },
+    longlens: { name: "Long-lens broadcast camera", lens: "interchangeable", body: ["camera"], transports: ["smpte", "triax", "fiber"], control: "ccu", support: true, demands: true, services: true, lensSupport: true },
+    handheld: { name: "Handheld camera", lens: "interchangeable", body: ["camera"], transports: ["smpte", "triax", "fiber", "wireless"], control: "ccu", support: false, demands: false, services: true },
+    robotic: { name: "PTZ / robotic camera", lens: "integrated", body: ["ptz"], transports: ["sdi"], control: "ptz", support: true, demands: false, services: false, mount: true },
+    pov: { name: "POV camera", lens: "fixed", body: ["pov", "camera"], transports: ["sdi"], control: "optional", support: true, demands: false, services: false, mount: true },
+    wireless: { name: "Wireless camera", lens: "interchangeable", body: ["camera"], transports: ["wireless"], control: "rcp", support: false, demands: false, services: true },
+    specialty: { name: "Specialty camera", lens: "any", body: ["camera", "cine", "ptz", "pov"], transports: ["smpte", "triax", "fiber", "sdi", "wireless"], control: "optional", support: true, demands: false, services: false },
+    external: { name: "External or house camera feed", lens: "none", body: [], transports: [], control: "none", support: false, demands: false, services: false }
+  };
+  var CAM_TRANSPORT = { smpte: "SMPTE hybrid fiber (to a CCU)", triax: "Triax (to a CCU)", fiber: "Tactical fiber with adapter (to a CCU)", sdi: "Copper SDI (no CCU)", wireless: "Wireless link (TX + RX)" };
+  var CAM_SUPPLY = [["company", "Touring inventory"], ["local", "Local vendor"], ["venue", "Venue supplied"], ["client", "Client supplied"], ["subrental", "Subrental"], ["tbd", "Supply to be determined"]];
+  var CAM_SVC = [["required", "Required"], ["optional", "Optional"], ["na", "Not applicable"]];
+  var CAM_OPER = [["operator", "Operated (camera operator)"], ["remote", "Remote / robotic operator"], ["unmanned", "Locked-off, unmanned"]];
+  var CAM_POWER = [["ccu", "Powered by the CCU over the camera cable"], ["ac", "Local AC power supply"], ["dc", "DC power supply"], ["battery", "Battery"], ["poe", "PoE / network power"]];
+  // lenses, support and accessories: names only. Focal ranges are read from the maker's model designation (zoom ratio x wide end); every other spec is unverified in GENLOCK.
+  var CAM_LIB = (() => {
+    const L = [], add = (group, cat, name, extra = {}) => L.push({ id: "cam-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), group, cat, name, ...extra });
+    const lens = (cat, maker, model, ratio, wide) => add("lens", cat, `${maker} ${model}`, { maker, model, focal: `${wide}\u2013${Math.round(ratio * wide * 10) / 10} mm`, focalNote: "Read from the model designation (zoom ratio \u00D7 wide end); confirm with the maker's datasheet" });
+    lens("Long lenses", "Canon", "UJ86x9.3B", 86, 9.3); lens("Long lenses", "Canon", "UJ90x9B", 90, 9); lens("Long lenses", "Fujinon", "UA107x8.4", 107, 8.4); lens("Long lenses", "Fujinon", "UA125x8", 125, 8);
+    lens("Standard broadcast lenses", "Canon", "CJ24ex7.5B", 24, 7.5); lens("Standard broadcast lenses", "Canon", "CJ20ex7.8B", 20, 7.8); lens("Standard broadcast lenses", "Fujinon", "UA24x7.8BERD", 24, 7.8); lens("Standard broadcast lenses", "Fujinon", "UA18x7.6BERD", 18, 7.6);
+    lens("Wide-angle lenses", "Canon", "CJ15ex4.3B", 15, 4.3); lens("Wide-angle lenses", "Canon", "CJ12ex4.3B", 12, 4.3); lens("Wide-angle lenses", "Fujinon", "UA14x4.5BERD", 14, 4.5);
+    add("lens", "Box lenses", "Box lens adapter / large-lens adapter (model to choose)", { generic: true });
+    add("lens", "Specialty lenses", "Specialty lens (model to choose)", { generic: true });
+    add("lens", "Integrated lenses", "Integrated lens (part of the camera body)", { integrated: true });
+    for (const [cat, names] of [["Tripods", ["Vinten heavy-duty tripod (model to choose)", "Sachtler tripod (model to choose)"]], ["Fluid heads", ["Vinten Vector 750i", "Vinten Vector 430i", "Sachtler Video 25 FB", "OConnor 2575D"]], ["Pedestals", ["Vinten Osprey Elite pedestal", "Studio pedestal (model to choose)"]], ["Lens supports", ["Long-lens support bracket (model to choose)"]], ["Camera plates", ["Quick-release camera plate (model to choose)"]], ["Robotic mounts", ["PTZ truss / wall mount bracket (model to choose)", "PTZ ceiling mount (model to choose)"]], ["Clamps", ["Manfrotto Super Clamp", "Manfrotto Magic Arm"]], ["Safety hardware", ["Safety cable (rated, model to choose)"]]]) for (const n of names) add("support", cat, n, n.includes("model to choose") ? { generic: true } : {});
+    for (const [cat, names] of [["Viewfinders", ["Sony HDVF-EL770", "Panasonic AK-HVF100G", "Studio viewfinder (model to choose)"]], ["Zoom demands", ["Canon ZSD-300D", "Fujinon zoom demand (model to choose)"]], ["Focus demands", ["Canon FPD-400D", "Fujinon focus demand (model to choose)"]], ["Lens cables", ["Lens control cable (model to choose)"]], ["Intercom equipment", ["Intercom headset (model to choose)", "Intercom beltpack (model to choose)"]], ["Tally lights", ["Tally light (model to choose)"]], ["Power supplies", ["Camera power supply (model to choose)"]], ["Batteries", ["V-mount battery (model to choose)"]], ["Chargers", ["Battery charger (model to choose)"]], ["Weather protection", ["Rain cover (model to choose)"]], ["Monitors", ["Camera return monitor (model to choose)"]]]) for (const n of names) add("accessory", cat, n, n.includes("model to choose") ? { generic: true } : {});
+    return L;
+  })();
+  // packages: which parts a position needs and what is recommended. Recommended parts are named generically, so a model stays an open item until it is chosen.
+  var CAM_PKGS = [
+    { id: "foh-long", name: "FOH long-lens camera", type: "longlens", transport: "smpte", position: "FOH", operator: "operator", parts: { lens: "Long lens (model to choose)", support: "Heavy-duty tripod + fluid head (model to choose)", viewfinder: "Studio viewfinder (model to choose)", zoom: "Zoom demand (model to choose)", focus: "Focus demand (model to choose)", tally: "Tally light (model to choose)", comms: "Intercom headset (model to choose)" }, optional: { lensSupport: "Long-lens support bracket (model to choose)", return: "Camera return monitor (model to choose)", weather: "Rain cover (model to choose)" }, services: { ret: "required", tally: "required", comms: "required" } },
+    { id: "pit-hh", name: "Pit handheld camera", type: "handheld", transport: "smpte", position: "Pit", operator: "operator", parts: { lens: "Portable broadcast lens (model to choose)", viewfinder: "Portable viewfinder (model to choose)", tally: "Tally light (model to choose)", comms: "Intercom headset (model to choose)" }, optional: { return: "Camera return monitor (model to choose)" }, services: { ret: "optional", tally: "required", comms: "required" } },
+    { id: "stage-hh", name: "Stage handheld camera", type: "handheld", transport: "smpte", position: "Stage", operator: "operator", parts: { lens: "Portable wide broadcast lens (model to choose)", viewfinder: "Portable viewfinder (model to choose)", tally: "Tally light (model to choose)", comms: "Intercom headset (model to choose)" }, optional: {}, services: { ret: "optional", tally: "required", comms: "required" } },
+    { id: "foh-ptz", name: "FOH PTZ camera", type: "robotic", transport: "sdi", position: "FOH", operator: "remote", parts: { lens: "Integrated lens (part of the camera body)", support: "PTZ truss / wall mount bracket (model to choose)" }, optional: { safety: "Safety cable (rated, model to choose)" }, services: { ret: "na", tally: "optional", comms: "na" } },
+    { id: "stage-ptz", name: "Stage PTZ camera", type: "robotic", transport: "sdi", position: "Stage", operator: "remote", parts: { lens: "Integrated lens (part of the camera body)", support: "PTZ truss / wall mount bracket (model to choose)" }, optional: { safety: "Safety cable (rated, model to choose)" }, services: { ret: "na", tally: "optional", comms: "na" } },
+    { id: "drum-pov", name: "Drum POV camera", type: "pov", transport: "sdi", position: "Drum riser", operator: "unmanned", parts: { lens: "Fixed lens (model to choose)", support: "Manfrotto Super Clamp" }, optional: { arm: "Manfrotto Magic Arm", safety: "Safety cable (rated, model to choose)" }, services: { ret: "na", tally: "na", comms: "na" } },
+    { id: "keys-pov", name: "Keyboard POV camera", type: "pov", transport: "sdi", position: "Keyboard riser", operator: "unmanned", parts: { lens: "Fixed lens (model to choose)", support: "Manfrotto Super Clamp" }, optional: { arm: "Manfrotto Magic Arm", safety: "Safety cable (rated, model to choose)" }, services: { ret: "na", tally: "na", comms: "na" } },
+    { id: "wireless-roam", name: "Wireless roaming camera", type: "wireless", transport: "wireless", position: "Roaming", operator: "operator", parts: { lens: "Portable broadcast lens (model to choose)", viewfinder: "Portable viewfinder (model to choose)", tally: "Tally light (model to choose)", comms: "Intercom headset (model to choose)" }, optional: { battery: "V-mount battery (model to choose)" }, services: { ret: "optional", tally: "required", comms: "required" } },
+    { id: "house-feed", name: "House camera feed", type: "external", transport: "", position: "House", operator: "unmanned", parts: {}, optional: {}, services: { ret: "na", tally: "na", comms: "na" } }
+  ];
+  var CAM_PART_LABEL = { lens: "Lens", support: "Support (tripod / head / mount)", viewfinder: "Viewfinder", zoom: "Zoom demand", focus: "Focus demand", tally: "Tally light", comms: "Intercom", return: "Return monitor", lensSupport: "Lens support", weather: "Weather protection", safety: "Safety hardware", arm: "Mounting arm", battery: "Batteries", plate: "Camera plate", head: "Fluid head" };
+  function camUserPkgs(file) {
+    let L = [];
+    try { L = JSON.parse(localStorage.getItem("genlock.camPackages") || "[]"); } catch {}
+    const S = Object.values(file?.production?.camPackages ?? {});
+    const by = new Map();
+    for (const p of [...L, ...S]) by.set(p.id, { ...p, user: true });
+    return [...by.values()];
+  }
+  function camAllPkgs(file) { return [...CAM_PKGS, ...camUserPkgs(file)]; }
+  function camSavePkg(file, pkg) {
+    const p = prod(file);
+    p.camPackages = { ...p.camPackages ?? {}, [pkg.id]: pkg };
+    try { const L = JSON.parse(localStorage.getItem("genlock.camPackages") || "[]").filter((x2) => x2.id !== pkg.id); L.push(pkg); localStorage.setItem("genlock.camPackages", JSON.stringify(L)); } catch {}
+  }
+  var camKind = (file, d) => file.gearProfiles?.[d?.profileId]?.kind ?? null;
+  var camIsHead = (file, d) => !!d && (!!d.camera || ["camera", "ptz", "pov", "cine"].includes(camKind(file, d)));
+  var camNorm = (s) => String(s ?? "").toUpperCase().replace(/\s+/g, " ").replace(/\b0+(\d)/g, "$1").trim();
+  function camChains(file) { return file?.production ? systemsOf(file, "cameras").filter((s) => s.type !== "camera-rack" && s.type !== "shared" && !s.archived && s.origin !== "migration") : []; }
+  /** Systems created by the existing-show migration hold equipment lines, not one camera: they are reconciled, not built. */
+  function camHolders(file) { return file?.production ? systemsOf(file, "cameras").filter((s) => s.origin === "migration" && !s.archived) : []; }
+  function camLib(group) {
+    let G = [];
+    try { G = A().gearLibrary() ?? []; } catch {}
+    const kinds = { body: ["camera", "ptz", "pov", "cine"], ccu: ["ccu"], rcp: ["rop", "controller"], ptz: ["controller"] }[group];
+    if (kinds) return G.filter((x2) => x2.cat === "Cameras" && kinds.includes(x2.kind)).map((x2) => ({ id: x2.id, name: x2.name, kind: x2.kind, profile: x2 }));
+    return CAM_LIB.filter((x2) => x2.group === group);
+  }
+  function camNextNumber(file, taken = []) {
+    const used = new Set([...camChains(file).map((s) => camNorm(s.settings?.chain?.number || s.name)), ...Object.values(file.devices ?? {}).filter((d) => camIsHead(file, d)).map((d) => camNorm(d.label)), ...taken.map(camNorm)]);
+    for (let i = 1; i < 999; i++) { const c = `CAM ${String(i).padStart(2, "0")}`; if (!used.has(camNorm(c))) return c; }
+    return "CAM";
+  }
+  /** Give a device's equipment record to a camera chain: ownership moves, rack membership and identity stay. */
+  function camOwn(file, deviceId, sysId) {
+    const d = file.devices?.[deviceId];
+    if (!d) return null;
+    const p = prod(file);
+    let e = Object.values(p.equipment).find((x2) => x2.legacy?.deviceId === deviceId);
+    if (!e) {
+      e = equipmentFromDevice(file, d, "cameras");
+      e.id = `eq-dev-${d.id}`;
+      e.kind = "instance";
+      e.origin = "camera-builder";
+      p.equipment[e.id] = e;
+    }
+    p.equipment[e.id] = { ...e, ownerDept: "cameras", ownerSystem: sysId };
+    return e.id;
+  }
+  /** The camera head device for a chain: created once from the chosen library body, then always the same identity. */
+  function camEnsureHead(file, sysId) {
+    const s = prod(file).systems[sysId], c = s.settings?.chain ?? {};
+    if (s.type === "external") return null;
+    let d = s.links?.cameraDeviceId ? file.devices[s.links.cameraDeviceId] : null;
+    if (d) return d;
+    if (!c.bodyProfileId) return null;
+    const lib = (A().gearLibrary() ?? []).find((x2) => x2.id === c.bodyProfileId);
+    if (!lib) return null;
+    file.gearProfiles[lib.id] || (file.gearProfiles[lib.id] = clone(lib));
+    const id = uid();
+    d = { id, profileId: lib.id, label: c.number || s.name, zone: "videoWorld", camera: { role: CAM_TYPE[s.type]?.name ?? "Camera", lens: c.lens || "", mount: c.support || "", plotColor: s.type === "robotic" ? "purple" : s.type === "pov" ? "orange" : "blue" } };
+    file.devices[id] = d;
+    s.links = { ...s.links ?? {}, cameraDeviceId: id };
+    c._sync = { ...c._sync ?? {}, lens: c.lens || "", support: c.support || "" };
+    s.settings = { ...s.settings ?? {}, chain: c };
+    camOwn(file, id, sysId);
+    return d;
+  }
+  /** Recalculate the chain's equipment lines with the shared rules (protected lines are never changed). */
+  function camRecalc(file, sysId) {
+    try {
+      const C = GLProd.auto?.changes;
+      if (!C) return;
+      const cs = C.plan(file, "cameras", { systemId: sysId });
+      if (cs && !cs.incomplete && cs.changes) C.apply(file, cs, { by: "camera builder" });
+    } catch (e) { console.warn("GENLOCK camera recalc", e); }
+  }
+  // ---- chain <-> camera plot: one identity, three-way merge on lens and mount so neither side silently overwrites the other ----
+  var CAM_SYNC = [["lens", "lens", "Lens"], ["support", "mount", "Support / mount"]];
+  function camConflicts(file) {
+    const out2 = [];
+    for (const s of camChains(file)) {
+      const d = s.links?.cameraDeviceId ? file.devices?.[s.links.cameraDeviceId] : null;
+      if (!d) continue;
+      const c = s.settings?.chain ?? {};
+      for (const [ck, dk, label2] of CAM_SYNC) {
+        const a = c[ck] ?? "", b = d.camera?.[dk] ?? "", base = c._sync?.[ck];
+        if (a && b && a !== b && (base === void 0 || a !== base && b !== base)) out2.push({ sysId: s.id, deviceId: d.id, key: ck, dkey: dk, label: label2, chain: a, plot: b, name: s.name });
+      }
+    }
+    return out2;
+  }
+  function camSyncPatch(file) {
+    if (!file?.production) return null;
+    const ch = [];
+    for (const s of Object.values(file.production.systems ?? {})) {
+      if (s.dept !== "cameras" || s.archived || !s.links?.cameraDeviceId) continue;
+      const d = file.devices?.[s.links.cameraDeviceId];
+      if (!d) continue;
+      const c = s.settings?.chain ?? {};
+      for (const [ck, dk] of CAM_SYNC) {
+        const a = c[ck] ?? "", b = d.camera?.[dk] ?? "", base = c._sync?.[ck];
+        if (a === b) { if (base !== a) ch.push([s.id, d.id, ck, dk, a, a, a]); continue; }
+        if (base === void 0) { if (!a) ch.push([s.id, d.id, ck, dk, b, b, b]); else if (!b) ch.push([s.id, d.id, ck, dk, a, a, a]); continue; }
+        if (a === base) ch.push([s.id, d.id, ck, dk, b, b, b]);
+        else if (b === base) ch.push([s.id, d.id, ck, dk, a, a, a]);
+      }
+    }
+    return ch.length ? ch : null;
+  }
+  function camSync(next) {
+    let ch = null;
+    try { ch = camSyncPatch(next); } catch (e) { console.error("GENLOCK camera sync", e); }
+    if (!ch) return next;
+    const out2 = { ...next, production: { ...next.production, systems: { ...next.production.systems } }, devices: { ...next.devices } };
+    for (const [sid, did, ck, dk, val] of ch) {
+      const s = out2.production.systems[sid], c = { ...s.settings?.chain ?? {} };
+      c[ck] = val;
+      c._sync = { ...c._sync ?? {}, [ck]: val };
+      out2.production.systems[sid] = { ...s, settings: { ...s.settings ?? {}, chain: c } };
+      const d = out2.devices[did];
+      out2.devices[did] = { ...d, camera: { ...d.camera ?? {}, [dk]: val } };
+    }
+    return out2;
+  }
+  function camResolve(file, sysId, key, val) {
+    const s = prod(file).systems[sysId], d = file.devices[s.links.cameraDeviceId], dk = CAM_SYNC.find((x2) => x2[0] === key)[1];
+    const c = { ...s.settings?.chain ?? {}, [key]: val };
+    c._sync = { ...c._sync ?? {}, [key]: val };
+    s.settings = { ...s.settings ?? {}, chain: c };
+    d.camera = { ...d.camera ?? {}, [dk]: val };
+  }
+  // ---- reconciliation of existing shows: live and repeatable, nothing is guessed ----
+  function camReconcile(file) {
+    const chains = camChains(file), heads = Object.values(file.devices ?? {}).filter((d) => camIsHead(file, d));
+    const linked = new Set(chains.map((s) => s.links?.cameraDeviceId).filter(Boolean));
+    const free = heads.filter((d) => !linked.has(d.id));
+    const items = [];
+    for (const s of chains) {
+      if (s.type === "external" || s.links?.cameraDeviceId) continue;
+      const key = camNorm(s.settings?.chain?.number || s.name);
+      const m = free.filter((d) => camNorm(d.label) === key);
+      if (m.length === 1) items.push({ kind: "link", sysId: s.id, deviceId: m[0].id, text: `${s.name} matches plot camera ${m[0].label} by number`, auto: true });
+      else if (free.length) items.push({ kind: "pick", sysId: s.id, candidates: free.map((d) => d.id), text: `${s.name} is not linked to a camera on the plot or in the show` });
+    }
+    const owners = new Map();
+    for (const e of Object.values(file.production?.equipment ?? {})) if (e.legacy?.deviceId) owners.set(e.legacy.deviceId, e);
+    for (const d of free) {
+      if (items.some((x2) => x2.kind === "link" && x2.deviceId === d.id)) continue;
+      const own = owners.get(d.id), sys = own?.ownerSystem ? prod(file).systems[own.ownerSystem] : null;
+      items.push({ kind: "orphan", deviceId: d.id, fromSys: sys && sys.dept === "cameras" ? sys.id : null, text: `${d.label} (${file.gearProfiles[d.profileId]?.name ?? "camera"}) has no camera chain${sys && sys.dept === "cameras" ? ` (its record sits in ${sys.name})` : ""}` });
+    }
+    const used = new Map();
+    for (const s of chains) for (const k of ["ccuDeviceId", "rcpDeviceId"]) { const id = s.settings?.chain?.[k]; if (id) used.set(id, [...used.get(id) ?? [], s]); }
+    for (const [id, ss] of used) if (ss.length > 1) items.push({ kind: "dup", deviceId: id, text: `${file.devices[id]?.label ?? "Control device"} is assigned to ${ss.map((s) => s.name).join(" and ")}: a dedicated CCU or ROP serves one camera`, blocking: true });
+    const ctrl = Object.values(file.devices ?? {}).filter((d) => ["ccu", "rop"].includes(camKind(file, d)) && !used.has(d.id));
+    for (const d of ctrl) items.push({ kind: "unassigned", deviceId: d.id, text: `${d.label} (${file.gearProfiles[d.profileId]?.name}) is not assigned to a camera${d.rack?.rackId ? ` \u00B7 in ${file.racks[d.rack.rackId]?.name}` : ""}` });
+    for (const x2 of camConflicts(file)) items.push({ kind: "conflict", ...x2, text: `${x2.name}: ${x2.label} is "${x2.chain}" on the camera chain but "${x2.plot}" on the camera plot`, blocking: true });
+    return items;
+  }
+  function camLink(file, sysId, deviceId) {
+    const s = prod(file).systems[sysId], d = file.devices[deviceId];
+    s.links = { ...s.links ?? {}, cameraDeviceId: deviceId };
+    const c = { ...s.settings?.chain ?? {} };
+    if (!c.bodyProfileId && d.profileId) { c.bodyProfileId = d.profileId; c.body = c.body || file.gearProfiles[d.profileId]?.name || ""; }
+    if (!c.number) c.number = d.label;
+    s.settings = { ...s.settings ?? {}, chain: c };
+    camOwn(file, deviceId, sysId);
+  }
+  function camChainFromDevice(file, deviceId) {
+    const d = file.devices[deviceId], k = camKind(file, d), p = file.gearProfiles[d.profileId];
+    const type = k === "ptz" || /ptz|robo/i.test(d.camera?.role ?? "") ? "robotic" : k === "pov" || /pov/i.test(d.camera?.role ?? "") ? "pov" : "hard";
+    const s = addSystem(file, "cameras", { type, name: d.label, origin: "camera-reconcile", settings: { chain: { number: d.label, bodyProfileId: d.profileId, body: p?.name ?? "", lens: d.camera?.lens ?? "", support: d.camera?.mount ?? "", transport: type === "hard" ? "" : "sdi" } } });
+    camLink(file, s.id, deviceId);
+    return s;
+  }
+  // ---- guided matching: existing camera chains <-> plot cameras, CCUs, ROPs, cables, looms and venue positions ----
+  /** The camera number in a label: "CAM 01", "Cam-1", "Camera 1 · FOH", "HDC-3500 #1", "CCU 1" all give 1. */
+  function camNum(s) {
+    s = String(s ?? "");
+    const m = /\b(?:CAM(?:ERA)?|CM)\s*[-#]?\s*0*(\d{1,3})(?!\d)/i.exec(s) || /#\s*0*(\d{1,3})(?!\d)/.exec(s) || /(?:^|[^\w-])0*(\d{1,3})(?![\d\w])/.exec(s);
+    return m ? Number(m[1]) : null;
+  }
+  var camBase = (s) => camNorm(String(s ?? "").split(/\s[·\u00B7|-]\s|\s\(/)[0]);
+  function camPlotNames(file) {
+    const by = new Map();
+    const add = (id, n) => { if (id && n) by.set(id, [...by.get(id) ?? [], n]); };
+    for (const pp of Object.values(file.productionPatches ?? {})) for (const x2 of pp.plot?.pieces ?? []) if (x2.kind === "camera") add(x2.deviceId, x2.name);
+    for (const x2 of file.venue?.pieces ?? []) if (x2.kind === "cam") add(x2.deviceId, x2.name);
+    return by;
+  }
+  function camTypeFit(file, s, d) {
+    const k = camKind(file, d), r = d.camera?.role ?? "";
+    const ptz = k === "ptz" || /ptz|robo/i.test(r), pov = k === "pov" || /pov|lipstick/i.test(r);
+    if (s.type === "robotic") return ptz ? 10 : -20;
+    if (s.type === "pov") return pov ? 10 : ptz ? -20 : 0;
+    if (["hard", "longlens", "handheld", "wireless", "cine"].includes(s.type)) return ptz || pov ? -20 : 10;
+    return 0;
+  }
+  function camScore(file, s, d, names) {
+    const c = s.settings?.chain ?? {};
+    const sk = [c.number, s.name].filter(Boolean), dk = [d.label, ...names.get(d.id) ?? []].filter(Boolean);
+    let sc = 0, why = [];
+    if (sk.some((a) => dk.some((b) => camNorm(a) === camNorm(b) || camBase(a) === camBase(b)))) { sc = 100; why.push("same name"); }
+    else { const n = camNum(c.number) ?? camNum(s.name); if (n != null && dk.some((b) => camNum(b) === n)) { sc = 70; why.push(`camera ${n}`); } }
+    if (c.bodyProfileId && c.bodyProfileId === d.profileId) { sc += 15; why.push("same body"); }
+    const t = camTypeFit(file, s, d);
+    sc += t;
+    if (t > 0) why.push("type fits"); else if (t < 0) why.push("type differs");
+    return { sc, why: why.join(" \u00B7 ") };
+  }
+  /** A head the camera builder created for a chain that is not on any plot, while the show already had that camera: a duplicate to replace. */
+  function camBuilderDup(file, s, onPlot) {
+    const id = s.links?.cameraDeviceId;
+    if (!id || onPlot.has(id)) return null;
+    const e = Object.values(file.production?.equipment ?? {}).find((x2) => x2.legacy?.deviceId === id);
+    if (e?.origin !== "camera-builder") return null;
+    const ports = new Set(Object.values(file.ports ?? {}).filter((p) => p.deviceId === id).map((p) => p.id));
+    if (Object.values(file.cables ?? {}).some((x2) => ports.has(x2.source_port_id) || ports.has(x2.destination_port_id))) return null;
+    if (file.devices[id]?.rack?.rackId) return null;
+    return id;
+  }
+  /** Cables on a camera's own devices (head, CCU, ROP) and the looms that carry them, or a loom named for the camera. */
+  function camWires(file, devIds, n) {
+    const devs = devIds.filter(Boolean);
+    const ports = new Set(Object.values(file.ports ?? {}).filter((p) => devs.includes(p.deviceId)).map((p) => p.id));
+    const cables = Object.values(file.cables ?? {}).filter((x2) => ports.has(x2.source_port_id) || ports.has(x2.destination_port_id)).map((x2) => x2.id);
+    const looms = Object.values(file.looms ?? {}).filter((L) => Object.values(L.members ?? {}).some((m) => m.ref?.kind === "cable" && cables.includes(m.ref.id)) || n != null && /cam/i.test(`${L.code} ${L.name}`) && camNum(`${L.code} ${L.name}`) === n).map((L) => L.id);
+    return { cables, looms };
+  }
+  function camMatchPlan(file) {
+    const chains = camChains(file).filter((s) => s.type !== "external"), names = camPlotNames(file), onPlot = new Set(names.keys());
+    const heads = Object.values(file.devices ?? {}).filter((d) => camIsHead(file, d));
+    const dupIds = new Set(chains.map((s) => camBuilderDup(file, s, onPlot)).filter(Boolean));
+    const linkedReal = new Set(chains.map((s) => s.links?.cameraDeviceId).filter((id) => id && !dupIds.has(id)));
+    const free = heads.filter((d) => !linkedReal.has(d.id) && !dupIds.has(d.id));
+    let need = chains.filter((s) => !s.links?.cameraDeviceId || camBuilderDup(file, s, onPlot));
+    // a camera the builder created stays a camera of its own unless the show already holds that camera on the plot
+    need = need.filter((s) => !s.links?.cameraDeviceId || free.some((d) => onPlot.has(d.id) && camScore(file, s, d, names).sc >= 70));
+    for (const s of chains) if (s.links?.cameraDeviceId && !need.includes(s) && dupIds.has(s.links.cameraDeviceId)) { dupIds.delete(s.links.cameraDeviceId); }
+    // best head per chain, highest score first, each head used once
+    const pairs = [];
+    for (const s of need) for (const d of free) { const r = camScore(file, s, d, names); if (r.sc > 0) pairs.push({ s, d, ...r }); }
+    pairs.sort((a, b) => b.sc - a.sc);
+    const headOf = new Map(), taken = new Set();
+    for (const p of pairs) if (!headOf.has(p.s.id) && !taken.has(p.d.id)) { headOf.set(p.s.id, p); taken.add(p.d.id); }
+    // control devices still free
+    const usedCtl = new Set(chains.flatMap((s) => ["ccuDeviceId", "rcpDeviceId"].map((k) => s.settings?.chain?.[k]).filter(Boolean)));
+    const ofKind = (kinds) => Object.values(file.devices ?? {}).filter((d) => kinds.includes(camKind(file, d)));
+    const ccus = ofKind(["ccu"]).filter((d) => !usedCtl.has(d.id)), rops = ofKind(["rop"]).filter((d) => !usedCtl.has(d.id)), ptzc = ofKind(["controller"]);
+    const takeCtl = new Set();
+    const pickCtl = (list, n) => { const m = list.filter((d) => !takeCtl.has(d.id) && camNum(d.label) === n); return m.length === 1 ? m[0] : null; };
+    const venueCams = (file.venue?.pieces ?? []).filter((x2) => x2.kind === "cam");
+    const rows = [];
+    const all = [...need, ...chains.filter((s) => !need.includes(s))];
+    for (const s of all) {
+      const c = s.settings?.chain ?? {}, T = CAM_TYPE[s.type] ?? CAM_TYPE.specialty;
+      const hp = headOf.get(s.id), relink = need.includes(s);
+      const head = relink ? hp?.d ?? null : file.devices[s.links.cameraDeviceId];
+      const n = camNum(c.number) ?? camNum(s.name) ?? (head ? camNum(head.label) : null);
+      const row = { sysId: s.id, name: s.name, relink, dup: relink ? camBuilderDup(file, s, onPlot) : null, head: relink ? hp ? { id: hp.d.id, sure: hp.sc >= 70 && hp.sc - (pairs.find((p) => p.s.id === s.id && p.d.id !== hp.d.id)?.sc ?? -99) >= 15, why: hp.why } : null : null, headOptions: relink ? free.map((d) => d.id) : [] };
+      const wantsCcu = T.control === "ccu" || ["smpte", "triax", "fiber"].includes(c.transport);
+      if (wantsCcu && !c.ccuDeviceId && ccus.length) { const d = pickCtl(ccus, n); d && takeCtl.add(d.id); if (d || relink) row.ccu = { id: d?.id ?? "", sure: !!d, why: d ? `number ${n}` : "", options: ccus.map((x2) => x2.id) }; }
+      if ((wantsCcu || T.control === "rcp") && !c.rcpDeviceId && rops.length) { const d = pickCtl(rops, n); d && takeCtl.add(d.id); if (d || relink) row.rop = { id: d?.id ?? "", sure: !!d, why: d ? `number ${n}` : "", options: rops.map((x2) => x2.id) }; }
+      if ((T.control === "ptz" || s.type === "robotic") && !c.ptzDeviceId && ptzc.length && (ptzc.length === 1 || relink)) row.ptz = { id: ptzc.length === 1 ? ptzc[0].id : "", sure: ptzc.length === 1, why: ptzc.length === 1 ? "the show's only PTZ controller (shared)" : "", options: ptzc.map((x2) => x2.id) };
+      // cables and looms on the camera's own devices
+      const hid = head?.id ?? row.head?.id;
+      const { cables: cabs, looms } = camWires(file, [hid, c.ccuDeviceId ?? row.ccu?.id, c.rcpDeviceId ?? row.rop?.id], n);
+      const haveC = new Set(s.links?.cableIds ?? []), haveL = new Set(s.links?.loomIds ?? []);
+      if (cabs.some((id) => !haveC.has(id)) || looms.some((id) => !haveL.has(id))) row.wire = { cables: cabs, looms, sure: true };
+      // venue camera position
+      if (!s.links?.venuePieceId) {
+        const at = hid ? venueCams.find((x2) => x2.deviceId === hid) : null;
+        const byN = !at && n != null ? venueCams.filter((x2) => !x2.deviceId && camNum(x2.name) === n) : [];
+        const v = at ?? (byN.length === 1 ? byN[0] : null);
+        if (v || relink && venueCams.some((x2) => !x2.deviceId)) row.loc = { id: v?.id ?? "", sure: !!v, why: at ? "assigned to this camera in Venue" : v ? `named for camera ${n}` : "", options: venueCams.map((x2) => x2.id) };
+      }
+      if (row.relink || row.ccu || row.rop || row.ptz || row.wire || row.loc) rows.push(row);
+    }
+    return { rows, free: free.map((d) => d.id), proposedHeads: new Set([...headOf.values()].map((p) => p.d.id)) };
+  }
+  /** Apply one confirmed row: link, take ownership, never copy. */
+  function camApplyMatch(file, r) {
+    const s = prod(file).systems[r.sysId];
+    if (!s) return;
+    if (r.head) {
+      const dup = s.links?.cameraDeviceId && s.links.cameraDeviceId !== r.head ? s.links.cameraDeviceId : null;
+      if (dup && dup === r.dup) {
+        for (const p of Object.values(file.ports ?? {})) if (p.deviceId === dup) delete file.ports[p.id];
+        for (const [k, e] of Object.entries(prod(file).equipment)) if (e.legacy?.deviceId === dup) delete prod(file).equipment[k];
+        delete file.devices[dup];
+      }
+      const c0 = { ...s.settings?.chain ?? {} };
+      delete c0._sync;
+      s.settings = { ...s.settings ?? {}, chain: c0 };
+      s.links = { ...s.links ?? {}, cameraDeviceId: void 0 };
+      camLink(file, s.id, r.head);
+    }
+    const c = { ...s.settings?.chain ?? {} };
+    if (r.ccu) { c.ccuDeviceId = r.ccu; camOwn(file, r.ccu, s.id); }
+    if (r.rop) { c.rcpDeviceId = r.rop; camOwn(file, r.rop, s.id); }
+    if (r.ptz) c.ptzDeviceId = r.ptz;
+    if (r.loc) {
+      const v = (file.venue?.pieces ?? []).find((x2) => x2.id === r.loc);
+      if (v) { const nm = String(v.name ?? ""); c.position = c.position || (nm.split(/\s[·\u00B7]\s/)[1] ?? nm); const hid = s.links?.cameraDeviceId; if (hid && !v.deviceId) v.deviceId = hid; s.links = { ...s.links ?? {}, venuePieceId: v.id }; }
+    }
+    if (c.confirmed) { c.prevConfirmed = c.confirmed; delete c.confirmed; c.reopened = true; }
+    s.settings = { ...s.settings ?? {}, chain: c };
+    { const W = camWires(file, [s.links?.cameraDeviceId, c.ccuDeviceId, c.rcpDeviceId], camNum(c.number) ?? camNum(s.name));
+      if (W.cables.length || W.looms.length) s.links = { ...s.links ?? {}, cableIds: [...new Set([...s.links?.cableIds ?? [], ...W.cables])], loomIds: [...new Set([...s.links?.loomIds ?? [], ...W.looms])] }; }
+    camRecalc(file, s.id);
+  }
+  function CamMatchModal() {
+    const f = useFile();
+    const M = useMemo(() => camMatchPlan(f), [f]);
+    const [pick, setPick] = useState({});
+    const [on, setOn] = useState({});
+    const val = (r, k) => pick[`${r.sysId}:${k}`] ?? (k === "head" ? r.head?.sure ? r.head.id : "" : r[k]?.sure ? r[k].id : "");
+    const rowOn = (r) => on[r.sysId] ?? true;
+    const lab = (id) => { const d = f.devices[id]; return d ? `${d.label} \u00B7 ${f.gearProfiles[d.profileId]?.name ?? ""}${d.rack?.rackId ? ` \u00B7 ${f.racks[d.rack.rackId]?.name}` : ""}` : id; };
+    const vlab = (id) => (f.venue?.pieces ?? []).find((x2) => x2.id === id)?.name ?? id;
+    const usedHeads = (except) => new Set(M.rows.filter((r) => r.sysId !== except).map((r) => val(r, "head")).filter(Boolean));
+    const sel = (r, k, opts, labf, blank) => h(Select, { value: val(r, k), onChange: (v) => setPick({ ...pick, [`${r.sysId}:${k}`]: v }), options: [["", blank], ...opts.map((id) => [id, labf(id)])] });
+    const why = (x2) => x2?.why ? h("small", { className: x2.sure ? "glc-ok" : "glc-unv" }, x2.sure ? `\u2713 ${x2.why}` : `possible \u00B7 ${x2.why}`) : null;
+    const plan = M.rows.filter(rowOn).map((r) => ({ sysId: r.sysId, dup: r.dup, head: r.relink ? val(r, "head") || null : null, ccu: r.ccu ? val(r, "ccu") || null : null, rop: r.rop ? val(r, "rop") || null : null, ptz: r.ptz ? val(r, "ptz") || null : null, loc: r.loc ? val(r, "loc") || null : null, cables: r.wire?.cables, looms: r.wire?.looms })).filter((x2) => x2.head || x2.ccu || x2.rop || x2.ptz || x2.loc || x2.cables?.length || x2.looms?.length);
+    const heads = plan.map((x2) => x2.head).filter(Boolean), dupHead = heads.length !== new Set(heads).size;
+    const ctl = plan.flatMap((x2) => [x2.ccu, x2.rop]).filter(Boolean), dupCtl = ctl.length !== new Set(ctl).size;
+    const apply = () => (commit(`Match ${plan.length} camera chain${plan.length === 1 ? "" : "s"} to existing records`, (y) => { for (const r of plan) camApplyMatch(y, r); }, ["home", "ppu", "racks", "binder", "venue"]), closeModal());
+    if (!M.rows.length) return h(Modal, { title: "Match camera records", footer: h(Btn, { onClick: closeModal }, "Close") }, h("p", null, "Every camera chain is already linked to its plot camera, control devices, cables and position."));
+    return h(Modal, { title: `Match camera records \u00B7 ${M.rows.length} camera${M.rows.length === 1 ? "" : "s"}`, footer: F2(
+      dupHead && h("span", { className: "glc-unv" }, "One plot camera is picked for two chains. "), dupCtl && h("span", { className: "glc-unv" }, "One CCU or ROP is picked for two chains. "),
+      h(Btn, { onClick: closeModal }, "Cancel"), " ", h(Btn, { primary: true, disabled: !plan.length || dupHead || dupCtl, onClick: apply }, `Confirm ${plan.length} camera${plan.length === 1 ? "" : "s"}`)) },
+      h("p", { className: "glp-faint" }, "GENLOCK matched each existing camera chain to the records already in the show, by camera number, name, body and type. Ticked matches (\u2713) are strong; \u201Cpossible\u201D ones are left for you to choose. Confirming links the records; nothing is copied, and a camera the builder created twice is replaced by the plot camera."),
+      h("div", { className: "glc-match" }, h("table", { className: "glp-table" },
+        h("thead", null, h("tr", null, h("th", null, ""), h("th", null, "Camera chain"), h("th", null, "Plot camera"), h("th", null, "CCU"), h("th", null, "ROP / PTZ control"), h("th", null, "Cables & looms"), h("th", null, "Venue position"))),
+        h("tbody", null, M.rows.map((r) => {
+          const uh = usedHeads(r.sysId);
+          const s = f.production.systems[r.sysId], c = s.settings?.chain ?? {};
+          return h("tr", { key: r.sysId, "data-off": rowOn(r) ? void 0 : "" },
+            h("td", null, h("input", { type: "checkbox", checked: rowOn(r), "aria-label": `Include ${r.name}`, onChange: (e) => setOn({ ...on, [r.sysId]: e.target.checked }) })),
+            h("td", null, h("b", null, r.name), h("br"), h("small", { className: "glp-faint" }, CAM_TYPE[s.type]?.name ?? s.type)),
+            h("td", null, r.relink ? F2(sel(r, "head", r.headOptions.filter((id) => !uh.has(id) || id === val(r, "head")), lab, "Choose\u2026"), why(r.head), r.dup && h("small", { className: "glc-unv" }, " Replaces the camera the builder created")) : h("span", null, `\u2713 ${f.devices[s.links.cameraDeviceId]?.label ?? "linked"}`)),
+            h("td", null, r.ccu ? F2(sel(r, "ccu", r.ccu.options, lab, "Not now"), why(r.ccu)) : h("span", { className: "glp-faint" }, c.ccuDeviceId ? `\u2713 ${f.devices[c.ccuDeviceId]?.label}` : "\u2014")),
+            h("td", null, r.rop ? F2(sel(r, "rop", r.rop.options, lab, "Not now"), why(r.rop)) : r.ptz ? F2(sel(r, "ptz", r.ptz.options, lab, "Not now"), why(r.ptz)) : h("span", { className: "glp-faint" }, c.rcpDeviceId ? `\u2713 ${f.devices[c.rcpDeviceId]?.label}` : c.ptzDeviceId ? `\u2713 ${f.devices[c.ptzDeviceId]?.label}` : "\u2014")),
+            h("td", null, r.wire ? h("small", null, `${r.wire.cables.length} cable${r.wire.cables.length === 1 ? "" : "s"}${r.wire.looms.length ? ` \u00B7 ${r.wire.looms.map((id) => f.looms[id]?.code).join(", ")}` : ""}`) : h("span", { className: "glp-faint" }, r.relink && !val(r, "head") ? "after the camera is matched" : "\u2014")),
+            h("td", null, r.loc ? F2(sel(r, "loc", r.loc.options, vlab, "Not now"), why(r.loc)) : h("span", { className: "glp-faint" }, s.links?.venuePieceId ? `\u2713 ${vlab(s.links.venuePieceId)}` : "\u2014")));
+        })))));
+  }
+  // ---- stages: status from the records, never from a visit ----
+  var CAM_LABEL = { notstarted: "Not Started", progress: "In Progress", ready: "Ready for Review", complete: "Complete", changes: "Changes Require Review", blocking: "Blocking Issues", na: "Not Applicable" };
+  var CAM_TONE = { notstarted: "dim", progress: "warn", ready: "info", complete: "ok", changes: "warn", blocking: "bad", na: "dim" };
+  var camNamed = (v) => typeof v === "string" && v.trim() && !/model to choose|^none$|^n\/a$/i.test(v);
+  function camStages(file, sysId, ctx = {}) {
+    const s = file.production?.systems?.[sysId];
+    if (!s) return null;
+    const c = s.settings?.chain ?? {}, T = CAM_TYPE[s.type] ?? CAM_TYPE.specialty, ext = s.type === "external";
+    const d = s.links?.cameraDeviceId ? file.devices?.[s.links.cameraDeviceId] : null;
+    const conf = camConflicts(file).filter((x2) => x2.sysId === sysId);
+    const others = camChains(file).filter((x2) => x2.id !== sysId);
+    const vis = ctx.visited ?? {};
+    const out2 = [];
+    const push = (key2, b = {}, has) => {
+      const st = { key: key2, name: CAM_STAGES.find((x2) => x2[0] === key2)[1], blocking: b.blocking ?? [], unresolved: b.unresolved ?? [], notes: b.notes ?? [], done: b.done ?? "", prereq: b.prereq ?? null, limits: b.limits ?? null };
+      st.status = b.na ? "na" : st.blocking.length ? "blocking" : c.reopened && st.unresolved.length && !st.unresolved.every((t) => /^Ready:/.test(t)) ? "changes" : c.reopened && key2 === "review" ? "changes" : !st.unresolved.length ? "complete" : st.unresolved.every((t) => /^Ready:/.test(t)) ? "ready" : vis[key2] || has ? "progress" : "notstarted";
+      st.label = CAM_LABEL[st.status];
+      st.tone = CAM_TONE[st.status];
+      out2.push(st);
+    };
+    { const un = [];
+      if (!c.number) un.push("Camera number not set");
+      if (!c.position) un.push("Intended position not set");
+      if (!ext && !c.operator) un.push("Operator requirement not set");
+      if (!c.use) un.push("Primary use not set");
+      push("setup", { unresolved: un, done: [c.number, T.name, c.position].filter(Boolean).join(" \u00B7 ") }, true); }
+    if (ext) push("lens", { na: true, done: "External feed: no camera package" });
+    else {
+      const un = [], blk = [];
+      if (!c.bodyProfileId && !camNamed(c.body)) un.push("Camera body model not chosen");
+      else if (!c.bodyProfileId) un.push(`Ready: ${c.body} is entered by hand; its specifications are unverified`);
+      if (T.lens !== "integrated" && !camNamed(c.lens)) un.push("Lens model not chosen");
+      for (const x2 of conf.filter((x2) => x2.key === "lens")) blk.push(`Lens differs: chain "${x2.chain}", camera plot "${x2.plot}"`);
+      push("lens", { unresolved: un, blocking: blk, done: [c.body, c.lens].filter(Boolean).join(" \u00B7 ") }, !!(c.body || c.lens));
+    }
+    if (!T.support && !T.demands) push("support", { na: !ext && false, unresolved: [], done: ext ? "External feed" : "Handheld: no fixed support", ...ext ? { na: true } : {} });
+    else {
+      const un = [], blk = [], notes = [];
+      if (T.support && !camNamed(c.support)) un.push(T.mount ? "Mount not chosen" : "Tripod / pedestal / head not chosen");
+      if (T.demands) { if (!camNamed(c.viewfinder) && c.viewfinder !== "none") un.push("Viewfinder not chosen"); if (!camNamed(c.zoom) && c.zoom !== "none") un.push("Zoom demand not chosen"); if (!camNamed(c.focus) && c.focus !== "none") un.push("Focus demand not chosen"); }
+      if (T.lensSupport && !camNamed(c.lensSupport) && c.lensSupport !== "none") un.push("Long-lens support not decided");
+      if (T.mount) notes.push("Mounting to truss, set or venue structure needs Rigging's approval: planned here, not approved here");
+      for (const x2 of conf.filter((x2) => x2.key === "support")) blk.push(`Mount differs: chain "${x2.chain}", camera plot "${x2.plot}"`);
+      push("support", { unresolved: un, blocking: blk, notes, done: [c.support, c.viewfinder].filter(camNamed).join(" \u00B7 ") }, !!c.support);
+    }
+    { const un = [], blk = [], notes = [], tr = c.transport;
+      const needCcu = ["smpte", "triax", "fiber"].includes(tr) || T.control === "ccu" && !tr, needRcp = needCcu || T.control === "rcp";
+      if (ext || T.control === "none") push("control", { na: true, done: "No camera control" });
+      else {
+        if (needCcu && !c.ccuDeviceId && !camNamed(c.ccu)) un.push("CCU not assigned");
+        if (needRcp && !c.rcpDeviceId && !camNamed(c.rcp)) un.push("ROP / RCP not assigned");
+        if (T.control === "ptz" && !c.ptzDeviceId && !camNamed(c.ptz)) un.push("PTZ controller not assigned");
+        for (const k of ["ccuDeviceId", "rcpDeviceId"]) if (c[k]) { const clash = others.filter((o) => o.settings?.chain?.[k] === c[k]); if (clash.length) blk.push(`${file.devices[c[k]]?.label ?? "Device"} is also assigned to ${clash.map((o) => o.name).join(", ")}: a dedicated ${k === "ccuDeviceId" ? "CCU" : "ROP"} serves one camera`); }
+        for (const k of ["ccuDeviceId", "rcpDeviceId", "ptzDeviceId"]) if (c[k] && !file.devices[c[k]]) blk.push("An assigned control device no longer exists in the show");
+        if (c.ptzDeviceId) { const sh = others.filter((o) => o.settings?.chain?.ptzDeviceId === c.ptzDeviceId); if (sh.length) notes.push(`${file.devices[c.ptzDeviceId]?.label} is shared with ${sh.map((o) => o.name).join(", ")}; its camera capacity is not verified in GENLOCK`); }
+        push("control", { unresolved: un, blocking: blk, notes, done: ["ccuDeviceId", "rcpDeviceId", "ptzDeviceId"].map((k) => file.devices[c[k]]?.label).filter(Boolean).join(" \u00B7 ") || [c.ccu, c.rcp, c.ptz].filter(camNamed).join(" \u00B7 ") }, !!(c.ccuDeviceId || c.rcpDeviceId || c.ptzDeviceId || c.ccu));
+      } }
+    { const un = [], notes = [];
+      let SF = null;
+      try { SF = GLProd.proc?.showFormat?.(file) ?? null; } catch {}
+      if (ext) { if (!c.source) un.push("Incoming source not documented"); if (!c.boundary) un.push("Connection boundary not documented"); }
+      else if (!c.transport) un.push("Signal transport not chosen");
+      else if (T.transports.length && !T.transports.includes(c.transport)) un.push(`${CAM_TRANSPORT[c.transport]} is not offered for a ${T.name.toLowerCase()}`);
+      if (!c.format && !SF) un.push("Video format not set (no show format to inherit)");
+      const lim = "Port-level signal paths, reference and router assignment are configured in Camera Engineering.";
+      push("signal", { unresolved: un, notes, limits: lim, done: [CAM_TRANSPORT[c.transport] ?? (ext ? c.source : ""), c.format || (SF ? `${SF.key} (show)` : "")].filter(Boolean).join(" \u00B7 ") }, !!c.transport); }
+    { const un = [];
+      if (!ext && !c.power && !["smpte", "triax"].includes(c.transport)) un.push("Power source not chosen");
+      if (!ext && T.services) for (const [k, l] of [["retSvc", "Return video"], ["tallySvc", "Tally"], ["commsSvc", "Intercom"]]) if (!c[k]) un.push(`${l}: required, optional or not applicable?`);
+      push("power", ext ? { na: true, done: "External feed" } : { unresolved: un, done: [CAM_POWER.find((x2) => x2[0] === (c.power || (["smpte", "triax"].includes(c.transport) ? "ccu" : "")))?.[1], ...["retSvc", "tallySvc", "commsSvc"].filter((k) => c[k] === "required").map((k) => ({ retSvc: "return video", tallySvc: "tally", commsSvc: "intercom" })[k])].filter(Boolean).join(" \u00B7 ") }, !!c.power); }
+    { const un = [], blk = [];
+      if (!ext) {
+        if (!d) un.push("Not linked to a camera on the plot (choose the body first, or link an existing plot camera)");
+        else { const pieces = Object.values(file.productionPatches ?? {}).flatMap((pp) => pp.plot?.pieces ?? []); if (!pieces.some((x2) => x2.deviceId === d.id)) un.push(`${d.label} is not placed on the camera plot`); }
+        for (const x2 of conf) blk.push(`${x2.label} differs between the chain and the plot`);
+      }
+      push("plot", ext ? { na: true, done: "External feed has no plot position" } : { unresolved: un, blocking: blk, done: d ? `${d.label}${c.position ? ` \u00B7 intended: ${c.position}` : ""}` : "" }, !!d); }
+    { const un = [], notes = [];
+      const ft = Number(c.fiberFt) || 0;
+      if (!ext && ["smpte", "triax", "fiber", "sdi"].includes(c.transport) && !ft) un.push("Run length not measured (never assumed)");
+      const devs = [d?.id, c.ccuDeviceId, c.rcpDeviceId, c.ptzDeviceId].filter(Boolean);
+      const ports = new Set(Object.values(file.ports ?? {}).filter((p) => devs.includes(p.deviceId)).map((p) => p.id));
+      const cabs = Object.values(file.cables ?? {}).filter((x2) => ports.has(x2.source_port_id) || ports.has(x2.destination_port_id));
+      notes.push(`${cabs.length} cable record${cabs.length === 1 ? "" : "s"} on this chain's devices`);
+      push("cables", ext ? { na: true, done: "External boundary only" } : { unresolved: un, notes, limits: "Every required connection and its cable is reconciled port by port in Camera Engineering.", done: ft ? `${ft} ft run` : "" }, !!ft); }
+    { const un = [];
+      if (!s.supply || s.supply === "tbd") un.push("Supply responsibility not assigned");
+      const inCase = d && (file.truck?.cases ?? []).some((k) => k.origin === `cam:${d.id}` || (k.contents ?? []).includes?.(d.id));
+      if (!ext && !inCase && !camNamed(c.transportPlan)) un.push("Transport plan not documented (a case, or a note such as 'local vendor delivers')");
+      push("transport", { unresolved: un, done: [CAM_SUPPLY.find((x2) => x2[0] === s.supply)?.[1], inCase ? "camera kit case" : c.transportPlan].filter(Boolean).join(" \u00B7 ") }, !!s.supply); }
+    const before = out2.filter((x2) => x2.status !== "na");
+    const blocking = before.reduce((a, x2) => a + x2.blocking.length, 0), open = before.reduce((a, x2) => a + x2.unresolved.filter((t) => !/^Ready:/.test(t)).length, 0);
+    { const un = [];
+      if (blocking) un.push(`${blocking} blocking issue${blocking === 1 ? "" : "s"} to resolve first`);
+      else if (open) un.push(`${open} open item${open === 1 ? "" : "s"} in earlier stages`);
+      else if (!c.confirmed) un.push(c.reopened ? "Ready: changes made since the design was confirmed; review and confirm again" : "Ready: confirm the camera design");
+      push("review", { unresolved: un, done: c.confirmed ? `Design confirmed${c.confirmed.by ? ` by ${c.confirmed.by}` : ""}` : "" }, true); }
+    const all = out2.filter((x2) => x2.status !== "na");
+    return { sys: s, stages: out2, complete: out2.filter((x2) => x2.status === "complete" || x2.status === "na").length, blocking, open: open + (blocking ? 0 : 0), canConfirm: !blocking && !open && !c.confirmed, confirmed: c.confirmed ?? null, next: all.find((x2) => x2.status !== "complete") ?? null };
+  }
+  var CGB_K = "genlock.cgb";
+  function cgbAll() { try { return JSON.parse(localStorage.getItem(CGB_K) || "{}"); } catch { return {}; } }
+  function cgbGet(file, sysId) { return cgbAll()[file?.show?.id]?.[sysId] ?? null; }
+  function cgbVisit(file, sysId, stage) { try { const a = cgbAll(), m = a[file.show.id] ??= {}, r = m[sysId] ??= { visited: {} }; r.stage = stage; r.visited = { ...r.visited, [stage]: 1 }; localStorage.setItem(CGB_K, JSON.stringify(a)); } catch {} }
+  var camHref = (sysId, stage) => prodHref("cameras") + `?cam=${sysId}&cgb=${stage || "setup"}`;
+  function camSetChain(label2, sysId, patch, { recalc = true } = {}) {
+    return commit(label2, (x2) => {
+      const s = x2.production.systems[sysId];
+      const c = { ...s.settings?.chain ?? {}, ...typeof patch === "function" ? patch(s.settings?.chain ?? {}, s) : patch };
+      if (c.confirmed && !(typeof patch === "object" && patch.confirmed)) { c.prevConfirmed = c.confirmed; delete c.confirmed; c.reopened = true; }
+      s.settings = { ...s.settings ?? {}, chain: c };
+      if (c.bodyProfileId) camEnsureHead(x2, sysId);
+      const d = s.links?.cameraDeviceId ? x2.devices[s.links.cameraDeviceId] : null;
+      if (d && d.label !== c.number && c.number && patch.number) d.label = c.number;
+      recalc && camRecalc(x2, sysId);
+    }, ["home", "ppu", "racks", "binder"]);
+  }
+  // ---------- Cameras UI ----------
+  function CamPick({ group, value, onPick, placeholder, filter, label: label2 }) {
+    const L = useMemo(() => camLib(group).filter((x2) => !filter || filter(x2)), [group]);
+    const lid = useMemo(() => "cam-dl-" + Math.random().toString(36).slice(2), []);
+    const hit = L.find((x2) => x2.name === value);
+    return h("label", { className: "glp-f" }, label2,
+      h("input", { list: lid, defaultValue: value ?? "", key: String(value ?? ""), placeholder: placeholder ?? "Search the library or type a model", onBlur: (e) => { const v = e.target.value.trim(); if (v === (value ?? "")) return; const m = L.find((x2) => x2.name.toLowerCase() === v.toLowerCase()); onPick({ name: m?.name ?? v, lib: m ?? null }); }, onKeyDown: (e) => e.key === "Enter" && e.currentTarget.blur() }),
+      h("datalist", { id: lid }, L.map((x2) => h("option", { key: x2.id, value: x2.name }, x2.cat ?? x2.kind))),
+      value ? h("small", { className: hit ? "glc-ok" : "glc-unv" }, hit ? hit.focal ? `Library \u00B7 ${hit.focal} (${hit.focalNote})` : hit.generic ? "Library placeholder: the model is still open" : hit.profile ? "Equipment library model" : "Library name; specifications not verified in GENLOCK" : "Entered by hand: specifications unverified") : null);
+  }
+  var SegSel = ({ value, options, onChange, label: label2 }) => h("div", { className: "glp-f" }, label2, h("div", { className: "glc-seg", role: "radiogroup", "aria-label": label2 }, options.map(([v, l]) => h("button", { key: v, type: "button", role: "radio", "aria-checked": value === v, onClick: () => onChange(value === v ? "" : v) }, l))));
+  /** Camera Setup Assistant: identity, equipment, signal and control, supply, review. Creates one chain, then opens the Guided Camera Builder. */
+  function CamSetupModal({ pkgId }) {
+    const f = useFile();
+    const [step, setStep] = useState(0);
+    const pk0 = pkgId ? camAllPkgs(f).find((p) => p.id === pkgId) : null;
+    const [S, setS0] = useState(() => ({ number: camNextNumber(f), name: "", position: pk0?.position ?? "", type: pk0?.type ?? "hard", use: "", operator: pk0?.operator ?? "", pkg: pk0?.id ?? "", body: "", bodyProfileId: "", lensType: "", lens: pk0?.parts?.lens ?? "", support: pk0?.parts?.support ?? "", format: "", transport: pk0?.transport ?? "", control: "", ret: pk0?.services?.ret ?? "", tally: pk0?.services?.tally ?? "", comms: pk0?.services?.comms ?? "", supply: "", source: "", parts: pk0 ? { ...pk0.parts } : {}, count: 1 }));
+    const set = (k, v) => setS0((o) => ({ ...o, [k]: v }));
+    const T = CAM_TYPE[S.type];
+    const usePkg = (id) => { const p = camAllPkgs(f).find((x2) => x2.id === id); if (!p) return set("pkg", ""); setS0((o) => ({ ...o, pkg: id, type: p.type, transport: p.transport, position: o.position || p.position, operator: p.operator, lens: p.parts?.lens ?? "", support: p.parts?.support ?? "", ret: p.services?.ret ?? "", tally: p.services?.tally ?? "", comms: p.services?.comms ?? "", parts: { ...p.parts } })); };
+    const steps = [["identity", "A \u00B7 Identity"], ["equipment", "B \u00B7 Equipment"], ["signal", "C \u00B7 Signal & control"], ["supply", "D \u00B7 Supply"], ["review", "E \u00B7 Review"]];
+    let SF = null;
+    try { SF = GLProd.proc?.showFormat?.(f); } catch {}
+    const chainOf = (num) => ({ number: num, position: S.position, use: S.use, operator: S.operator, package: S.pkg || null, body: S.body, bodyProfileId: S.bodyProfileId || "", lens: S.lens, support: S.support, format: S.format, transport: S.type === "external" ? "" : S.transport, retSvc: S.ret, tallySvc: S.tally, commsSvc: S.comms, source: S.source, ...Object.fromEntries(Object.entries(S.parts).filter(([k]) => !["lens", "support"].includes(k))) });
+    const unresolved = [];
+    if (S.type !== "external") { if (!S.body) unresolved.push("Camera body model"); if (T.lens !== "integrated" && !camNamed(S.lens)) unresolved.push("Lens model"); if (!S.transport) unresolved.push("Signal transport"); }
+    else if (!S.source) unresolved.push("Incoming source");
+    if (!S.position) unresolved.push("Intended position");
+    if (!S.format && !SF) unresolved.push("Video format (no show format yet)");
+    if (!S.supply || S.supply === "tbd") unresolved.push("Supply responsibility");
+    const create = () => {
+      let first = null;
+      const n = Math.max(1, Math.min(24, Number(S.count) || 1));
+      const r = commit(`Add camera ${S.number}${n > 1 ? ` + ${n - 1}` : ""}`, (x2) => {
+        if (!isActive(x2, "cameras")) addDepartment(x2, "cameras");
+        const nums = [];
+        for (let i = 0; i < n; i++) {
+          const num = i === 0 ? S.number : camNextNumber(x2, nums);
+          nums.push(num);
+          const s = addSystem(x2, "cameras", { type: S.type, name: S.name && n === 1 ? S.name : num, origin: "camera-assistant", supply: S.supply || "tbd", settings: { chain: chainOf(num) } });
+          if (S.bodyProfileId) camEnsureHead(x2, s.id);
+          camRecalc(x2, s.id);
+          first ??= s.id;
+        }
+        return first;
+      }, ["home", "ppu", "racks", "binder"]);
+      if (r.ok) { closeModal(); go(camHref(r.result, "setup")); }
+    };
+    const body = step === 0 ? F2(
+      h("div", { className: "glp-form" },
+        h(Field, { label: "Start from a package (optional)", wide: true }, h(Select, { value: S.pkg, onChange: usePkg, options: [["", "No package"], ...camAllPkgs(f).map((p) => [p.id, `${p.name}${p.user ? " (saved)" : ""}`])] })),
+        h(Field, { label: "Camera number" }, h("input", { value: S.number, onChange: (e) => set("number", e.target.value) })),
+        h(Field, { label: "Camera name (optional)" }, h("input", { value: S.name, placeholder: "e.g. FOH Left long lens", onChange: (e) => set("name", e.target.value) })),
+        h(Field, { label: "Intended position" }, h("input", { value: S.position, placeholder: "e.g. FOH platform left", onChange: (e) => set("position", e.target.value) })),
+        h(Field, { label: "Camera type" }, h(Select, { value: S.type, onChange: (v) => set("type", v), options: Object.entries(CAM_TYPE).map(([k, t]) => [k, t.name]) })),
+        h(Field, { label: "Primary use" }, h("input", { value: S.use, placeholder: "e.g. artist close-ups, wide shot, IMAG", onChange: (e) => set("use", e.target.value) })),
+        S.type !== "external" && h(SegSel, { label: "Operator", value: S.operator, onChange: (v) => set("operator", v), options: CAM_OPER })),
+      h("p", { className: "glp-faint" }, `The number is proposed from the cameras already in the show. ${T.name}: ${S.type === "external" ? "a documented incoming feed, no camera package." : `needs ${[T.control === "ccu" ? "a CCU and ROP" : T.control === "ptz" ? "a PTZ controller" : T.control === "rcp" ? "a camera control panel" : "", T.support ? T.mount ? "a mount" : "a tripod or pedestal" : "", T.demands ? "zoom and focus demands" : ""].filter(Boolean).join(", ") || "no CCU or ROP"}.`}`)
+    ) : step === 1 ? (S.type === "external" ? h("p", { className: "glp-dim" }, "An external or house feed has no camera package. Document it in Signal & control.") : F2(
+      h("div", { className: "glp-form" },
+        h(CamPick, { group: "body", label: "Camera body (manufacturer and model)", value: S.body, filter: (x2) => T.body.includes(x2.kind) || T.body.includes("camera") && x2.kind === "camera", onPick: ({ name, lib }) => setS0((o) => ({ ...o, body: name, bodyProfileId: lib?.id ?? "" })) }),
+        h(SegSel, { label: "Lens", value: S.lensType || (T.lens === "integrated" ? "integrated" : "interchangeable"), onChange: (v) => set("lensType", v), options: [["interchangeable", "Interchangeable"], ["integrated", "Integrated / fixed"]] }),
+        (S.lensType || (T.lens === "integrated" ? "integrated" : "interchangeable")) === "interchangeable" ? h(CamPick, { group: "lens", label: "Lens requirement or model", value: S.lens, onPick: ({ name }) => set("lens", name) }) : h(Field, { label: "Lens" }, h("input", { value: S.lens || "Integrated lens (part of the camera body)", onChange: (e) => set("lens", e.target.value) })),
+        T.support && h(CamPick, { group: "support", label: T.mount ? "Intended mount" : "Intended support", value: S.support, onPick: ({ name }) => set("support", name) })),
+      h("p", { className: "glp-faint" }, "Bodies, CCUs and controllers come from the equipment library. Lenses and support list names only; anything not in the library can be typed and stays marked unverified.")
+    )) : step === 2 ? h("div", { className: "glp-form" },
+      S.type === "external" ? F2(h(Field, { label: "Incoming source", wide: true }, h("input", { value: S.source, placeholder: "e.g. House broadcast truck PGM", onChange: (e) => set("source", e.target.value) }))) :
+      h(Field, { label: "Signal transport" }, h(Select, { value: S.transport, onChange: (v) => set("transport", v), options: [["", "Choose\u2026"], ...T.transports.map((k) => [k, CAM_TRANSPORT[k]])] })),
+      h(Field, { label: "Video format" }, h(Select, { value: S.format, onChange: (v) => set("format", v), options: [["", SF ? `Show format (${SF.key})` : "Show format (not set yet)"], ...(GLProd.proc?.FORMATS ?? []).map(([k, n]) => [k, n])] })),
+      S.type !== "external" && h("p", { className: "glp-faint", style: { gridColumn: "1/-1" } }, T.control === "ccu" ? "A CCU and ROP are needed: assign existing ones from the PPU racks in the builder, or name new ones." : T.control === "ptz" ? "A PTZ controller is needed: assign one already in the show in the builder." : "No CCU or ROP is required for this type."),
+      T.services && h(SegSel, { label: "Return video", value: S.ret, onChange: (v) => set("ret", v), options: CAM_SVC }),
+      T.services && h(SegSel, { label: "Tally", value: S.tally, onChange: (v) => set("tally", v), options: CAM_SVC }),
+      T.services && h(SegSel, { label: "Intercom", value: S.comms, onChange: (v) => set("comms", v), options: CAM_SVC })
+    ) : step === 3 ? h("div", { className: "glp-form" }, h(SegSel, { label: "Who supplies this camera package", value: S.supply, onChange: (v) => set("supply", v), options: CAM_SUPPLY }), h("p", { className: "glp-faint", style: { gridColumn: "1/-1" } }, "Choosing a supply does not confirm that inventory is available.")) :
+    h("div", null,
+      h("dl", { className: "ocgsb-kv" }, [["Camera", `${S.number}${S.name ? ` \u00B7 ${S.name}` : ""}`], ["Type", T.name], ["Position", S.position || "\u2014"], ["Body", S.body || "\u2014"], ["Lens", S.lens || "\u2014"], ["Support", S.support || "\u2014"], ["Transport", CAM_TRANSPORT[S.transport] ?? (S.type === "external" ? S.source || "\u2014" : "\u2014")], ["Format", S.format || (SF ? `${SF.key} (show)` : "not set")], ["Supply", CAM_SUPPLY.find((x2) => x2[0] === S.supply)?.[1] ?? "to be determined"], ...Object.entries(S.parts).filter(([k]) => !["lens", "support"].includes(k)).map(([k, v]) => [CAM_PART_LABEL[k] ?? k, v])].map(([a, b]) => h("div", { key: a }, h("dt", null, a), h("dd", null, b)))),
+      unresolved.length > 0 && h("div", { className: "glp-note", "data-tone": "warn" }, h("b", null, "Still open (stays visible in the builder): "), unresolved.join(" \u00B7 ")),
+      h("p", { className: "glp-faint" }, "Assumptions: recommended parts are named generically until a model is chosen; nothing here confirms availability."),
+      h("div", { className: "glp-row" }, h("label", { className: "glp-row glp-dim" }, "Create", h("input", { type: "number", min: 1, max: 24, value: S.count, style: { width: 56 }, onChange: (e) => set("count", e.target.value) }), "camera(s) like this, numbered from ", S.number)));
+    return h(Modal, { title: "Add camera", color: getDept("cameras").color, footer: F2(step > 0 && h(Btn, { onClick: () => setStep(step - 1) }, "\u2190 Back"), h("span", { className: "glp-sp" }), step < 4 ? h(Btn, { primary: true, onClick: () => setStep(step + 1) }, "Next \u2192") : h(Btn, { primary: true, onClick: create }, Number(S.count) > 1 ? `Create ${S.count} cameras` : "Create camera")) },
+      h("div", { className: "glp-tabs glc-steps", role: "tablist" }, steps.map(([k, l], i) => h("button", { key: k, type: "button", role: "tab", className: "glp-tab", "aria-selected": step === i, onClick: () => setStep(i) }, l))),
+      body);
+  }
+  function openCamSetup(pkgId) { openModal({ component: CamSetupModal, props: { pkgId } }); }
+  // ---------- package proposal: see it before it is applied ----------
+  function CamPkgModal({ sysId }) {
+    const f = useFile();
+    const s = f.production.systems[sysId], c = s.settings?.chain ?? {};
+    const [pid, setPid] = useState(c.package || "");
+    const P = camAllPkgs(f).find((p) => p.id === pid);
+    const [take, setTake] = useState({});
+    const [sub, setSub] = useState({});
+    const rows = P ? [...Object.entries(P.parts ?? {}).map(([k, v]) => [k, v, "required"]), ...Object.entries(P.optional ?? {}).map(([k, v]) => [k, v, "optional"])] : [];
+    const on = (k, kind) => take[k] ?? (kind === "required" && !camNamed(c[k]));
+    const apply = () => {
+      const patch = { package: pid };
+      for (const [k, v, kind] of rows) if (on(k, kind)) patch[k] = sub[k] ?? v;
+      if (P.transport && !c.transport) patch.transport = P.transport;
+      for (const [k, v] of Object.entries(P.services ?? {})) if (!c[k + "Svc"]) patch[k + "Svc"] = v;
+      const r = commit(`Apply package ${P.name} to ${s.name}`, (x2) => {
+        const S2 = x2.production.systems[sysId];
+        if (P.type !== S2.type && !Object.values(x2.production.equipment).some((e) => e.ownerSystem === sysId && e.status === "confirmed")) S2.type = P.type;
+        S2.settings = { ...S2.settings ?? {}, chain: { ...S2.settings?.chain ?? {}, ...patch } };
+        camRecalc(x2, sysId);
+      }, ["home", "ppu", "binder"]);
+      r.ok && closeModal();
+    };
+    const [pname, setPname] = useState(`${s.name} package`);
+    const save = () => {
+      const name = pname.trim();
+      if (!name) return;
+      const parts = {}, optional = {};
+      for (const k of ["lens", "support", "viewfinder", "zoom", "focus", "tally", "comms", "return", "lensSupport", "weather", "safety", "arm", "battery"]) if (c[k]) parts[k] = c[k];
+      commit(`Save camera package ${name}`, (x2) => camSavePkg(x2, { id: "user-" + uid(), name, type: s.type, transport: c.transport ?? "", position: c.position ?? "", operator: c.operator ?? "", parts, optional, services: { ret: c.retSvc ?? "", tally: c.tallySvc ?? "", comms: c.commsSvc ?? "" } }));
+      toast(`Saved "${name}". It is offered when adding cameras in any show on this browser, and kept with this show.`);
+    };
+    return h(Modal, { title: `Camera package \u00B7 ${s.name}`, color: getDept("cameras").color, footer: F2(h("input", { value: pname, "aria-label": "Package name", onChange: (e) => setPname(e.target.value), style: { width: 200 } }), h(Btn, { onClick: save }, "Save this camera as a package"), h("span", { className: "glp-sp" }), h(Btn, { onClick: closeModal }, "Cancel"), P && h(Btn, { primary: true, onClick: apply }, "Apply selected parts")) },
+      h(Field, { label: "Package" }, h(Select, { value: pid, onChange: (v) => { setPid(v); setTake({}); setSub({}); }, options: [["", "Choose a package\u2026"], ...camAllPkgs(f).map((p) => [p.id, `${p.name}${p.user ? " (saved)" : ""}`])] })),
+      P && h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Use", "Part", "Recommended / substitute", "Now on this camera"].map((x2) => h("th", { key: x2 }, x2)))),
+        h("tbody", null, rows.map(([k, v, kind]) => h("tr", { key: k }, h("td", null, h("input", { type: "checkbox", checked: on(k, kind), onChange: (e) => setTake((o) => ({ ...o, [k]: e.target.checked })), "aria-label": `Use ${CAM_PART_LABEL[k] ?? k}` })), h("td", null, CAM_PART_LABEL[k] ?? k, kind === "optional" && h("small", { className: "glp-faint" }, " optional")), h("td", null, h("input", { defaultValue: sub[k] ?? v, onBlur: (e) => setSub((o) => ({ ...o, [k]: e.target.value })), style: { width: "100%" } })), h("td", { className: "glp-dim" }, c[k] || "\u2014"))))),
+      P && h("p", { className: "glp-faint" }, "Parts already chosen on this camera stay unless you tick them. Recommended parts are generic names until a model is chosen. Applying a package does not confirm inventory, and equipment already in the show (a CCU in a rack) is assigned in Control & Engineering, never duplicated."));
+  }
+  // ---------- Guided Camera Builder ----------
+  function CamBuilder({ sysId, stage }) {
+    const f = useFile();
+    const s = f.production?.systems?.[sysId];
+    const G = useMemo(() => s ? camStages(f, sysId, { visited: cgbGet(f, sysId)?.visited }) : null, [f, sysId]);
+    const [iss, setIss] = useState(false);
+    useEffect(() => { s && cgbVisit(f, sysId, stage); document.documentElement.classList.add("ocgsb-on"); return () => document.documentElement.classList.remove("ocgsb-on"); }, [sysId, stage]);
+    useEffect(() => { document.querySelector(".ocgsb-main")?.scrollTo?.(0, 0); }, [stage]);
+    if (!s || !G) return null;
+    const i = Math.max(0, G.stages.findIndex((x2) => x2.key === stage)), cur = G.stages[i], prev = G.stages[i - 1], next = G.stages[i + 1];
+    const goSt = (k) => go(camHref(sysId, k));
+    const exit = async (to) => { cgbVisit(f, sysId, stage); try { await A().saveCurrent(); } catch {} go(to); };
+    const all = G.stages.flatMap((x2) => [...x2.blocking.map((t) => [x2, "Blocking", t]), ...x2.unresolved.filter((t) => !/^Ready:/.test(t)).map((t) => [x2, "Open", t])]);
+    const rec = G.next && G.next.key !== next?.key && G.next.key !== stage ? G.next : null;
+    const Body = { setup: CamStSetup, lens: CamStLens, support: CamStSupport, control: CamStControl, signal: CamStSignal, power: CamStPower, plot: CamStPlot, cables: CamStCables, transport: CamStTransport, review: CamStReview }[cur.key];
+    const list = (arr, cls, lab) => arr.map((t, k) => h("li", { key: cls + k, className: cls }, h("b", null, lab), " ", t));
+    const overview = GLProd.cam?.binderHref ? GLProd.cam.binderHref(sysId) : prodHref("cameras");
+    return A().createPortal(h("div", { className: "ocgsb glp", role: "region", "aria-label": `Guided Camera Builder \u00B7 ${s.name}`, style: { "--tool": getDept("cameras").color } },
+      h(ModalHost),
+      h("header", { className: "ocgsb-top" },
+        h("nav", { className: "ocgsb-crumb", "aria-label": "Breadcrumb" }, h("button", { type: "button", onClick: () => exit(prodHref("overview")) }, "Production Scope"), h("span", null, "\u203A"), h("button", { type: "button", onClick: () => go(prodHref("cameras")) }, "Cameras"), h("span", null, "\u203A"), h("button", { type: "button", onClick: () => go(overview) }, s.settings?.chain?.number || s.name), h("span", null, "\u203A"), h("b", null, cur.name)),
+        h("span", { className: "ocgsb-sp" }),
+        h("span", { className: "ocgsb-prog" }, h("b", null, `${G.complete}/${G.stages.length}`), " complete", h("i", null, h("i", { style: { width: `${G.complete / G.stages.length * 100}%` } }))),
+        h("button", { type: "button", className: "ocq-btn", "data-tone": G.blocking ? "bad" : G.open ? "warn" : "ok", "aria-expanded": iss, onClick: () => setIss(!iss) }, G.open || G.blocking ? `${G.open} open${G.blocking ? ` \u00B7 ${G.blocking} blocking` : ""}` : "No open issues"),
+        h("button", { type: "button", className: "ocq-btn", onClick: () => go(overview) }, "Camera overview"),
+        h("button", { type: "button", className: "ocq-btn ocq-primary", onClick: () => exit(prodHref("overview")) }, "Save & Exit")),
+      iss && h("div", { className: "ocgsb-iss", role: "dialog", "aria-label": "Outstanding issues" }, h("div", { className: "ocq-row" }, h("b", null, `Outstanding issues \u00B7 ${s.name}`), h("span", { className: "ocgsb-sp" }), h("button", { type: "button", className: "ocq-btn", onClick: () => setIss(false) }, "Close")),
+        all.length ? h("ul", null, all.map(([st, k, t], n) => h("li", { key: n }, h("button", { type: "button", onClick: () => { setIss(false); goSt(st.key); } }, h("span", { className: "ocgsb-chip", "data-tone": k === "Blocking" ? "bad" : "warn" }, k), h("small", null, st.name), " ", t)))) : h("p", { className: "glp-dim" }, "Nothing open.")),
+      h("div", { className: "ocgsb-grid" },
+        h("nav", { className: "ocgsb-nav", "aria-label": "Build stages" }, h("ol", null, G.stages.map((x2, n) => h("li", { key: x2.key }, h("button", { type: "button", "aria-current": x2.key === cur.key ? "step" : void 0, "data-status": x2.status, onClick: () => goSt(x2.key) }, h("span", { className: "ocgsb-n" }, x2.status === "complete" ? "\u2713" : n + 1), h("span", { className: "ocgsb-nm" }, x2.name, h("small", { "data-tone": x2.tone }, x2.label))))))),
+        h("main", { className: "ocgsb-main" },
+          h("div", { className: "ocgsb-head" }, h("div", null, h("span", { className: "cap" }, `Step ${i + 1} of ${G.stages.length}`), h("h2", null, cur.name)), h("span", { className: "ocgsb-chip", "data-tone": cur.tone }, cur.label), cur.done && h("span", { className: "glp-dim" }, cur.done)),
+          cur.limits && h("p", { className: "ocgsb-pre" }, cur.limits),
+          cur.blocking.length + cur.unresolved.length + cur.notes.length > 0 && h("details", { className: "ocgsb-open", open: true }, h("summary", null, `${cur.blocking.length ? `${cur.blocking.length} blocking \u00B7 ` : ""}${cur.unresolved.length} open${cur.notes.length ? ` \u00B7 ${cur.notes.length} note${cur.notes.length === 1 ? "" : "s"}` : ""} in this stage`), h("ul", null, list(cur.blocking, "b", "Blocking:"), list(cur.unresolved, "u", "Open:"), list(cur.notes, "n", "Note:"))),
+          h("div", { className: "ocgsb-body glc-body" }, h(Body, { f, s, G, sysId }))
+        )),
+      h("footer", { className: "ocgsb-foot" }, prev ? h("button", { type: "button", className: "ocq-btn", onClick: () => goSt(prev.key) }, `\u2190 ${prev.name}`) : h("span"), h("span", { className: "ocgsb-sp" }), rec && h("button", { type: "button", className: "ocq-btn", onClick: () => goSt(rec.key) }, `Recommended: ${rec.name}`), next ? h("button", { type: "button", className: "ocq-btn ocq-primary", onClick: () => goSt(next.key) }, `Continue to ${next.name} \u2192`) : h("button", { type: "button", className: "ocq-btn ocq-primary", onClick: () => exit(prodHref("overview")) }, "Save & Exit"))
+    ), document.body);
+  }
+  var cset = (sysId, label2, patch, o) => camSetChain(label2, sysId, patch, o);
+  var kvList = (rows) => h("dl", { className: "ocgsb-kv" }, rows.filter(Boolean).map(([a, b]) => h("div", { key: a }, h("dt", null, a), h("dd", null, b || "\u2014"))));
+  function CamStSetup({ f, s, sysId }) {
+    const c = s.settings?.chain ?? {}, T = CAM_TYPE[s.type] ?? CAM_TYPE.specialty;
+    const setT = (v) => commit(`${s.name}: type ${CAM_TYPE[v].name}`, (x2) => { const S2 = x2.production.systems[sysId]; S2.type = v; camRecalc(x2, sysId); }, ["home", "ppu"]);
+    return F2(
+      h("section", { className: "glp-panel" }, h("div", { className: "glp-form" },
+        h(Field, { label: "Camera number" }, h(Input, { value: c.number ?? "", onCommit: (v) => cset(sysId, `${s.name}: number ${v}`, { number: v }) })),
+        h(Field, { label: "Camera name" }, h(Input, { value: s.name, onCommit: (v) => v.trim() && commit(`Rename ${s.name}`, (x2) => { x2.production.systems[sysId].name = v.trim(); }) })),
+        h(Field, { label: "Intended position" }, h(Input, { value: c.position ?? "", onCommit: (v) => cset(sysId, `${s.name}: position`, { position: v }, { recalc: false }) })),
+        h(Field, { label: "Camera type" }, h(Select, { value: s.type, onChange: setT, options: Object.entries(CAM_TYPE).map(([k, t]) => [k, t.name]) })),
+        h(Field, { label: "Primary use" }, h(Input, { value: c.use ?? "", onCommit: (v) => cset(sysId, `${s.name}: use`, { use: v }, { recalc: false }) })),
+        s.type !== "external" && h(SegSel, { label: "Operator", value: c.operator, onChange: (v) => cset(sysId, `${s.name}: operator`, { operator: v }, { recalc: false }), options: CAM_OPER }))),
+      h("section", { className: "glp-panel" }, h("h3", null, "Package"), h("p", { className: "glp-faint" }, c.package ? `Started from: ${camAllPkgs(f).find((p) => p.id === c.package)?.name ?? c.package}` : "No package applied."), h("div", { className: "glp-row" }, h(Btn, { small: true, onClick: () => openModal({ component: CamPkgModal, props: { sysId } }) }, "Apply or save a package\u2026"), h("span", { className: "glp-sp" }), h(DupCtl, { sysId }))),
+      h("p", { className: "glp-faint" }, `${T.name}. The type decides which equipment and connections are required; changing it recalculates this camera's lines.`));
+  }
+  function camDuplicate(sysId, n = 1) {
+    n = Number(n);
+    if (!(n >= 1)) return;
+    const r = commit(`Duplicate camera \u00D7${n}`, (x2) => {
+      const src = x2.production.systems[sysId], c = src.settings?.chain ?? {}, made = [];
+      for (let i = 0; i < Math.min(n, 24); i++) {
+        const num = camNextNumber(x2, made);
+        made.push(num);
+        // dedicated items get new identities: the head is created from the body model; CCU / ROP assignments are not copied
+        const { ccuDeviceId, rcpDeviceId, confirmed, prevConfirmed, reopened, _sync, ...rest } = c;
+        const s = addSystem(x2, "cameras", { type: src.type, name: num, origin: "camera-duplicate", supply: src.supply, settings: { chain: { ...rest, number: num } } });
+        if (rest.bodyProfileId) camEnsureHead(x2, s.id);
+        camRecalc(x2, s.id);
+      }
+      return made;
+    }, ["home", "ppu", "binder"]);
+    r.ok && toast(`Added ${r.result.join(", ")}. Dedicated CCUs and ROPs are not copied: assign each camera its own. A shared PTZ controller is kept.`);
+  }
+  function DupCtl({ sysId }) {
+    const [n, setN] = useState(1);
+    return h("span", { className: "glp-row" }, h("input", { type: "number", min: 1, max: 24, value: n, "aria-label": "Copies", style: { width: 56 }, onChange: (e) => setN(e.target.value) }), h(Btn, { small: true, onClick: () => camDuplicate(sysId, n) }, Number(n) > 1 ? `Duplicate \u00D7${n}` : "Duplicate this camera"));
+  }
+  function CamStLens({ f, s, sysId }) {
+    const c = s.settings?.chain ?? {}, T = CAM_TYPE[s.type] ?? CAM_TYPE.specialty;
+    const d = s.links?.cameraDeviceId ? f.devices[s.links.cameraDeviceId] : null, P = d ? f.gearProfiles[d.profileId] : null;
+    const integ = (c.lensType || (T.lens === "integrated" ? "integrated" : "interchangeable")) === "integrated";
+    return F2(
+      h("section", { className: "glp-panel" }, h("div", { className: "glp-form" },
+        h(CamPick, { group: "body", label: "Camera body", value: c.body ?? "", filter: (x2) => T.body.includes(x2.kind), onPick: ({ name, lib }) => {
+          if (d && lib && d.profileId !== lib.id) { if (!confirm(`Replace ${P?.name ?? "the body"} on ${d.label} with ${lib.name}? The same camera identity, plot position, rack and cables are kept; only the model changes.`)) return; commit(`${s.name}: body ${lib.name}`, (x2) => { x2.gearProfiles[lib.id] || (x2.gearProfiles[lib.id] = clone(lib.profile)); x2.devices[d.id].profileId = lib.id; const S2 = x2.production.systems[sysId]; S2.settings.chain = { ...S2.settings.chain, body: lib.name, bodyProfileId: lib.id }; camRecalc(x2, sysId); }, ["home", "ppu", "racks", "binder"]); return; }
+          cset(sysId, `${s.name}: body ${name}`, { body: name, bodyProfileId: lib?.id ?? "" }); } }),
+        h(SegSel, { label: "Lens", value: integ ? "integrated" : "interchangeable", onChange: (v) => cset(sysId, `${s.name}: lens type`, { lensType: v, ...v === "integrated" ? { lens: "Integrated lens (part of the camera body)" } : {} }), options: [["interchangeable", "Interchangeable"], ["integrated", "Integrated / fixed"]] }),
+        !integ && h(CamPick, { group: "lens", label: "Lens", value: c.lens ?? "", onPick: ({ name }) => cset(sysId, `${s.name}: lens ${name}`, { lens: name }) }),
+        !integ && h(Field, { label: "Lens requirements" }, h(Input, { value: c.lensReq ?? "", placeholder: "e.g. 2x extender, reach to stage centre", onCommit: (v) => cset(sysId, `${s.name}: lens requirements`, { lensReq: v }, { recalc: false }) })))),
+      d && h("section", { className: "glp-panel" }, h("h3", null, "Camera identity"), kvList([["Device", d.label], ["Library model", P?.name], ["On the plot as", d.camera?.role], ["Plot lens", d.camera?.lens], ["Rack", d.rack?.rackId ? f.racks[d.rack.rackId]?.name : "not in a rack"]]), h("p", { className: "glp-faint" }, "The Camera Plot, racks and cables use this same device. A lens changed here shows on the plot; a lens changed on the plot shows here. If both changed to different values, nothing is overwritten: the difference is listed for you to decide.")),
+      !d && s.type !== "external" && h("p", { className: "glp-faint" }, "Choosing a body from the equipment library creates this camera's device (its one identity for the plot, racks and cables). Or link a camera that is already on the plot in Camera Plot."));
+  }
+  function CamStSupport({ f, s, sysId }) {
+    const c = s.settings?.chain ?? {}, T = CAM_TYPE[s.type] ?? CAM_TYPE.specialty;
+    const pick = (k, group, label2, flt) => h(CamPick, { key: k, group, label: label2, value: c[k] ?? "", filter: flt, onPick: ({ name }) => cset(sysId, `${s.name}: ${label2.toLowerCase()}`, { [k]: name }) });
+    const no = (k, label2) => h("label", { key: "no" + k, className: "glp-row glp-dim" }, h("input", { type: "checkbox", checked: c[k] === "none", onChange: (e) => cset(sysId, `${s.name}: ${label2}`, { [k]: e.target.checked ? "none" : "" }) }), `No ${label2.toLowerCase()} for this camera`);
+    if (s.type === "external") return h("p", { className: "glp-dim" }, "External feeds have no physical camera package.");
+    return F2(
+      h("section", { className: "glp-panel" }, h("div", { className: "glp-form" },
+        T.support && pick("support", "support", T.mount ? "Mount" : "Tripod / pedestal", (x2) => T.mount ? ["Robotic mounts", "Clamps"].includes(x2.cat) : ["Tripods", "Pedestals"].includes(x2.cat)),
+        T.support && !T.mount && pick("head", "support", "Fluid head", (x2) => x2.cat === "Fluid heads"),
+        pick("plate", "support", "Camera plate", (x2) => x2.cat === "Camera plates"),
+        T.lensSupport && pick("lensSupport", "support", "Lens support", (x2) => x2.cat === "Lens supports"),
+        (T.mount || T.support) && pick("safety", "support", "Safety hardware", (x2) => x2.cat === "Safety hardware"),
+        T.lens !== "integrated" && s.type !== "pov" && pick("viewfinder", "accessory", "Viewfinder", (x2) => x2.cat === "Viewfinders"),
+        T.demands && pick("zoom", "accessory", "Zoom demand", (x2) => x2.cat === "Zoom demands"),
+        T.demands && pick("focus", "accessory", "Focus demand", (x2) => x2.cat === "Focus demands"),
+        pick("return", "accessory", "Return monitor", (x2) => x2.cat === "Monitors"),
+        pick("weather", "accessory", "Weather protection", (x2) => x2.cat === "Weather protection"),
+        s.type === "wireless" && pick("battery", "accessory", "Batteries", (x2) => x2.cat === "Batteries")),
+        h("div", { className: "glp-row", style: { flexWrap: "wrap", gap: 12, marginTop: 8 } }, T.demands && no("zoom", "Zoom demand"), T.demands && no("focus", "Focus demand"), T.lensSupport && no("lensSupport", "Lens support"), T.lens !== "integrated" && s.type !== "pov" && no("viewfinder", "Viewfinder"))),
+      T.mount && h("section", { className: "glp-panel" }, h("h3", null, "Rigging"), h("p", { className: "glp-faint" }, "A truss, wall or set mount is planned here. Load, attachment and approval belong to Rigging; nothing here marks it approved."), h(LinkBtn, { small: true, to: prodHref("rigging") }, "Open Rigging")),
+      h("p", { className: "glp-faint" }, "Every part chosen here becomes this camera's own equipment line (recalculated with the shared rules). Venue infrastructure such as a camera platform is not camera equipment: note it in Camera Plot as a position requirement."));
+  }
+  function CamStControl({ f, s, sysId }) {
+    const c = s.settings?.chain ?? {}, T = CAM_TYPE[s.type] ?? CAM_TYPE.specialty;
+    const chains = camChains(f);
+    const usedBy = (id, k) => chains.filter((o) => o.id !== sysId && o.settings?.chain?.[k] === id);
+    const devs = (kinds) => Object.values(f.devices).filter((d) => kinds.includes(camKind(f, d)));
+    const own = (d) => Object.values(f.production.equipment).find((e) => e.legacy?.deviceId === d.id);
+    const row = (k, label2, kinds, shared) => {
+      const L = devs(kinds), cur = c[k] ? f.devices[c[k]] : null;
+      return h("section", { key: k, className: "glp-panel" }, h("h3", null, label2),
+        h("div", { className: "glp-form" }, h(Field, { label: `Assign an existing ${label2}` }, h(Select, { value: c[k] ?? "", onChange: (v) => {
+          const clash = v && !shared ? usedBy(v, k) : [];
+          if (clash.length && !confirm(`${f.devices[v].label} is already assigned to ${clash.map((o) => o.name).join(", ")}. A dedicated ${label2} serves one camera; assigning it here creates a blocking conflict until one is changed. Continue?`)) return;
+          commit(`${s.name}: ${label2} ${v ? f.devices[v].label : "unassigned"}`, (x2) => { const S2 = x2.production.systems[sysId]; S2.settings.chain = { ...S2.settings.chain, [k]: v || void 0 }; if (v && !shared) camOwn(x2, v, sysId); camRecalc(x2, sysId); }, ["home", "ppu", "racks", "binder"]);
+        }, options: [["", L.length ? "Not assigned" : "None in the show yet"], ...L.map((d) => { const u = usedBy(d.id, k); return [d.id, `${d.label} \u00B7 ${f.gearProfiles[d.profileId]?.name ?? ""}${d.rack?.rackId ? ` \u00B7 ${f.racks[d.rack.rackId]?.name}` : ""}${u.length ? ` \u00B7 assigned to ${u.map((o) => o.name).join(", ")}` : ""}`]; })] })),
+          !c[k] && h(CamPick, { group: k === "ccuDeviceId" ? "ccu" : k === "rcpDeviceId" ? "rcp" : "ptz", label: `Or name a new ${label2} (adds a line)`, value: c[{ ccuDeviceId: "ccu", rcpDeviceId: "rcp", ptzDeviceId: "ptz" }[k]] ?? "", onPick: ({ name }) => cset(sysId, `${s.name}: ${label2} ${name}`, { [{ ccuDeviceId: "ccu", rcpDeviceId: "rcp", ptzDeviceId: "ptz" }[k]]: name }) })),
+        cur && kvList([["Device", cur.label], ["Model", f.gearProfiles[cur.profileId]?.name], ["Physical rack", cur.rack?.rackId ? `${f.racks[cur.rack.rackId]?.name}${cur.rack.ru ? ` U${cur.rack.ru}` : ""}` : "not in a rack"], ["Functional owner", shared ? "Shared control (stays with its current owner)" : own(cur)?.ownerSystem === sysId ? `${s.name} (Cameras)` : own(cur)?.ownerSystem ? f.production.systems[own(cur).ownerSystem]?.name : "\u2014"], ["Shared with", usedBy(cur.id, k).map((o) => o.name).join(", ") || "\u2014"]]),
+        cur?.rack?.rackId && h(Link, { to: `${prodHref("ppu")}?tab=racks`, className: "glp-link" }, "Find it in the rack builder \u2192"));
+    };
+    if (s.type === "external" || T.control === "none") return h("p", { className: "glp-dim" }, "No camera control for this type.");
+    return F2(
+      h("p", { className: "glp-faint" }, "Assigning a CCU or ROP that already sits in a PPU rack moves its functional ownership to this camera; its rack, identity and cables stay. No second CCU is created, and no extra transport quantity is counted."),
+      (T.control === "ccu" || ["smpte", "triax", "fiber"].includes(c.transport)) && row("ccuDeviceId", "CCU", ["ccu"]),
+      (T.control === "ccu" || T.control === "rcp" || ["smpte", "triax", "fiber"].includes(c.transport)) && row("rcpDeviceId", "ROP / RCP", ["rop"]),
+      (T.control === "ptz" || T.control === "optional") && row("ptzDeviceId", "PTZ controller", ["controller"], true));
+  }
+  function CamStSignal({ f, s, sysId }) {
+    const c = s.settings?.chain ?? {}, T = CAM_TYPE[s.type] ?? CAM_TYPE.specialty;
+    let SF = null;
+    try { SF = GLProd.proc?.showFormat?.(f); } catch {}
+    const E = GLProd.cam?.EngineeringPanel;
+    return F2(
+      h("section", { className: "glp-panel" }, h("div", { className: "glp-form" },
+        s.type === "external" ? F2(h(Field, { label: "Incoming source" }, h(Input, { value: c.source ?? "", onCommit: (v) => cset(sysId, `${s.name}: source`, { source: v }) })), h(Field, { label: "Connection boundary" }, h(Input, { value: c.boundary ?? "", placeholder: "e.g. 12G-SDI BNC at the house video panel, stage left", onCommit: (v) => cset(sysId, `${s.name}: boundary`, { boundary: v }, { recalc: false }) })), h(Field, { label: "Supplied by" }, h(Input, { value: c.provider ?? "", onCommit: (v) => cset(sysId, `${s.name}: provider`, { provider: v }, { recalc: false }) }))) :
+        h(Field, { label: "Signal transport" }, h(Select, { value: c.transport ?? "", onChange: (v) => cset(sysId, `${s.name}: transport`, { transport: v }), options: [["", "Choose\u2026"], ...T.transports.map((k) => [k, CAM_TRANSPORT[k]])] })),
+        h(Field, { label: "Video format" }, h(Select, { value: c.format ?? "", onChange: (v) => cset(sysId, `${s.name}: format`, { format: v }, { recalc: false }), options: [["", SF ? `Show format (${SF.key})` : "Show format (not set)"], ...(GLProd.proc?.FORMATS ?? [])] })))),
+      E ? h(E, { sysId }) : h("p", { className: "glp-faint" }, "Port-level paths (camera \u2192 CCU \u2192 router), reference and return video are configured in Camera Engineering."));
+  }
+  function CamStPower({ f, s, sysId }) {
+    const c = s.settings?.chain ?? {}, T = CAM_TYPE[s.type] ?? CAM_TYPE.specialty;
+    if (s.type === "external") return h("p", { className: "glp-dim" }, "External feeds have no camera power.");
+    const viaCcu = ["smpte", "triax"].includes(c.transport);
+    return h("section", { className: "glp-panel" }, h("div", { className: "glp-form" },
+      h(SegSel, { label: "Power source", value: c.power || (viaCcu ? "ccu" : ""), onChange: (v) => cset(sysId, `${s.name}: power`, { power: v }), options: CAM_POWER.filter(([k]) => k !== "ccu" || viaCcu) }),
+      T.services && h(SegSel, { label: "Return video", value: c.retSvc, onChange: (v) => cset(sysId, `${s.name}: return video`, { retSvc: v }, { recalc: false }), options: CAM_SVC }),
+      h(SegSel, { label: "Tally", value: c.tallySvc, onChange: (v) => cset(sysId, `${s.name}: tally`, { tallySvc: v }, { recalc: false }), options: CAM_SVC }),
+      T.services && h(SegSel, { label: "Intercom", value: c.commsSvc, onChange: (v) => cset(sysId, `${s.name}: intercom`, { commsSvc: v }, { recalc: false }), options: CAM_SVC })),
+      h("p", { className: "glp-faint" }, "These record what the camera needs. A service counts only once its connection is defined in Camera Engineering; an accessory on the list does not complete it."));
+  }
+  function CamStPlot({ f, s, sysId }) {
+    const c = s.settings?.chain ?? {};
+    const d = s.links?.cameraDeviceId ? f.devices[s.links.cameraDeviceId] : null;
+    const pp = Object.values(f.productionPatches ?? {})[0] ?? null;
+    const piece = d && pp ? pp.plot.pieces.find((x2) => x2.deviceId === d.id) : null;
+    const free = Object.values(f.devices).filter((x2) => camIsHead(f, x2) && !camChains(f).some((o) => o.links?.cameraDeviceId === x2.id));
+    const conf = camConflicts(f).filter((x2) => x2.sysId === sysId);
+    const place = () => commit(`Place ${d.label} on the camera plot`, (x2) => {
+      let P = Object.values(x2.productionPatches ?? {})[0];
+      if (!P) { const id = uid(); x2.productionPatches = { ...x2.productionPatches ?? {}, [id]: { id, title: `${x2.show.name} \u00B7 camera plot`, deviceIds: [], rackIds: [], cableIds: [], plot: { widthFt: 80, heightFt: 52, groundPlanOpacityPct: 55, pieces: [] } } }; P = x2.productionPatches[id]; }
+      P.deviceIds.includes(d.id) || P.deviceIds.push(d.id);
+      const n = P.plot.pieces.filter((x3) => x3.kind === "camera").length;
+      P.plot.pieces.push({ id: uid(), kind: "camera", name: d.label, xPct: 12 + n % 8 * 11, yPct: n < 8 ? 78 : 64, deviceId: d.id, headingDeg: 0 });
+    }, ["ppu", "binder"]);
+    const setPiece = (k, v) => commit(`${d.label}: ${k}`, (x2) => { const P = Object.values(x2.productionPatches)[0]; const q = P.plot.pieces.find((x3) => x3.deviceId === d.id); q[k] = v; }, ["ppu"]);
+    if (s.type === "external") return h("p", { className: "glp-dim" }, "An external feed has no plot position.");
+    return F2(
+      conf.map((x2) => h("div", { key: x2.key, className: "glp-note", "data-tone": "bad" }, h("b", null, `${x2.label} differs. `), `Camera chain: "${x2.chain}" \u00B7 Camera plot: "${x2.plot}". `, h(Btn, { small: true, onClick: () => commit(`${s.name}: keep chain ${x2.label.toLowerCase()}`, (y) => camResolve(y, sysId, x2.key, x2.chain), ["ppu"]) }, "Use the chain's"), " ", h(Btn, { small: true, onClick: () => commit(`${s.name}: keep plot ${x2.label.toLowerCase()}`, (y) => camResolve(y, sysId, x2.key, x2.plot), ["ppu"]) }, "Use the plot's"))),
+      !d ? h("section", { className: "glp-panel" }, h("h3", null, "Link to a camera"), free.length ? h(Field, { label: "Cameras already in the show without a chain" }, h(Select, { value: "", onChange: (v) => v && commit(`Link ${s.name} to ${f.devices[v].label}`, (x2) => { camLink(x2, sysId, v); camRecalc(x2, sysId); }, ["home", "ppu", "binder"]), options: [["", "Choose\u2026"], ...free.map((x2) => [x2.id, `${x2.label} \u00B7 ${f.gearProfiles[x2.profileId]?.name ?? ""}${x2.camera?.lens ? ` \u00B7 ${x2.camera.lens}` : ""}`])] })) : h("p", { className: "glp-faint" }, "No unlinked plot cameras. Choose the body in Camera & Lens to create this camera's identity."))
+      : h("section", { className: "glp-panel" }, h("h3", null, `${d.label} on the camera plot`),
+        kvList([["Intended position", c.position], ["Plot lens", d.camera?.lens], ["Plot mount", d.camera?.mount], ["Plot position", piece ? `${Math.round(piece.xPct)}% across, ${Math.round(piece.yPct)}% down \u00B7 heading ${piece.headingDeg ?? 0}\u00B0` : "not placed"], ["Venue placement", "Planned only; confirmed positions come from Venue"]]),
+        piece ? h("div", { className: "glp-form" },
+          h(Field, { label: "Heading (\u00B0)" }, h(Input, { type: "number", value: piece.headingDeg ?? 0, onCommit: (v) => setPiece("headingDeg", Number(v) || 0) })),
+          h(Field, { label: "Camera height (ft, planned)" }, h(Input, { type: "number", value: c.heightFt ?? "", onCommit: (v) => cset(sysId, `${s.name}: height`, { heightFt: v === "" ? "" : Number(v) }, { recalc: false }) })),
+          h(Field, { label: "Coverage distance (ft)" }, h(Input, { type: "number", value: c.coverFt ?? "", onCommit: (v) => cset(sysId, `${s.name}: coverage`, { coverFt: v === "" ? "" : Number(v) }, { recalc: false }) })),
+          h(Field, { label: "Shot coverage" }, h(Input, { value: c.shots ?? "", placeholder: "e.g. lead vocal MCU to full stage wide", onCommit: (v) => cset(sysId, `${s.name}: shots`, { shots: v }, { recalc: false }) })),
+          h(Field, { label: "Movement" }, h(Input, { value: c.movement ?? "", placeholder: "e.g. locked off, pan only, roaming", onCommit: (v) => cset(sysId, `${s.name}: movement`, { movement: v }, { recalc: false }) }))) : h(Btn, { primary: true, small: true, onClick: place }, `Place ${d.label} on the camera plot`),
+        h("div", { className: "glp-row" }, h(LinkBtn, { small: true, to: "#" + A().Ku("ppu", "production-patch") }, "Open the Camera Plot (2D / 3D)"))),
+      h("p", { className: "glp-faint" }, "The plot and this builder share one camera device. Lens and mount stay in step both ways; a position dragged on the plot is the planned position, not a venue-confirmed one."));
+  }
+  function CamStCables({ f, s, sysId }) {
+    const c = s.settings?.chain ?? {};
+    const d = s.links?.cameraDeviceId ? f.devices[s.links.cameraDeviceId] : null;
+    const devs = [d?.id, c.ccuDeviceId, c.rcpDeviceId, c.ptzDeviceId].filter(Boolean);
+    const portDev = new Map(Object.values(f.ports ?? {}).filter((p) => devs.includes(p.deviceId)).map((p) => [p.id, p]));
+    const cabs = Object.values(f.cables ?? {}).filter((x2) => portDev.has(x2.source_port_id) || portDev.has(x2.destination_port_id));
+    const pl = (id) => { const p = f.ports[id], dv = p ? f.devices[p.deviceId] : null; return dv ? `${dv.label} \u00B7 ${p.label}` : "\u2014"; };
+    if (s.type === "external") return h("p", { className: "glp-dim" }, "External feeds end at the documented connection boundary.");
+    return F2(
+      ["smpte", "triax", "fiber", "sdi"].includes(c.transport) && h("section", { className: "glp-panel" }, h("div", { className: "glp-form" }, h(Field, { label: `${CAM_TRANSPORT[c.transport]} run length (ft)` }, h(Input, { type: "number", min: 0, value: c.fiberFt ?? "", onCommit: (v) => cset(sysId, `${s.name}: run length`, { fiberFt: Number(v) || "" }) }))), h("p", { className: "glp-faint" }, "The run is a calculated line on this camera; its length is never assumed.")),
+      h("section", { className: "glp-panel" }, h("h3", null, `Cable records on this chain's devices \u00B7 ${cabs.length}`), cabs.length ? h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Cable", "Type", "From", "To", "Length", "Loom"].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, cabs.map((x2) => h("tr", { key: x2.id }, h("td", null, x2.cable_tag), h("td", null, x2.cable_type_model), h("td", null, pl(x2.source_port_id)), h("td", null, pl(x2.destination_port_id)), h("td", null, x2.length_feet != null ? `${x2.length_feet} ft` : "\u2014"), h("td", null, x2.loom ?? (x2.loomId ? "loom" : "individual")))))) : h("p", { className: "glp-faint" }, "No cable records touch this camera's devices yet. They are not invented to fill the count.")));
+  }
+  function CamStTransport({ f, s, sysId }) {
+    const c = s.settings?.chain ?? {};
+    const d = s.links?.cameraDeviceId ? f.devices[s.links.cameraDeviceId] : null;
+    const cases = (f.truck?.cases ?? []).filter((k) => d && (k.origin === `cam:${d.id}` || (k.contents ?? []).includes?.(d.id)));
+    const eq = Object.values(f.production.equipment).filter((e) => e.ownerSystem === sysId && !e.removed && !e.archived);
+    return F2(
+      h("section", { className: "glp-panel" }, h(SegSel, { label: "Supply responsibility", value: s.supply ?? "", onChange: (v) => commit(`${s.name}: supply`, (x2) => { x2.production.systems[sysId].supply = v || "tbd"; }, ["home", "truck"]), options: CAM_SUPPLY }),
+        h("div", { className: "glp-form" }, h(Field, { label: "Transport plan (until Truck Pack is unlocked)", wide: true }, h(Input, { value: c.transportPlan ?? "", placeholder: "e.g. camera kit case 1 + lens case; local vendor delivers to FOH", onCommit: (v) => cset(sysId, `${s.name}: transport plan`, { transportPlan: v }, { recalc: false }) })))),
+      h("section", { className: "glp-panel" }, h("h3", null, `Equipment on this camera \u00B7 ${eq.length}`), eq.length ? h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Item", "Qty", "Kind", "Supply", "Status"].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, eq.map((e) => h("tr", { key: e.id }, h("td", null, e.name), h("td", null, e.qty), h("td", null, e.kind === "instance" ? "show device" : "line"), h("td", null, e.supply), h("td", null, e.status))))) : h("p", { className: "glp-faint" }, "No equipment yet.")),
+      h("section", { className: "glp-panel" }, h("h3", null, "Cases"), cases.length ? h("ul", null, cases.map((k) => h("li", { key: k.id }, k.name))) : h("p", { className: "glp-faint" }, "No case holds this camera yet. Before Truck Pack unlocks, a transport plan or supply note is enough; truck positions are not required here.")));
+  }
+  function CamStReview({ f, s, sysId, G }) {
+    const c = s.settings?.chain ?? {};
+    const by = (() => { try { return A().store.getState().file.show?.projectLead || ""; } catch { return ""; } })();
+    return F2(
+      h("section", { className: "glp-panel" }, h("h3", null, "Stages"), h("table", { className: "glp-table" }, h("tbody", null, G.stages.filter((x2) => x2.key !== "review").map((x2) => h("tr", { key: x2.key }, h("td", null, h("button", { type: "button", className: "glp-link", onClick: () => go(camHref(sysId, x2.key)) }, x2.name)), h("td", null, h(Pill, { tone: x2.tone }, x2.label)), h("td", { className: "glp-dim" }, x2.done)))))),
+      h("div", { className: "glp-row" }, G.canConfirm ? h(Btn, { primary: true, onClick: () => commit(`Confirm camera design ${s.name}`, (x2) => { const S2 = x2.production.systems[sysId]; const cc = { ...S2.settings.chain, confirmed: { at: now(), by } }; delete cc.reopened; S2.settings.chain = cc; }, ["home", "ppu", "binder"]) }, "Confirm camera design") : c.confirmed ? F2(h(Pill, { tone: "ok" }, "Design confirmed"), h(Btn, { small: true, onClick: () => commit(`Withdraw ${s.name} confirmation`, (x2) => { const S2 = x2.production.systems[sysId]; const cc = { ...S2.settings.chain }; delete cc.confirmed; S2.settings.chain = cc; }) }, "Withdraw")) : h("span", { className: "glp-dim" }, "Confirm becomes available when nothing is blocking or open.")),
+      h("p", { className: "glp-faint" }, "Confirming records the design only. It does not mark the camera deployed, tested or commissioned, and it does not confirm the Cameras department."));
+  }
+  // ---------- Production overview: the Cameras card actions ----------
+  function CamCardActions({ f }) {
+    const rows = useMemo(() => camChains(f).map((s) => ({ s, G: camStages(f, s.id, { visited: cgbGet(f, s.id)?.visited }), last: cgbGet(f, s.id)?.stage })), [f]);
+    const [pick, setPick] = useState("");
+    const open = rows.filter((r) => !r.G?.confirmed), blk = rows.reduce((a, r) => a + (r.G?.blocking ?? 0), 0), req = rows.reduce((a, r) => a + (r.G?.open ?? 0), 0);
+    const resume = (r) => go(camHref(r.s.id, r.last ?? r.G?.next?.key ?? "setup"));
+    const issueAt = rows.find((r) => r.G?.blocking) ?? rows.find((r) => r.G?.open);
+    return F2(
+      rows.length > 0 && h("div", { className: "glp-scr-sum" },
+        h("span", { "data-tone": rows.length && !open.length ? "ok" : void 0 }, h("b", null, rows.length - open.length), " confirmed"),
+        h("span", { "data-tone": open.length ? "warn" : void 0 }, h("b", null, open.length), " in progress"),
+        h("span", { "data-tone": req ? "warn" : void 0 }, h("b", null, req), " open requirements"),
+        h("span", { "data-tone": blk ? "bad" : void 0 }, h("b", null, blk), ` blocking`)),
+      h("div", { className: "glp-row", style: { flexWrap: "wrap" } },
+        h(Btn, { small: true, primary: !rows.length, onClick: () => openCamSetup() }, "+ Add camera"),
+        h(LinkBtn, { small: true, to: GLProd.cam?.dashHref?.() ?? prodHref("cameras") }, "Open Cameras"),
+        open.length === 1 && h(Btn, { small: true, primary: true, onClick: () => resume(open[0]) }, `Resume ${open[0].s.settings?.chain?.number || open[0].s.name}`),
+        open.length > 1 && h("select", { className: "glp-scr-resume", "aria-label": "Resume a camera build", value: pick, onChange: (e) => { const r = rows.find((x2) => x2.s.id === e.target.value); setPick(""); r && resume(r); } }, h("option", { value: "" }, `Resume build\u2026 (${open.length})`), open.map((r) => h("option", { key: r.s.id, value: r.s.id }, `${r.s.settings?.chain?.number || r.s.name} \u00B7 ${r.G ? `${r.G.complete}/10` : ""}${r.last ? ` \u00B7 at ${CAM_STAGES.find((x2) => x2[0] === r.last)?.[1]}` : ""}`))),
+        issueAt && h(Btn, { small: true, onClick: () => go(camHref(issueAt.s.id, issueAt.G.stages.find((x2) => x2.blocking.length)?.key ?? issueAt.G.next?.key ?? "review")) }, "Review issues"),
+        A().CamPlotBtn && h("span", { className: "glp-cam-plot" }, h(A().CamPlotBtn, { cls: "glp-btn", linkCls: "glp-btn" }))));
+  }
+  // ---------- reconciliation panel (Cameras workspace) ----------
+  function CamReconcilePanel() {
+    const f = useFile();
+    const M = useMemo(() => camMatchPlan(f), [f]);
+    const all = useMemo(() => camReconcile(f), [f]);
+    const [show, setShow] = useState(false);
+    const relink = M.rows.filter((r) => r.relink), sure = relink.filter((r) => r.head?.sure).length;
+    const ctlProposed = new Set(M.rows.flatMap((r) => [r.ccu?.id, r.rop?.id]).filter(Boolean));
+    const items = all.filter((x2) => x2.kind !== "pick" && x2.kind !== "link" && !(x2.kind === "orphan" && (M.proposedHeads.has(x2.deviceId) || relink.length)) && !(x2.kind === "unassigned" && ctlProposed.has(x2.deviceId)));
+    const extra = M.rows.filter((r) => !r.relink).length;
+    if (!items.length && !M.rows.length) return h("div", { className: "glp-panel" }, h("h3", null, "Camera records"), h("p", { className: "glp-faint" }, "Every camera on the plot has one camera chain, and no conflicts were found."));
+    const orph = items.filter((x2) => x2.kind === "orphan");
+    const act = (x2) => x2.kind === "orphan" ? h(Btn, { small: true, onClick: () => commit(`Camera chain for ${f.devices[x2.deviceId].label}`, (y) => { const s = camChainFromDevice(y, x2.deviceId); camRecalc(y, s.id); }, ["home", "ppu"]) }, "Create its camera chain")
+      : x2.kind === "conflict" ? F2(h(Btn, { small: true, onClick: () => commit("Keep chain value", (y) => camResolve(y, x2.sysId, x2.key, x2.chain), ["ppu"]) }, "Use chain"), " ", h(Btn, { small: true, onClick: () => commit("Keep plot value", (y) => camResolve(y, x2.sysId, x2.key, x2.plot), ["ppu"]) }, "Use plot"))
+      : null;
+    return h("div", { className: "glp-panel" },
+      h("div", { className: "glp-row" }, h("h3", null, `Camera records to reconcile \u00B7 ${items.length + M.rows.length}`), h("span", { className: "glp-sp" }), orph.length > 1 && h(Btn, { small: true, onClick: () => commit(`Camera chains for ${orph.length} plot cameras`, (y) => { for (const x2 of camReconcile(y).filter((z) => z.kind === "orphan")) { const s = camChainFromDevice(y, x2.deviceId); camRecalc(y, s.id); } }, ["home", "ppu"]) }, `Create ${orph.length} chains for unmatched plot cameras`)),
+      M.rows.length > 0 && h("div", { className: "glc-callout" },
+        h("div", null,
+          relink.length > 0 && h("b", null, `${relink.length} camera chain${relink.length === 1 ? " isn't" : "s aren't"} linked to ${relink.length === 1 ? "its" : "their"} plot camera yet.`),
+          h("p", { className: "glp-faint" }, relink.length ? `GENLOCK found ${sure} strong match${sure === 1 ? "" : "es"} by camera number, name, body and type${relink.length - sure ? `, and ${relink.length - sure} to choose` : ""}. Review them with their CCU, ROP, cables, looms and venue position, then confirm once: nothing is built twice.` : `${extra} linked camera${extra === 1 ? " has" : "s have"} a CCU, ROP, cable, loom or venue position in the show that isn't attached yet.`)),
+        h(Btn, { primary: true, onClick: () => openModal({ component: CamMatchModal, props: {} }) }, "Review and confirm matches")),
+      items.length > 0 && h("ul", { className: "glc-rec" }, (show ? items : items.slice(0, 8)).map((x2, n) => h("li", { key: n, "data-k": x2.kind, "data-b": x2.blocking || void 0 }, h("span", null, x2.text), h("span", { className: "glp-sp" }), act(x2)))),
+      items.length > 8 && h(Btn, { small: true, onClick: () => setShow(!show) }, show ? "Show fewer" : `Show all ${items.length}`));
+  }
+  GLProd.cam = { STAGES: CAM_STAGES, TYPES: CAM_TYPE, TRANSPORT: CAM_TRANSPORT, SUPPLY: CAM_SUPPLY, LIB: CAM_LIB, packages: camAllPkgs, chains: camChains, stages: camStages, reconcile: camReconcile, conflicts: camConflicts, href: camHref, openSetup: openCamSetup, setChain: camSetChain, link: camLink, own: camOwn, ensureHead: camEnsureHead, recalc: camRecalc, nextNumber: camNextNumber, progress: cgbGet, Builder: CamBuilder, CardActions: CamCardActions, Reconcile: CamReconcilePanel, matchPlan: camMatchPlan, applyMatch: camApplyMatch, MatchModal: CamMatchModal, num: camNum, isHead: camIsHead, kind: camKind, named: camNamed };
+  /* Shows page: one small coloured chip per section in scope, its icon, and a dot for its state */
+  var SEC_ICON = {
+    screens: "M3 5h18v11H3zM8 20h8M12 16v4",
+    rigging: "M4 4h16M7 4v6M17 4v6M5 10h4v5H5zM15 10h4v5h-4z",
+    ppu: "M3 6h18v12H3zM7 10h4M7 14h4M15 10h2M15 14h2",
+    cameras: "M3 8h12v9H3zM15 11l6-3v9l-6-3M7 5h4",
+    servers: "M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01",
+    additional: "M12 3v4M12 17v4M3 12h4M17 12h4M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8"
+  };
+  var SEC_DOT = { confirmed: "#3DDC97", review: "#7FD6CF", progress: "#FFC53D", needs: "#FFC53D", reconfirm: "#FF6B6B", none: "#8A94A3" };
+  function SectionChips({ file, link = false, onOpen = null, plain = false }) {
+    let S = null;
+    try { S = file?.production ? scopeStatus(file, {}) : null; } catch (e) { S = null; }
+    const secs = (S?.sections ?? []).filter((s) => s.applicable);
+    if (!secs.length) return h("span", { className: "glp-secchips", "data-empty": "" }, "No sections in scope yet");
+    return h("span", { className: "glp-secchips", "data-plain": plain ? "" : void 0, role: "list", "aria-label": "Sections in scope" }, secs.map((s) => {
+      const d = s.active?.[0] ?? s.depts[0];
+      const col = getDept(d)?.color ?? "#9aa4b2";
+      const tip = `${s.name}: ${s.label}`;
+      /* a Screens icon opens the Screen systems page and asks for View system or Continue build there (production/auto/screenpick.js); with no screen yet it opens the setup assistant */
+      const chipHref = d === "screens" ? Object.keys(file?.ledWalls ?? {}).length ? `#${A().Ku("led", "overview")}?pick=1` : `#${A().Ku("led", "build")}?sec=layout&setup=1` : prodHref(d);
+      const kids = [
+        h("svg", { key: "i", viewBox: "0 0 24 24", width: 14, height: 14, fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, h("path", { d: SEC_ICON[s.id] ?? SEC_ICON.additional })),
+        h("i", { key: "d", className: "glp-secdot", style: { background: SEC_DOT[s.state] ?? SEC_DOT.none }, "aria-hidden": "true" }),
+        h("span", { key: "s", className: "glp-sr" }, tip)
+      ];
+      const style = plain ? { color: col } : { color: col, borderColor: col + "88", background: col + "1f" };
+      const go2 = (e) => { e.preventDefault(); e.stopPropagation(); onOpen(chipHref, s); };
+      if (onOpen) return h("span", { key: s.id, role: "link", tabIndex: 0, className: "glp-secchip", "data-go": "", title: `Open ${s.name} \u00B7 ${s.label}`, style, onClick: go2, onKeyDown: (e) => { (e.key === "Enter" || e.key === " ") && go2(e); } }, kids);
+      return link ? h("a", { key: s.id, role: "listitem", className: "glp-secchip", href: chipHref, title: tip, style }, kids) : h("span", { key: s.id, role: "listitem", className: "glp-secchip", title: tip, style }, kids);
+    }));
+  }
+  // ===================== Shared connection model (M3): physical cables + logical routes, one graph for the whole show =====================
+  // Physical connection = an existing cable between two device ports (never duplicated here).
+  // Logical route = router crosspoints (production.net.xp[routerId][outPortId] = inPortId) and expected sources (production.net.expect[deviceId]).
+  // Every department's devices are drawn as stencils by class; nothing is invented: a missing cable, crosspoint or measured length is an open item.
+  var NET_CLS = {
+    CAM: ["#4C8DFF", "Camera", 0], POV: ["#2EC4C4", "POV / RF", 0], ROB: ["#A47BFF", "Robotic camera", 0], MSV: ["#F472B6", "Media server", 0],
+    CHN: ["#FF6B5A", "Camera chain", 1], SWT: ["#38BDF8", "Routing & switching", 2], PRD: ["#FF8A3D", "Processing", 3], REC: ["#A3D94A", "Record / monitor", 4], LED: ["#FFB27A", "Screen", 4],
+    REF: ["#D4B483", "Reference", -1], NET: ["#9AA6B2", "Network", -1], COM: ["#C9A227", "Intercom", -1], PWR: ["#F5D547", "Power", -1]
+  };
+  var NET_LANES = ["Sources", "Contribution", "Routing & switching", "Processing", "Destinations"];
+  var NET_INFRA = [["REF", "Reference"], ["NET", "Control network"], ["COM", "Intercom"], ["PWR", "Power"]];
+  function netProfile(f, d) { if (!d) return null; let g = f.gearProfiles?.[d.profileId]; if (!g) { try { g = (A().gearLibrary() ?? []).find((x2) => x2.id === d.profileId); } catch {} } return g ?? null; }
+  function netClass(f, d) {
+    const g = netProfile(f, d), k = g?.kind ?? "", cat = g?.cat ?? "", lab = d.label ?? "";
+    if (d.camera || ["camera", "cine"].includes(k)) return /pov|lipstick/i.test(d.camera?.role ?? "") ? "POV" : "CAM";
+    if (k === "ptz") return "ROB";
+    if (k === "pov" || k === "wireless") return "POV";
+    if (["ccu", "rop", "adapter"].includes(k) || cat === "Cameras" && k === "controller") return "CHN";
+    if (k === "server") return "MSV";
+    if (k === "sync" || /\bsync\b|reference gen|ref gen/i.test(lab) && k !== "ledproc") return "REF";
+    if (["router", "da", "minibox", "buttons", "cardframe", "conv", "switcher", "panelDesk", "controller"].includes(k)) return "SWT";
+    if (["ledproc", "xd"].includes(k)) return "PRD";
+    if (["deck", "rackmon", "bigmon", "scope", "audiomon", "monitor"].includes(k)) return "REC";
+    if (["netsw", "switch"].includes(k) || cat === "Network") return "NET";
+    if (["comms", "beltpack", "charger", "audioconv", "audio"].includes(k) || cat === "Comms") return "COM";
+    if (["pdu", "ups", "distro"].includes(k) || cat === "Power") return "PWR";
+    if (!g) {
+      if (Object.values(f.ledWalls ?? {}).some((w) => w.name === lab)) return "LED";
+      if (/\bHR-\d|homerun|breakout|distro/i.test(lab)) return "PWR";
+    }
+    return null;
+  }
+  function netLayer(c, f) {
+    const L = String(c.signal_layer ?? "").toUpperCase(), t = `${c.cable_type_model ?? ""} ${f.ports?.[c.source_port_id]?.label ?? ""} ${f.ports?.[c.destination_port_id]?.label ?? ""}`;
+    if (L === "POWER") return "Power";
+    if (/\bref\b|genlock|tri-?level|black ?burst|\bbb\b|sync/i.test(t)) return "Reference";
+    if (["NETWORK", "CONTROL", "DATA"].includes(L)) return "Network";
+    if (["COMMS", "AUDIO", "INTERCOM"].includes(L)) return "Comms";
+    return "Video";
+  }
+  /** A run counts as measured only with a measured length or confirmed evidence; the stock length on the cable is not a measurement. */
+  var netMeasured = (c) => Number(c?.length_measured_ft) > 0 || ["confirmed", "measured"].includes(c?.length_evidence?.kind);
+  var netSt = (f) => f.production?.net ?? { xp: {}, expect: {}, commissioned: {} };
+  var netIsRouter = (f, d) => { try { if (A().isRouter?.(f, d.id)) return true; } catch {} return netProfile(f, d)?.kind === "router"; };
+  var netIsSwitcher = (f, d) => { try { if (A().isSwitcher?.(f, d.id)) return true; } catch {} return netProfile(f, d)?.kind === "switcher"; };
+  function netGraph(f) {
+    const nodes = {}, P = f.ports ?? {};
+    for (const d of Object.values(f.devices ?? {})) { const c = netClass(f, d); if (c) nodes[d.id] = { id: d.id, d, cls: c, lane: NET_CLS[c][2], g: netProfile(f, d) }; }
+    const cables = [], edges = new Map(), into = new Map(), outOf = new Map();
+    for (const c of Object.values(f.cables ?? {})) {
+      const a = P[c.source_port_id], b = P[c.destination_port_id];
+      if (!a || !b) continue;
+      const lay = netLayer(c, f), rec = { c, a, b, lay, from: a.deviceId, to: b.deviceId };
+      cables.push(rec);
+      (into.get(b.deviceId) ?? into.set(b.deviceId, []).get(b.deviceId)).push(rec);
+      (outOf.get(a.deviceId) ?? outOf.set(a.deviceId, []).get(a.deviceId)).push(rec);
+      if (nodes[a.deviceId] && nodes[b.deviceId] && a.deviceId !== b.deviceId) {
+        const k = `${a.deviceId}|${b.deviceId}|${lay}`, e = edges.get(k) ?? { from: a.deviceId, to: b.deviceId, lay, n: 0, unmeasured: 0, tags: [] };
+        e.n++; if (!netMeasured(c)) e.unmeasured++; e.tags.length < 6 && e.tags.push(c.cable_tag); edges.set(k, e);
+      }
+    }
+    return { nodes, cables, edges: [...edges.values()], into, outOf };
+  }
+  /** Upstream trace through cables, router crosspoints and processing; a switcher is a source boundary (its programme output). */
+  function netTrace(f, G, start) {
+    const S = netSt(f), path = new Set([start]), sources = new Set(), gaps = [], hops = [], seen = new Set();
+    const vid = (r) => r.lay === "Video";
+    const up = (dev, viaPort, depth) => {
+      if (depth > 12 || seen.has(dev + "|" + viaPort)) return; seen.add(dev + "|" + viaPort);
+      const n = G.nodes[dev], d = f.devices[dev];
+      if (!d) return;
+      path.add(dev);
+      if (n && ["CAM", "ROB", "POV", "MSV"].includes(n.cls)) { sources.add(dev); return; }
+      if (dev !== start && netIsSwitcher(f, d)) { sources.add(dev); return; }
+      let ins = (G.into.get(dev) ?? []).filter(vid);
+      if (netIsRouter(f, d) && viaPort) {
+        const inP = S.xp?.[dev]?.[viaPort];
+        if (!inP) { gaps.push({ dev, kind: "xp", port: viaPort, text: `${d.label} ${f.ports[viaPort]?.label ?? "output"} has no crosspoint` }); return; }
+        ins = ins.filter((r) => r.b.id === inP);
+        if (!ins.length) { gaps.push({ dev, kind: "xpin", port: inP, text: `${d.label} ${f.ports[inP]?.label ?? "input"} is routed but has no cable` }); return; }
+      }
+      if (!ins.length) { if (dev === start || !n || n.cls !== "SWT") gaps.push({ dev, kind: "noin", text: `${d.label} has no video input connected` }); return; }
+      for (const r of ins) { hops.push(r); up(r.from, r.a.id, depth + 1); }
+    };
+    up(start, null, 0);
+    return { path, sources, gaps, hops };
+  }
+  function netDown(f, G, start) {
+    const out = new Set([start]), q = [start];
+    while (q.length) { const d = q.shift(); for (const r of G.outOf.get(d) ?? []) if (r.lay === "Video" && !out.has(r.to)) { out.add(r.to); q.push(r.to); } }
+    return out;
+  }
+  var NET_NEEDS_REF = (n) => n && (["PRD", "MSV"].includes(n.cls) && n.g?.kind !== "xd" || n.cls === "CHN" && n.g?.kind === "ccu" || n.cls === "SWT" && ["switcher", "router"].includes(n.g?.kind));
+  function netHasRef(f, G, dev) {
+    if ((G.into.get(dev) ?? []).some((r) => r.lay === "Reference")) return true;
+    return false;
+  }
+  function netIssues(f, G = netGraph(f)) {
+    const S = netSt(f), L = [];
+    for (const [dev, ex] of Object.entries(S.expect ?? {})) {
+      if (!f.devices[dev] || !ex?.src) continue;
+      const T = netTrace(f, G, dev);
+      if (!T.sources.has(ex.src)) L.push({ id: `exp:${dev}`, sev: "bad", dev, kind: "mismatch", t: `${f.devices[dev].label} gets the wrong source`, w: `Expected ${f.devices[ex.src]?.label ?? "?"} · traced ${[...T.sources].map((s) => f.devices[s]?.label).join(", ") || "nothing"}${T.gaps[0] ? ` · ${T.gaps[0].text}` : ""}` });
+    }
+    for (const n of Object.values(G.nodes)) {
+      if (netIsRouter(f, n.d)) for (const r of (G.outOf.get(n.id) ?? []).filter((r) => r.lay === "Video")) {
+        if (!S.xp?.[n.id]?.[r.a.id]) L.push({ id: `xp:${n.id}:${r.a.id}`, sev: "bad", dev: r.to, router: n.id, port: r.a.id, kind: "xp", t: `${n.d.label} ${r.a.label} has no crosspoint`, w: `It feeds ${f.devices[r.to]?.label ?? "?"} · ${r.b.label} by ${r.c.cable_tag}, so nothing is routed there yet` });
+      }
+      if (n.cls === "PRD" && n.g?.kind === "ledproc" && !(G.into.get(n.id) ?? []).some((r) => r.lay === "Video")) L.push({ id: `noin:${n.id}`, sev: "warn", dev: n.id, kind: "noin", t: `${n.d.label} has no source connected`, w: "No video cable lands on its inputs, so the screen it drives has no traced source" });
+      if (NET_NEEDS_REF(n) && !netHasRef(f, G, n.id)) L.push({ id: `ref:${n.id}`, sev: "warn", dev: n.id, kind: "ref", t: `${n.d.label} has no reference`, w: "No reference or genlock cable lands on it" });
+    }
+    const byPair = new Map();
+    for (const r of G.cables) if (!netMeasured(r.c) && r.lay !== "Power" && G.nodes[r.from] && G.nodes[r.to]) { const k = `${r.from}|${r.to}`; (byPair.get(k) ?? byPair.set(k, []).get(k)).push(r.c.id); }
+    for (const [k, ids] of byPair) { const [a, b] = k.split("|"); L.push({ id: `len:${k}`, sev: "unv", dev: b, kind: "len", cables: ids, t: `${ids.length} cable${ids.length === 1 ? "" : "s"} ${f.devices[a]?.label} → ${f.devices[b]?.label} not measured`, w: "Run lengths are never assumed" }); }
+    try { const M = GLProd.cam?.matchPlan?.(f); const rl = (M?.rows ?? []).filter((r) => r.relink); if (rl.length) L.push({ id: "cam:match", sev: "bad", dev: null, kind: "cam", t: `${rl.length} camera chain${rl.length === 1 ? " isn't" : "s aren't"} linked to the plot`, w: "Match them to the plot cameras, CCUs and ROPs already in the show" }); } catch {}
+    const rank = { bad: 0, warn: 1, unv: 2 };
+    return L.sort((a, b) => rank[a.sev] - rank[b.sev]);
+  }
+  function netStages(f, G, dev, iss) {
+    const n = G.nodes[dev]; if (!n) return [0, 0, 0, 0, 0];
+    const mine = iss.filter((i) => i.dev === dev || i.router === dev), T = netTrace(f, G, dev), up = iss.filter((i) => i.dev && T.path.has(i.dev));
+    const cab = [...(G.into.get(dev) ?? []), ...(G.outOf.get(dev) ?? [])];
+    const configured = !!(n.g || n.cls === "LED"), owned = Object.values(f.production?.equipment ?? {}).some((e) => e.legacy?.deviceId === dev && e.ownerSystem);
+    const reconciled = configured && (cab.length > 0 || n.lane < 0) && !mine.some((i) => i.kind === "noin" || i.kind === "xp");
+    const design = reconciled && ![...mine, ...up].some((i) => i.sev === "bad" || i.sev === "warn");
+    const shop = design && cab.length > 0 && cab.every((r) => /TESTED|VERIFIED|PASS/i.test(r.c.deployment_status ?? ""));
+    const ready = shop && !!netSt(f).commissioned?.[dev];
+    return [configured, reconciled, design, shop, ready].map(Boolean).concat(owned);
+  }
+  function netSet(label2, fn) { return commit(label2, (x2) => { const p = prod(x2); p.net = { xp: {}, expect: {}, commissioned: {}, ...p.net ?? {} }; p.net.xp = { ...p.net.xp }; p.net.expect = { ...p.net.expect }; fn(p.net, x2); }, ["home", "signal", "racks", "binder"]); }
+
+  /** Five completion stages for a Production Scope section, tracked independently; scope confirmation alone never counts as design confirmed. */
+  function netSectionStages(f, sec, ss) {
+    let G, iss;
+    try { G = netGraph(f); iss = netIssues(f, G); } catch { G = { nodes: {}, cables: [] }; iss = []; }
+    const eq = (() => { try { return sectionEquipment(f, sec); } catch { return []; } })();
+    const devs = new Set(eq.map((e) => e.legacy?.deviceId).filter(Boolean));
+    const mine = iss.filter((i) => i.dev && devs.has(i.dev) || i.router && devs.has(i.router) || sec.id === "cameras" && i.kind === "cam");
+    const cabs = (() => { try { return sectionCables(f, sec); } catch { return []; } })();
+    const act = sec.depts.filter((x2) => isActive(f, x2)), sys = act.flatMap((x2) => systemsOf(f, x2)).filter((s) => s.type !== "shared");
+    const configured = sys.length > 0 || eq.length > 0;
+    const reconciled = configured && !mine.some((i) => ["xp", "noin", "cam"].includes(i.kind)) && !(sec.id === "cameras" && (() => { try { return camReconcile(f).some((x2) => x2.blocking); } catch { return false; } })());
+    const scopeOk = /confirm/i.test(ss?.label ?? "") && !/not|re|needs|ready to/i.test(ss?.label ?? "");
+    const open = mine.filter((i) => i.sev !== "unv").length, unv = mine.filter((i) => i.sev === "unv").length;
+    const design = reconciled && scopeOk && open === 0;
+    const shop = design && cabs.length > 0 && cabs.every((c) => /TESTED|VERIFIED|PASS/i.test(c.deployment_status ?? ""));
+    const ready = shop && [...devs].every((d) => netSt(f).commissioned?.[d]);
+    return { st: [configured, reconciled, design, shop, ready], open, unv, scopeOk, mine };
+  }
+  function NetSectionStrip({ f, sec, ss }) {
+    const R = netSectionStages(f, sec, ss);
+    return h("div", { className: "gln-secstrip" },
+      h(NetLadder, { st: R.st }),
+      R.scopeOk && !R.st[2] && h(Link, { to: prodHref("system-map"), className: "gln-secwarn" }, `Scope confirmed, but ${R.open ? `${R.open} connection item${R.open === 1 ? "" : "s"} open in the System map` : "not yet reconciled"} \u2192`),
+      !R.scopeOk && (R.open > 0 || R.unv > 0) && h(Link, { to: prodHref("system-map"), className: "gln-secnote" }, [R.open && `${R.open} connection item${R.open === 1 ? "" : "s"} open`, R.unv && `${R.unv} not verified`].filter(Boolean).join(" \u00B7 ") + " \u2192"));
+  }
+  /** System connections reconciled from the physical cable schedule: one connection per system pair and layer, carrying its cable ids. Cables whose ends have no owning system are listed, never guessed. */
+  function netConnPlan(f) {
+    const own = new Map();
+    for (const e of Object.values(f.production?.equipment ?? {})) if (!e.removed && e.legacy?.deviceId && e.ownerSystem && f.production.systems[e.ownerSystem]) own.set(e.legacy.deviceId, e.ownerSystem);
+    // LED cables carry their wall in their origin, and a wall's own device is named for it: both resolve to that screen's system
+    const wallSys = new Map(), byLabel = new Map();
+    for (const s of Object.values(f.production?.systems ?? {})) if (s.dept === "screens" && s.links?.ledWallId && !s.archived) { wallSys.set(s.links.ledWallId, s.id); const w = f.ledWalls?.[s.links.ledWallId]; w?.name && byLabel.set(w.name, s.id); }
+    const groups = new Map(), loose = [];
+    for (const c of Object.values(f.cables ?? {})) {
+      const a = f.ports?.[c.source_port_id], b = f.ports?.[c.destination_port_id];
+      if (!a || !b) { loose.push({ c, why: "an end has no port" }); continue; }
+      const om = /^led:([^:]+):/.exec(String(c.origin ?? "")), oSys = om ? wallSys.get(om[1]) : null;
+      const sa = own.get(a.deviceId) ?? byLabel.get(f.devices[a.deviceId]?.label) ?? oSys, sb = own.get(b.deviceId) ?? byLabel.get(f.devices[b.deviceId]?.label) ?? oSys;
+      if (!sa || !sb) { loose.push({ c, why: !sa && !sb ? "neither end belongs to a system" : `${f.devices[(sa ? b : a).deviceId]?.label ?? "one end"} belongs to no system` }); continue; }
+      const lay = netLayer(c, f), k = `${sa}|${sb}|${lay}`;
+      const g = groups.get(k) ?? { key: k, from: sa, to: sb, lay, cables: [] };
+      g.cables.push(c.id); groups.set(k, g);
+    }
+    const existing = Object.values(f.production?.connections ?? {});
+    const have = new Map(existing.filter((c) => c.netKey).map((c) => [c.netKey, c]));
+    const todo = [...groups.values()].filter((g) => { const x2 = have.get(g.key); return !x2 || g.cables.some((id) => !(x2.cableIds ?? []).includes(id)); });
+    const noCable = existing.filter((c) => !c.netKey && !(c.cableIds ?? []).length && !c.cableId);
+    return { groups: [...groups.values()], todo, loose, noCable };
+  }
+  function netConnApply(f) {
+    const P = netConnPlan(f), p = prod(f);
+    p.connections = { ...p.connections ?? {} };
+    for (const g of P.todo) {
+      const sa = p.systems[g.from], sb = p.systems[g.to];
+      const ex = Object.values(p.connections).find((c) => c.netKey === g.key);
+      if (ex) { ex.cableIds = [...new Set([...ex.cableIds ?? [], ...g.cables])]; ex.updatedAt = now(); continue; }
+      const id = uid();
+      p.connections[id] = { id, netKey: g.key, from: { dept: sa.dept, systemId: sa.id }, to: { dept: sb.dept, systemId: sb.id }, type: g.lay, cableIds: [...g.cables], origin: "cables", createdAt: now(), updatedAt: now() };
+    }
+    return P.todo.length;
+  }
+  function NetConnPanel() {
+    const f = useFile();
+    const P = useMemo(() => netConnPlan(f), [f]);
+    const [show, setShow] = useState(false);
+    const nm = (id) => { const s = f.production.systems[id]; return s ? `${getDept(s.dept)?.name ?? s.dept} \u00B7 ${s.name}` : "?"; };
+    return h("div", { className: "glp-panel" },
+      h("div", { className: "glp-row" }, h("h3", null, "Physical cables \u2192 system connections"), h("span", { className: "glp-sp" }), h(LinkBtn, { small: true, to: prodHref("system-map") }, "System map"),
+        P.todo.length > 0 && h(Btn, { small: true, primary: true, onClick: () => { const r = commit(`Reconcile ${P.todo.length} system connection${P.todo.length === 1 ? "" : "s"} from the cable schedule`, (x2) => netConnApply(x2), ["home", "signal", "binder"]); r.ok && toast(`${r.result} system connection${r.result === 1 ? "" : "s"} recorded from cables`); } }, `Reconcile ${P.todo.length} from cables`)),
+      h("p", { className: "glp-faint" }, "Each system connection points at the cables that carry it, so the cable schedule stays the one physical record. Re-running adds only what changed."),
+      h("div", { className: "glp-row" }, h(Pill, { tone: "ok" }, `${P.groups.length} system link${P.groups.length === 1 ? "" : "s"} found in cables`), h(Pill, { tone: P.todo.length ? "warn" : "ok" }, `${P.todo.length} to record`), h(Pill, { tone: P.loose.length ? "warn" : "ok" }, `${P.loose.length} cable${P.loose.length === 1 ? "" : "s"} without an owning system`), P.noCable.length > 0 && h(Pill, { tone: "warn" }, `${P.noCable.length} connection${P.noCable.length === 1 ? "" : "s"} with no cable`)),
+      P.groups.length > 0 && h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["From", "To", "Layer", "Cables"].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, P.groups.slice(0, show ? 400 : 12).map((g) => h("tr", { key: g.key }, h("td", null, nm(g.from)), h("td", null, nm(g.to)), h("td", null, g.lay), h("td", { className: "glp-num" }, g.cables.length))))),
+      P.loose.length > 0 && h("details", null, h("summary", null, `Cables to attribute \u00B7 ${P.loose.length}`), h("p", { className: "glp-faint" }, "Give the gear at these ends an owning system (Equipment or the department builders); GENLOCK does not guess."), h("table", { className: "glp-table" }, h("tbody", null, P.loose.slice(0, 60).map(({ c, why }) => h("tr", { key: c.id }, h("td", null, c.cable_tag), h("td", { className: "glp-faint" }, why)))))),
+      P.groups.length > 12 && h(Btn, { small: true, onClick: () => setShow(!show) }, show ? "Show fewer" : `Show all ${P.groups.length}`));
+  }
+  // ---------- UI ----------
+  var NET_STAGE = ["Configured", "Reconciled", "Design confirmed", "Shop verified", "Show ready"];
+  function NetLadder({ st }) {
+    let first = true;
+    return h("div", { className: "gln-lad" }, NET_STAGE.map((nm, i) => { const s = st[i] ? "done" : first ? (first = false, "open") : ""; return h("div", { key: nm, "data-s": s || void 0 }, nm); }));
+  }
+  function NetStencil({ n, on, dim, flag, onPick }) {
+    const [col, nm] = NET_CLS[n.cls], d = n.d;
+    const ports = Object.values(getFile().ports ?? {}).filter((p) => p.deviceId === d.id).length;
+    return h("button", { type: "button", className: "gln-st", "data-id": d.id, "data-on": on || void 0, "data-dim": dim || void 0, style: { "--c": col }, onClick: () => onPick(d.id), title: `${d.label} · ${nm}` },
+      h("span", { className: "gln-code" }, n.cls),
+      flag && h("i", { className: "gln-flag", style: { background: flag } }),
+      h("b", null, d.label),
+      h("small", null, [n.g?.name ?? nm, d.rack?.rackId ? getFile().racks?.[d.rack.rackId]?.name : null].filter(Boolean).join(" \u00B7 ")),
+      h("span", { className: "gln-ports" }, `${ports} port${ports === 1 ? "" : "s"}`));
+  }
+  var NET_SEV = { bad: ["Blocking", "#FF6B6B"], warn: ["Warning", "#FFC53D"], unv: ["Not verified", "#F2A33A"] };
+  function NetFix({ f, G, i, done }) {
+    const [v, setV] = useState("");
+    const [lens, setLens] = useState({});
+    const [err, setErr] = useState("");
+    if (!i) return null;
+    const S = netSt(f);
+    const head = h("div", null, h("div", { className: "glp-faint", style: { color: NET_SEV[i.sev][1], fontSize: 11, letterSpacing: ".08em", textTransform: "uppercase" } }, NET_SEV[i.sev][0]), h("b", null, i.t), h("p", { className: "glp-dim", style: { margin: "2px 0 8px" } }, i.w));
+    if (i.kind === "xp" || i.kind === "mismatch") {
+      const T = netTrace(f, G, i.dev), gap = i.kind === "xp" ? { dev: i.router, port: i.port } : T.gaps.find((g) => g.kind === "xp") ?? null;
+      const r = gap ? f.devices[gap.dev] : null;
+      const ins = r ? Object.values(f.ports).filter((p) => p.deviceId === r.id && p.dir !== "out").map((p) => { const c = (G.into.get(r.id) ?? []).find((x2) => x2.b.id === p.id); return [p.id, `${p.label}${c ? ` \u2190 ${f.devices[c.from]?.label} (${c.c.cable_tag})` : " \u00B7 no cable"}`]; }) : [];
+      const srcs = Object.values(G.nodes).filter((n) => ["CAM", "ROB", "POV", "MSV"].includes(n.cls) || n.cls === "SWT" && netIsSwitcher(f, n.d) || n.cls === "CHN");
+      return h("div", { className: "gln-fix" }, head,
+        gap && h("div", { className: "gln-card" }, h("div", { className: "gln-cap" }, `Router crosspoint \u00B7 ${r.label} ${f.ports[gap.port]?.label ?? ""}`),
+          h(Select, { value: v || S.xp?.[gap.dev]?.[gap.port] || "", onChange: setV, options: [["", "Choose the input to route\u2026"], ...ins] }),
+          h(Btn, { primary: true, onClick: () => { if (!v) { setErr("Choose an input first"); return; } netSet(`${r.label}: ${f.ports[gap.port]?.label} from ${f.ports[v]?.label}`, (N) => { N.xp[gap.dev] = { ...N.xp[gap.dev] ?? {}, [gap.port]: v }; }); done(); } }, "Route it"),
+          h("p", { className: "glp-faint" }, "Changes the logical route only. The physical cables stay as they are; Undo in the top bar reverses it.")),
+        h("div", { className: "gln-card" }, h("div", { className: "gln-cap" }, `Expected source for ${f.devices[i.dev]?.label ?? ""}`),
+          h(Select, { value: S.expect?.[i.dev]?.src ?? "", onChange: (val) => { netSet(`${f.devices[i.dev]?.label}: expected source ${f.devices[val]?.label ?? "cleared"}`, (N) => { if (val) N.expect[i.dev] = { src: val, at: now() }; else delete N.expect[i.dev]; }); done(); }, options: [["", "No expected source"], ...srcs.map((n) => [n.id, `${n.d.label} \u00B7 ${NET_CLS[n.cls][1]}`])] })),
+        err && h("p", { className: "glp-bad", role: "alert" }, err));
+    }
+    if (i.kind === "len") {
+      const cs = i.cables.map((id) => f.cables[id]).filter(Boolean);
+      return h("div", { className: "gln-fix" }, head, h("div", { className: "gln-card" }, h("div", { className: "gln-cap" }, "Measured run lengths (ft)"),
+        cs.slice(0, 12).map((c) => h("label", { key: c.id, className: "gln-len" }, h("span", null, c.cable_tag, h("span", { className: "glp-faint" }, ` \u00B7 stock ${c.length_feet ?? "?"} ft`)), h("input", { type: "number", min: 1, value: lens[c.id] ?? "", placeholder: "ft", onChange: (e) => { setErr(""); setLens({ ...lens, [c.id]: e.target.value }); } }))),
+        h(Btn, { primary: true, onClick: () => { const ok = Object.entries(lens).filter(([, x2]) => Number(x2) > 0); if (!ok.length) { setErr("Enter at least one measured length"); return; } commit(`Measured ${ok.length} cable run${ok.length === 1 ? "" : "s"}`, (y) => { for (const [id, x2] of ok) { const c = y.cables[id]; if (!c) continue; const ft = Math.round(Number(x2)); c.length_measured_ft = ft; c.length_evidence = { kind: "measured", ft, at: now(), note: "Entered in the System map" }; } }, ["signal", "home", "binder"]); done(); } }, "Save measured lengths"),
+        err && h("p", { className: "glp-bad", role: "alert" }, err), h("p", { className: "glp-faint" }, "From Venue routes or a tape measure. Nothing is assumed.")));
+    }
+    if (i.kind === "ref") {
+      const refOuts = Object.values(f.ports).filter((p) => p.dir !== "in" && G.nodes[p.deviceId]?.cls === "REF" && !(G.outOf.get(p.deviceId) ?? []).some((r) => r.a.id === p.id));
+      const tgt = Object.values(f.ports).filter((p) => p.deviceId === i.dev && /ref|genlock|sync/i.test(p.label));
+      return h("div", { className: "gln-fix" }, head, h("div", { className: "gln-card" },
+        refOuts.length ? F2(h("div", { className: "gln-cap" }, "Reference output"), h(Select, { value: v, onChange: setV, options: [["", "Choose a free reference output\u2026"], ...refOuts.map((p) => [p.id, `${f.devices[p.deviceId].label} \u00B7 ${p.label}`])] }),
+          h(Btn, { primary: true, onClick: () => { if (!v) { setErr("Choose a reference output first"); return; } let target = tgt[0]?.id; const S2 = A().store.getState(); if (!target) { commit(`Add REF IN to ${f.devices[i.dev].label}`, (y) => { const id = uid(); y.ports[id] = { id, deviceId: i.dev, label: "REF IN", dir: "in", connector: "BNC", userDefined: true, verification: "User defined \u00B7 not verified" }; }, ["racks", "signal"]); target = Object.values(getFile().ports).find((p) => p.deviceId === i.dev && p.label === "REF IN")?.id; } const e = S2.addCable({ cable_tag: "", cable_type_model: "RG59 coax (sync / ref)", length_feet: 6, length_est: true, cable_color_hex: "#D4B483", signal_layer: "VIDEO", source_port_id: v, destination_port_id: target, notes: "Reference \u00B7 length not measured" }); if (e) { setErr(e.msg ?? "That connection was refused."); return; } done(); } }, "Connect reference")) : h("p", { className: "glp-dim" }, "There is no free reference output in the show. Add a sync generator or DA in Racks, then connect it here."),
+        h("p", { className: "glp-faint" }, tgt.length ? `Lands on ${tgt[0].label}.` : "This unit has no reference port recorded, so a REF IN port is added (user defined, not verified)."), h("p", { className: "glp-faint" }, "The cable is planned as 6 ft stock and stays Not verified until its run is measured."), err && h("p", { className: "glp-bad", role: "alert" }, err)));
+    }
+    if (i.kind === "noin") return h("div", { className: "gln-fix" }, head, h("div", { className: "gln-card" }, h("p", { className: "glp-dim" }, "Connect its input in the rack builder's Cabling view (click an output, then this input), or set the source you expect so the gap is tracked."), h(LinkBtn, { to: href("racks", "builder") }, "Open rack cabling \u2192")));
+    if (i.kind === "cam") return h("div", { className: "gln-fix" }, head, h(Btn, { primary: true, onClick: () => GLProd.cam?.MatchModal && openModal({ component: GLProd.cam.MatchModal, props: {} }) }, "Review and confirm camera matches"));
+    return head;
+  }
+  function SystemMapView() {
+    const f = useFile();
+    const G = useMemo(() => netGraph(f), [f]);
+    const iss = useMemo(() => netIssues(f, G), [f, G]);
+    const nodes = Object.values(G.nodes);
+    const first = nodes.find((n) => n.cls === "PRD" && n.g?.kind === "ledproc") ?? nodes.find((n) => n.lane >= 0);
+    const [sel, setSel] = useState(first?.id ?? null);
+    const [issue, setIssue] = useState(null);
+    const [rail, setRail] = useState(true);
+    const [lay, setLay] = useState({ Video: true, Reference: true, Network: false, Comms: false, Power: false });
+    const box = R2().useRef(null), [wires, setWires] = useState({ w: 0, h: 0, p: [] });
+    const cur = sel && G.nodes[sel] ? sel : first?.id;
+    const T = cur ? netTrace(f, G, cur) : null, D = cur ? netDown(f, G, cur) : new Set();
+    const lit = new Set([...(T?.path ?? []), ...D]);
+    const flagOf = (id) => { const m = iss.filter((i) => i.dev === id || i.router === id); return m.length ? NET_SEV[m.some((i) => i.sev === "bad") ? "bad" : m.some((i) => i.sev === "warn") ? "warn" : "unv"][1] : null; };
+    useEffect(() => {
+      const el = box.current; if (!el) return;
+      const draw = () => {
+        const R = el.getBoundingClientRect(), byId = new Map([...el.querySelectorAll("[data-id]")].map((x2) => [x2.dataset.id, x2])), pos = (id) => { const e = byId.get(id); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left - R.left, r: r.right - R.left, y: r.top - R.top + r.height / 2 }; };
+        const p = [];
+        for (const e of G.edges) { if (!lay[e.lay]) continue; const a = pos(e.from), b = pos(e.to); if (!a || !b) continue; const fwd = a.r <= b.l + 1, x1 = fwd ? a.r : a.l, x2 = fwd ? b.l : b.r, mx = (x1 + x2) / 2; p.push({ k: `${e.from}${e.to}${e.lay}`, d: `M${x1} ${a.y} C${mx} ${a.y} ${mx} ${b.y} ${x2} ${b.y}`, hot: lit.has(e.from) && lit.has(e.to), un: e.unmeasured > 0, lay: e.lay, n: e.n, lx: mx, ly: (a.y + b.y) / 2 }); }
+        setWires({ w: R.width, h: R.height, p });
+      };
+      draw(); const ro = new ResizeObserver(draw); ro.observe(el); return () => ro.disconnect();
+    }, [f, cur, lay.Video, lay.Reference, lay.Network, lay.Comms, lay.Power]);
+    if (!f.production) return h(Empty, { title: "No production yet." });
+    const LCOL = { Video: "#7FD6CF", Reference: "#D4B483", Network: "#9AA6B2", Comms: "#C9A227", Power: "#F5D547" };
+    const n = cur ? G.nodes[cur] : null, st = cur ? netStages(f, G, cur, iss) : null, ex = cur ? netSt(f).expect?.[cur] : null;
+    const pick = (id) => { setSel(id); setIssue(null); };
+    const curIssue = iss.find((i) => i.id === issue) ?? null;
+    const counts = ["bad", "warn", "unv"].map((s) => iss.filter((i) => i.sev === s).length);
+    const reach = (cls) => { const devs = nodes.filter((x2) => x2.cls === cls); return devs; };
+    const refNeed = nodes.filter(NET_NEEDS_REF);
+    const myCab = cur ? [...(G.into.get(cur) ?? []).map((r) => ["in", r]), ...(G.outOf.get(cur) ?? []).map((r) => ["out", r])] : [];
+    return h("div", { className: "gln" },
+      h("div", { className: "glp-head" }, h("div", null, h("div", { className: "gln-cap" }, "Production \u00B7 one connected system"), h("h2", null, "System map")),
+        h(Pill, { tone: counts[0] ? "bad" : "ok" }, `${counts[0]} blocking`), h(Pill, { tone: counts[1] ? "warn" : "ok" }, `${counts[1]} warning${counts[1] === 1 ? "" : "s"}`), h(Pill, { tone: counts[2] ? "warn" : "ok" }, `${counts[2]} not verified`),
+        h("span", { className: "glp-sp" }), h(Btn, { small: true, onClick: () => setRail(!rail), "aria-pressed": rail }, rail ? "Hide issues" : `Issues \u00B7 ${iss.length}`), h(LinkBtn, { small: true, to: prodHref("scope") }, "Production scope")),
+      h("div", { className: "gln-layers", role: "group", "aria-label": "Layers" }, h("span", { className: "gln-cap" }, "Layers"), Object.keys(lay).map((k) => h("button", { key: k, type: "button", className: "gln-lay", "aria-pressed": lay[k], style: { "--c": LCOL[k] }, onClick: () => setLay({ ...lay, [k]: !lay[k] }) }, k)), h("span", { className: "glp-faint" }, "Solid: measured run \u00B7 dashed: length not measured \u00B7 click a stencil to trace it")),
+      h("div", { className: "gln-grid", "data-rail": rail || void 0 },
+        rail && h("aside", { className: "gln-rail", "aria-label": "Issues to fix" }, h("div", { className: "gln-cap" }, `Issues to fix \u00B7 ${iss.length}`),
+          !iss.length && h("p", { className: "glp-ok" }, "Nothing open. Every traced path is complete."),
+          ["bad", "warn", "unv"].map((s) => { const g = iss.filter((i) => i.sev === s); return g.length ? h("div", { key: s }, h("div", { className: "gln-cap", style: { color: NET_SEV[s][1], margin: "10px 0 6px" } }, `${NET_SEV[s][0]} \u00B7 ${g.length}`), g.slice(0, 40).map((i) => h("button", { key: i.id, type: "button", className: "gln-iss", "aria-pressed": issue === i.id, onClick: () => { setIssue(i.id); i.dev && setSel(i.dev); } }, h("i", { style: { background: NET_SEV[s][1] } }), i.t, h("small", null, i.w)))) : null; })),
+        h("div", { className: "gln-main" },
+          h("div", { className: "gln-lanes", ref: box },
+            h("svg", { className: "gln-wires", width: wires.w, height: wires.h, viewBox: `0 0 ${wires.w || 1} ${wires.h || 1}`, "aria-hidden": "true" }, wires.p.map((p) => h("g", { key: p.k }, h("path", { d: p.d, fill: "none", stroke: p.hot ? LCOL[p.lay] : "#3A4350", strokeWidth: p.hot ? 2.2 : 1, strokeOpacity: p.hot ? 1 : 0.7, strokeDasharray: p.un ? "5 4" : void 0 }), p.n > 1 && p.hot && h("text", { x: p.lx, y: p.ly - 4, textAnchor: "middle", className: "gln-wn" }, `\u00D7${p.n}`)))),
+            NET_LANES.map((nm, li) => { const L = nodes.filter((x2) => x2.lane === li).sort((a, b) => a.cls.localeCompare(b.cls) || a.d.label.localeCompare(b.d.label, void 0, { numeric: true })); return h("div", { key: nm, className: "gln-lane" }, h("div", { className: "gln-cap" }, `${nm} \u00B7 ${L.length}`), L.length ? L.map((x2) => h(NetStencil, { key: x2.id, n: x2, on: x2.id === cur, dim: !lit.has(x2.id), flag: flagOf(x2.id), onPick: pick })) : h("p", { className: "glp-faint" }, "None in this show yet")); })),
+          h("div", { className: "gln-infra" }, h("div", { className: "gln-cap", style: { gridColumn: "1/-1" } }, "Shared infrastructure \u00B7 what it reaches"),
+            h("span", { className: "glp-dim" }, "Reference"), h("div", null, reach("REF").map((x2) => h("button", { key: x2.id, type: "button", className: "gln-chip", onClick: () => pick(x2.id) }, x2.d.label)), refNeed.map((x2) => h("button", { key: x2.id, type: "button", className: "gln-chip", "data-s": netHasRef(f, G, x2.id) ? "ok" : "gap", onClick: () => pick(x2.id) }, `${x2.d.label}${netHasRef(f, G, x2.id) ? "" : " \u00B7 no reference"}`)), !refNeed.length && h("span", { className: "glp-faint" }, "Nothing that needs reference yet")),
+            ...NET_INFRA.slice(1).flatMap(([cls, nm]) => { const L = reach(cls), layer = { NET: "Network", COM: "Comms", PWR: "Power" }[cls]; return [h("span", { key: cls + "l", className: "glp-dim" }, nm), h("div", { key: cls + "c" }, L.length ? L.slice(0, 24).map((x2) => { const k = [...(G.outOf.get(x2.id) ?? []), ...(G.into.get(x2.id) ?? [])].filter((r) => r.lay === layer).length; return h("button", { key: x2.id, type: "button", className: "gln-chip", "data-s": k ? "ok" : void 0, onClick: () => pick(x2.id) }, `${x2.d.label}${k ? ` \u00B7 ${k}` : " \u00B7 not cabled"}`); }) : h("span", { className: "glp-faint" }, "None in this show yet"), L.length > 24 && h("span", { className: "glp-faint" }, ` +${L.length - 24} more`))]; }))),
+        h("aside", { className: "gln-insp", "aria-label": "Inspector" },
+          curIssue ? F2(h(NetFix, { key: curIssue.id, f, G, i: curIssue, done: () => setIssue(null) }), h(Btn, { small: true, onClick: () => setIssue(null) }, "Back to the inspector"))
+          : n ? F2(
+            h("div", { className: "gln-ih", style: { "--c": NET_CLS[n.cls][0] } }, h("span", { className: "gln-code" }, n.cls), h("div", null, h("b", null, n.d.label), h("small", null, [n.g?.name ?? NET_CLS[n.cls][1], n.d.rack?.rackId ? `${f.racks[n.d.rack.rackId]?.name} \u00B7 RU ${n.d.rack.ru}` : "not racked"].join(" \u00B7 ")))),
+            h("div", { className: "gln-card" }, h("div", { className: "gln-cap" }, "Completion \u00B7 tracked separately"), h(NetLadder, { st }), h("p", { className: "glp-faint" }, st[5] ? "Owned by a production system." : "Not yet owned by a production system.")),
+            n.lane >= 3 || n.cls === "SWT" ? h("div", { className: "gln-card" }, h("div", { className: "gln-cap" }, "Expected vs traced source"),
+              h("div", { className: "gln-row" }, h("span", { className: "glp-dim" }, "Expected"), h(Select, { value: ex?.src ?? "", onChange: (v) => netSet(`${n.d.label}: expected source ${f.devices[v]?.label ?? "cleared"}`, (N) => { if (v) N.expect[n.id] = { src: v, at: now() }; else delete N.expect[n.id]; }), options: [["", "Not set"], ...nodes.filter((x2) => ["CAM", "ROB", "POV", "MSV"].includes(x2.cls) || netIsSwitcher(f, x2.d)).map((x2) => [x2.id, x2.d.label])] })),
+              h("div", { className: "gln-row" }, h("span", { className: "glp-dim" }, "Traced"), h("span", { className: ex?.src ? T.sources.has(ex.src) ? "glp-ok" : "glp-bad" : "" }, [...T.sources].map((s) => f.devices[s]?.label).join(", ") || "nothing yet")),
+              T.gaps.slice(0, 3).map((g, k) => h("div", { key: k, className: "glp-bad", style: { fontSize: 12.5 } }, g.text))) : null,
+            h("div", { className: "gln-card" }, h("div", { className: "gln-cap" }, `Connections & cables \u00B7 ${myCab.length}`), myCab.slice(0, 14).map(([dir, r]) => h("div", { key: r.c.id, className: "gln-row" }, h("span", null, r.c.cable_tag, h("span", { className: "glp-dim" }, dir === "in" ? ` \u2190 ${f.devices[r.from]?.label ?? "?"}` : ` \u2192 ${f.devices[r.to]?.label ?? "?"}`)), h("span", { className: netMeasured(r.c) ? "glp-dim" : "glp-warn" }, netMeasured(r.c) ? `${r.c.length_measured_ft ?? r.c.length_feet} ft measured` : `${r.c.length_feet ?? "?"} ft stock \u00B7 not measured`))), myCab.length > 14 && h("p", { className: "glp-faint" }, `+${myCab.length - 14} more in Cables`), !myCab.length && h("p", { className: "glp-faint" }, "No cables on this unit yet. Connect it in the rack builder's Cabling view.")),
+            (() => { const m = iss.filter((i) => i.dev === n.id || i.router === n.id); return h("div", { className: "gln-card" }, h("div", { className: "gln-cap" }, `Open on this unit \u00B7 ${m.length}`), m.length ? m.map((i) => h("button", { key: i.id, type: "button", className: "gln-iss", onClick: () => setIssue(i.id) }, h("i", { style: { background: NET_SEV[i.sev][1] } }), i.t, h("small", null, "Fix \u2192"))) : h("p", { className: "glp-ok" }, "Nothing open")); })()
+          ) : h("p", { className: "glp-dim" }, "Click a stencil to inspect it."))));
+  }
+  // ===================== Venue seat view: pick a section or seat, see the stage from there =====================
+  // Seating lives on the same venue grid as every piece (feet; x across, y toward the audience, z up).
+  // Sections generated from measurements are marked Estimated until a seating chart or survey replaces them.
+  var SEAT_EYE = { seated: 3.8, standing: 5.3 };
+  function seatDefaults(f) {
+    const v = f.venue ?? {}, deck = (v.pieces ?? []).find((p) => p.kind === "deck");
+    const front = deck ? deck.y + deck.d / 2 : 30, tpl = v.template ?? "arena";
+    const big = /stadium/.test(tpl), hall = /boardwalk/.test(tpl);
+    return {
+      front: Math.round(front), floorW: big ? 160 : hall ? 110 : 90, floorL: big ? 300 : hall ? 200 : 180, floorRows: 3, floorCols: 3, floorStand: false,
+      lower: { gap: 8, depth: big ? 70 : 50, z0: 4, z1: big ? 40 : 28, sections: 14 },
+      upper: { on: true, gap: 18, depth: big ? 60 : 45, z0: big ? 60 : 42, z1: big ? 110 : 72, sections: 16 },
+      sideStart: Math.round(front - 10)
+    };
+  }
+  function seatRing(P, o) {
+    // a U around the floor, open at the stage end: house-right side, back corners, house-left side
+    const xL = -(P.floorW / 2 + o), xR = P.floorW / 2 + o, yB = P.front + P.floorL + o, yS = P.sideStart, r = Math.min(o + 25, (xR - xL) / 2 - 1);
+    const pts = [];
+    const line = (a, b, n) => { for (let i = 0; i <= n; i++) pts.push([a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]); };
+    const arc = (cx, cy, a0, a1, n) => { for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } };
+    line([xL, yS], [xL, yB - r], 12); arc(xL + r, yB - r, Math.PI, Math.PI / 2, 10); line([xL + r, yB], [xR - r, yB], 14); arc(xR - r, yB - r, Math.PI / 2, 0, 10); line([xR, yB - r], [xR, yS], 12);
+    const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const at = (s) => { const d = s * L[L.length - 1]; let i = 1; while (i < L.length - 1 && L[i] < d) i++; const t = (d - L[i - 1]) / ((L[i] - L[i - 1]) || 1); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t]; };
+    return at;
+  }
+  function seatGenerate(f, P) {
+    const S = [];
+    // floor: a grid of flat blocks between the stage front and the back of the floor
+    const fw = P.floorW / P.floorCols, fl = (P.floorL - 10) / P.floorRows;
+    for (let r = 0; r < P.floorRows; r++) for (let c = 0; c < P.floorCols; c++) {
+      const x0 = -P.floorW / 2 + c * fw, y0 = P.front + 10 + r * fl;
+      S.push({ id: `F${r + 1}${String.fromCharCode(65 + c)}`, name: `Floor ${String.fromCharCode(65 + r * P.floorCols + c)}`, tier: "floor", inner: [[x0 + 2, y0], [x0 + fw - 2, y0]], outer: [[x0 + 2, y0 + fl - 2], [x0 + fw - 2, y0 + fl - 2]], z0: 0, z1: 0, posture: P.floorStand ? "standing" : "seated" });
+    }
+    const tier = (T, base, o, label) => {
+      const ai = seatRing(P, o), ao = seatRing(P, o + T.depth), n = T.sections;
+      for (let k = 0; k < n; k++) {
+        const s0 = k / n, s1 = (k + 1) / n, m = 6, inner = [], outer = [];
+        for (let j = 0; j <= m; j++) { const s = s0 + (s1 - s0) * j / m; inner.push(ai(s)); outer.push(ao(s)); }
+        S.push({ id: `${base + k + 1}`, name: `${label} ${base + k + 1}`, tier: label.toLowerCase(), inner, outer, z0: T.z0, z1: T.z1, posture: "seated" });
+      }
+    };
+    tier(P.lower, 100, P.lower.gap, "Lower");
+    P.upper.on && tier(P.upper, 200, P.lower.gap + P.lower.depth + P.upper.gap, "Upper");
+    return S;
+  }
+  /** The eye point for a section: row (0 front … 1 back) and place along the row (0 … 1). */
+  function seatEye(sec, row = 0.5, along = 0.5, posture) {
+    const pick = (arr) => { const t = along * (arr.length - 1), i = Math.min(arr.length - 2, Math.floor(t)), u = t - i; return arr.length === 1 ? arr[0] : [arr[i][0] + (arr[i + 1][0] - arr[i][0]) * u, arr[i][1] + (arr[i + 1][1] - arr[i][1]) * u]; };
+    const a = pick(sec.inner), b = pick(sec.outer);
+    return [a[0] + (b[0] - a[0]) * row, a[1] + (b[1] - a[1]) * row, sec.z0 + (sec.z1 - sec.z0) * row + SEAT_EYE[posture ?? sec.posture ?? "seated"]];
+  }
+  // ---- geometry shared with the Venue 3D view: local (lx, ly) -> world uses the same rotation rule ----
+  function seatLoc(o, lx, ly) { const a = (o.rot ?? 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [o.x + lx * c + ly * s, o.y + lx * s - ly * c]; }
+  function seatToLocal(o, X, Y) { const a = (o.rot ?? 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), dx = X - o.x, dy = Y - o.y; return [dx * c + dy * s, dx * s - dy * c]; }
+  function seatBlocks(E, S, o) {
+    // segment E->S against the piece's box, in its own frame
+    const [ex, ey] = seatToLocal(o, E[0], E[1]), [sx, sy] = seatToLocal(o, S[0], S[1]);
+    const p0 = [ex, ey, E[2]], d = [sx - ex, sy - ey, S[2] - E[2]], lo = [-o.w / 2, -o.d / 2, o.z ?? 0], hi = [o.w / 2, o.d / 2, (o.z ?? 0) + o.h];
+    let t0 = 0.002, t1 = 0.998;
+    for (let i = 0; i < 3; i++) {
+      if (Math.abs(d[i]) < 1e-9) { if (p0[i] < lo[i] || p0[i] > hi[i]) return false; continue; }
+      let a = (lo[i] - p0[i]) / d[i], b = (hi[i] - p0[i]) / d[i]; if (a > b) [a, b] = [b, a];
+      t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return false;
+    }
+    return true;
+  }
+  function seatScreens(f) { return (f.venue?.pieces ?? []).filter((p) => p.kind === "led" || p.kind === "imag"); }
+  function seatMetrics(f, E) {
+    const all = f.venue?.pieces ?? [], out = [];
+    for (const s of seatScreens(f)) {
+      const C = [...seatLoc(s, 0, -s.d / 2), (s.z ?? 0) + s.h / 2];
+      const a = (s.rot ?? 0) * Math.PI / 180, n = [-Math.sin(a), Math.cos(a)];
+      const v = [E[0] - C[0], E[1] - C[1], E[2] - C[2]], dist = Math.hypot(...v), hd = Math.hypot(v[0], v[1]) || 1e-6;
+      const off = Math.acos(Math.max(-1, Math.min(1, (v[0] * n[0] + v[1] * n[1]) / hd))) * 180 / Math.PI;
+      const vert = Math.atan2(v[2], hd) * 180 / Math.PI, behind = off > 90;
+      const appH = 2 * Math.atan(s.h / 2 / dist) * 180 / Math.PI;
+      // 5 x 3 sample points over the face; a sample is blocked if any other piece's box lies on the line of sight
+      let blocked = 0, total = 0; const by = new Set();
+      const others = all.filter((o) => o.id !== s.id && !(o.kind === "rack" && o.h < 1.5 && (o.z ?? 0) > 0) && o.w > 0 && o.d > 0 && o.h > 0);
+      for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) {
+        const lx = -s.w / 2 + s.w * (i + 0.5) / 5, z = (s.z ?? 0) + s.h * (j + 0.5) / 3, P2 = [...seatLoc(s, lx, -s.d / 2 - 0.05), z];
+        total++; const hit = others.find((o) => seatBlocks(E, P2, o)); if (hit) { blocked++; by.add(hit.name ?? hit.kind); }
+      }
+      const wall = s.wallId ? f.ledWalls?.[s.wallId] : null;
+      out.push({ id: s.id, name: s.name, dist, off, vert, behind, appH, blockedPct: Math.round(blocked / total * 100), by: [...by], wall });
+    }
+    return out;
+  }
+  // ---- perspective renderer (canvas) ----
+  function seatRender(cv, f, E, T, hfov, sel) {
+    const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nrm = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+    const fw = nrm(sub(T, E)), rt = nrm(cross(fw, [0, 0, 1])), up = cross(rt, fw), F = W / 2 / Math.tan(hfov * Math.PI / 360), NEAR = 0.3;
+    const cam = (p) => { const v = sub(p, E); return [dot(v, rt), dot(v, up), dot(v, fw)]; };
+    const clip = (poly) => { const out = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], ai = a[2] >= NEAR, bi = b[2] >= NEAR; if (ai) out.push(a); if (ai !== bi) { const t = (NEAR - a[2]) / (b[2] - a[2]); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, NEAR]); } } return out; };
+    const scr = (c) => [W / 2 + c[0] / c[2] * F, H / 2 - c[1] / c[2] * F];
+    const faces = [];
+    const add = (pts, fill, stroke, label, alpha = 1) => { const c = clip(pts.map(cam)); if (c.length < 3) return; const depth = c.reduce((a, p) => a + p[2], 0) / c.length; faces.push({ s: c.map(scr), depth, fill, stroke, label, alpha }); };
+    // ground and seating
+    const ext = 420; add([[-ext, -60, 0], [ext, -60, 0], [ext, ext * 1.4, 0], [-ext, ext * 1.4, 0]], "#151A20", null);
+    const secs = f.venue?.seating?.sections ?? [];
+    for (const s of secs) {
+      const m = s.inner.length;
+      for (let j = 0; j < m - 1 || m === 1 && j === 0; j++) {
+        const a = s.inner[j], b = s.inner[Math.min(j + 1, m - 1)], c = s.outer[Math.min(j + 1, m - 1)], d = s.outer[j];
+        add([[a[0], a[1], s.z0], [b[0], b[1], s.z0], [c[0], c[1], s.z1], [d[0], d[1], s.z1]], s.id === sel ? "#1E4B4A" : s.tier === "floor" ? "#1C232C" : s.tier === "upper" ? "#262B33" : "#2A3039", "#3A4350");
+        if (m === 1) break;
+      }
+      if (s.tier !== "floor") { const a = s.inner[0], b = s.inner[m - 1]; add([[a[0], a[1], 0], [b[0], b[1], 0], [b[0], b[1], s.z0], [a[0], a[1], s.z0]], "#20262E", "#2E3640"); }
+    }
+    const COL = { deck: "#3A4048", truss: "#9AA0A8", foh: "#4A5160", vworld: "#2B3038", rack: "#5A606A", cam: "#4C8DFF", pa: "#6B6F76" };
+    for (const o of f.venue?.pieces ?? []) {
+      if (!(o.w > 0 && o.d > 0 && o.h > 0)) continue;
+      const z0 = o.z ?? 0, z1 = z0 + o.h, c4 = [[-o.w / 2, -o.d / 2], [o.w / 2, -o.d / 2], [o.w / 2, o.d / 2], [-o.w / 2, o.d / 2]].map(([lx, ly]) => seatLoc(o, lx, ly));
+      const screen = o.kind === "led" || o.kind === "imag", base = screen ? "#1B2633" : COL[o.kind] ?? "#4A5058";
+      const sides = [[0, 1], [1, 2], [2, 3], [3, 0]];
+      for (const [i, j] of sides) {
+        const isFront = screen && i === 0;
+        add([[...c4[i], z0], [...c4[j], z0], [...c4[j], z1], [...c4[i], z1]], isFront ? "#2E7FA8" : base, isFront ? "#9FE0F2" : "#11151A", isFront ? o.name : null);
+      }
+      add(c4.map((p) => [...p, z1]), base, "#11151A");
+    }
+    faces.sort((a, b) => b.depth - a.depth);
+    ctx.fillStyle = "#0E1218"; ctx.fillRect(0, 0, W, H);
+    // sky / roof band
+    ctx.fillStyle = "#0B0E13"; ctx.fillRect(0, 0, W, H * 0.04);
+    for (const fc of faces) {
+      ctx.beginPath(); fc.s.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+      ctx.globalAlpha = fc.alpha; ctx.fillStyle = fc.fill; ctx.fill(); ctx.globalAlpha = 1;
+      if (fc.stroke) { ctx.strokeStyle = fc.stroke; ctx.lineWidth = 1; ctx.stroke(); }
+      if (fc.label) { const cx = fc.s.reduce((a, p) => a + p[0], 0) / fc.s.length, cy = fc.s.reduce((a, p) => a + p[1], 0) / fc.s.length, sz = Math.max(10, Math.min(18, (Math.max(...fc.s.map((p) => p[0])) - Math.min(...fc.s.map((p) => p[0]))) / 8)); ctx.font = `600 ${sz}px ui-sans-serif,system-ui`; ctx.fillStyle = "#E8F7FC"; ctx.textAlign = "center"; ctx.fillText(fc.label, cx, cy); }
+    }
+  }
+  function SeatPlan({ f, sel, onSel, E }) {
+    const secs = f.venue?.seating?.sections ?? [], pcs = f.venue?.pieces ?? [];
+    const xs = [], ys = [];
+    for (const s of secs) for (const p of [...s.inner, ...s.outer]) { xs.push(p[0]); ys.push(p[1]); }
+    for (const o of pcs) { xs.push(o.x - o.w / 2, o.x + o.w / 2); ys.push(o.y - o.d / 2, o.y + o.d / 2); }
+    if (!xs.length) return null;
+    const x0 = Math.min(...xs) - 10, x1 = Math.max(...xs) + 10, y0 = Math.min(...ys) - 10, y1 = Math.max(...ys) + 10;
+    const poly = (s) => [...s.inner, ...[...s.outer].reverse()].map((p) => p.join(",")).join(" ");
+    return h("svg", { viewBox: `${x0} ${y0} ${x1 - x0} ${y1 - y0}`, className: "gls-plan", role: "group", "aria-label": "Seating plan: click a section" },
+      pcs.map((o) => { const c = [[-o.w / 2, -o.d / 2], [o.w / 2, -o.d / 2], [o.w / 2, o.d / 2], [-o.w / 2, o.d / 2]].map(([a, b]) => seatLoc(o, a, b).join(",")).join(" "); return h("polygon", { key: o.id, points: c, fill: o.kind === "led" || o.kind === "imag" ? "#2E7FA8" : o.kind === "deck" ? "#3A4048" : "#4A5058", stroke: "#11151A", strokeWidth: 0.6 }); }),
+      secs.map((s) => h("polygon", { key: s.id, points: poly(s), className: "gls-sec", "data-on": s.id === sel || void 0, onClick: () => onSel(s.id) }, h("title", null, s.name))),
+      secs.map((s) => { const m = seatEye(s, 0.5, 0.5); return h("text", { key: "t" + s.id, x: m[0], y: m[1], className: "gls-lab", textAnchor: "middle", dominantBaseline: "middle", style: { fontSize: Math.max(4, (x1 - x0) / 70) } }, s.id); }),
+      E && h("circle", { cx: E[0], cy: E[1], r: Math.max(2, (x1 - x0) / 150), fill: "#7FD6CF", stroke: "#0B0E13", strokeWidth: 0.8 }));
+  }
+  function SeatSetup({ f, onDone }) {
+    const [P, setP] = useState(() => f.venue?.seating?.params ?? seatDefaults(f));
+    const num = (lab, path, step = 1) => { const get = () => path.reduce((o, k) => o[k], P); return h("label", { className: "gls-num" }, h("span", null, lab), h("input", { type: "number", step, value: get(), onChange: (e) => { const v = parseFloat(e.target.value); if (!isFinite(v)) return; const c = clone(P); let o = c; for (const k of path.slice(0, -1)) o = o[k]; o[path[path.length - 1]] = v; setP(c); } })); };
+    const gen = () => { commit("Generate venue seating (estimated)", (y) => { y.venue = { ...y.venue ?? {} }; y.venue.seating = { source: "estimated", note: "Generated from measurements in GENLOCK; replace with the venue's seating chart when you have it.", params: P, sections: seatGenerate(y, P), at: now() }; }, ["venue"]); onDone?.(); };
+    return h("div", { className: "gls-setup" },
+      h("p", { className: "glp-dim" }, "Seating is generated from a few measurements on the venue grid (feet; the stage front is at y = ", P.front, "). Every section is marked Estimated until it is checked against the venue's seating chart."),
+      h("div", { className: "gls-grid" },
+        h("fieldset", null, h("legend", null, "Floor"), num("Stage front (y)", ["front"]), num("Floor width", ["floorW"]), num("Floor length", ["floorL"]), num("Blocks across", ["floorCols"]), num("Blocks deep", ["floorRows"]), h("label", { className: "gls-num" }, h("span", null, "Floor is standing"), h("input", { type: "checkbox", checked: !!P.floorStand, onChange: (e) => setP({ ...P, floorStand: e.target.checked }) }))),
+        h("fieldset", null, h("legend", null, "Lower bowl"), num("Gap from floor", ["lower", "gap"]), num("Depth", ["lower", "depth"]), num("Front row height", ["lower", "z0"]), num("Back row height", ["lower", "z1"]), num("Sections", ["lower", "sections"]), num("Sides start at y", ["sideStart"])),
+        h("fieldset", null, h("legend", null, "Upper bowl"), h("label", { className: "gls-num" }, h("span", null, "Has an upper bowl"), h("input", { type: "checkbox", checked: !!P.upper.on, onChange: (e) => setP({ ...P, upper: { ...P.upper, on: e.target.checked } }) })), num("Gap behind lower", ["upper", "gap"]), num("Depth", ["upper", "depth"]), num("Front row height", ["upper", "z0"]), num("Back row height", ["upper", "z1"]), num("Sections", ["upper", "sections"]))),
+      h(Btn, { primary: true, onClick: gen }, f.venue?.seating ? "Regenerate seating" : "Generate seating"));
+  }
+  function SeatViewer({ onClose }) {
+    const f = useFile();
+    const secs = f.venue?.seating?.sections ?? [];
+    const [sel, setSel] = useState(secs.find((s) => s.tier === "lower")?.id ?? secs[0]?.id ?? null);
+    const [row, setRow] = useState(0.5), [along, setAlong] = useState(0.5), [post, setPost] = useState(""), [tgt, setTgt] = useState("stage"), [fov, setFov] = useState(60), [setup, setSetup] = useState(!secs.length), [name, setName] = useState("");
+    const cv = R2().useRef(null);
+    const sec = secs.find((s) => s.id === sel) ?? null;
+    const E = sec ? seatEye(sec, row, along, post || sec.posture) : null;
+    const deck = (f.venue?.pieces ?? []).find((p) => p.kind === "deck"), scr = seatScreens(f);
+    const T = (() => { const s = scr.find((x2) => x2.id === tgt); if (s) return [...seatLoc(s, 0, -s.d / 2), (s.z ?? 0) + s.h / 2]; return deck ? [deck.x, deck.y, (deck.h ?? 6) + 10] : [0, 10, 15]; })();
+    const M = E ? seatMetrics(f, E) : [];
+    useEffect(() => { if (cv.current && E && !setup) seatRender(cv.current, f, E, T, fov, sel); });
+    const vps = f.venue?.viewpoints ?? [];
+    const save = () => { const nm = name.trim() || `${sec.name} \u00B7 ${row < 0.25 ? "front" : row > 0.75 ? "back" : "middle"} rows`; commit(`Save viewpoint ${nm}`, (y) => { y.venue = { ...y.venue }; y.venue.viewpoints = [...y.venue.viewpoints ?? [], { id: uid(), name: nm, sec: sel, row, along, posture: post, target: tgt, fov, at: now() }]; }, ["venue", "binder"]); setName(""); };
+    const go = (v) => { setSel(v.sec); setRow(v.row); setAlong(v.along); setPost(v.posture ?? ""); setTgt(v.target ?? "stage"); setFov(v.fov ?? 60); };
+    const snap = () => { try { const a = document.createElement("a"); a.href = cv.current.toDataURL("image/png"); a.download = `View from ${sec?.name ?? "seat"}.png`; a.click(); } catch {} };
+    const tone = (m) => m.behind ? "bad" : m.blockedPct >= 50 ? "bad" : m.blockedPct > 0 || m.off > 60 ? "warn" : "ok";
+    return A().createPortal(h("div", { className: "gls-veil glp", role: "dialog", "aria-modal": "true", "aria-label": "Seat view", onKeyDown: (e) => { e.key === "Escape" && onClose(); } },
+      h("div", { className: "gls" },
+        h("div", { className: "gls-head" }, h("div", null, h("div", { className: "gln-cap" }, "Venue \u00B7 seat view"), h("h2", null, sec ? `View from ${sec.name}` : "Seat view")),
+          f.venue?.seating && h(Pill, { tone: "warn", title: f.venue.seating.note }, f.venue.seating.source === "estimated" ? "Seating estimated" : "Seating from chart"),
+          h("span", { className: "glp-sp" }), secs.length > 0 && h(Btn, { small: true, onClick: () => setSetup(!setup) }, setup ? "Back to the view" : "Seating measurements"), h(Btn, { small: true, onClick: onClose }, "Close")),
+        setup || !secs.length ? h(SeatSetup, { f, onDone: () => setSetup(false) }) : h("div", { className: "gls-body" },
+          h("div", { className: "gls-left" },
+            h(SeatPlan, { f, sel, onSel: setSel, E }),
+            h("label", { className: "gls-num" }, h("span", null, "Section"), h(Select, { value: sel ?? "", onChange: setSel, options: secs.map((s) => [s.id, s.name]) })),
+            h("label", { className: "gls-num" }, h("span", null, `Row \u00B7 ${row < 0.2 ? "front" : row > 0.8 ? "back" : "middle"}`), h("input", { type: "range", min: 0, max: 1, step: 0.05, value: row, onChange: (e) => setRow(+e.target.value) })),
+            h("label", { className: "gls-num" }, h("span", null, "Along the row"), h("input", { type: "range", min: 0, max: 1, step: 0.05, value: along, onChange: (e) => setAlong(+e.target.value) })),
+            h("label", { className: "gls-num" }, h("span", null, "Eye height"), h(Select, { value: post || sec?.posture || "seated", onChange: setPost, options: [["seated", "Seated (3.8 ft)"], ["standing", "Standing (5.3 ft)"]] })),
+            h("label", { className: "gls-num" }, h("span", null, "Look at"), h(Select, { value: tgt, onChange: setTgt, options: [["stage", "Stage centre"], ...scr.map((s) => [s.id, s.name])] })),
+            h("label", { className: "gls-num" }, h("span", null, `Field of view \u00B7 ${fov}\u00B0`), h("input", { type: "range", min: 30, max: 100, step: 5, value: fov, onChange: (e) => setFov(+e.target.value) }))),
+          h("div", { className: "gls-mid" },
+            h("canvas", { ref: cv, width: 960, height: 540, className: "gls-cv", role: "img", "aria-label": sec ? `Perspective from ${sec.name}` : "Perspective" }),
+            E && h("div", { className: "glp-faint" }, `Eye at x ${Math.round(E[0]) || 0} \u00B7 y ${Math.round(E[1]) || 0} \u00B7 ${E[2].toFixed(1)} ft high \u00B7 boxes drawn from the venue pieces; curved walls are drawn flat`),
+            h("div", { className: "gls-save" }, h("input", { value: name, placeholder: "Name this viewpoint (optional)", onChange: (e) => setName(e.target.value) }), h(Btn, { small: true, onClick: save }, "Save viewpoint"), h(Btn, { small: true, onClick: snap }, "Download image")),
+            vps.length > 0 && h("div", { className: "gls-vps" }, vps.map((v) => h("span", { key: v.id, className: "gls-vp" }, h("button", { type: "button", onClick: () => go(v) }, v.name), h("button", { type: "button", "aria-label": `Remove ${v.name}`, onClick: () => commit(`Remove viewpoint ${v.name}`, (y) => { y.venue.viewpoints = (y.venue.viewpoints ?? []).filter((x2) => x2.id !== v.id); }, ["venue"]) }, "\u00D7"))))),
+          h("div", { className: "gls-right" }, h("div", { className: "gln-cap" }, "Screens from this seat"),
+            !M.length && h("p", { className: "glp-faint" }, "No screens placed in the venue yet."),
+            M.map((m) => h("div", { key: m.id, className: "gln-card" },
+              h("div", { className: "gln-row" }, h("b", null, m.name), h(Pill, { tone: tone(m) }, m.behind ? "Behind the screen" : m.blockedPct ? `${m.blockedPct}% blocked` : "Clear view")),
+              h("div", { className: "gln-row" }, h("span", { className: "glp-dim" }, "Distance"), h("span", null, `${Math.round(m.dist)} ft`)),
+              h("div", { className: "gln-row" }, h("span", { className: "glp-dim" }, "Off-axis"), h("span", { className: m.off > 60 ? "glp-warn" : "" }, `${Math.round(m.off)}\u00B0 across \u00B7 ${Math.abs(Math.round(m.vert))}\u00B0 ${m.vert >= 0 ? "above" : "below"}`)),
+              h("div", { className: "gln-row" }, h("span", { className: "glp-dim" }, "Looks as tall as"), h("span", null, `${m.appH.toFixed(1)}\u00B0 of view`)),
+              m.by.length > 0 && h("div", { className: "glp-warn", style: { fontSize: 12 } }, `Blocked by ${m.by.slice(0, 3).join(", ")}`))),
+            h("p", { className: "glp-faint" }, "Blocking is checked along 15 lines of sight to each screen face against every placed piece. Viewing-angle limits stay Not verified until the tile's documented spec is attached."))))), document.body);
+  }
+  function SeatBtn() {
+    const [open, setOpen] = useState(false);
+    return F2(h("button", { type: "button", className: "gls-btn", title: "See the stage from a seat or section", onClick: () => setOpen(true) }, "Seat view"), open && h(SeatViewer, { onClose: () => setOpen(false) }));
+  }
+  // ===================== Global navigation: one persistent, collapsible left toolbar =====================
+  // Every destination is an existing route, so saved links keep working. Matching prefixes keep the right item lit on deeper pages.
+  var NAVK = "genlock.nav.v1";
+  function navRead() { try { const v = JSON.parse(localStorage.getItem(NAVK) ?? "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } }
+  function navWrite(v) { try { localStorage.setItem(NAVK, JSON.stringify(v)); } catch {} }
+  var NAV_ICONS = Object.assign({}, PIN_ICONS, {
+    map: "M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14",
+    lib: "M5 4h4v16H5zM10 4h4v16h-4zM15.5 5l3.8 1-3.8 14.5-3.8-1",
+    integ: "M8 7V3M16 7V3M6 7h12v4a6 6 0 0 1-12 0zM12 17v4",
+    help: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17v.5",
+    cams: "M3 8h12v9H3zM15 11l6-3v9l-6-3M6 8V6h4v2",
+    cables: "M4 5h4v5H4zM16 14h4v5h-4zM8 7.5h2a3 3 0 0 1 3 3v3a3 3 0 0 0 3 3",
+    recent: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2",
+    collapse: "M15 6l-6 6 6 6",
+    expand: "M9 6l6 6-6 6"
+  });
+  function navIcon(k) {
+    const d = NAV_ICONS[k];
+    return h("svg", { className: "glsn-i", viewBox: "0 0 24 24", width: 18, height: 18, fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, d ? h("path", { d }) : null);
+  }
+  /** The navigation tree. `to` builds the link; `m` lists route prefixes that count as this workspace. */
+  function navTree() {
+    const K = (t, v) => A().Ku(t, v);
+    const P = (s) => K("production", s);
+    return [
+      ["production", "Production", [
+        { id: "overview", label: "Production Overview", icon: "production", to: P("overview"), m: [P("overview"), P("pm"), P("info"), P("add")] },
+        { id: "scope", label: "Production Scope", icon: "glp-scope", to: P("scope"), m: [P("scope")] },
+        { id: "screens", label: "Screens", icon: "glp-screens", to: P("screens"), m: [P("screens"), "/led"] },
+        { id: "rigging", label: "Rigging", icon: "glp-rigging", to: P("rigging"), m: [P("rigging")] },
+        { id: "ppu", label: "PPU", icon: "glp-switching", to: P("ppu"), m: [P("ppu"), P("switching"), P("engineering")] },
+        { id: "cameras", label: "Cameras", icon: "cams", to: P("cameras"), m: [P("cameras"), "/racks/production-patch"] },
+        { id: "servers", label: "Media Servers", icon: "glp-servers", to: P("servers"), m: [P("servers"), "/servers", "/racks/package", "/racks/commissioning"] },
+        { id: "additional", label: "Utility & Support", icon: "glp-additional", to: P("additional"), m: [P("additional")] }
+      ]],
+      ["engineering", "Engineering", [
+        { id: "system-map", label: "System Map", icon: "map", to: P("system-map"), m: [P("system-map"), "/planning/system-map", P("flow"), P("trace"), "/signal/flow"] },
+        { id: "equipment", label: "Equipment", icon: "glp-eq", to: P("equipment"), m: [P("equipment"), P("shared"), P("power")] },
+        { id: "racks", label: "Racks", icon: "racks", to: K("racks", "builder"), m: ["/racks", P("rack"), P("patch")] },
+        { id: "cables", label: "Connections & Cables", icon: "cables", to: K("signal", "cables"), m: ["/signal", "/cables", P("connections"), P("cabling"), P("looms"), P("exports"), P("scan")] },
+        { id: "validation", label: "Validation", icon: "glp-validation", to: P("validation"), m: [P("validation")] }
+      ]],
+      ["operations", "Operations", [
+        { id: "venue", label: "Venue", icon: "venue", to: K("venue"), m: ["/venue"] },
+        { id: "truck", label: "Cases & Truck Pack", icon: "truck", to: K("truck"), m: ["/truck"] },
+        { id: "binder", label: "Show Binder", icon: "binder", to: K("binder"), m: ["/binder"] },
+        { id: "readiness", label: "Readiness & Release", icon: "glp-ready", to: P("readiness"), m: [P("readiness"), P("revisions")] }
+      ]],
+      ["crew", "Crew", [
+        { id: "crew", label: "Crew View", icon: "glp-crew", to: "/crew", m: ["/crew", P("crew")] }
+      ]],
+      ["resources", "Resources", [
+        { id: "library", label: "Library & Templates", icon: "lib", to: P("library"), m: [P("library"), P("templates"), "/planning", "/racks/library", "/racks/gear", "/racks/kits", "/racks/profiles", "/racks/kit-templates", "/racks/rack-templates", "/racks/server-kit", "/racks/cameras", "/racks/calculators", "/racks/guides", "/gear", "/guide"] },
+        { id: "integrations", label: "Integrations", icon: "integ", to: P("integrations"), m: [P("integrations"), P("rentalworks")] }
+      ]]
+    ];
+  }
+  /** The workspace a route belongs to: the longest matching prefix wins, so /racks/production-patch is Cameras, not Racks. */
+  function navActive(tree, path) {
+    let best = null, bl = -1;
+    for (const [gid, , items] of tree) for (const it of items) for (const m of it.m) {
+      const hit = path === m || path.startsWith(m + "/") || path.startsWith(m + "?");
+      if (hit && m.length > bl) { best = { g: gid, it }; bl = m.length; }
+    }
+    return best;
+  }
+  function navCrumbTitle() {
+    const t = (document.title || "").split(" \u00B7 ");
+    return t.length > 1 ? t[0] : "";
+  }
+  function NavCrumbs({ act, path }) {
+    const [host, setHost] = useState(null);
+    const [title, setTitle] = useState("");
+    useEffect(() => {
+      const main = document.getElementById("main");
+      if (!main) return;
+      let el = main.querySelector(":scope > .glsn-crumbs");
+      if (!el) { el = document.createElement("div"); el.className = "glsn-crumbs"; main.prepend(el); }
+      setHost(el);
+      const t = setTimeout(() => setTitle(navCrumbTitle()), 60);
+      return () => clearTimeout(t);
+    }, [path]);
+    useEffect(() => () => { document.querySelector("#main > .glsn-crumbs")?.remove(); }, []);
+    if (!host || !act) return null;
+    const base = act.it.to.split("?")[0];
+    const deep = path.split("?")[0] !== base;
+    if (!deep) { host.hidden = true; return null; }
+    host.hidden = false;
+    const grp = navTree().find((g) => g[0] === act.g)?.[1] ?? "";
+    const Link2 = A().Link;
+    return A().createPortal(h("nav", { className: "glsn-crumb", "aria-label": "Breadcrumb" },
+      h("span", { className: "glsn-crumb-g" }, grp), h("span", { "aria-hidden": "true" }, "\u203A"),
+      h(Link2, { to: act.it.to }, act.it.label),
+      title && title !== act.it.label && F2(h("span", { "aria-hidden": "true" }, "\u203A"), h("span", { "aria-current": "page" }, title))), host);
+  }
+  function NavSide() {
+    const loc = A().useLocation?.() ?? { pathname: location.hash.slice(1) };
+    const path = (loc.pathname || "/") + (loc.search || "");
+    const f = useFile();
+    const [st, setSt] = useState(() => { const v = navRead(); return { collapsed: v.collapsed ?? (typeof innerWidth === "number" && innerWidth < 900), closed: v.closed ?? {}, recent: v.recent ?? [] }; });
+    const [help, setHelp] = useState(false);
+    const [mob, setMob] = useState(() => typeof matchMedia === "function" && matchMedia("(width<=720px)").matches);
+    const [mobOpen, setMobOpen] = useState(false);
+    useEffect(() => { if (typeof matchMedia !== "function") return; const q = matchMedia("(width<=720px)"); const on = () => setMob(q.matches); q.addEventListener?.("change", on); return () => q.removeEventListener?.("change", on); }, []);
+    useEffect(() => { setMobOpen(false); setHelp(false); }, [path]);
+    const save = (p) => setSt((s) => { const n = { ...s, ...p }; navWrite(n); return n; });
+    const tree = navTree();
+    const act = navActive(tree, path);
+    // Recently opened systems: deeper pages and production systems, kept apart from the fixed list above.
+    useEffect(() => {
+      const t = setTimeout(() => {
+        if (path === "/" || path === "") return;
+        const primary = tree.some(([, , L]) => L.some((it) => it.to === path));
+        const isSystem = /^\/(production\/(screens|rigging|ppu|cameras|servers|additional|switching|engineering)|led\/|racks\/|servers|signal\/|truck|venue)/.test(path);
+        if (primary && !isSystem) return;
+        const title = navCrumbTitle() || path;
+        const show = f.show?.name ?? "";
+        setSt((s) => { const r = [{ path, title, show }, ...(s.recent ?? []).filter((x2) => x2.path !== path && !(x2.title === title && x2.show === show))].slice(0, 6); const n = { ...s, recent: r }; navWrite(n); return n; });
+      }, 400);
+      return () => clearTimeout(t);
+    }, [path]);
+    const col = mob ? !mobOpen : st.collapsed;
+    useEffect(() => { document.documentElement.style.setProperty("--glsn-w", st.collapsed ? "56px" : "232px"); }, [st.collapsed]);
+    const Link2 = A().Link;
+    const toggle = () => mob ? setMobOpen(!mobOpen) : save({ collapsed: !col });
+    const item = (it) => h(Link2, { key: it.id, to: it.to, className: "glsn-a", "aria-current": act?.it.id === it.id ? "page" : void 0, title: col ? it.label : void 0, "data-nav": it.id }, navIcon(it.icon), !col && h("span", { className: "glsn-t" }, it.label));
+    const recent = (st.recent ?? []).filter((r) => r.path !== path).slice(0, 5);
+    return h("aside", { className: "glsn", "data-col": col ? "" : void 0, "aria-label": "Workspaces" },
+      h("div", { className: "glsn-top" },
+        !col && h(Link2, { to: "/", className: "glsn-show", title: "Shows" }, h("span", { className: "glsn-cap" }, "Show"), h("span", { className: "glsn-showname" }, f.show?.name || "No show open")),
+        h("button", { type: "button", className: "glsn-tog", onClick: toggle, "aria-expanded": !col, title: col ? "Expand the sidebar" : "Collapse to icons" }, navIcon(col ? "expand" : "collapse"), h("span", { className: "srOnly" }, col ? "Expand navigation" : "Collapse navigation"))),
+      h("div", { className: "glsn-scroll" },
+        tree.map(([gid, gname, items]) => {
+          const closed = !!st.closed[gid] && !col;
+          const has = act?.g === gid;
+          return h("div", { key: gid, className: "glsn-g", role: "group", "aria-label": gname },
+            col ? h("div", { className: "glsn-sep", "aria-hidden": "true" }) : h("button", { type: "button", className: "glsn-h", "aria-expanded": !closed, onClick: () => save({ closed: { ...st.closed, [gid]: !closed } }) }, h("span", null, gname), closed && has && h("span", { className: "glsn-dot", "aria-label": "contains the open workspace" }), h("span", { className: "glsn-car", "aria-hidden": "true" }, closed ? "\u25B8" : "\u25BE")),
+            !closed && items.map(item),
+            closed && has && item(act.it));
+        }),
+        !col && recent.length > 0 && h("div", { className: "glsn-g glsn-recent", role: "group", "aria-label": "Recent" },
+          h("button", { type: "button", className: "glsn-h", "aria-expanded": !st.closed.recent, onClick: () => save({ closed: { ...st.closed, recent: !st.closed.recent } }) }, h("span", null, "Recent"), h("span", { className: "glsn-car", "aria-hidden": "true" }, st.closed.recent ? "\u25B8" : "\u25BE")),
+          !st.closed.recent && recent.map((r) => h(Link2, { key: r.path, to: r.path, className: "glsn-a glsn-ra", title: r.path }, h("span", { className: "glsn-t" }, r.title, r.show && r.show !== f.show?.name ? h("span", { className: "glsn-rs" }, ` \u00B7 ${r.show}`) : null))))),
+      h("div", { className: "glsn-foot" },
+        h("button", { type: "button", className: "glsn-a", onClick: () => setHelp(!help), "aria-expanded": help, title: col ? "Settings & Help" : void 0 }, navIcon("help"), !col && h("span", { className: "glsn-t" }, "Settings & Help")),
+        help && h("div", { className: "glsn-pop", role: "dialog", "aria-label": "Settings & Help" },
+          h("div", { className: "glsn-cap" }, "Help"),
+          h(Link2, { to: A().Ku("guide"), className: "glsn-pa", onClick: () => setHelp(false) }, "How it all fits (guide)"),
+          h("button", { type: "button", className: "glsn-pa", onClick: () => { setHelp(false); document.querySelector('.oc-shell button[aria-label="Help"], button[title^="Help"]')?.click(); } }, "Help for this page"),
+          h("div", { className: "glsn-cap" }, "Navigation"),
+          h("button", { type: "button", className: "glsn-pa", onClick: toggle }, col ? "Show labels" : "Icons only"),
+          h("button", { type: "button", className: "glsn-pa", onClick: () => save({ closed: {} }) }, "Open every group"),
+          h("button", { type: "button", className: "glsn-pa", onClick: () => save({ recent: [] }) }, "Clear recent list"),
+          h("div", { className: "glsn-cap" }, "Show"),
+          h(Link2, { to: P_("info"), className: "glsn-pa", onClick: () => setHelp(false) }, "Show information"),
+          h(Link2, { to: P_("integrations"), className: "glsn-pa", onClick: () => setHelp(false) }, "Integrations & show file"))),
+      h(NavCrumbs, { act, path }));
+  }
+  var P_ = (s) => A().Ku("production", s);
+  /* ---- Resources: one hub for reference libraries and templates (no show records are made here) ---- */
+  function NavTile({ to, title, sub, ext }) {
+    return h(Link, { to, className: "glsn-tile" }, h("b", null, title), sub && h("span", { className: "glp-dim" }, sub));
+  }
+  function LibraryView() {
+    const K = (t, v) => "#" + A().Ku(t, v);
+    const G = (cap, tiles) => h("section", { className: "glp-panel" }, h("h3", null, cap), h("div", { className: "glsn-tiles" }, tiles.map((t, i) => h(NavTile, { key: i, ...t }))));
+    return h("div", { className: "glsn-hub" },
+      h("div", { className: "glp-head" }, h("h2", null, "Library & Templates"), h("span", { className: "glp-sp" })),
+      h("p", { className: "glp-dim" }, "Reference equipment and reusable templates. Nothing here is in a show until it is added from a workspace; reference specs stay as their source records them (Not verified unless sourced)."),
+      G("Equipment reference", [
+        { to: K("racks", "library"), title: "Item types", sub: "Manufacturer reference, ports and specs" },
+        { to: K("racks", "gear"), title: "Rack gear", sub: "Rack-mount units and their faces" },
+        { to: K("racks", "cameras"), title: "Camera options", sub: "Bodies, lenses and chains" },
+        { to: K("racks", "kits"), title: "Kits", sub: "Reusable equipment kits" },
+        { to: K("racks", "profiles"), title: "Asset profiles", sub: "Weights, cases, power" }
+      ]),
+      G("Templates", [
+        { to: K("production", "templates"), title: "Show templates", sub: "Start a show from a saved production" },
+        { to: K("racks", "rack-templates"), title: "PPU rack templates", sub: "Rack layouts by role" },
+        { to: K("racks", "kit-templates"), title: "Kit templates", sub: "Saved kit contents" },
+        { to: K("planning", "templates"), title: "Planning templates", sub: "Package and system starting points" },
+        { to: K("planning", "packages"), title: "Equipment planning", sub: "Package planning worksheets" },
+        { to: K("planning", "build"), title: "Build the system", sub: "Guided system builder" }
+      ]),
+      G("Calculators & guides", [
+        { to: K("servers", "calculators"), title: "Calculators", sub: "Media server and signal calculators" },
+        { to: K("servers", "guides"), title: "Platform guides", sub: "Server platform notes" },
+        { to: K("guide"), title: "How it all fits", sub: "The app map and seven-step tour" }
+      ]));
+  }
+  function IntegrationsView() {
+    let trello = [];
+    try { trello = menuGroup(location.hash.replace(/^#/, ""))[1]; } catch {}
+    return h("div", { className: "glsn-hub" },
+      h("div", { className: "glp-head" }, h("h2", null, "Integrations")),
+      h("p", { className: "glp-dim" }, "Outside systems this show talks to. Commands that act on one record stay beside that record (the Trello button in each section's top bar, the RentalWorks check on Equipment); everything else lives here."),
+      h("section", { className: "glp-panel" }, h("h3", null, "RentalWorks"),
+        h("p", { className: "glp-dim" }, "Order import, I-Code matching and order checks against the show's equipment."),
+        h("div", { className: "glp-row" }, h(Link, { to: prodHref("rentalworks"), className: "glp-btn", "data-primary": true }, "Open RentalWorks"), h(Link, { to: prodHref("equipment"), className: "glp-btn" }, "Equipment"))),
+      h("section", { className: "glp-panel" }, h("h3", null, "Trello"),
+        h("p", { className: "glp-dim" }, "Show build board and workflow cards. Nothing is created in Trello without your confirmation in the dialog."),
+        h("div", { className: "glp-row", style: { flexWrap: "wrap" } }, trello.map((x2) => h(Btn, { key: x2.key, onClick: () => x2.act?.() }, x2.label)))),
+      h("section", { className: "glp-panel" }, h("h3", null, "Show file & Genlock:Suite"),
+        h("p", { className: "glp-dim" }, "Export, import and sending the show to Genlock:Suite are in the GENLOCK menu (top left), so they stay reachable from every page, including Shows.")));
+  }
+  // ===================== PPU: one department, two disciplines (Switching, Engineering) =====================
+  // The PPU section already owns both departments' requirements; this gives it one workspace with a tab per discipline.
+  // Nothing is copied: every row reads the show's devices, ports, cables and equipment records.
+  var PPU_TABS = [["overview", "Overview"], ["switching", "Switching"], ["engineering", "Engineering"], ["equipment", "Equipment & Packages"], ["racks", "Racks"], ["connections", "Connections"], ["cables", "Cables & Looms"], ["transport", "Support & Transport"], ["review", "Review & Verification"]];
+  var PPU_SW = [["config", "Switcher configuration"], ["io", "Inputs & outputs"], ["sources", "Source assignments"], ["showfile", "Show file"], ["cues", "Macros & cues"]];
+  var PPU_ENG = [
+    ["setup", "Systems", null],
+    ["routing", "Routing", ["router"]],
+    ["reference", "Reference & synchronization", ["sync"]],
+    ["conversion", "Conversion & distribution", ["da", "minibox", "cardframe", "conv", "buttons"]],
+    ["monitoring", "Monitoring", ["rackmon", "bigmon", "scope", "monitor", "audiomon"]],
+    ["recording", "Recording", ["deck"]],
+    ["comms", "Communications & network", ["comms", "beltpack", "charger", "audioconv", "netsw", "switch"]],
+    ["redundancy", "Redundancy", null]
+  ];
+  var sysTabsFor = (id) => id === "ppu" ? PPU_TABS : SYS_TABS;
+  /** Old tab names still open the right place. */
+  var ppuTabAlias = (t) => ({ config: "switching" })[t] ?? t;
+  function ppuSub() { try { return new URLSearchParams(location.hash.split("?")[1] ?? "").get("sub"); } catch { return null; } }
+  function ppuSetSub(tab, sub) { try { history.replaceState(null, "", `${sysHref("ppu", tab)}${sub ? `&sub=${sub}` : ""}`); } catch {} }
+  function ppuKind(f, d) { return netProfile(f, d)?.kind ?? ""; }
+  function ppuDevs(f, kinds, extra) {
+    return Object.values(f.devices ?? {}).filter((d) => kinds.includes(ppuKind(f, d)) || (extra && extra(d))).sort((a, b) => String(a.label).localeCompare(String(b.label)));
+  }
+  function ppuWhere(f, d) {
+    const r = d.rack?.rackId ? f.racks?.[d.rack.rackId] : null;
+    return r ? `${r.name}${d.rack.ru ? ` \u00B7 U${d.rack.ru}` : ""}${d.rack.side === "rear" ? " rear" : ""}` : "Not in a rack";
+  }
+  function ppuOwner(f, d) {
+    const e = d.equipmentId ? f.production?.equipment?.[d.equipmentId] : null;
+    if (!e) return { dept: null, sys: null, supply: null };
+    const sys = e.ownerSystem ? (f.production?.systems?.[e.ownerSystem] ?? Object.values(f.production?.departments ?? {}).flatMap((x2) => Object.values(x2.systems ?? {})).find((s) => s.id === e.ownerSystem)) : null;
+    return { dept: e.ownerDept ?? null, sys: sys?.name ?? null, supply: e.supply ?? null, e };
+  }
+  function ppuPorts(f, G, d) {
+    const ps = Object.values(f.ports ?? {}).filter((p) => p.deviceId === d.id);
+    const used = new Set([...(G.into.get(d.id) ?? []).map((r) => r.b.id), ...(G.outOf.get(d.id) ?? []).map((r) => r.a.id)]);
+    const ins = ps.filter((p) => p.dir === "in"), outs = ps.filter((p) => p.dir === "out");
+    return { ins, outs, other: ps.filter((p) => p.dir !== "in" && p.dir !== "out"), used, nIn: ins.filter((p) => used.has(p.id)).length, nOut: outs.filter((p) => used.has(p.id)).length };
+  }
+  function ppuHasRef(G, d) { return (G.into.get(d.id) ?? []).some((r) => r.lay === "Reference"); }
+  function PpuDevTable({ devs, showRef }) {
+    const f = useFile();
+    const G = useMemo(() => netGraph(f), [f]);
+    if (!devs.length) return h("p", { className: "glp-faint" }, "None of this equipment is in the show yet. Add it in a rack with Rack builder, or list it under Equipment & Packages.");
+    return h("table", { className: "glp-table glppu-t" },
+      h("thead", null, h("tr", null, ["Equipment", "Owner", "Discipline", "Location", "Inputs", "Outputs", showRef ? "Reference" : null, "Supply", "Spec"].filter(Boolean).map((x2) => h("th", { key: x2 }, x2)))),
+      h("tbody", null, devs.map((d) => {
+        const g = netProfile(f, d), o = ppuOwner(f, d), P = ppuPorts(f, G, d), hasRef = ppuHasRef(G, d);
+        return h("tr", { key: d.id },
+          h("td", null, h("b", null, d.label), g && h("div", { className: "glp-faint" }, g.name)),
+          h("td", null, o.sys ?? h("span", { className: "glp-faint" }, "No system")),
+          h("td", null, o.dept ? (getDept(o.dept)?.name ?? o.dept) : h("span", { className: "glp-warn" }, "Unassigned")),
+          h("td", null, d.rack?.rackId ? h(Link, { to: rackBuilderHref("ppu", d.rack.rackId) }, ppuWhere(f, d)) : h("span", { className: "glp-faint" }, "Not in a rack")),
+          h("td", null, P.ins.length ? `${P.nIn} of ${P.ins.length} connected` : h("span", { className: "glp-faint" }, "No ports defined")),
+          h("td", null, P.outs.length ? `${P.nOut} of ${P.outs.length} connected` : h("span", { className: "glp-faint" }, "\u2014")),
+          showRef && h("td", null, hasRef ? h(Pill, { tone: "ok" }, "Connected") : h(Pill, { tone: "warn" }, "Not connected")),
+          h("td", null, o.supply ? (SUPN[o.supply] ?? o.supply) : h("span", { className: "glp-faint" }, "\u2014")),
+          h("td", null, g ? (g.est ? h(Pill, { tone: "warn" }, "Estimated") : h(Pill, { tone: "info", title: "From the gear library record; not field-verified" }, "Listed")) : h(Pill, { tone: "warn" }, "Not defined")));
+      })));
+  }
+  function PpuSubNav({ items, cur, onPick, label }) {
+    return h("div", { className: "glppu-sub", role: "tablist", "aria-label": label }, items.map(([k, n]) => h("button", { key: k, type: "button", role: "tab", "aria-selected": cur === k, onClick: () => onPick(k) }, n)));
+  }
+  function PpuLinkRow({ links }) {
+    return h("div", { className: "glp-row", style: { flexWrap: "wrap" } }, links.map(([to, label2], i) => h(LinkBtn, { key: i, small: true, to }, label2)));
+  }
+  function PpuSwitching({ st }) {
+    const f = useFile();
+    const s0 = ppuSub();
+    const [sub, setSub] = useState(PPU_SW.some(([k]) => k === s0) ? s0 : "config");
+    const pick = (k) => { setSub(k); ppuSetSub("switching", k); };
+    const G = useMemo(() => netGraph(f), [f]);
+    const sw = Object.values(f.devices ?? {}).filter((d) => netIsSwitcher(f, d) || ["switcher", "panelDesk"].includes(ppuKind(f, d)));
+    const active = isActive(f, "switching");
+    const body = (() => {
+      if (!active && sub !== "showfile" && sub !== "cues") return h("div", { className: "glp-panel" }, h("h3", null, "Switching is not in this show's scope"), h("p", { className: "glp-dim" }, "Add it to plan the switcher, its inputs and its show file here. Engineering stays as it is."), h(Btn, { primary: true, onClick: () => commit("Add Switching", (x2) => addDepartment(x2, "switching"), ["home"]) }, "+ Add Switching"));
+      if (sub === "config") return h(DeptWorkspace, { key: "sw", dept: "switching" });
+      if (sub === "io") return F2(h("p", { className: "glp-faint" }, "The switcher's physical ports as the show records them. Connect or move a cable in the rack's Cabling view; this list follows."),
+        sw.length ? sw.map((d) => {
+          const P = ppuPorts(f, G, d);
+          const far = (p) => { const r = [...(G.into.get(d.id) ?? []), ...(G.outOf.get(d.id) ?? [])].find((x2) => x2.a.id === p.id || x2.b.id === p.id); if (!r) return null; const other = r.a.id === p.id ? r.b : r.a; return { tag: r.c.cable_tag, dev: f.devices[other.deviceId]?.label, port: other.label }; };
+          const row = (p) => { const x2 = far(p); return h("tr", { key: p.id }, h("td", null, p.label), h("td", null, p.connector ?? "\u2014"), h("td", null, x2 ? x2.tag : h("span", { className: "glp-faint" }, "Open")), h("td", null, x2 ? `${x2.dev ?? "?"} \u00B7 ${x2.port ?? ""}` : "\u2014")); };
+          return h("div", { key: d.id, className: "glp-panel" }, h("div", { className: "glp-row" }, h("h3", null, d.label), h("span", { className: "glp-dim" }, ppuWhere(f, d)), h("span", { className: "glp-sp" }), d.rack?.rackId && h(LinkBtn, { small: true, to: rackBuilderHref("ppu", d.rack.rackId) }, "Open in Rack builder")),
+            h("div", { className: "glppu-io" },
+              h("div", null, h("div", { className: "glp-cap" }, `Inputs \u00B7 ${P.nIn} of ${P.ins.length} connected`), h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Port", "Connector", "Cable", "From"].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, P.ins.map(row)))),
+              h("div", null, h("div", { className: "glp-cap" }, `Outputs \u00B7 ${P.nOut} of ${P.outs.length} connected`), h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Port", "Connector", "Cable", "To"].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, P.outs.map(row))))));
+        }) : h("p", { className: "glp-faint" }, "No switcher is in a rack yet. Place one in Rack builder and its ports show here."));
+      if (sub === "sources") return F2(h("p", { className: "glp-faint" }, "Each connected switcher input traced upstream through cables, router crosspoints and processing to its source. A gap names where the path stops."),
+        sw.length ? sw.map((d) => {
+          const ins = (G.into.get(d.id) ?? []).filter((r) => r.lay === "Video");
+          return h("div", { key: d.id, className: "glp-panel" }, h("h3", null, d.label),
+            ins.length ? h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Input", "Cable", "From", "Source", "Gap"].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, ins.map((r) => {
+              const T = netTrace(f, G, r.from);
+              const src = [...T.sources].map((id) => f.devices[id]?.label).filter(Boolean);
+              const self = G.nodes[r.from] && ["CAM", "ROB", "POV", "MSV"].includes(G.nodes[r.from].cls);
+              return h("tr", { key: r.c.id }, h("td", null, r.b.label), h("td", null, r.c.cable_tag), h("td", null, f.devices[r.from]?.label ?? "?"), h("td", null, self ? f.devices[r.from]?.label : src.length ? src.join(", ") : h("span", { className: "glp-faint" }, "None found")), h("td", null, T.gaps[0] ? h("span", { className: "glp-warn" }, T.gaps[0].text) : "\u2014"));
+            }))) : h("p", { className: "glp-faint" }, "No video input is cabled yet."));
+        }) : h("p", { className: "glp-faint" }, "No switcher is in a rack yet."),
+        h(PpuLinkRow, { links: [[prodHref("system-map"), "Open in System Map"]] }));
+      if (sub === "showfile") return h("div", { className: "glp-panel" }, h("h3", null, "Show file"), h("p", { className: "glp-dim" }, "Switcher show-file records, versions and where the file lives. Kept in its own tool so nothing is duplicated."), h(PpuLinkRow, { links: [["#" + A().Ku("racks", "show-file"), "Open Show file"]] }));
+      return h("div", { className: "glp-panel" }, h("h3", null, "Macros & cues"), h("p", { className: "glp-dim" }, "Cue lists, macros and the switcher's control panels."), h(PpuLinkRow, { links: [["#" + A().Ku("racks", "cue"), "Open Cues"], ["#" + A().Ku("racks", "switcher-panels"), "Switcher panels"], ["#" + A().Ku("racks", "rehearse"), "Rehearse"]] }));
+    })();
+    return F2(h(PpuSubNav, { items: PPU_SW, cur: sub, onPick: pick, label: "Switching" }), body);
+  }
+  function PpuEngineering({ st }) {
+    const f = useFile();
+    const s0 = ppuSub();
+    const [sub, setSub] = useState(PPU_ENG.some(([k]) => k === s0) ? s0 : "setup");
+    const pick = (k) => { setSub(k); ppuSetSub("engineering", k); };
+    const active = isActive(f, "engineering");
+    const def = PPU_ENG.find(([k]) => k === sub);
+    let issues = [];
+    try { issues = netIssues(f); } catch {}
+    const body = (() => {
+      if (!active) return h("div", { className: "glp-panel" }, h("h3", null, "Engineering is not in this show's scope"), h("p", { className: "glp-dim" }, "Add it to plan routing, reference, conversion, monitoring, recording and comms here."), h(Btn, { primary: true, onClick: () => commit("Add Engineering", (x2) => addDepartment(x2, "engineering"), ["home"]) }, "+ Add Engineering"));
+      if (sub === "setup") return h(DeptWorkspace, { key: "eng", dept: "engineering" });
+      if (sub === "redundancy") {
+        const pairs = Object.values(f.devices ?? {}).filter((d) => /\b(backup|spare|redundan|B side|\bB\b)/i.test(d.label ?? "") && G0(f, d));
+        return F2(h("div", { className: "glp-panel" }, h("h3", null, "Redundancy"), h("p", { className: "glp-dim" }, "Primary and backup paths, failover services and spare units. Recorded failover is kept in Services & failover; the System Map draws both paths."), h(PpuLinkRow, { links: [["#" + A().Ku("racks", "services"), "Services & failover"], [prodHref("system-map"), "System Map"], [prodHref("validation"), "Validation"]] })),
+          h("div", { className: "glp-panel" }, h("h3", null, `Units named as backup or spare \u00B7 ${pairs.length}`), h("p", { className: "glp-faint" }, "Found by name only; a unit is not treated as a verified backup until its path is recorded and tested."), h(PpuDevTable, { devs: pairs })));
+      }
+      const devs = ppuDevs(f, def[2], sub === "reference" ? (d) => netClass(f, d) === "REF" : null);
+      const mine = (re) => issues.filter((i) => re.test(i.text ?? ""));
+      const extra = sub === "reference" ? mine(/reference/i) : sub === "routing" ? mine(/crosspoint|routed/i) : [];
+      return F2(
+        h("div", { className: "glp-panel" }, h("div", { className: "glp-row" }, h("h3", null, `${def[1]} \u00B7 ${devs.length}`), h("span", { className: "glp-sp" }), h(LinkBtn, { small: true, to: prodHref("system-map") }, "System Map"), h(LinkBtn, { small: true, to: rackBuilderHref("ppu") }, "Rack builder")), h(PpuDevTable, { devs, showRef: ["routing", "conversion", "recording"].includes(sub) })),
+        extra.length > 0 && h("div", { className: "glp-panel" }, h("h3", null, `Open in the System Map \u00B7 ${extra.length}`), h("ul", { className: "glp-dim" }, extra.slice(0, 20).map((i, n) => h("li", { key: n }, i.text))), h(PpuLinkRow, { links: [[prodHref("system-map"), "Fix in the System Map"]] })));
+    })();
+    return F2(h(PpuSubNav, { items: PPU_ENG, cur: sub, onPick: pick, label: "Engineering" }), body);
+  }
+  var G0 = (f, d) => !!d;
+  /** Legacy department pages open their tab inside the combined PPU workspace. */
+  function PpuRedirect({ tab }) {
+    useEffect(() => { try { location.replace(sysHref("ppu", tab)); } catch {} }, []);
+    return h("div", { className: "glp glp-page" }, h("p", { className: "glp-dim" }, `Opening PPU \u00B7 ${tab === "switching" ? "Switching" : "Engineering"}\u2026`));
+  }
+  GLProd.ppu = { TABS: PPU_TABS, SW: PPU_SW, ENG: PPU_ENG, Switching: PpuSwitching, Engineering: PpuEngineering };
+  GLProd.nav = { Side: NavSide, tree: navTree, active: navActive };
+  GLProd.seat = { Btn: SeatBtn, Viewer: SeatViewer, generate: seatGenerate, defaults: seatDefaults, eye: seatEye, metrics: seatMetrics };
+  GLProd.net = { sectionStages: netSectionStages, connPlan: netConnPlan, connApply: netConnApply, graph: netGraph, trace: netTrace, issues: netIssues, stages: netStages, cls: netClass, set: netSet, View: SystemMapView };
+  GLProd.ui = { SectionChips, InfoView, ScreenTransportPanel, SystemReview, SourceConnectionsPanel, CableReconPanel, RwOrderCheck, ModalHost, confirmScreen: (id) => openModal({ component: ConfirmScreenModal, props: { id } }), views: VIEWS, View, Dashboard, NewShowScope, FoldGroup: MenuGroup, openSharedEditor, ScreenVerdict, BuilderProgress, SystemReview, DeviceEngineering, openCableMove };
   Object.assign(hooks, {
     routeGate,
-    menuGroups: (file, ctx2, dflt) => withTrello(menuGroups(file, ctx2, dflt), ctx2),
+    menuGroups: (file, ctx2, dflt) => navMenuGroups(file, ctx2, dflt),
     navSplit,
     createLabel: (l, dflt) => createLabel(l, dflt),
     afterNewShow: (a, l) => afterNewShow(a, l),
     headerReady: () => h(HeaderReady),
     appMenuExtra: (props) => h(TrelloHost, props),
     issueTrello: (p) => h(IssueTrelloBtn, p),
-    secActs: () => h(SectionTrelloBtn)
+    secActs: () => F2(h(EditEquipmentBtn), h(SectionTrelloBtn))
   });
   globalThis.GLProd = GLProd;
   if (typeof document !== "undefined") {
     if (document.head) injectCss();
     else document.addEventListener("DOMContentLoaded", injectCss);
+    if (document.body) installStencilPorts();
+    else document.addEventListener("DOMContentLoaded", installStencilPorts);
   }
   var index_default = GLProd;
+})();
+
+/* GENLOCK automation: built from production/auto by production/build.mjs. Do not edit by hand. */
+(function() {
+
+// \0rolldown/runtime.js
+	var __defProp = Object.defineProperty;
+	var __exportAll = (all, no_symbols) => {
+		let target = {};
+		for (var name in all) {
+			__defProp(target, name, {
+				get: all[name],
+				enumerable: true
+			});
+		}
+		if (!no_symbols) {
+			__defProp(target, Symbol.toStringTag, { value: "Module" });
+		}
+		return target;
+	};
+
+// production/auto/rules.js
+	var rules_exports = /* @__PURE__ */ __exportAll({
+		CAMERA_PART: () => CAMERA_PART,
+		CAMERA_PARTS: () => CAMERA_PARTS,
+		CAMERA_REQUIRED: () => CAMERA_REQUIRED,
+		OWNERS: () => OWNERS,
+		RULESET: () => RULESET,
+		SCOPES: () => SCOPES,
+		TRANSPORTS: () => TRANSPORTS,
+		cameraDemand: () => cameraDemand,
+		cameraSpares: () => cameraSpares,
+		typeName: () => typeName
+	});
+	const RULESET = {
+		id: "genlock-auto",
+		version: "2026.12.1"
+	};
+	const SCOPES = {
+		"per-position": "Per position",
+		"per-show": "Per show",
+		"shared-capacity": "Shared capacity",
+		spare: "Spare"
+	};
+	const CAMERA_PARTS = [
+		{
+			key: "body",
+			label: "Camera body",
+			category: "Camera bodies",
+			role: "primary"
+		},
+		{
+			key: "lens",
+			label: "Lens",
+			category: "Lenses",
+			role: "primary"
+		},
+		{
+			key: "support",
+			label: "Camera support",
+			category: "Tripods",
+			role: "support"
+		},
+		{
+			key: "ccu",
+			label: "CCU",
+			category: "CCUs",
+			role: "primary"
+		},
+		{
+			key: "rcp",
+			label: "Remote control panel",
+			category: "Remote panels",
+			role: "primary"
+		},
+		{
+			key: "viewfinder",
+			label: "Viewfinder",
+			category: "Viewfinders",
+			role: "accessory"
+		},
+		{
+			key: "zoom",
+			label: "Zoom demand",
+			category: "Zoom demands",
+			role: "accessory"
+		},
+		{
+			key: "focus",
+			label: "Focus demand",
+			category: "Focus demands",
+			role: "accessory"
+		},
+		{
+			key: "return",
+			label: "Camera return monitor",
+			category: "Camera returns",
+			role: "accessory"
+		},
+		{
+			key: "tally",
+			label: "Tally light",
+			category: "Accessories",
+			role: "accessory"
+		},
+		{
+			key: "comms",
+			label: "Intercom headset / beltpack",
+			category: "Accessories",
+			role: "accessory"
+		},
+		{
+			key: "power",
+			label: "Camera power supply",
+			category: "Accessories",
+			role: "support"
+		}
+	];
+	const CAMERA_PART = Object.fromEntries(CAMERA_PARTS.map((p) => [p.key, p]));
+	const CAMERA_REQUIRED = {
+		hard: [
+			"body",
+			"lens",
+			"support",
+			"viewfinder",
+			"zoom",
+			"focus",
+			"tally",
+			"comms"
+		],
+		handheld: [
+			"body",
+			"lens",
+			"viewfinder",
+			"tally",
+			"comms"
+		],
+		robotic: [
+			"body",
+			"lens",
+			"support"
+		],
+		pov: ["body", "lens"],
+		specialty: ["body"],
+		longlens: [
+			"body",
+			"lens",
+			"support",
+			"viewfinder",
+			"zoom",
+			"focus",
+			"tally",
+			"comms"
+		],
+		wireless: [
+			"body",
+			"lens",
+			"viewfinder",
+			"tally",
+			"comms"
+		],
+		external: []
+	};
+	const TRANSPORTS = {
+		smpte: {
+			label: "SMPTE hybrid fiber",
+			ccu: true,
+			power: true,
+			run: "Camera fiber (SMPTE)"
+		},
+		triax: {
+			label: "Triax",
+			ccu: true,
+			power: true,
+			run: "Camera triax"
+		},
+		fiber: {
+			label: "Tactical fiber (adapter)",
+			ccu: true,
+			power: false,
+			run: "Camera tactical fiber"
+		},
+		sdi: {
+			label: "SDI (no CCU)",
+			ccu: false,
+			power: false,
+			run: "Camera SDI run"
+		},
+		wireless: {
+			label: "Wireless link",
+			ccu: false,
+			power: false,
+			run: null
+		}
+	};
+	const OWNERS = {
+		model: "Video engineer, on the camera chain record",
+		transport: "Video engineer, on the camera chain record",
+		length: "Crew chief, on the Venue route for this position",
+		capacity: "Video engineer, on the switching system record",
+		spare: "Department lead, on the Cameras spare policy"
+	};
+	const none = (v) => v === "none" || v === "n/a";
+	const named = (v) => typeof v === "string" && v.trim() && v !== "yes" && !none(v);
+	/** The camera chain of one position: lines with the rule and reason for each, and what is unknown. */
+	function cameraDemand(system) {
+		const c = system.settings?.chain ?? {};
+		const type = system.type ?? "hard";
+		if (type === "external") return {
+			items: [],
+			unknowns: c.source ? [] : [{
+				key: `${system.id}:source`,
+				what: `${system.name}: incoming feed source and format not documented`,
+				owner: OWNERS.transport,
+				blocks: "Confirming the feed"
+			}]
+		};
+		const t = TRANSPORTS[c.transport] ?? null;
+		const legacy = c.transport === void 0 || c.transport === "";
+		const required = new Set(CAMERA_REQUIRED[type] ?? CAMERA_REQUIRED.specialty);
+		if (t?.ccu) {
+			required.add("ccu");
+			required.add("rcp");
+		}
+		if (t && !t.power) required.add("power");
+		const items = [];
+		const unknowns = [];
+		const line = (p, v, why, rule) => {
+			const isNamed = named(v);
+			items.push({
+				calcKey: p.key,
+				name: isNamed ? v.trim() : p.label,
+				category: p.category,
+				role: p.role,
+				qty: 1,
+				req: {
+					rule,
+					version: RULESET.version,
+					scope: "per-position",
+					why,
+					...isNamed ? {} : { unknown: `${p.label}: model not chosen` }
+				}
+			});
+			if (!isNamed) unknowns.push({
+				key: `${system.id}:${p.key}`,
+				what: `${system.name}: ${p.label} model not chosen`,
+				owner: OWNERS.model,
+				blocks: "Confirming or approving this line"
+			});
+		};
+		for (const p of CAMERA_PARTS) {
+			const v = c[p.key];
+			if (none(v)) continue;
+			if (c[p.key + "DeviceId"]) continue;
+			if (p.key === "body" && system.links?.cameraDeviceId) continue;
+			const svc = {
+				tally: c.tallySvc,
+				comms: c.commsSvc,
+				return: c.retSvc
+			}[p.key];
+			if (svc === "na") continue;
+			if (svc === "required" && !v) required.add(p.key);
+			if (v) {
+				line(p, v, `Named on ${system.name}`, `camera.part.${p.key}`);
+				continue;
+			}
+			if (!required.has(p.key)) continue;
+			line(p, "", p.key === "ccu" || p.key === "rcp" ? `${t.label} is shaded from a base station` : p.key === "power" ? `${t.label} does not power the camera head` : `Every ${typeName(type)} position needs one`, `camera.required.${type}.${p.key}`);
+		}
+		if (legacy && !c.ccu) unknowns.push({
+			key: `${system.id}:transport`,
+			what: `${system.name}: transport not chosen, so CCU, RCP and head power are not worked out`,
+			owner: OWNERS.transport,
+			blocks: "Completing the chain"
+		});
+		const ft = Number(c.fiberFt) || 0;
+		const run = t ? t.run : ft > 0 ? TRANSPORTS.smpte.run : null;
+		if (run) {
+			const req = {
+				rule: `camera.transport.${c.transport || "smpte"}`,
+				version: RULESET.version,
+				scope: "per-position",
+				why: `${t?.label ?? "SMPTE hybrid fiber"} run from ${system.name} to its base station`
+			};
+			if (ft > 0) items.push({
+				calcKey: "fiber",
+				name: `${run} · ${ft} ft`,
+				category: "Camera fiber",
+				role: "support",
+				qty: 1,
+				req
+			});
+			else {
+				items.push({
+					calcKey: "fiber",
+					name: `${run} · length not measured`,
+					category: "Camera fiber",
+					role: "support",
+					qty: 1,
+					req: {
+						...req,
+						unknown: "Run length not measured"
+					}
+				});
+				unknowns.push({
+					key: `${system.id}:fiberFt`,
+					what: `${system.name}: run length not measured (never assumed to be zero)`,
+					owner: OWNERS.length,
+					blocks: "Cable stock length, labels and loom worksheet"
+				});
+			}
+		} else if (c.transport === "wireless") {
+			items.push({
+				calcKey: "fiber",
+				name: "Wireless video link (TX + RX)",
+				category: "Camera cabling",
+				role: "support",
+				qty: 1,
+				req: {
+					rule: "camera.transport.wireless",
+					version: RULESET.version,
+					scope: "per-position",
+					why: `${system.name} is on a wireless link`,
+					unknown: "Wireless link model not chosen"
+				}
+			});
+			unknowns.push({
+				key: `${system.id}:wireless`,
+				what: `${system.name}: wireless link model not chosen`,
+				owner: OWNERS.model,
+				blocks: "Confirming or approving this line"
+			});
+		}
+		return {
+			items,
+			unknowns
+		};
+	}
+	function typeName(type) {
+		return {
+			hard: "hard camera",
+			handheld: "handheld camera",
+			robotic: "robotic camera",
+			pov: "POV camera",
+			specialty: "specialty camera",
+			longlens: "long-lens camera",
+			wireless: "wireless camera",
+			external: "external feed"
+		}[type] ?? "camera";
+	}
+	/**
+	* Approved spare stock for the department. A spare takes the model the active positions use; when
+	* they use more than one, the spare is counted but its model is left for a person to choose.
+	*/
+	function cameraSpares(systems, policy = {}) {
+		const items = [];
+		const unknowns = [];
+		for (const p of CAMERA_PARTS) {
+			const n = Math.max(0, Math.floor(Number(policy[p.key]) || 0));
+			if (!n) continue;
+			const models = [...new Set(systems.map((s) => s.settings?.chain?.[p.key]).filter(named).map((v) => v.trim()))];
+			const one = models.length === 1;
+			items.push({
+				calcKey: `spare:${p.key}`,
+				name: one ? models[0] : `${p.label} (spare)`,
+				category: p.category,
+				role: "spare",
+				qty: n,
+				req: {
+					rule: `camera.spare.${p.key}`,
+					version: RULESET.version,
+					scope: "spare",
+					why: `Approved spare policy: ${n} spare ${p.label.toLowerCase()}${n === 1 ? "" : "s"} for the show`,
+					...one ? {} : { unknown: models.length ? `Positions use ${models.length} models: choose the spare's model` : "No model named on any position yet" }
+				}
+			});
+			if (!one) unknowns.push({
+				key: `spare:${p.key}`,
+				what: `Spare ${p.label.toLowerCase()}: ${models.length ? `positions use ${models.join(", ")}; choose which the spare is` : "no model named on any position yet"}`,
+				owner: OWNERS.spare,
+				blocks: "Confirming the spare"
+			});
+		}
+		return {
+			items,
+			unknowns
+		};
+	}
+
+// production/auto/rc.js
+	const RC_LABEL = {
+		satisfied: "Satisfied",
+		partial: "Partially satisfied",
+		missing: "Missing",
+		over: "Overallocated",
+		conflict: "Conflicting",
+		shared: "Fulfilled by shared equipment",
+		external: "Fulfilled by a confirmed external provider"
+	};
+	const RC_TONE = {
+		satisfied: "ok",
+		partial: "warn",
+		missing: "bad",
+		over: "warn",
+		conflict: "bad",
+		shared: "ok",
+		external: "ok"
+	};
+
+// production/auto/changes.js
+	var changes_exports = /* @__PURE__ */ __exportAll({
+		StaleChange: () => StaleChange,
+		apply: () => apply,
+		autoState: () => autoState,
+		derive: () => derive,
+		describe: () => describe,
+		isProtected: () => isProtected,
+		plan: () => plan,
+		protectReason: () => protectReason,
+		revOf: () => revOf
+	});
+	const GL$6 = () => globalThis.GLProd;
+	const PROTECT = (e) => !!(e.override || [
+		"confirmed",
+		"allocated",
+		"packed",
+		"pulled"
+	].includes(e.status) || e.caseId || e.rwRef?.icode);
+	const isProtected = PROTECT;
+	const qtyOf$1 = (e) => e.override?.qty ?? e.qty ?? 0;
+	function autoState(file) {
+		const p = GL$6().model.prod(file);
+		if (!p.auto || typeof p.auto !== "object") p.auto = {};
+		const a = p.auto;
+		a.rev ??= 0;
+		a.history ??= [];
+		return a;
+	}
+	const revOf = (file) => file.production?.auto?.rev ?? 0;
+	function hash(s) {
+		let h = 5381;
+		for (let i = 0; i < s.length; i++) h = (h << 5) + h + s.charCodeAt(i) | 0;
+		return (h >>> 0).toString(36);
+	}
+	/** What one system needs, in the shape the layer's own calculators use, plus reasons and unknowns. */
+	function derive(file, system, derivedLed) {
+		if (system.dept === "cameras") return cameraDemand(system);
+		const fn = GL$6().calc.calculatorFor(system.dept);
+		if (!fn) return null;
+		const raw = fn(file, system, system.dept === "screens" ? derivedLed : void 0);
+		if (!raw) return null;
+		const noun = GL$6().registry.getDept(system.dept)?.systemNoun ?? "system";
+		return {
+			items: raw.map((it) => ({
+				...it,
+				req: {
+					rule: `${system.dept}.${it.calcKey}`,
+					version: RULESET.version,
+					scope: it.role === "spare" ? "spare" : "per-position",
+					why: `From the ${noun} configuration of ${system.name}`
+				}
+			})),
+			unknowns: genericUnknowns(file, system)
+		};
+	}
+	function genericUnknowns(file, system) {
+		const out = [];
+		const s = system.settings ?? {};
+		if (system.dept === "switching") {
+			if (!s.frame) out.push({
+				key: `${system.id}:frame`,
+				what: `${system.name}: switcher frame not named`,
+				owner: "Video engineer, on the switching system record",
+				blocks: "Capacity and format checks"
+			});
+			if (s.inputs === void 0 || s.inputs === "") out.push({
+				key: `${system.id}:inputs`,
+				what: `${system.name}: input capacity not entered, so sources cannot be checked against it`,
+				owner: "Video engineer, on the switching system record",
+				blocks: "Input assignment approval"
+			});
+		}
+		if (system.dept === "servers") {
+			if (!s.model) out.push({
+				key: `${system.id}:model`,
+				what: `${system.name}: server model not named`,
+				owner: "Server engineer, on the server system record",
+				blocks: "Output and licence checks"
+			});
+			if (!s.software) out.push({
+				key: `${system.id}:software`,
+				what: `${system.name}: software / licence not recorded`,
+				owner: "Server engineer, on the server system record",
+				blocks: "Licence check"
+			});
+		}
+		if (system.dept === "screens") {
+			const w = system.links?.ledWallId ? file.ledWalls?.[system.links.ledWallId] : null;
+			if (w && !w.tileProfileId) out.push({
+				key: `${system.id}:tile`,
+				what: `${system.name}: no approved panel profile chosen`,
+				owner: "LED lead, in Screens design",
+				blocks: "Tile count, processing and data capacity"
+			});
+			const tile = w ? file.gearProfiles?.[w.tileProfileId] : null;
+			if (w && tile && !tile.px) out.push({
+				key: `${system.id}:px`,
+				what: `${system.name}: ${tile.name} has no pixel size in the library, so processor capacity is not checked`,
+				owner: "LED lead, in the gear library",
+				blocks: "Processing and data path capacity"
+			});
+		}
+		return out;
+	}
+	function diff(existing, items, where) {
+		const byKey = new Map(existing.map((e) => [e.calcKey, e]));
+		const seen = /* @__PURE__ */ new Set();
+		const lines = [];
+		let unchanged = 0;
+		for (const it of items) {
+			seen.add(it.calcKey);
+			const cur = byKey.get(it.calcKey);
+			const q = Math.max(0, Number(it.qty) || 0);
+			if (!cur) {
+				lines.push({
+					op: "add",
+					...where,
+					calcKey: it.calcKey,
+					name: it.name,
+					was: 0,
+					now: q,
+					req: it.req
+				});
+				continue;
+			}
+			const nameChanged = cur.name !== it.name;
+			if (cur.calcQty !== q || nameChanged || cur.calcStale) lines.push({
+				op: "change",
+				...where,
+				calcKey: it.calcKey,
+				id: cur.id,
+				name: it.name,
+				wasName: nameChanged ? cur.name : void 0,
+				was: cur.calcStale ? 0 : cur.calcQty ?? cur.qty,
+				now: q,
+				req: it.req,
+				kept: cur.override ? `Manual quantity ${cur.override.qty} is kept` : void 0
+			});
+			else unchanged++;
+		}
+		for (const e of existing) {
+			if (seen.has(e.calcKey) || e.calcStale || e.excess) continue;
+			if (PROTECT(e)) lines.push({
+				op: "excess",
+				...where,
+				calcKey: e.calcKey,
+				id: e.id,
+				name: e.name,
+				was: qtyOf$1(e),
+				now: qtyOf$1(e),
+				why: `No longer required, but ${protectReason(e)}: kept and flagged as excess for review`
+			});
+			else lines.push({
+				op: "remove",
+				...where,
+				calcKey: e.calcKey,
+				id: e.id,
+				name: e.name,
+				was: qtyOf$1(e),
+				now: 0,
+				why: "No remaining requirement owns this generated line"
+			});
+		}
+		return {
+			lines,
+			unchanged
+		};
+	}
+	function protectReason(e) {
+		if ([
+			"confirmed",
+			"allocated",
+			"packed",
+			"pulled"
+		].includes(e.status)) return `it is ${e.status}`;
+		if (e.rwRef?.icode) return "it carries a RentalWorks I-Code";
+		if (e.caseId) return "it is in a case";
+		if (e.override) return "its quantity was set by hand";
+		return "it is protected";
+	}
+	const DOCS = {
+		equipment: [
+			"Equipment summary",
+			"Company pull list",
+			"Cases & truck pack"
+		],
+		cable: [
+			"Show cabling",
+			"Labels",
+			"Loom worksheet"
+		]
+	};
+	function documentsFor(file, lines, dept) {
+		const set = /* @__PURE__ */ new Set();
+		if (lines.length) for (const d of DOCS.equipment) set.add(d);
+		if (lines.some((l) => l.calcKey === "fiber" || /cable|fiber|run/i.test(l.name ?? ""))) for (const d of DOCS.cable) set.add(d);
+		if (lines.length) set.add(`Show binder · ${GL$6().registry.getDept(dept)?.name ?? dept}`);
+		const last = (file.engineering?.revisions ?? []).at(-1);
+		const issued = last ? `${last.label} stays as issued; this shows under Revisions as not yet issued` : null;
+		const pub = file.binder?.published ? `Binder ${file.binder.published.version ?? ""} stays as published until you publish again`.replace("  ", " ") : null;
+		return {
+			list: [...set],
+			frozen: [issued, pub].filter(Boolean)
+		};
+	}
+	const RC_STOP = /* @__PURE__ */ new Set([
+		"led",
+		"tile",
+		"tiles",
+		"the",
+		"batch",
+		"hdr",
+		"gob",
+		"low",
+		"profile",
+		"in",
+		"frame",
+		"air",
+		"spare",
+		"x",
+		"1m",
+		"default"
+	]);
+	const rcTokens = (s) => new Set(String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ").filter((t) => t.length > 1 && !RC_STOP.has(t)));
+	function rcAlike(req, rec) {
+		const A = rcTokens(req), B = rcTokens(rec);
+		if (B.has("half") !== A.has("half")) return 0;
+		let n2 = 0;
+		for (const t of A) if (B.has(t) || [...B].some((u) => /\d/.test(u) && /\d/.test(t) && (u.includes(t) || t.includes(u)))) n2++;
+		return n2;
+	}
+	function reconcileRequirements(file, dept, systems, derivedLed) {
+		const p = file.production;
+		GL$6().equipment;
+		const out = /* @__PURE__ */ new Map();
+		const live = Object.values(p.equipment).filter((e) => !e.removed && !e.archived && !(e.origin === "calculated" && e.calcKey));
+		const left = new Map(live.map((e) => [e.id, qtyOf$1(e)]));
+		const sharedSys = new Set(Object.values(p.systems ?? {}).filter((s) => s.dept === dept && s.type === "shared" && !s.archived).map((s) => s.id));
+		const sysIds = new Set(systems.map((s) => s.id));
+		const kindOf = (e) => {
+			const d = e.legacy?.deviceId ? file.devices?.[e.legacy.deviceId] : null;
+			return d ? file.gearProfiles?.[d.profileId]?.kind ?? "" : "";
+		};
+		const isShared = (e) => e.ownerDept === "shared" || e.shared || sharedSys.has(e.ownerSystem);
+		const where = (e) => e.ownerSystem ? p.systems[e.ownerSystem]?.name ?? "" : e.ownerDept === "shared" ? "Shared resources" : "";
+		const derived = systems.map((s) => ({
+			s,
+			d: derive(file, s, derivedLed)
+		}));
+		const rows = [];
+		for (const { s, d } of derived) {
+			if (!d) continue;
+			const wall = s.links?.ledWallId ? file.ledWalls?.[s.links.ledWallId] : null;
+			const tileP = wall ? file.gearProfiles?.[wall.tileProfileId] : null;
+			const linked = p.reconcile?.[s.id]?.keys ?? {};
+			for (const it of d.items) {
+				const need = Math.max(0, Number(it.qty) || 0);
+				const row = {
+					systemId: s.id,
+					system: s.name,
+					calcKey: it.calcKey,
+					name: it.name,
+					need,
+					got: 0,
+					by: [],
+					cls: "missing",
+					item: it
+				};
+				rows.push(row);
+				let test = null;
+				let conflictTest = null;
+				let schedule = null;
+				if (it.calcKey === "tiles" || it.calcKey === "spares") {
+					const role = it.calcKey === "tiles" ? "primary" : "spare";
+					const isTile = (e) => e.kind !== "case" && e.kind !== "rack" && !e.legacy?.deviceId && e.role === role && (/tile/i.test(e.category ?? "") || tileP && e.profileId === tileP.id);
+					const fits = (e) => tileP && (e.profileId === tileP.id || tileP.icode && e.rwRef?.icode === tileP.icode || rcAlike(tileP.name, e.name) >= 2);
+					test = (e) => isTile(e) && fits(e);
+					conflictTest = (e) => e.ownerSystem === s.id && isTile(e) && !fits(e) && /tile/i.test(e.name ?? "");
+				} else if (it.calcKey === "xds") test = (e) => kindOf(e) === "xd";
+				else if (it.calcKey === "processors") test = (e) => kindOf(e) === "ledproc";
+				else if (it.calcKey === "breakouts" && wall) {
+					const tags = (wall.power?.breakouts ?? []).map((b) => b.homerunTag).filter(Boolean);
+					test = (e) => {
+						const d2 = e.legacy?.deviceId ? file.devices?.[e.legacy.deviceId] : null;
+						return !!d2 && e.ownerSystem === s.id && tags.some((t) => d2.label === t || d2.label.endsWith(` ${t}`));
+					};
+				} else if ((it.calcKey === "homeruns" || it.calcKey === "datarun") && wall) {
+					const tag = `led:${wall.id}:${it.calcKey === "homeruns" ? "hr" : "run"}:`;
+					schedule = Object.values(file.cables ?? {}).filter((c) => String(c.origin ?? "").startsWith(tag)).length;
+				}
+				row.test = test;
+				row.conflicts = conflictTest ? live.filter(conflictTest) : [];
+				if (schedule != null) {
+					row.got = Math.min(need, schedule);
+					row.schedule = schedule;
+					row.extra = 0;
+					continue;
+				}
+				if (it.calcKey === "processors" && wall) {
+					const devs = /* @__PURE__ */ new Set();
+					for (const c of Object.values(file.cables ?? {})) {
+						if (!String(c.origin ?? "").startsWith(`led:${wall.id}:fibre:`)) continue;
+						for (const pid of [c.source_port_id, c.destination_port_id]) {
+							const d2 = file.devices?.[file.ports?.[pid]?.deviceId];
+							if (d2 && file.gearProfiles?.[d2.profileId]?.kind === "ledproc") devs.add(d2.id);
+						}
+					}
+					const recs = live.filter((e) => e.legacy?.deviceId && devs.has(e.legacy.deviceId));
+					if (recs.length >= need && need > 0) {
+						row.got = need;
+						row.wired = true;
+						for (const e of recs) row.by.push({
+							id: e.id,
+							name: e.name,
+							qty: 1,
+							of: 1,
+							icode: e.rwRef?.icode ?? null,
+							where: where(e),
+							tier: isShared(e) ? "shared" : "own",
+							origin: e.origin,
+							external: false
+						});
+						for (const e of recs) left.set(e.id, 0);
+						continue;
+					}
+				}
+				if (!test) continue;
+				const ids = new Set(linked[it.calcKey]?.records ?? []);
+				const take = (e, tier) => {
+					const avail = left.get(e.id) ?? 0;
+					const q = Math.min(avail, row.need - row.got);
+					if (q <= 0) return;
+					left.set(e.id, avail - q);
+					row.got += q;
+					row.by.push({
+						id: e.id,
+						name: e.name,
+						qty: q,
+						of: qtyOf$1(e),
+						icode: e.rwRef?.icode ?? null,
+						where: where(e),
+						tier,
+						origin: e.origin,
+						external: !["company", "tbd"].includes(e.supply) && e.status === "confirmed"
+					});
+				};
+				for (const e of live) if (ids.has(e.id) && (e.ownerSystem === s.id || isShared(e))) take(e, isShared(e) ? "shared" : "own");
+				for (const e of live) if (e.ownerSystem === s.id && test(e)) take(e, "own");
+			}
+		}
+		for (const row of rows) if (row.test && row.got < row.need) {
+			for (const e of live) if (isShared(e) && row.test(e)) {
+				const avail = left.get(e.id) ?? 0;
+				const q = Math.min(avail, row.need - row.got);
+				if (q <= 0) continue;
+				left.set(e.id, avail - q);
+				row.got += q;
+				row.by.push({
+					id: e.id,
+					name: e.name,
+					qty: q,
+					of: qtyOf$1(e),
+					icode: e.rwRef?.icode ?? null,
+					where: where(e),
+					tier: "shared",
+					origin: e.origin,
+					external: !["company", "tbd"].includes(e.supply) && e.status === "confirmed"
+				});
+			}
+		}
+		for (const row of rows) if (row.test && row.got < row.need) {
+			for (const e of live) if (e.ownerSystem && e.ownerSystem !== row.systemId && sysIds.has(e.ownerSystem) && row.test(e)) {
+				const avail = left.get(e.id) ?? 0;
+				const q = Math.min(avail, row.need - row.got);
+				if (q <= 0) continue;
+				left.set(e.id, avail - q);
+				row.got += q;
+				row.by.push({
+					id: e.id,
+					name: e.name,
+					qty: q,
+					of: qtyOf$1(e),
+					icode: e.rwRef?.icode ?? null,
+					where: where(e),
+					tier: "sibling",
+					origin: e.origin,
+					external: false
+				});
+			}
+		}
+		for (const row of rows) {
+			const own = row.test ? live.filter((e) => e.ownerSystem === row.systemId && row.test(e)) : [];
+			const surplus = row.extra ?? own.reduce((a, e) => a + (left.get(e.id) ?? 0), 0);
+			const src = (b) => `${b.qty}${b.of && b.of !== b.qty ? ` of ${b.of}` : ""} \u00D7 ${b.name}${b.icode ? ` (I-Code ${b.icode})` : ""}${b.tier === "own" ? "" : ` \u00B7 ${b.where}`}`;
+			const list = row.schedule != null ? `${row.schedule} cable${row.schedule === 1 ? "" : "s"} in the cable schedule${row.schedule > row.need ? " (primary and backup paths each have their own cable)" : ""}` : row.by.map(src).join("; ") + (row.wired ? ". Counted once: this processor is cabled to the screen and may feed other screens too" : "");
+			if (row.conflicts.length && row.got < row.need) {
+				row.cls = "conflict";
+				row.why = `${row.system} holds ${row.conflicts.map((e) => `${qtyOf$1(e)} \u00D7 ${e.name}`).join("; ")}, which does not match this screen's ${row.name}. Decide which is right before anything is added`;
+			} else if (row.got >= row.need && row.need > 0) {
+				const tiers = new Set(row.by.map((b) => b.tier));
+				row.cls = row.by.length && row.by.every((b) => b.external) ? "external" : surplus > 0 && !row.by.some((b) => b.tier !== "own") ? "over" : tiers.has("shared") && !tiers.has("own") ? "shared" : "satisfied";
+				row.why = `${row.need} needed: ${list}${surplus > 0 ? `. ${surplus} more than this screen needs on the same record${own.length > 1 ? "s" : ""}` : ""}${tiers.has("sibling") ? ". Taken from another screen's line: move or share that line so each screen shows its own" : ""}`;
+				row.surplus = surplus;
+			} else if (row.got > 0) {
+				row.cls = "partial";
+				row.why = `${row.need} needed, ${row.got} found: ${list}. ${row.need - row.got} still to add`;
+			} else {
+				row.cls = "missing";
+				row.why = row.test || row.extra != null ? `${row.need} needed, none found in the show's records` : null;
+			}
+			const short = Math.max(0, row.need - row.got);
+			let o = out.get(row.systemId);
+			if (!o) out.set(row.systemId, o = {
+				items: [],
+				rows: []
+			});
+			if (short > 0 && row.cls !== "conflict") o.items.push(short === row.need ? row.item : {
+				...row.item,
+				qty: short,
+				req: row.item.req ? {
+					...row.item.req,
+					why: `${row.item.req.why}; ${row.got} already in the show`
+				} : row.item.req
+			});
+			if (row.cls !== "missing") o.rows.push({
+				systemId: row.systemId,
+				system: row.system,
+				calcKey: row.calcKey,
+				name: row.name,
+				need: row.need,
+				got: row.got,
+				cls: row.cls,
+				label: RC_LABEL[row.cls],
+				why: row.why,
+				records: row.by.filter((b) => b.id).map((b) => b.id)
+			});
+		}
+		return out;
+	}
+	/**
+	* The change set for a department, or for one of its systems. Nothing is written.
+	* opts.systemId limits it to one system (the department's spare lines are left alone).
+	*/
+	function plan(file, dept, { systemId = null, derivedLed = null, removing = null } = {}) {
+		const M = GL$6().model;
+		const p = file.production;
+		if (!p) return null;
+		const systems = M.systemsOf(file, dept).filter((s) => s.type !== "shared" && s.id !== removing);
+		const scope = systemId ? systems.filter((s) => s.id === systemId) : systems;
+		const lines = [];
+		const unknowns = [];
+		const retained = [];
+		const apply = [];
+		let unchanged = 0;
+		let incomplete = 0;
+		const reconciled = [];
+		let RC = null;
+		try {
+			RC = reconcileRequirements(file, dept, systems, derivedLed);
+		} catch (err) {
+			console.error("GENLOCK requirement reconciliation", err);
+		}
+		for (const s of scope) {
+			const d0 = derive(file, s, derivedLed);
+			if (!d0) {
+				incomplete++;
+				continue;
+			}
+			const rc = RC?.get(s.id);
+			const d = rc ? {
+				...d0,
+				items: rc.items
+			} : d0;
+			if (rc) reconciled.push(...rc.rows);
+			const all = Object.values(p.equipment).filter((e) => e.ownerSystem === s.id && !e.removed && !e.archived);
+			const r = diff(all.filter((e) => e.origin === "calculated" && e.calcKey), d.items, {
+				systemId: s.id,
+				system: s.name
+			});
+			lines.push(...r.lines);
+			unchanged += r.unchanged;
+			unknowns.push(...d.unknowns);
+			for (const e of all) if (!(e.origin === "calculated" && e.calcKey)) retained.push({
+				id: e.id,
+				name: e.name,
+				qty: qtyOf$1(e),
+				origin: e.origin,
+				system: s.name
+			});
+			apply.push({
+				systemId: s.id,
+				items: d.items
+			});
+		}
+		let deptItems = null;
+		if (dept === "cameras" && !systemId) {
+			const policy = p.departments?.cameras?.settings?.spares ?? {};
+			const sp = cameraSpares(systems, policy);
+			const r = diff(Object.values(p.equipment).filter((e) => e.ownerDept === "cameras" && !e.ownerSystem && e.origin === "calculated" && e.calcKey && !e.removed && !e.archived), sp.items, {
+				systemId: null,
+				system: "Department spares"
+			});
+			lines.push(...r.lines);
+			unchanged += r.unchanged;
+			unknowns.push(...sp.unknowns);
+			deptItems = sp.items;
+		}
+		if (removing) {
+			const s = p.systems[removing];
+			for (const e of Object.values(p.equipment)) {
+				if (e.removed || e.archived || e.ownerSystem !== removing) continue;
+				if ((e.associated ?? []).some((a) => a.systemId && a.systemId !== removing)) lines.push({
+					op: "keep",
+					systemId: removing,
+					system: s.name,
+					id: e.id,
+					name: e.name,
+					was: qtyOf$1(e),
+					now: qtyOf$1(e),
+					why: "Shared with another system that is still in use: preserved"
+				});
+				else if (PROTECT(e)) lines.push({
+					op: "excess",
+					systemId: removing,
+					system: s.name,
+					id: e.id,
+					name: e.name,
+					was: qtyOf$1(e),
+					now: qtyOf$1(e),
+					why: `${cap(protectReason(e))}: booking kept and flagged as excess for review`
+				});
+				else lines.push({
+					op: "remove",
+					systemId: removing,
+					system: s.name,
+					id: e.id,
+					name: e.name,
+					was: qtyOf$1(e),
+					now: 0,
+					why: `${s.name} is removed and nothing else needs this line`
+				});
+			}
+		}
+		const body = JSON.stringify([
+			dept,
+			systemId,
+			removing,
+			lines.map((l) => [
+				l.op,
+				l.systemId,
+				l.calcKey ?? l.id,
+				l.name,
+				l.was,
+				l.now
+			])
+		]);
+		return {
+			id: hash(body + "|" + revOf(file)),
+			sig: hash(body),
+			baseRev: revOf(file),
+			ruleVersion: RULESET.version,
+			dept,
+			systemId,
+			removing,
+			lines,
+			counts: {
+				add: n(lines, "add"),
+				remove: n(lines, "remove"),
+				change: n(lines, "change"),
+				keep: n(lines, "keep"),
+				excess: n(lines, "excess"),
+				unchanged
+			},
+			changes: lines.filter((l) => l.op !== "keep").length + (removing ? 1 : 0),
+			unknowns,
+			retained,
+			reconciled,
+			incomplete,
+			documents: documentsFor(file, lines.filter((l) => l.op !== "keep"), dept),
+			_apply: apply,
+			_deptItems: deptItems
+		};
+	}
+	const n = (lines, op) => lines.filter((l) => l.op === op).length;
+	const cap = (s) => s[0].toUpperCase() + s.slice(1);
+	var StaleChange = class extends Error {
+		constructor(msg) {
+			super(msg);
+			this.name = "StaleChange";
+		}
+	};
+	/**
+	* Apply a reviewed change set. Runs inside one store commit (one undo step). The plan is derived
+	* again from the show as it is now: if that differs from what was reviewed, nothing is written.
+	*/
+	function apply(file, cs, { derivedLed = null, by = "" } = {}) {
+		const a = autoState(file);
+		if (a.history.some((h) => h.id === cs.id)) return {
+			applied: false,
+			reason: "already-applied"
+		};
+		if (a.rev !== cs.baseRev) throw new StaleChange("The show changed after this review was opened. Nothing was written: review the changes again.");
+		const now = plan(file, cs.dept, {
+			systemId: cs.systemId,
+			derivedLed,
+			removing: cs.removing
+		});
+		if (now.sig !== cs.sig) throw new StaleChange("The show changed after this review was opened. Nothing was written: review the changes again.");
+		if (!now.changes) return {
+			applied: false,
+			reason: "no-changes"
+		};
+		const E = GL$6().equipment;
+		const p = file.production;
+		const res = {
+			added: 0,
+			updated: 0,
+			removed: 0,
+			kept: 0,
+			excess: 0
+		};
+		const excess = now.lines.filter((l) => l.op === "excess" && l.systemId !== cs.removing);
+		for (const { systemId, items } of now._apply) {
+			const r = E.applyCalculated(file, systemId, items.map(stripReq));
+			res.added += r.added;
+			res.updated += r.updated;
+			res.removed += r.removed;
+			res.kept += r.stale;
+			annotate(p, (e) => e.ownerSystem === systemId, items);
+			const keys = {};
+			for (const r of now.reconciled ?? []) if (r.systemId === systemId && r.records.length) keys[r.calcKey] = {
+				cls: r.cls,
+				need: r.need,
+				records: r.records
+			};
+			if (Object.keys(keys).length) (p.reconcile ?? (p.reconcile = {}))[systemId] = {
+				at: GL$6().model.now(),
+				keys
+			};
+		}
+		if (now._deptItems) {
+			const r = applyDeptCalculated(file, cs.dept, now._deptItems);
+			res.added += r.added;
+			res.updated += r.updated;
+			res.removed += r.removed;
+			res.kept += r.stale;
+			annotate(p, (e) => e.ownerDept === cs.dept && !e.ownerSystem, now._deptItems);
+		}
+		for (const l of excess) {
+			const e = p.equipment[l.id];
+			if (!e) continue;
+			if (!e.override) e.qty = l.was;
+			e.excess = {
+				from: l.system,
+				at: GL$6().model.now(),
+				why: l.why
+			};
+			res.excess++;
+			res.kept = Math.max(0, res.kept - 1);
+		}
+		if (cs.removing) {
+			const s = p.systems[cs.removing];
+			for (const l of now.lines.filter((x) => x.systemId === cs.removing)) {
+				const e = p.equipment[l.id];
+				if (!e) continue;
+				if (l.op === "remove") {
+					delete p.equipment[l.id];
+					res.removed++;
+				} else if (l.op === "excess") {
+					e.ownerSystem = null;
+					e.excess = {
+						from: s.name,
+						at: GL$6().model.now(),
+						why: l.why
+					};
+					res.excess++;
+				} else if (l.op === "keep") {
+					e.ownerSystem = null;
+					e.shared = true;
+					res.kept++;
+				}
+			}
+			if (Object.values(p.equipment).some((e) => (e.associated ?? []).some((x) => x.systemId === cs.removing)) || s.links?.ledWallId) s.archived = true;
+			else delete p.systems[cs.removing];
+		}
+		a.rev++;
+		a.history.push({
+			id: cs.id,
+			at: GL$6().model.now(),
+			by,
+			dept: cs.dept,
+			systemId: cs.systemId,
+			removing: cs.removing ?? void 0,
+			rule: cs.ruleVersion,
+			...res
+		});
+		if (a.history.length > 50) a.history.splice(0, a.history.length - 50);
+		GL$6().model.log(file, "auto-apply", `${cs.dept}: +${res.added} ~${res.updated} -${res.removed}${res.excess ? ` excess ${res.excess}` : ""}`);
+		return {
+			applied: true,
+			...res
+		};
+	}
+	const stripReq = ({ req: _req, ...it }) => it;
+	function annotate(p, where, items) {
+		const byKey = new Map(items.map((it) => [it.calcKey, it.req]));
+		for (const e of Object.values(p.equipment)) {
+			if (!where(e) || e.origin !== "calculated" || !byKey.has(e.calcKey)) continue;
+			e.req = byKey.get(e.calcKey);
+			delete e.excess;
+		}
+	}
+	/** Department-level calculated lines (spares): same protection rules as the layer's applyCalculated. */
+	function applyDeptCalculated(file, dept, items) {
+		const p = file.production;
+		const existing = Object.values(p.equipment).filter((e) => e.ownerDept === dept && !e.ownerSystem && e.origin === "calculated" && e.calcKey && !e.removed && !e.archived);
+		const byKey = new Map(existing.map((e) => [e.calcKey, e]));
+		const seen = /* @__PURE__ */ new Set();
+		const res = {
+			added: 0,
+			updated: 0,
+			unchanged: 0,
+			stale: 0,
+			removed: 0
+		};
+		for (const it of items) {
+			seen.add(it.calcKey);
+			const q = Math.max(0, Number(it.qty) || 0);
+			const cur = byKey.get(it.calcKey);
+			if (!cur) {
+				const e = GL$6().equipment.makeItem({
+					...stripReq(it),
+					qty: q,
+					origin: "calculated",
+					ownerDept: dept,
+					ownerSystem: null
+				});
+				e.calcSource = "calculation";
+				p.equipment[e.id] = e;
+				res.added++;
+				continue;
+			}
+			delete cur.calcStale;
+			const changed = cur.calcQty !== q || cur.name !== it.name;
+			if (cur.override && cur.calcQty !== q) cur.override.calcChanged = true;
+			cur.calcQty = q;
+			cur.qty = q;
+			for (const k of [
+				"name",
+				"category",
+				"role"
+			]) if (it[k] !== void 0) cur[k] = it[k];
+			cur.calcAt = GL$6().model.now();
+			changed ? res.updated++ : res.unchanged++;
+		}
+		for (const e of existing) {
+			if (seen.has(e.calcKey)) continue;
+			if (PROTECT(e)) {
+				e.calcStale = true;
+				e.calcQty = 0;
+				e.qty = 0;
+				res.stale++;
+			} else {
+				delete p.equipment[e.id];
+				res.removed++;
+			}
+		}
+		return res;
+	}
+	/** One line of plain words for a change set, for the draft bar and toasts. */
+	function describe(cs) {
+		const c = cs.counts;
+		const parts = [];
+		if (c.add) parts.push(`${c.add} to add`);
+		if (c.change) parts.push(`${c.change} to change`);
+		if (c.remove) parts.push(`${c.remove} to remove`);
+		if (c.excess) parts.push(`${c.excess} kept as excess`);
+		return parts.join(", ");
+	}
+
+// production/auto/reconcile.js
+	var reconcile_exports = /* @__PURE__ */ __exportAll({
+		addSupply: () => addSupply,
+		catalogKey: () => catalogKey,
+		nameKey: () => nameKey,
+		reconcile: () => reconcile,
+		removeSupply: () => removeSupply,
+		supplyOf: () => supplyOf
+	});
+	const GL$5 = () => globalThis.GLProd;
+	const CONFIRMED = /* @__PURE__ */ new Set([
+		"confirmed",
+		"allocated",
+		"packed",
+		"pulled"
+	]);
+	const qtyOf = (e) => e.override?.qty ?? e.qty ?? 0;
+	/** The same identity the layer's consolidated list uses: library definition first, else the exact name. */
+	function catalogKey(e) {
+		if (e.profileId) return `p:${e.profileId}`;
+		return `n:${`${e.manufacturer ?? ""} ${e.model ?? ""} ${e.name ?? ""}`.toLowerCase().replace(/\s+/g, " ").trim()}`;
+	}
+	const nameKey = (name) => catalogKey({ name });
+	function supplyOf(file) {
+		return Object.values(file.production?.supply ?? {});
+	}
+	function addSupply(file, fields) {
+		const p = GL$5().model.prod(file);
+		p.supply ??= {};
+		const id = fields.id ?? GL$5().model.uid();
+		const kind = fields.kind === "quoted" ? "quoted" : "confirmed";
+		if (kind === "confirmed" && !String(fields.evidence ?? "").trim()) throw new Error("A confirmed allocation needs its evidence: who confirmed it, or the order or asset reference.");
+		const contents = (fields.contents ?? []).filter((c) => c.name?.trim()).map((c) => ({
+			name: c.name.trim(),
+			key: c.key ?? nameKey(c.name),
+			qty: Math.max(1, Number(c.qty) || 1)
+		}));
+		p.supply[id] = {
+			id,
+			kind,
+			name: String(fields.name ?? "").trim() || "Unnamed supply",
+			key: fields.key ?? nameKey(fields.name ?? ""),
+			qty: Math.max(1, Number(fields.qty) || 1),
+			provider: fields.provider ?? "",
+			evidence: String(fields.evidence ?? "").trim(),
+			window: fields.window ?? null,
+			contents,
+			contentsVerified: !!fields.contentsVerified,
+			quoteRef: fields.quoteRef ?? null,
+			show: file.show?.id ?? null,
+			createdAt: GL$5().model.now()
+		};
+		return p.supply[id];
+	}
+	function removeSupply(file, id) {
+		if (file.production?.supply) delete file.production.supply[id];
+	}
+	/** What one supply record covers: itself, or (for a package) its verified contents. */
+	function coverage(s) {
+		if (!s.contents?.length) return [{
+			key: s.key,
+			name: s.name,
+			qty: s.qty,
+			via: null
+		}];
+		if (!s.contentsVerified) return [];
+		return s.contents.map((c) => ({
+			key: c.key,
+			name: c.name,
+			qty: c.qty * s.qty,
+			via: s.name
+		}));
+	}
+	function reconcile(file) {
+		const p = file.production;
+		const rows = /* @__PURE__ */ new Map();
+		const row = (key, name) => {
+			let r = rows.get(key);
+			if (!r) {
+				r = {
+					key,
+					name,
+					demand: 0,
+					spare: 0,
+					confirmed: 0,
+					quoted: 0,
+					requirements: [],
+					allocations: [],
+					quotes: [],
+					unknown: []
+				};
+				rows.set(key, r);
+			}
+			return r;
+		};
+		if (!p) return {
+			rows: [],
+			unverified: [],
+			totals: {
+				demand: 0,
+				confirmed: 0,
+				quoted: 0,
+				shortage: 0,
+				excess: 0
+			}
+		};
+		const E = GL$5().equipment;
+		const sysName = (id) => p.systems?.[id]?.name ?? null;
+		for (const e of Object.values(p.equipment)) {
+			if (!E.counts(file, e)) continue;
+			const q = qtyOf(e);
+			const r = row(catalogKey(e), e.name);
+			const where = e.ownerSystem ? sysName(e.ownerSystem) : e.ownerDept === "shared" ? "Shared resources" : GL$5().registry.getDept(e.ownerDept)?.name ?? e.ownerDept;
+			if (!e.excess) {
+				r.demand += q;
+				if (e.role === "spare") r.spare += q;
+				r.requirements.push({
+					id: e.id,
+					qty: q,
+					where,
+					role: e.role,
+					origin: e.origin,
+					why: e.req?.why ?? GL$5().registry.ORIGINS[e.origin] ?? e.origin,
+					rule: e.req ? `${e.req.rule} v${e.req.version}` : null,
+					scope: e.req?.scope ?? null
+				});
+				if (e.req?.unknown) r.unknown.push({
+					id: e.id,
+					what: e.req.unknown,
+					where
+				});
+			}
+			if (CONFIRMED.has(e.status)) {
+				r.confirmed += q;
+				r.allocations.push({
+					id: e.id,
+					qty: q,
+					source: e.excess ? `Booking kept from ${e.excess.from}` : `Marked ${e.status} on the ${where} line`,
+					evidence: e.rwRef?.icode ? `I-Code ${e.rwRef.icode}` : e.provider || "status on the record",
+					record: true,
+					excess: !!e.excess
+				});
+			} else if (e.rwRef?.quote && !e.excess) {
+				r.quoted += q;
+				r.quotes.push({
+					id: e.id,
+					qty: q,
+					source: `Quote ${e.rwRef.quote}`,
+					record: true
+				});
+			}
+		}
+		const unverified = [];
+		for (const s of supplyOf(file)) {
+			if (s.contents?.length && !s.contentsVerified) {
+				unverified.push(s);
+				continue;
+			}
+			for (const c of coverage(s)) {
+				const r = row(c.key, c.name);
+				const entry = {
+					id: s.id,
+					qty: c.qty,
+					source: c.via ? `${c.via} (verified contents)` : s.name,
+					evidence: s.evidence,
+					provider: s.provider,
+					window: s.window
+				};
+				if (s.kind === "confirmed") {
+					r.confirmed += c.qty;
+					r.allocations.push(entry);
+				} else {
+					r.quoted += c.qty;
+					r.quotes.push({
+						...entry,
+						source: `${entry.source}${s.quoteRef ? ` · quote ${s.quoteRef}` : ""}`
+					});
+				}
+			}
+		}
+		const out = [...rows.values()].map((r) => {
+			const shortage = Math.max(0, r.demand - r.confirmed);
+			const excess = Math.max(0, r.confirmed - r.demand);
+			return {
+				...r,
+				shortage,
+				excess,
+				explain: explain(r, shortage, excess)
+			};
+		}).sort((a, b) => b.shortage - a.shortage || a.name.localeCompare(b.name));
+		const sum = (k) => out.reduce((a, r) => a + r[k], 0);
+		return {
+			rows: out,
+			unverified,
+			totals: {
+				demand: sum("demand"),
+				confirmed: sum("confirmed"),
+				quoted: sum("quoted"),
+				shortage: sum("shortage"),
+				excess: sum("excess")
+			}
+		};
+	}
+	function explain(r, shortage, excess) {
+		if (!r.demand && r.confirmed) return `${r.confirmed} confirmed with nothing in the show that needs it: review before returning or cancelling.`;
+		const need = `${r.demand} needed (${r.requirements.map((x) => `${x.qty} ${x.where}${x.role === "spare" ? " spare" : ""}`).join(", ")})`;
+		const have = r.confirmed ? `${r.confirmed} confirmed (${r.allocations.map((x) => `${x.qty} ${x.source}`).join(", ")})` : "none confirmed";
+		if (shortage) return `${need}; ${have}. ${shortage} outstanding${r.quoted ? `: ${Math.min(r.quoted, shortage)} quoted but not confirmed, so still open` : ""}.`;
+		if (excess) return `${need}; ${have}. ${excess} more confirmed than needed: review for a double booking.`;
+		return `${need}; ${have}. Covered.`;
+	}
+
+// production/auto/capacity.js
+	var capacity_exports = /* @__PURE__ */ __exportAll({
+		capacityFindings: () => capacityFindings,
+		switcherCapacity: () => switcherCapacity,
+		switcherSources: () => switcherSources
+	});
+	const GL$4 = () => globalThis.GLProd;
+	function switcherSources(file, system) {
+		const M = GL$4().model;
+		const p = file.production;
+		const out = [];
+		if (M.isActive(file, "cameras")) for (const s of M.systemsOf(file, "cameras")) out.push({
+			kind: "camera",
+			id: s.id,
+			name: s.name,
+			format: s.settings?.chain?.format ?? ""
+		});
+		if (M.isActive(file, "servers")) {
+			for (const s of M.systemsOf(file, "servers")) for (const o of s.outputs ?? []) if (o.dest?.kind === "switching" && (!o.dest.systemId || o.dest.systemId === system.id)) out.push({
+				kind: "server",
+				id: `${s.id}:${o.id}`,
+				name: `${s.name} · ${o.name}`,
+				format: o.signal ?? ""
+			});
+		}
+		for (const c of Object.values(p?.connections ?? {})) if (c.to?.systemId === system.id && c.from && !(c.from.dept === "cameras" || c.from.dept === "servers")) out.push({
+			kind: "connection",
+			id: c.id,
+			name: c.from.external ? `External · ${c.from.external}` : `${GL$4().registry.getDept(c.from.dept)?.name ?? c.from.dept}${c.from.label ? ` · ${c.from.label}` : ""}`,
+			format: c.type ?? "",
+			qty: c.qty ?? 1
+		});
+		const extra = Math.max(0, Number(system.settings?.extraSources) || 0);
+		for (let i = 0; i < extra; i++) out.push({
+			kind: "manual",
+			id: `x${i}`,
+			name: `Other source ${i + 1}`,
+			format: ""
+		});
+		return out;
+	}
+	function switcherCapacity(file, system) {
+		const s = system.settings ?? {};
+		const sources = switcherSources(file, system);
+		const used = sources.reduce((a, x) => a + (x.qty ?? 1), 0);
+		const known = s.inputs !== void 0 && s.inputs !== "" && Number.isFinite(Number(s.inputs));
+		const cap = known ? Number(s.inputs) : null;
+		const feeds = (system.outputs ?? []).length + Object.values(file.production?.connections ?? {}).filter((c) => c.from?.systemId === system.id).length;
+		const outKnown = s.outputs !== void 0 && s.outputs !== "" && Number.isFinite(Number(s.outputs));
+		const formats = [...new Set(sources.map((x) => String(x.format).trim()).filter(Boolean))];
+		const findings = [];
+		if (!known) findings.push({
+			severity: "unverified",
+			title: `${system.name}: input capacity not entered`,
+			detail: `${used} source${used === 1 ? "" : "s"} assigned; the frame's input count is blank, so it is not checked.`,
+			fix: "Enter the input count from the frame specification.",
+			owner: "Video engineer, on the switching system record"
+		});
+		else if (used > cap) findings.push({
+			severity: "blocking",
+			title: `${system.name}: ${used} sources for ${cap} inputs`,
+			detail: `${used - cap} source${used - cap === 1 ? "" : "s"} cannot be on the switcher at the same time: ${sources.slice(cap).map((x) => x.name).join(", ")}.`,
+			fix: "Add input capacity (a larger frame, an input card or an upstream router), or remove a source."
+		});
+		if (outKnown && feeds > Number(s.outputs)) findings.push({
+			severity: "blocking",
+			title: `${system.name}: ${feeds} feeds for ${Number(s.outputs)} outputs`,
+			detail: "More destinations are assigned than the frame has outputs.",
+			fix: "Add output capacity or a distribution amplifier."
+		});
+		if (formats.length > 1) findings.push({
+			severity: "warning",
+			title: `${system.name}: sources arrive in ${formats.length} formats`,
+			detail: formats.join(", "),
+			fix: "Confirm the frame handles each format, or add conversion on the odd ones."
+		});
+		return {
+			sources,
+			used,
+			capacity: cap,
+			spare: known ? cap - used : null,
+			feeds,
+			outputs: outKnown ? Number(s.outputs) : null,
+			findings
+		};
+	}
+	function capacityFindings(file) {
+		const M = GL$4().model;
+		if (!file.production || !M.isActive(file, "switching")) return [];
+		return M.systemsOf(file, "switching").filter((s) => s.type === "switcher" || !s.type).flatMap((s) => switcherCapacity(file, s).findings.map((f) => ({
+			...f,
+			systemId: s.id,
+			dept: "switching"
+		})));
+	}
+
+// production/auto/rackgroups.js
+	var rackgroups_exports = /* @__PURE__ */ __exportAll({
+		applyMove: () => applyMove,
+		rackConflicts: () => rackConflicts,
+		ranges: () => ranges
+	});
+	const GL$3 = () => globalThis.GLProd;
+	function rackConflicts(file, findings) {
+		const R = GL$3().eng.racks;
+		const F = findings ?? GL$3().eng.validate.validate(file);
+		const groups = /* @__PURE__ */ new Map();
+		for (const r of Object.values(file.racks ?? {})) {
+			const devs = Object.values(file.devices ?? {}).filter((d) => d.rack?.rackId === r.id);
+			const occ = /* @__PURE__ */ new Map();
+			for (const d of devs) {
+				const n = R.span(file, d);
+				const side = d.rack.side ?? "front";
+				for (let u = d.rack.ru; u < d.rack.ru + n; u++) {
+					const k = `${side}|${u}`;
+					const other = occ.get(k);
+					if (other && other !== d.id) {
+						const pair = [other, d.id].sort().join("+");
+						const gk = `${r.id}|${side}|${pair}`;
+						const g = groups.get(gk) ?? {
+							key: gk,
+							rackId: r.id,
+							rack: GL$3().eng.ready.rackCode(r),
+							rackName: r.name,
+							side,
+							a: other,
+							b: d.id,
+							us: []
+						};
+						g.us.push(u);
+						groups.set(gk, g);
+					}
+					occ.set(k, d.id);
+				}
+			}
+		}
+		return [...groups.values()].map((g) => {
+			const us = [...new Set(g.us)].sort((x, y) => x - y);
+			const A = file.devices[g.a];
+			const B = file.devices[g.b];
+			const findingIds = F.filter((f) => f.rule === "overlap" && f.links?.rack === g.rackId && us.some((u) => f.links.key === `${g.rackId}${u}${g.side}`) && (f.links.device === g.a || f.links.device === g.b)).map((f) => f.id);
+			return {
+				...g,
+				us,
+				ranges: ranges(us),
+				aLabel: A.label,
+				bLabel: B.label,
+				findingIds,
+				suggestion: suggest(file, g, B) ?? suggest(file, g, A)
+			};
+		});
+	}
+	function ranges(us) {
+		const out = [];
+		for (const u of us) {
+			const last = out.at(-1);
+			if (last && u === last[1] + 1) last[1] = u;
+			else out.push([u, u]);
+		}
+		return out.map(([a, b]) => a === b ? `U${a}` : `U${a}–U${b}`);
+	}
+	/** A free position for one of the pair, verified with the rack's own fit check. Null when the size is unknown or nothing is free. */
+	function suggest(file, g, dev) {
+		const R = GL$3().eng.racks;
+		const profile = file.gearProfiles?.[dev.profileId];
+		if (!profile || !(profile.ru > 0)) return null;
+		const n = R.span(file, dev);
+		const r = file.racks[g.rackId];
+		for (let u = r.ru - n + 1; u >= 1; u--) if (!R.fits(file, g.rackId, u, n, g.side, dev.id)) return {
+			deviceId: dev.id,
+			label: dev.label,
+			rackId: g.rackId,
+			ru: u,
+			n,
+			side: g.side,
+			text: `${dev.label} to U${u}${n > 1 ? `–U${u + n - 1}` : ""} ${g.side}`
+		};
+		return null;
+	}
+	/** Move after approval, then report every conflict that remains in the show. */
+	function applyMove(file, s) {
+		const r = GL$3().eng.racks.moveInRack(file, s.deviceId, {
+			rackId: s.rackId,
+			ru: s.ru,
+			side: s.side
+		});
+		if (r.error) throw new Error(r.error);
+		return { remaining: rackConflicts(file).length };
+	}
+
+// production/auto/routes.js
+	var routes_exports = /* @__PURE__ */ __exportAll({
+		loomCables: () => loomCables,
+		refreshApply: () => refreshApply,
+		refreshPlan: () => refreshPlan,
+		unmeasured: () => unmeasured
+	});
+	const GL$2 = () => globalThis.GLProd;
+	const vals = (o) => Object.values(o ?? {});
+	function loomCables(file, loom) {
+		return vals(loom.members).filter((m) => m.ref?.kind === "cable" && file.cables?.[m.ref.id]).map((m) => file.cables[m.ref.id]);
+	}
+	function unmeasured(file) {
+		const V = GL$2().eng.venueroute;
+		const key = V.venueKey(file);
+		const out = [];
+		const inLoom = /* @__PURE__ */ new Set();
+		for (const L of vals(file.looms)) {
+			const cables = loomCables(file, L);
+			for (const c of cables) inLoom.add(c.id);
+			if (!cables.length) continue;
+			const lr = file.venue?.loomRoutes?.[`${L.id}|${key}`];
+			if (Number.isFinite(lr?.measured?.end)) continue;
+			out.push({
+				kind: "loom",
+				id: L.id,
+				code: L.code,
+				name: L.name ?? "",
+				drawn: !!lr,
+				record: `Loom ${L.code} route in Venue`,
+				sheet: `signal/cables?tab=looms&loom=${L.id}`,
+				dependents: dependents(file, cables, L)
+			});
+		}
+		for (const c of vals(file.cables)) {
+			if (inLoom.has(c.id) || V.isLedPlanRun(c)) continue;
+			if (GL$2().eng.model.cableKind(file, c).kind === "internal") continue;
+			const m = V.measure(file, c);
+			if (m.source === "measured") continue;
+			out.push({
+				kind: "cable",
+				id: c.id,
+				code: c.cable_tag,
+				name: c.signal_name ?? "",
+				drawn: m.source === "route",
+				estimate: m.source === "estimate",
+				unplaced: m.routeFt == null,
+				record: `${c.cable_tag} route in Routing, looms & cases`,
+				dependents: dependents(file, [c], null)
+			});
+		}
+		return out;
+	}
+	function dependents(file, cables, loom) {
+		const cases = new Set(cables.map((c) => c.case_id).filter(Boolean));
+		if (loom?.caseId) cases.add(loom.caseId);
+		const tested = cables.filter((c) => c.verification?.status === "verified" || c.deployment_status === "TESTED");
+		return {
+			cables: cables.map((c) => c.id),
+			tags: cables.map((c) => c.cable_tag),
+			lengths: cables.length,
+			labels: cables.length,
+			loomWorksheet: loom ? 1 : 0,
+			cases: [...cases],
+			tested: tested.map((c) => c.cable_tag)
+		};
+	}
+	/** After a measurement is entered: which dependent lengths would change. Read-only. */
+	function refreshPlan(file, cableIds) {
+		const want = new Set(cableIds);
+		const rows = GL$2().eng.venueroute.lengthPlan(file, { includeInternal: true }).filter((r) => want.has(r.id));
+		return {
+			changes: rows.filter((r) => r.changes).map((r) => ({
+				id: r.id,
+				tag: r.tag,
+				was: r.current,
+				need: r.req?.need ?? null,
+				stock: r.stock?.ft ?? null,
+				source: r.m.source,
+				estimate: !!r.m.estimate,
+				swaps: r.current == null || r.current < (r.req?.need ?? 0)
+			})),
+			locked: rows.filter((r) => r.locked).map((r) => r.tag),
+			unplaced: rows.filter((r) => r.status === "unplaced").map((r) => r.tag),
+			unchanged: rows.filter((r) => !r.changes && !r.locked && r.status !== "unplaced").length
+		};
+	}
+	/** Apply the refreshed lengths (the layer's own writer), then reopen tests the change invalidates. */
+	function refreshApply(file, cableIds, { by = "" } = {}) {
+		const res = GL$2().eng.venueroute.applyLengths(file, cableIds, { by });
+		const reopened = [];
+		for (const ch of res.changed) {
+			const c = file.cables[ch.id];
+			if (ch.before.ft !== ch.after.ft && (c.verification?.status === "verified" || c.deployment_status === "TESTED")) {
+				c.verification = {
+					...c.verification,
+					status: "changed",
+					note: `Length changed ${ch.before.ft ?? "—"} → ${ch.after.ft} ft after the route was measured`
+				};
+				reopened.push(ch.tag);
+			}
+		}
+		return {
+			...res,
+			reopened
+		};
+	}
+
+// production/auto/scopes.js
+	var scopes_exports = /* @__PURE__ */ __exportAll({
+		scopes: () => scopes,
+		unresolved: () => unresolved
+	});
+	const GL$1 = () => globalThis.GLProd;
+	/** Required specifications still blank, per department, with who resolves each. */
+	function unresolved(file) {
+		const out = [];
+		for (const dept of Object.keys(file.production?.departments ?? {})) {
+			if (!GL$1().calc.calculatorFor(dept)) continue;
+			try {
+				for (const u of plan(file, dept)?.unknowns ?? []) out.push({
+					...u,
+					dept
+				});
+			} catch {}
+		}
+		return out;
+	}
+	function scopes(file, { planReadiness = null, findings = null, appReadiness = null } = {}) {
+		const F = findings ?? GL$1().eng.validate.validate(file);
+		const cap = capacityFindings(file);
+		const hard = [...F, ...cap].filter((f) => f.severity === "critical" || f.severity === "blocking");
+		const open = unresolved(file);
+		const unverified = F.filter((f) => f.severity === "unverified");
+		const plan = planReadiness ?? {
+			done: 0,
+			total: 0,
+			pct: 0
+		};
+		const last = (file.engineering?.revisions ?? []).at(-1);
+		const outdated = F.some((f) => f.rule === "outdated");
+		const release = [];
+		if (!file.binder?.published) release.push({
+			text: "Show binder not published",
+			link: { tool: "binder" }
+		});
+		if (!last) release.push({
+			text: "No engineering revision issued",
+			link: { prod: "revisions" }
+		});
+		else if (outdated) release.push({
+			text: `Changes since ${last.label} not issued`,
+			link: { prod: "revisions" }
+		});
+		for (const c of appReadiness?.binder?.checks ?? []) if (!c.ok) release.push({
+			text: `Binder: ${c.label}`,
+			link: { tool: "binder" }
+		});
+		if (open.length) release.push({
+			text: `${open.length} required specification${open.length === 1 ? "" : "s"} unresolved (${[...new Set(open.map((u) => u.owner))].slice(0, 3).join("; ")})`,
+			link: { prod: open[0].dept }
+		});
+		if (hard.length) release.push({
+			text: `${hard.length} engineering blocker${hard.length === 1 ? " holds" : "s hold"} release`,
+			link: { prod: "validation" }
+		});
+		return [
+			{
+				id: "plan",
+				name: "Plan",
+				value: `${plan.pct}%`,
+				count: plan.total - plan.done,
+				counts: `${plan.done} of ${plan.total} plan steps and scope requirements are done. It measures planning progress only.`,
+				link: { prod: "readiness" },
+				linkText: "Open the open requirements"
+			},
+			{
+				id: "engineering",
+				name: "Engineering blockers",
+				value: String(hard.length),
+				count: hard.length,
+				counts: `Critical and blocking validation findings on cables, devices, racks and switcher capacity (${unverified.length} more are unverified evidence, counted separately). A 100% plan does not clear these.`,
+				link: { prod: "validation" },
+				linkText: "Open the blocking findings"
+			},
+			{
+				id: "release",
+				name: "Release",
+				value: release.length ? `${release.length} holding` : "clear",
+				count: release.length,
+				counts: "What stops the binder and crew documents going out: publication, issued revision, binder checks, unresolved required specifications and any engineering blocker.",
+				link: { prod: "revisions" },
+				linkText: "Open release and revisions",
+				items: release
+			}
+		];
+	}
+
+// production/auto/rwmatch.js
+	var rwmatch_exports = /* @__PURE__ */ __exportAll({ matchQuotes: () => matchQuotes });
+	const norm = (s) => String(s ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+	function matchQuotes(file) {
+		const rec = reconcile(file);
+		const p = file.production ?? {};
+		const byCode = /* @__PURE__ */ new Map();
+		for (const e of Object.values(p.equipment ?? {})) if (e.rwRef?.icode && !e.removed && !e.archived) byCode.set(String(e.rwRef.icode), [...byCode.get(String(e.rwRef.icode)) ?? [], e]);
+		const byKey = new Map(rec.rows.map((r) => [r.key, r]));
+		const show = file.show ?? {};
+		const out = {
+			exact: [],
+			review: [],
+			unmatched: [],
+			window: []
+		};
+		for (const q of Object.values(file.quoteImports ?? {})) for (const r of q.rows ?? []) {
+			if (r.role === "container") continue;
+			const qty = Number(r.qty) || 0;
+			const base = {
+				quote: q.quoteNo ?? q.id,
+				rowId: r.id,
+				code: r.code ?? "",
+				description: r.description ?? "",
+				qty
+			};
+			const linked = Object.values(p.equipment ?? {}).filter((e) => !e.removed && (e.rwRef?.rowId === r.id || (e.rwRef?.rows ?? []).includes(r.id)));
+			const codeHits = r.code ? byCode.get(String(r.code)) ?? [] : [];
+			const nameHit = byKey.get(nameKey(r.description));
+			const win = windowIssue(q, r, show);
+			if (win) out.window.push({
+				...base,
+				why: win
+			});
+			if (linked.length === 1) out.exact.push({
+				...base,
+				how: "Linked by record",
+				target: linked[0].name,
+				targetId: linked[0].id,
+				demand: linked[0].override?.qty ?? linked[0].qty,
+				qtyDiff: qty - (linked[0].override?.qty ?? linked[0].qty)
+			});
+			else if (linked.length > 1 || codeHits.length > 1) out.review.push({
+				...base,
+				why: `${Math.max(linked.length, codeHits.length)} records carry this line: choose which it supplies`,
+				candidates: [...linked, ...codeHits].map((e) => ({
+					id: e.id,
+					name: e.name
+				}))
+			});
+			else if (codeHits.length === 1) out.exact.push({
+				...base,
+				how: `I-Code ${r.code}`,
+				target: codeHits[0].name,
+				targetId: codeHits[0].id,
+				demand: codeHits[0].override?.qty ?? codeHits[0].qty,
+				qtyDiff: qty - (codeHits[0].override?.qty ?? codeHits[0].qty)
+			});
+			else if (nameHit) {
+				if (qty === nameHit.demand) out.exact.push({
+					...base,
+					how: "Exact name",
+					target: nameHit.name,
+					key: nameHit.key,
+					demand: nameHit.demand,
+					qtyDiff: 0
+				});
+				else out.review.push({
+					...base,
+					why: `Same name as ${nameHit.name}, but the quote has ${qty} and the show needs ${nameHit.demand}`,
+					candidates: nameHit.requirements.map((x) => ({
+						id: x.id,
+						name: `${nameHit.name} · ${x.where}`
+					}))
+				});
+			} else {
+				const near = rec.rows.filter((x) => similar(norm(x.name), norm(r.description)));
+				if (near.length) out.review.push({
+					...base,
+					why: "Similar names only: a similar name does not prove it is the same item",
+					candidates: near.slice(0, 4).map((x) => ({
+						key: x.key,
+						name: x.name
+					}))
+				});
+				else out.unmatched.push(base);
+			}
+		}
+		return out;
+	}
+	function similar(a, b) {
+		if (!a || !b) return false;
+		const ta = new Set(a.split(/[\s,()\/]+/).filter((t) => t.length >= 4));
+		return b.split(/[\s,()\/]+/).filter((t) => t.length >= 4).filter((t) => ta.has(t)).length >= 2;
+	}
+	/** A quote whose dates do not cover the show's dates is flagged; missing dates are reported as unknown, not assumed. */
+	function windowIssue(q, r, show) {
+		const out = r.out ?? q.meta?.out ?? q.meta?.usageStart ?? null;
+		const back = r.in ?? q.meta?.in ?? q.meta?.usageEnd ?? null;
+		if (!show.showDate) return null;
+		if (!out || !back) return null;
+		if (String(out).slice(0, 10) > show.showDate || String(back).slice(0, 10) < show.showDate) return `Rental window ${String(out).slice(0, 10)} to ${String(back).slice(0, 10)} does not cover the show date ${show.showDate}`;
+		return null;
+	}
+
+// production/auto/ui.js
+	var ui_exports = /* @__PURE__ */ __exportAll({
+		CSS: () => CSS,
+		DeptExtras: () => DeptExtras,
+		QuoteMatch: () => QuoteMatch,
+		Reconcile: () => Reconcile,
+		ReviewModal: () => ReviewModal,
+		Scopes: () => Scopes,
+		SystemExtras: () => SystemExtras,
+		ValidationExtras: () => ValidationExtras,
+		recalc: () => recalc,
+		removeSystem: () => removeSystem
+	});
+	const GL = () => globalThis.GLProd;
+	const K = () => GL().kit;
+	const h = (...a) => K().h(...a);
+	function derivedLed() {
+		try {
+			return K().A().derive(K().getFile())?.derived?.led ?? null;
+		} catch {
+			return null;
+		}
+	}
+	const planFor = (f, dept, opts = {}) => plan(f, dept, {
+		derivedLed: dept === "screens" ? derivedLed() : null,
+		...opts
+	});
+	const OP = {
+		add: "Add",
+		change: "Change",
+		remove: "Remove",
+		excess: "Excess",
+		keep: "Keep"
+	};
+	const TONE = {
+		add: "ok",
+		change: "warn",
+		remove: "bad",
+		excess: "warn",
+		keep: void 0
+	};
+	function ReviewModal({ dept, systemId = null, removing = null, title }) {
+		const k = K();
+		const f = k.useFile();
+		const [opened] = k.useState(() => planFor(k.getFile(), dept, {
+			systemId,
+			removing
+		}));
+		const [by, setBy] = k.useState("");
+		const cs = k.useMemo(() => planFor(f, dept, {
+			systemId,
+			removing
+		}), [
+			f,
+			dept,
+			systemId,
+			removing
+		]);
+		const a = f.production?.auto ?? {};
+		const moved = cs.sig !== opened.sig;
+		const bulk = !systemId && !removing;
+		const approved = a.rulesApproval?.version === RULESET.version;
+		const d = GL().registry.getDept(dept);
+		const doApply = () => {
+			const r = k.commit(title ?? `Apply ${d.name} changes`, (x) => apply(x, opened, { derivedLed: dept === "screens" ? derivedLed() : null }));
+			if (!r.ok) return;
+			k.closeModal();
+			const x = r.result;
+			k.toast(x.applied ? `${x.added} added, ${x.updated} changed, ${x.removed} removed${x.excess ? `, ${x.excess} kept as excess for review` : ""}. Undo is in the header.` : "Nothing to apply: the show already matches.");
+		};
+		const approve = () => by.trim() && k.commit(`Approve rule set ${RULESET.version}`, (x) => {
+			autoState(x).rulesApproval = {
+				version: RULESET.version,
+				by: by.trim(),
+				at: GL().model.now()
+			};
+		});
+		const shown = opened.lines.filter((l) => l.op !== "keep" || removing);
+		return h(k.Modal, {
+			title: title ?? (removing ? `Review: remove ${f.production.systems[removing]?.name ?? "position"}` : `Review ${d.name} changes`),
+			color: d.color,
+			footer: k.F2(h(k.Btn, {
+				primary: true,
+				disabled: moved || !opened.changes || bulk && !approved,
+				onClick: doApply
+			}, "Apply changes"), h(k.Btn, { onClick: k.closeModal }, "Cancel"), moved && h("span", {
+				className: "glp-warn",
+				role: "status"
+			}, "The show changed while this was open. Close and review again."))
+		}, h("p", { className: "glp-dim" }, `${describe(opened) || "No quantity changes"} · ${opened.counts.unchanged} line${opened.counts.unchanged === 1 ? "" : "s"} unchanged · rule set ${opened.ruleVersion}`), shown.length > 0 && h("table", { className: "glp-table gla-review" }, h("thead", null, h("tr", null, [
+			"",
+			"Item",
+			"For",
+			"Was",
+			"Now",
+			"Why"
+		].map((x, i) => h("th", {
+			key: i,
+			className: x === "Was" || x === "Now" ? "glp-num" : void 0
+		}, x)))), h("tbody", null, shown.map((l, i) => h("tr", { key: i }, h("td", null, h(k.Pill, { tone: TONE[l.op] }, OP[l.op])), h("td", null, l.name, l.wasName && h("div", { className: "glp-faint" }, `was ${l.wasName}`), l.req?.unknown && h("div", { className: "glp-warn" }, l.req.unknown)), h("td", { className: "glp-faint" }, l.system), h("td", { className: "glp-num" }, l.was), h("td", { className: "glp-num" }, l.now), h("td", { className: "glp-dim" }, l.why ?? l.req?.why, l.req && h("div", { className: "glp-faint" }, `${SCOPES[l.req.scope] ?? l.req.scope} · ${l.req.rule}`), l.kept && h("div", { className: "glp-warn" }, l.kept)))))), (opened.reconciled ?? []).length > 0 && h("div", { id: "gla-reconciled" }, h("p", { className: "glp-dim" }, h("b", null, `${opened.reconciled.length} requirement${opened.reconciled.length === 1 ? "" : "s"} checked against records already in the show. Nothing is added for these:`)), h("table", { className: "glp-table gla-review" }, h("thead", null, h("tr", null, [
+			"",
+			"Requirement",
+			"For",
+			"Needed",
+			"Found",
+			"Accounted for by"
+		].map((x, i) => h("th", {
+			key: i,
+			className: x === "Needed" || x === "Found" ? "glp-num" : void 0
+		}, x)))), h("tbody", null, opened.reconciled.map((r, i) => h("tr", {
+			key: i,
+			"data-rc": r.cls
+		}, h("td", null, h(k.Pill, { tone: RC_TONE[r.cls] }, r.label)), h("td", null, r.name), h("td", { className: "glp-faint" }, r.system), h("td", { className: "glp-num" }, r.need), h("td", { className: "glp-num" }, r.got), h("td", { className: "glp-dim" }, r.why)))))), opened.retained.length > 0 && h("p", { className: "glp-dim" }, h("b", null, `${opened.retained.length} manual or package item${opened.retained.length === 1 ? "" : "s"} left as they are: `), opened.retained.slice(0, 6).map((r) => `${r.name} ×${r.qty}`).join(", "), opened.retained.length > 6 ? `, and ${opened.retained.length - 6} more` : ""), opened.unknowns.length > 0 && h("div", { className: "glp-note" }, h("b", null, `${opened.unknowns.length} unresolved: counted, not guessed`), h("ul", { className: "gle-list" }, opened.unknowns.map((u) => h("li", { key: u.key }, u.what, h("span", { className: "glp-faint" }, ` · resolves with: ${u.owner}`))))), opened.changes > 0 && h("p", { className: "glp-dim" }, h("b", null, "Documents affected: "), opened.documents.list.join(", "), opened.documents.frozen.length ? `. ${opened.documents.frozen.join(". ")}.` : "."), bulk && !approved && h("div", { className: "glp-note glp-row" }, h("span", null, `Applying to every ${d.systemNoun} at once needs the department lead's approval of rule set ${RULESET.version}. Single ${d.systemNoun}s can be reviewed and applied one at a time without it.`), h("input", {
+			placeholder: "Approved by (name)",
+			value: by,
+			onChange: (e) => setBy(e.target.value),
+			"aria-label": "Rule set approved by"
+		}), h(k.Btn, {
+			small: true,
+			disabled: !by.trim(),
+			onClick: approve
+		}, "Record approval")), bulk && approved && h("p", { className: "glp-faint" }, `Rule set ${RULESET.version} approved by ${a.rulesApproval.by} on ${String(a.rulesApproval.at).slice(0, 10)}.`));
+	}
+	/** The Recalculate button: same path, opened by hand. No dialog when nothing would change. */
+	function recalc(systemId) {
+		const k = K();
+		const f = k.getFile();
+		const s = f.production.systems[systemId];
+		const cs = planFor(f, s.dept, { systemId });
+		if (!cs || cs.incomplete) return k.toast("Nothing to calculate yet: finish the configuration first.", true);
+		const flagged = (cs.reconciled ?? []).filter((r) => [
+			"conflict",
+			"over",
+			"partial"
+		].includes(r.cls));
+		if (!cs.changes && !flagged.length) return k.toast(`${s.name}: no changes. ${cs.counts.unchanged} calculated line${cs.counts.unchanged === 1 ? "" : "s"} already match${(cs.reconciled ?? []).length ? `; ${cs.reconciled.length} requirement${cs.reconciled.length === 1 ? "" : "s"} already met by records in the show` : ""}${cs.unknowns.length ? `; ${cs.unknowns.length} unresolved` : ""}. Manual items untouched.`);
+		k.openModal({
+			component: ReviewModal,
+			props: {
+				dept: s.dept,
+				systemId
+			}
+		});
+	}
+	function removeSystem(sys) {
+		const k = K();
+		const f = k.getFile();
+		if (!Object.values(f.production.equipment).some((e) => !e.removed && !e.archived && e.ownerSystem === sys.id)) {
+			const r = k.commit(`Remove ${sys.name}`, (x) => GL().model.removeSystem(x, sys.id));
+			r.ok && k.toast(r.result === "deleted" ? `${sys.name} removed.` : `${sys.name} archived (it has records). Restore it from the list.`);
+			return;
+		}
+		k.openModal({
+			component: ReviewModal,
+			props: {
+				dept: sys.dept,
+				removing: sys.id,
+				title: `Remove ${sys.name}`
+			}
+		});
+	}
+	function DraftBar({ dept, systemId = null }) {
+		const k = K();
+		const f = k.useFile();
+		const cs = k.useMemo(() => {
+			try {
+				return planFor(f, dept, { systemId });
+			} catch (e) {
+				console.error("GENLOCK draft", e);
+				return null;
+			}
+		}, [
+			f,
+			dept,
+			systemId
+		]);
+		const [open, setOpen] = k.useState(false);
+		if (!cs || !cs.changes && !cs.unknowns.length) return null;
+		return h("div", {
+			className: "glp-note gla-draft",
+			role: "status"
+		}, h("div", { className: "glp-row" }, cs.changes ? h("span", null, h("b", null, "Draft, not applied: "), describe(cs), ".") : h("span", null, "Calculated lines are up to date."), cs.unknowns.length > 0 && h("button", {
+			type: "button",
+			className: "glp-link",
+			"aria-expanded": open,
+			onClick: () => setOpen(!open)
+		}, `${cs.unknowns.length} unresolved`), h("span", { className: "glp-sp" }), cs.changes > 0 && h(k.Btn, {
+			small: true,
+			primary: true,
+			onClick: () => k.openModal({
+				component: ReviewModal,
+				props: {
+					dept,
+					systemId
+				}
+			})
+		}, systemId ? "Review changes" : "Review all changes")), open && h("ul", { className: "gle-list" }, cs.unknowns.map((u) => h("li", { key: u.key }, u.what, h("span", { className: "glp-faint" }, ` · resolves with: ${u.owner}`)))));
+	}
+	function CameraExtras({ sys }) {
+		const k = K();
+		const ch = sys.settings?.chain ?? {};
+		const setC = (key, v) => k.commit(`Set ${key}`, (x) => {
+			const s = x.production.systems[sys.id];
+			s.settings = {
+				...s.settings ?? {},
+				chain: {
+					...(s.settings ?? {}).chain ?? {},
+					[key]: v
+				}
+			};
+		});
+		const req = new Set(CAMERA_REQUIRED[sys.type] ?? []);
+		const t = TRANSPORTS[ch.transport];
+		if (t?.ccu) {
+			req.add("ccu");
+			req.add("rcp");
+		}
+		if (t && !t.power) req.add("power");
+		const extra = [
+			"tally",
+			"comms",
+			"power"
+		];
+		return h("div", null, h("div", { className: "glp-form" }, h(k.Field, { label: "Format" }, h(k.Input, {
+			value: ch.format ?? "",
+			placeholder: "e.g. UHD 59.94",
+			onCommit: (v) => setC("format", v)
+		})), h(k.Field, { label: "Transport" }, h(k.Select, {
+			value: ch.transport ?? "",
+			onChange: (v) => setC("transport", v),
+			options: [["", "Not chosen"], ...Object.entries(TRANSPORTS).map(([id, x]) => [id, x.label])],
+			"aria-label": "Transport"
+		})), extra.map((key) => h(k.Field, {
+			key,
+			label: CAMERA_PARTS.find((p) => p.key === key).label
+		}, h(k.Input, {
+			value: ch[key] ?? "",
+			placeholder: req.has(key) ? "model, or \"none\"" : "optional",
+			onCommit: (v) => setC(key, v)
+		})))), h("p", { className: "glp-faint" }, `A ${typeName(sys.type)}${t ? ` on ${t.label}` : ""} needs: ${[...req].map((key) => CAMERA_PARTS.find((p) => p.key === key).label.toLowerCase()).join(", ")}. A part left blank is counted and listed as unresolved; type "none" where this position does not need it. Nothing is written until you review and apply.`));
+	}
+	function SwitchCapacity({ sys }) {
+		const k = K();
+		const f = k.useFile();
+		const c = switcherCapacity(f, sys);
+		const setS = (key, v) => k.commit(`Set ${key}`, (x) => {
+			const s = x.production.systems[sys.id];
+			s.settings = {
+				...s.settings ?? {},
+				[key]: v
+			};
+		});
+		const S = sys.settings ?? {};
+		return h("div", { className: "glp-panel" }, h("div", { className: "glp-cap" }, "Input and output capacity"), h("div", { className: "glp-form" }, h(k.Field, { label: "Inputs on the frame" }, h(k.Input, {
+			type: "number",
+			min: 0,
+			value: S.inputs ?? "",
+			placeholder: "unknown",
+			onCommit: (v) => setS("inputs", v === "" ? "" : Number(v))
+		})), h(k.Field, { label: "Outputs on the frame" }, h(k.Input, {
+			type: "number",
+			min: 0,
+			value: S.outputs ?? "",
+			placeholder: "unknown",
+			onCommit: (v) => setS("outputs", v === "" ? "" : Number(v))
+		})), h(k.Field, { label: "Other sources (count)" }, h(k.Input, {
+			type: "number",
+			min: 0,
+			value: S.extraSources ?? "",
+			onCommit: (v) => setS("extraSources", v === "" ? "" : Number(v))
+		}))), h("div", { className: "glp-row" }, h(k.Pill, { tone: c.capacity == null ? "warn" : c.used > c.capacity ? "bad" : "ok" }, c.capacity == null ? `${c.used} sources · capacity unknown` : `${c.used} of ${c.capacity} inputs used`), c.spare != null && c.spare >= 0 && h("span", { className: "glp-faint" }, `${c.spare} spare`)), c.sources.length > 0 && h("table", { className: "glp-table" }, h("thead", null, h("tr", null, [
+			"Input",
+			"Source",
+			"Format"
+		].map((x) => h("th", { key: x }, x)))), h("tbody", null, c.sources.map((s, i) => h("tr", {
+			key: s.id,
+			"data-muted": c.capacity != null && i >= c.capacity ? "1" : void 0
+		}, h("td", { className: "glp-num" }, c.capacity != null && i >= c.capacity ? "no input" : i + 1), h("td", null, s.name), h("td", { className: "glp-faint" }, s.format || "not recorded"))))), c.findings.map((x, i) => h("div", {
+			key: i,
+			className: "glp-note"
+		}, h("b", null, x.title), `. ${x.detail} ${x.fix}`)), h("p", { className: "glp-faint" }, "Sources are the camera positions, server outputs sent to this switcher and connections drawn into it, in that order. The input list is a draft assignment: it changes no equipment."));
+	}
+	function SystemExtras({ sys }) {
+		return K().F2(sys.dept === "cameras" && h(CameraExtras, { sys }), sys.dept === "switching" && sys.type !== "multiviewer" && h(SwitchCapacity, { sys }), GL().calc.calculatorFor(sys.dept) && h(DraftBar, {
+			dept: sys.dept,
+			systemId: sys.id
+		}));
+	}
+	function SparePolicy() {
+		const k = K();
+		const pol = k.useFile().production.departments.cameras?.settings?.spares ?? {};
+		const set = (key, v) => k.commit("Camera spare policy", (x) => {
+			const st = x.production.departments.cameras;
+			const next = { ...st.settings?.spares ?? {} };
+			if (v > 0) next[key] = v;
+			else delete next[key];
+			st.settings = {
+				...st.settings ?? {},
+				spares: next
+			};
+		});
+		return h("details", {
+			className: "glp-panel",
+			open: Object.keys(pol).length > 0 || void 0
+		}, h("summary", { className: "glp-cap" }, `Approved spares for the show · ${Object.values(pol).reduce((a, b) => a + (Number(b) || 0), 0)}`), h("p", { className: "glp-faint" }, "Spares are counted once for the show, not once per position. A spare takes the model the positions use; when they use more than one, you choose."), h("div", { className: "glp-form" }, CAMERA_PARTS.slice(0, 9).map((p) => h(k.Field, {
+			key: p.key,
+			label: `Spare ${p.label.toLowerCase()}`
+		}, h(k.Input, {
+			type: "number",
+			min: 0,
+			value: pol[p.key] ?? "",
+			onCommit: (v) => set(p.key, Math.max(0, Math.floor(Number(v) || 0)))
+		})))));
+	}
+	function DeptExtras({ dept }) {
+		if (!GL().calc.calculatorFor(dept)) return null;
+		return K().F2(dept === "cameras" && h(SparePolicy), h(DraftBar, { dept }));
+	}
+	function Reconcile() {
+		const k = K();
+		const f = k.useFile();
+		const R = k.useMemo(() => reconcile(f), [f]);
+		const [open, setOpen] = k.useState(null);
+		const [form, setForm] = k.useState(null);
+		const [only, setOnly] = k.useState(false);
+		const rows = only ? R.rows.filter((r) => r.shortage || r.excess) : R.rows;
+		const save = () => {
+			k.commit(`Add ${form.kind === "quoted" ? "quoted supply" : "confirmed allocation"}`, (x) => addSupply(x, {
+				...form,
+				contents: form.pack ? form.contents.split("\n").map((line) => {
+					const m = line.match(/^\s*(\d+)\s*[x×]\s*(.+)$/i);
+					return m ? {
+						qty: Number(m[1]),
+						name: m[2]
+					} : {
+						qty: 1,
+						name: line
+					};
+				}) : []
+			})).ok && setForm(null);
+		};
+		const T = R.totals;
+		return h("div", { className: "glp-panel" }, h("div", { className: "glp-strip" }, h("span", null, h("b", null, T.demand), " physical demand"), h("span", null, h("b", null, T.confirmed), " confirmed allocation"), h("span", null, h("b", null, T.quoted), " quoted, not confirmed"), h("span", { className: T.shortage ? "glp-bad" : void 0 }, h("b", null, T.shortage), " outstanding"), T.excess > 0 && h("span", { className: "glp-warn" }, h("b", null, T.excess), " excess to review")), h("div", {
+			className: "glp-row",
+			style: { margin: "8px 0" }
+		}, h("label", { className: "glp-row glp-dim" }, h("input", {
+			type: "checkbox",
+			checked: only,
+			onChange: (e) => setOnly(e.target.checked)
+		}), "Only outstanding or excess"), h("span", { className: "glp-sp" }), h(k.Btn, {
+			small: true,
+			onClick: () => setForm({
+				kind: "confirmed",
+				name: "",
+				qty: 1,
+				provider: "",
+				evidence: "",
+				pack: false,
+				contents: "",
+				contentsVerified: false
+			})
+		}, "+ Confirmed allocation"), h(k.Btn, {
+			small: true,
+			onClick: () => setForm({
+				kind: "quoted",
+				name: "",
+				qty: 1,
+				provider: "",
+				evidence: "",
+				quoteRef: "",
+				pack: false,
+				contents: "",
+				contentsVerified: false
+			})
+		}, "+ Quoted supply")), form && h("div", { className: "glp-form gla-form" }, h(k.Field, { label: form.pack ? "Package / kit name" : "Item (exact name as listed)" }, h("input", {
+			value: form.name,
+			list: "gla-names",
+			onChange: (e) => setForm({
+				...form,
+				name: e.target.value
+			})
+		})), h("datalist", { id: "gla-names" }, R.rows.map((r) => h("option", {
+			key: r.key,
+			value: r.name
+		}))), h(k.Field, { label: "Quantity" }, h("input", {
+			type: "number",
+			min: 1,
+			value: form.qty,
+			onChange: (e) => setForm({
+				...form,
+				qty: e.target.value
+			})
+		})), h(k.Field, { label: "Provider" }, h("input", {
+			value: form.provider,
+			placeholder: "Shop, subrental vendor, client…",
+			onChange: (e) => setForm({
+				...form,
+				provider: e.target.value
+			})
+		})), h(k.Field, { label: form.kind === "quoted" ? "Quote number" : "Evidence (who confirmed, order or asset ref)" }, h("input", {
+			value: form.kind === "quoted" ? form.quoteRef : form.evidence,
+			onChange: (e) => setForm({
+				...form,
+				[form.kind === "quoted" ? "quoteRef" : "evidence"]: e.target.value
+			})
+		})), h(k.Field, { label: "This is a package" }, h("label", { className: "glp-row" }, h("input", {
+			type: "checkbox",
+			checked: form.pack,
+			onChange: (e) => setForm({
+				...form,
+				pack: e.target.checked
+			})
+		}), "It covers demand through its contents")), form.pack && h(k.Field, {
+			label: "Contents, one per line (e.g. 1 x Sony HDC-5500)",
+			wide: true
+		}, h("textarea", {
+			value: form.contents,
+			rows: 3,
+			onChange: (e) => setForm({
+				...form,
+				contents: e.target.value
+			})
+		})), form.pack && h(k.Field, { label: "Contents checked" }, h("label", { className: "glp-row" }, h("input", {
+			type: "checkbox",
+			checked: form.contentsVerified,
+			onChange: (e) => setForm({
+				...form,
+				contentsVerified: e.target.checked
+			})
+		}), "I have verified the contents list")), h("div", { className: "glp-row" }, h(k.Btn, {
+			primary: true,
+			disabled: !form.name.trim(),
+			onClick: save
+		}, "Save"), h(k.Btn, { onClick: () => setForm(null) }, "Cancel"))), rows.length ? h("table", { className: "glp-table" }, h("thead", null, h("tr", null, [
+			"Item",
+			"Demand",
+			"Confirmed",
+			"Quoted",
+			"Outstanding",
+			""
+		].map((x, i) => h("th", {
+			key: i,
+			className: i > 0 && i < 5 ? "glp-num" : void 0
+		}, x)))), h("tbody", null, rows.flatMap((r) => [h("tr", { key: r.key }, h("td", null, r.name, r.spare > 0 && h("span", { className: "glp-faint" }, ` · ${r.spare} spare`), r.unknown.length > 0 && h("div", { className: "glp-warn" }, r.unknown[0].what)), h("td", { className: "glp-num" }, r.demand), h("td", { className: "glp-num" }, r.confirmed), h("td", { className: "glp-num" }, r.quoted || ""), h("td", { className: "glp-num" }, r.shortage ? h("b", { className: "glp-bad" }, r.shortage) : r.excess ? h("span", { className: "glp-warn" }, `+${r.excess}`) : "0"), h("td", null, h("button", {
+			type: "button",
+			className: "glp-link",
+			"aria-expanded": open === r.key,
+			onClick: () => setOpen(open === r.key ? null : r.key)
+		}, "Why"))), open === r.key && h("tr", { key: r.key + ":x" }, h("td", {
+			colSpan: 6,
+			className: "glp-dim"
+		}, r.explain, r.requirements.some((x) => x.rule) && h("div", { className: "glp-faint" }, "Rules: ", [...new Set(r.requirements.map((x) => x.rule).filter(Boolean))].join(", "))))]))) : h("p", { className: "glp-faint" }, only ? "Nothing outstanding or in excess." : "No equipment yet."), supplyOf(f).length > 0 && h("details", { style: { marginTop: 10 } }, h("summary", { className: "glp-cap" }, `Allocation and quote records · ${supplyOf(f).length}`), h("table", { className: "glp-table" }, h("tbody", null, supplyOf(f).map((s) => h("tr", { key: s.id }, h("td", null, s.name, s.contents.length > 0 && h("div", { className: "glp-faint" }, `Contains ${s.contents.map((c) => `${c.qty} × ${c.name}`).join(", ")}`)), h("td", { className: "glp-num" }, s.qty), h("td", null, h(k.Pill, { tone: s.kind === "confirmed" ? "ok" : "warn" }, s.kind === "confirmed" ? "Confirmed" : "Quoted")), h("td", { className: "glp-faint" }, [s.provider, s.evidence || (s.quoteRef ? `quote ${s.quoteRef}` : "")].filter(Boolean).join(" · ")), h("td", null, s.contents.length > 0 && !s.contentsVerified && h(k.Btn, {
+			small: true,
+			onClick: () => k.commit(`Verify contents of ${s.name}`, (x) => {
+				x.production.supply[s.id].contentsVerified = true;
+			})
+		}, "Contents verified"), s.contents.length > 0 && !s.contentsVerified && h("span", { className: "glp-warn" }, " not counted until verified")), h("td", null, h(k.Btn, {
+			small: true,
+			danger: true,
+			"aria-label": `Remove ${s.name}`,
+			onClick: () => k.commit(`Remove ${s.name}`, (x) => removeSupply(x, s.id))
+		}, "×"))))))), h("p", { className: "glp-faint" }, "Demand is every line the show needs, spares included, counted once. Confirmed is what a person has confirmed, with its evidence. A quote stays in its own column and never closes a shortage. These records are kept in this show file; they are not read from or written to RentalWorks."));
+	}
+	function QuoteMatch() {
+		const k = K();
+		const f = k.useFile();
+		const M = k.useMemo(() => matchQuotes(f), [f]);
+		if (!Object.keys(f.quoteImports ?? {}).length) return null;
+		const list = (rows, cols) => h("table", { className: "glp-table" }, h("tbody", null, rows.slice(0, 60).map((r, i) => h("tr", { key: i }, cols(r).map((c, j) => h("td", {
+			key: j,
+			className: j === 1 ? "glp-num" : j > 1 ? "glp-dim" : void 0
+		}, c))))));
+		return h("div", { className: "glp-panel" }, h("h3", null, "Quote lines against demand"), h("p", { className: "glp-faint" }, "Local review queue. Matched by record link, I-Code or exact name, then quantity and rental window. Nothing here confirms, orders or changes a booking, and nothing is sent to RentalWorks."), h("div", { className: "glp-strip" }, h("span", null, h("b", null, M.exact.length), " matched"), h("span", { className: M.review.length ? "glp-warn" : void 0 }, h("b", null, M.review.length), " to review"), h("span", null, h("b", null, M.unmatched.length), " not in the show"), M.window.length > 0 && h("span", { className: "glp-bad" }, h("b", null, M.window.length), " outside the show dates")), M.review.length > 0 && h("div", null, h("div", { className: "glp-cap" }, "To review"), list(M.review, (r) => [
+			`${r.code ? `${r.code} · ` : ""}${r.description}`,
+			r.qty,
+			r.why,
+			r.candidates.map((c) => c.name).join(" / ")
+		])), M.window.length > 0 && h("div", null, h("div", { className: "glp-cap" }, "Rental window"), list(M.window, (r) => [
+			r.description,
+			r.qty,
+			r.why
+		])), M.exact.filter((r) => r.qtyDiff).length > 0 && h("div", null, h("div", { className: "glp-cap" }, "Matched, quantity differs"), list(M.exact.filter((r) => r.qtyDiff), (r) => [
+			r.description,
+			r.qty,
+			`Show needs ${r.demand} of ${r.target} (${r.how})`
+		])), M.unmatched.length > 0 && h("details", null, h("summary", { className: "glp-cap" }, `On the quote, not in the show · ${M.unmatched.length}`), list(M.unmatched, (r) => [
+			`${r.code ? `${r.code} · ` : ""}${r.description}`,
+			r.qty,
+			`Quote ${r.quote}`
+		])));
+	}
+	function ValidationExtras() {
+		const k = K();
+		const f = k.useFile();
+		const F0 = k.findingsOf(f);
+		const groups = k.useMemo(() => rackConflicts(f, F0), [f, F0]);
+		const cap = k.useMemo(() => capacityFindings(f), [f]);
+		const routes = k.useMemo(() => unmeasured(f), [f]);
+		const [ask, setAsk] = k.useState(null);
+		const failures = F0.filter((x) => x.severity === "critical" || x.severity === "blocking").length + cap.filter((x) => x.severity === "blocking").length;
+		const evidence = F0.filter((x) => x.severity === "unverified").length + cap.filter((x) => x.severity === "unverified").length;
+		const move = (g) => {
+			const r = k.commit(`Move ${g.suggestion.label} to U${g.suggestion.ru}`, (x) => applyMove(x, g.suggestion));
+			if (r.ok) {
+				setAsk(null);
+				k.toast(`${g.suggestion.label} moved. Rechecked every rack: ${r.result.remaining} conflict${r.result.remaining === 1 ? "" : "s"} remain. Undo is in the header.`);
+			}
+		};
+		return k.F2(h("div", { className: "glp-strip" }, h("span", { className: failures ? "glp-bad" : void 0 }, h("b", null, failures), " confirmed failures (critical or blocking)"), h("span", { className: evidence ? "glp-warn" : void 0 }, h("b", null, evidence), " missing evidence (unverified)"), h("span", { className: "glp-faint" }, "Physical test results are tracked on Crew patch, not here.")), groups.length > 0 && h("div", { className: "glp-panel" }, h("h3", null, `Rack position conflicts · ${groups.length}`), h("p", { className: "glp-faint" }, "One item per rack, face and pair of devices. The findings underneath are unchanged and stay in the list below."), h("table", { className: "glp-table" }, h("thead", null, h("tr", null, [
+			"Rack",
+			"Devices",
+			"Overlap",
+			"Suggested position",
+			""
+		].map((x) => h("th", { key: x }, x)))), h("tbody", null, groups.map((g) => h("tr", { key: g.key }, h("td", null, g.rack, h("div", { className: "glp-faint" }, g.side)), h("td", null, `${g.aLabel} and ${g.bLabel}`, h("div", { className: "glp-faint" }, `${g.findingIds.length || g.us.length} finding${(g.findingIds.length || g.us.length) === 1 ? "" : "s"}`)), h("td", null, g.ranges.join(", ")), h("td", null, g.suggestion ? g.suggestion.text : h("span", { className: "glp-warn" }, "No verified free position: size unknown or rack full")), h("td", { style: { whiteSpace: "nowrap" } }, g.suggestion && (ask === g.key ? k.F2(h(k.Btn, {
+			small: true,
+			primary: true,
+			onClick: () => move(g)
+		}, "Approve move"), h(k.Btn, {
+			small: true,
+			onClick: () => setAsk(null)
+		}, "Cancel")) : h(k.Btn, {
+			small: true,
+			onClick: () => setAsk(g.key)
+		}, "Review move")), " ", h(k.Link, {
+			to: k.hrefFor(f, { device: g.b }),
+			className: "glp-link"
+		}, "Open rack →"))))))), cap.length > 0 && h("div", { className: "glp-panel" }, h("h3", null, `Capacity · ${cap.length}`), cap.map((x, i) => h("div", {
+			key: i,
+			className: "glp-row"
+		}, h(k.Pill, { tone: x.severity === "blocking" ? "bad" : "warn" }, x.severity === "unverified" ? "Missing evidence" : x.severity === "blocking" ? "Blocking" : "Warning"), h("span", null, h("b", null, x.title), `. ${x.detail} ${x.fix}`), h(k.Link, {
+			to: k.prodHref("switching"),
+			className: "glp-link"
+		}, "Open →")))), routes.length > 0 && h(RoutesPanel, { routes }));
+	}
+	function RoutesPanel({ routes }) {
+		const k = K();
+		const f = k.useFile();
+		const [open, setOpen] = k.useState(null);
+		const refresh = (r) => {
+			const res = k.commit(`Refresh lengths for ${r.code}`, (x) => refreshApply(x, r.dependents.cables));
+			if (res.ok) {
+				setOpen(null);
+				k.toast(`${res.result.changed.length} cable${res.result.changed.length === 1 ? "" : "s"} rechecked, ${res.result.changed.filter((c) => c.before.ft !== c.after.ft).length} length change${res.result.changed.filter((c) => c.before.ft !== c.after.ft).length === 1 ? "" : "s"}${res.result.reopened.length ? `; tests reopened on ${res.result.reopened.join(", ")}` : ""}${res.result.skipped.length ? `; ${res.result.skipped.length} skipped` : ""}. The route itself is still not marked measured.`);
+			}
+		};
+		return h("details", {
+			className: "glp-panel",
+			open: routes.length <= 12 || void 0
+		}, h("summary", { className: "glp-cap" }, `Routes without a site measurement · ${routes.length}`), h("p", { className: "glp-faint" }, "Open the record, enter the measured figure there, then refresh what depends on it. A route is never marked measured or tested from here."), h("table", { className: "glp-table" }, h("thead", null, h("tr", null, [
+			"Route",
+			"Now",
+			"Depends on it",
+			""
+		].map((x) => h("th", { key: x }, x)))), h("tbody", null, routes.slice(0, 80).flatMap((r) => {
+			const d = r.dependents;
+			const rp = open === r.id ? refreshPlan(f, d.cables) : null;
+			return [h("tr", { key: r.id }, h("td", null, r.kind === "loom" ? `Loom ${r.code}` : r.code, r.name && h("div", { className: "glp-faint" }, r.name)), h("td", { className: "glp-dim" }, r.unplaced ? "An end has no position in the venue" : r.drawn ? "Drawn, not measured" : r.estimate ? "Estimate, no route drawn" : "No route in Venue"), h("td", { className: "glp-dim" }, `${d.lengths} cable length${d.lengths === 1 ? "" : "s"}, ${d.labels} label${d.labels === 1 ? "" : "s"}${d.loomWorksheet ? ", loom worksheet" : ""}${d.cases.length ? `, ${d.cases.length} case${d.cases.length === 1 ? "" : "s"}` : ""}${d.tested.length ? `; tested: ${d.tested.join(", ")}` : ""}`), h("td", { style: { whiteSpace: "nowrap" } }, h(k.Link, {
+				to: r.kind === "loom" ? `#/${r.sheet}` : k.hrefFor(f, { cable: r.id }),
+				className: "glp-link"
+			}, "Open record →"), " ", h(k.Link, {
+				to: k.href("venue", ""),
+				className: "glp-link"
+			}, "Venue →"), " ", h(k.Btn, {
+				small: true,
+				onClick: () => setOpen(open === r.id ? null : r.id)
+			}, "Refresh dependents"))), rp && h("tr", { key: r.id + ":r" }, h("td", { colSpan: 4 }, rp.changes.length ? k.F2(h("ul", { className: "gle-list" }, rp.changes.map((c) => h("li", { key: c.id }, c.swaps ? `${c.tag}: ${c.was ?? "no length"} ft → ${c.stock} ft stock length; the route needs ${c.need} ft` : `${c.tag}: stays ${c.was} ft, which covers the ${c.need} ft the route needs; only the recorded need changes`, ` (${GL().eng.venueroute.SOURCE_NAME?.[c.source] ?? c.source}${c.estimate ? ": an estimate, not a measurement" : ""})`))), h("div", { className: "glp-row" }, h(k.Btn, {
+				small: true,
+				primary: true,
+				onClick: () => refresh(r)
+			}, "Apply changes"), h(k.Btn, {
+				small: true,
+				onClick: () => setOpen(null)
+			}, "Cancel"), h("span", { className: "glp-faint" }, "Affects: show cabling, loom worksheet, labels, packing weight."))) : h("span", { className: "glp-faint" }, `No length changes${rp.locked.length ? `; locked: ${rp.locked.join(", ")}` : ""}${rp.unplaced.length ? `; not placed in the venue: ${rp.unplaced.join(", ")}` : ""}.`)))];
+		}))));
+	}
+	function Scopes() {
+		const k = K();
+		const f = k.useFile();
+		const S = k.useMemo(() => {
+			let d = null;
+			try {
+				d = k.A().derive(f);
+			} catch {}
+			return scopes(f, {
+				planReadiness: d?.planReadiness,
+				findings: k.findingsOf(f),
+				appReadiness: d?.readiness
+			});
+		}, [f]);
+		const [open, setOpen] = k.useState(null);
+		return h("div", { className: "glp-panel gla-scopes" }, h("div", { className: "glp-cap" }, "Three separate counts"), h("div", { className: "glp-grid" }, S.map((s) => h("div", {
+			key: s.id,
+			className: "glp-panel"
+		}, h("div", { className: "glp-row" }, h("b", null, s.name), h(k.Pill, { tone: s.count ? s.id === "plan" ? "warn" : "bad" : "ok" }, s.value), h("span", { className: "glp-sp" }), h("button", {
+			type: "button",
+			className: "glp-link",
+			"aria-expanded": open === s.id,
+			onClick: () => setOpen(open === s.id ? null : s.id)
+		}, "What this counts")), open === s.id && h("p", { className: "glp-dim" }, s.counts), s.items?.length > 0 && h("ul", { className: "gle-list" }, s.items.map((x, i) => h("li", { key: i }, h(k.Link, {
+			to: k.hrefFor(f, x.link),
+			className: "glp-link"
+		}, x.text)))), h(k.Link, {
+			to: k.hrefFor(f, s.link),
+			className: "glp-link"
+		}, `${s.linkText} →`)))));
+	}
+	const CSS = `
+.gla-draft{border-left:3px solid var(--glp-c,#8FB6FF)}
+.gla-review td{vertical-align:top}
+.gla-form{margin:8px 0;padding:10px;border:1px solid rgba(255,255,255,.12);border-radius:6px}
+.gla-scopes .glp-grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+`;
+
+// production/auto/guide.js
+	var guide_exports = /* @__PURE__ */ __exportAll({
+		GUIDE_CSS: () => GUIDE_CSS,
+		firstRun: () => firstRun,
+		watchGuide: () => watchGuide
+	});
+	const EXAMPLE = "Example Tour 2026";
+	const firstRun = (shows) => shows.length === 0 || shows.length === 1 && shows[0].name === EXAMPLE;
+	const GUIDE_CSS = `
+[data-gla-guide="off"] section.ocg-start,[data-gla-guide="off"] section.ocg{display:none}
+`;
+	function watchGuide(tries = 0) {
+		if (typeof document === "undefined") return;
+		const root = document.documentElement;
+		root.dataset.glaGuide ??= "off";
+		const api = globalThis.__glApi;
+		if (!api?.listShows) {
+			if (tries < 150) setTimeout(() => watchGuide(tries + 1), 200);
+			return;
+		}
+		let last = null;
+		const check = async () => {
+			try {
+				root.dataset.glaGuide = firstRun(await api.listShows()) ? "on" : "off";
+			} catch {}
+		};
+		check();
+		addEventListener("hashchange", check);
+		api.store?.subscribe?.((st) => {
+			const id = st.file?.show?.id;
+			if (id !== last) {
+				last = id;
+				check();
+			}
+		});
+	}
+
+// production/auto/autoqty.js
+	function watchQty(tries = 0) {
+		const api = globalThis.__glApi;
+		if (!api?.store?.subscribe) {
+			if (tries < 150) setTimeout(() => watchQty(tries + 1), 200);
+			return;
+		}
+		if (globalThis.__glAutoQty) return;
+		globalThis.__glAutoQty = true;
+		const clean = /* @__PURE__ */ new Map(), seen = /* @__PURE__ */ new Map();
+		let busy = false, t = null, show = null;
+		const led = (f) => {
+			try {
+				return api.derive(f)?.derived?.led ?? null;
+			} catch {
+				return null;
+			}
+		};
+		const safe = (cs) => !!cs && cs.changes > 0 && !cs.incomplete && !cs.removing && cs.lines.every((l) => l.op === "add" || l.op === "change" || l.op === "remove") && !(cs.reconciled ?? []).some((r) => r.cls === "conflict");
+		const run = (look = false) => {
+			t = null;
+			if (busy) return;
+			const st = api.store.getState(), f = st.file, p = f?.production;
+			if (f?.show?.id !== show) {
+				show = f?.show?.id ?? null;
+				clean.clear();
+				seen.clear();
+				look = true;
+			}
+			if (!p || p.auto?.autoQty === false) return;
+			const L = led(f);
+			let todo = null;
+			for (const s of Object.values(p.systems ?? {})) {
+				if (s.archived || s.type === "shared") continue;
+				let cs = null;
+				try {
+					cs = plan(f, s.dept, {
+						systemId: s.id,
+						derivedLed: s.dept === "screens" ? L : null
+					});
+				} catch {
+					continue;
+				}
+				if (!cs || cs.incomplete) continue;
+				if (!cs.changes) {
+					clean.set(s.id, true);
+					continue;
+				}
+				const was = clean.get(s.id);
+				clean.set(s.id, false);
+				if (!look && !todo && was && safe(cs) && seen.get(s.id) !== cs.sig) todo = {
+					s,
+					cs
+				};
+			}
+			if (!todo) return;
+			const { s, cs } = todo;
+			seen.set(s.id, cs.sig);
+			busy = true;
+			let res = null;
+			try {
+				st.commit(`Quantities follow ${s.name}`, ["home"], (x) => {
+					res = apply(x, cs, {
+						derivedLed: s.dept === "screens" ? L : null,
+						by: "Automatic"
+					});
+				});
+			} catch (e) {
+				console.error("GENLOCK automatic quantities", e);
+			} finally {
+				busy = false;
+			}
+			if (res?.applied) {
+				clean.set(s.id, true);
+				try {
+					globalThis.GLProd?.kit?.toast?.(`${s.name}: ${describe(cs)}, updated from its configuration. Undo is in the header.`);
+				} catch {}
+			}
+		};
+		globalThis.__glAutoQtyRun = run;
+		api.store.subscribe((n, o) => {
+			if (n.file !== o.file && !busy) {
+				clearTimeout(t);
+				t = setTimeout(() => run(false), 800);
+			}
+		});
+		setTimeout(() => run(true), 1200);
+	}
+
+// production/auto/screenpick.js
+	const PICK_CSS = `
+[data-gla-pick] .ocsd-head h2::after{content:"Choose View system or Continue build";margin-left:12px;font:500 13px Inter,system-ui,sans-serif;color:#8FB6FF}
+.ocsd-act button[data-gla-pick]{outline:2px solid #8FB6FF;outline-offset:2px;animation:gla-pick 1.1s ease-in-out 3}
+@keyframes gla-pick{50%{outline-offset:5px}}
+@media (prefers-reduced-motion:reduce){.ocsd-act button[data-gla-pick]{animation:none}}
+`;
+	const WANT = ["Continue build", "View system"];
+	const isPick = (hash) => /\/overview\?(?:.*&)?pick=1(?:&|$)/.test(String(hash ?? ""));
+	function watchPick() {
+		if (typeof document === "undefined") return;
+		const root = document.documentElement;
+		const clear = () => {
+			delete root.dataset.glaPick;
+			document.querySelectorAll(".ocsd-act button[data-gla-pick]").forEach((b) => b.removeAttribute("data-gla-pick"));
+		};
+		const mark = (tries = 0) => {
+			if (!isPick(location.hash)) return;
+			const btns = [...document.querySelectorAll(".ocsd-act button")].filter((b) => WANT.includes(b.textContent.trim()));
+			if (!btns.length) {
+				if (tries < 40) setTimeout(() => mark(tries + 1), 100);
+				return;
+			}
+			root.dataset.glaPick = "1";
+			btns.forEach((b) => b.setAttribute("data-gla-pick", ""));
+			const first = WANT.map((t) => btns.find((b) => b.textContent.trim() === t)).find(Boolean);
+			try {
+				first?.focus({ preventScroll: false });
+			} catch {}
+		};
+		const check = () => {
+			clear();
+			mark();
+		};
+		addEventListener("hashchange", check);
+		document.addEventListener("click", (e) => {
+			if (root.dataset.glaPick && e.target.closest?.(".ocsd-act button, .ocsd-add, .ocsd-head button")) clear();
+		}, true);
+		check();
+	}
+
+// production/auto/entry.js
+	const GLP = globalThis.GLProd;
+	if (GLP) {
+		GLP.auto = {
+			VERSION: RULESET.version,
+			rules: rules_exports,
+			changes: changes_exports,
+			reconcile: reconcile_exports,
+			capacity: capacity_exports,
+			rackgroups: rackgroups_exports,
+			routes: routes_exports,
+			scopes: scopes_exports,
+			rwmatch: rwmatch_exports,
+			guide: guide_exports,
+			ui: ui_exports
+		};
+		if (typeof document !== "undefined") {
+			const add = () => {
+				if (document.getElementById("gla-css")) return;
+				const s = document.createElement("style");
+				s.id = "gla-css";
+				s.textContent = CSS + GUIDE_CSS + PICK_CSS;
+				document.head.appendChild(s);
+			};
+			if (document.head) {
+				add();
+				watchGuide();
+				watchQty();
+				watchPick();
+			} else document.addEventListener("DOMContentLoaded", () => {
+				add();
+				watchGuide();
+				watchQty();
+				watchPick();
+			});
+		}
+	}
+
 })();
