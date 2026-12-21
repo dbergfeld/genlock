@@ -27277,6 +27277,1372 @@ ${body}`;
     try { location.replace(sysHref(to[0], to[1]).split("?")[0] + "?" + sp.toString()); } catch { return false; }
     return true;
   }
+  /*glu:utility:begin*/
+  // ===================== Utility & Support: the production's shared infrastructure =====================
+  // Injected into the production layer's main closure by tools/apply-utility.mjs (source: src/utility/).
+  // Groups are the department's systems (dept "additional", same records as before). Equipment stays one record in
+  // production.equipment; dependent systems are listed on that record (associated[]) and never copied.
+  // Requirements are worked out from the show's own records every time they are read. The only things stored are the
+  // decisions a person makes (production.utility.reqs), each group's settings (systems[id].settings.infra) and approvals.
+  // Nothing here invents a capacity, quantity or specification: capacity comes from library port lists, records a
+  // person entered with a source, or it is reported as missing evidence.
+
+  var UT_DEPT = "additional";
+  var UT_CATS = [
+    { id: "transmission", name: "Transmission", short: "TX", color: "#38BDF8", blurb: "FOH-to-stage fiber, RX/TX racks, trunk cables, breakout assemblies and shared signal interfaces", types: ["transmission", "stage-rxtx", "foh-rxtx", "fiber", "conversion", "reference", "patch"], kinds: ["patch", "conv", "sync", "da", "minibox"], kw: /fib(er|re)|optical ?con|\btac\b|trunk|rx ?\/ ?tx|breakout|coupler|snake|patch (panel|bay)|converter|\bst\b.*\blc\b|\blc\b|singlemode|multimode|\bsm\b|\bmm\b|reference|sync gen|tri-?level/i,
+      tools: [["Patch panels", "racks", "patch-panels"], ["Loom plan", "racks", "loom-plan"], ["System map", "production", "system-map"], ["Cable schedule", "signal", "cables"]] },
+    { id: "power", name: "Power", short: "PWR", color: "#F59E0B", blurb: "Shared distribution, PDUs, UPS equipment, feeders, breakouts and external power handoffs", types: ["power", "ups"], kinds: ["pdu", "ups", "distro"], kw: /power|distro|\bpdu\b|\bups\b|socapex|\bsoca\b|camlock|feeder|powercon|true ?1|edison|\bc1[34]\b|\bc2[01]\b|break-?in|breakout|stringer|cube/i,
+      tools: [["Show power", "production", "power"], ["Rack power (rack builder)", "racks", "engineering"], ["LED power plan", "led", "power-plan"]] },
+    { id: "network", name: "Network & Control", short: "NET", color: "#22C55E", blurb: "Switches, PoE, SFPs, network trunks, patching and control infrastructure", types: ["network"], kinds: ["netsw", "switch"], kw: /network|switch(?!er)|\bpoe\b|\bsfp|ethernet|ethercon|\bcat ?[56]a?\b|\brj ?45\b|access point|firewall|vlan|wifi/i,
+      tools: [["Rack network & IP plan", "racks", "engineering"], ["System map", "production", "system-map"], ["Cable schedule", "signal", "cables"]] },
+    { id: "comms", name: "Communications", short: "COM", color: "#A78BFA", blurb: "Intercom systems, beltpacks, headsets, keypanels and departmental interfaces", types: ["comms"], kinds: ["comms", "beltpack"], kw: /intercom|beltpack|belt pack|headset|key ?panel|\bcomms?\b|clear-?com|\brts\b|riedel|freespeak|bolero|party ?line|2-?wire|4-?wire/i,
+      tools: [["System map", "production", "system-map"], ["Camera chains", "production", "cameras"]] },
+    { id: "workstations", name: "Workstations", short: "WS", color: "#F472B6", blurb: "Furniture, mounting, operator support, KVM, lighting and workstation accessories", types: ["workstation", "furniture"], kinds: ["pc", "controller"], kw: /table|desk|chair|workstation|\bkvm\b|monitor (arm|mount)|task light|little ?lite|furniture|operator position|riser/i,
+      tools: [["Venue", "venue", null], ["Rack builder", "racks", "builder"]] },
+    { id: "tools", name: "Tools & Testing", short: "TST", color: "#EF4444", blurb: "Diagnostic equipment, fiber maintenance, cable testing, labeling and technician tools", types: ["test", "tools"], kinds: ["scope"], kw: /tool|tester|\btest\b|scope|meter|otdr|clean(er|ing)|inspect|label(l?er)?|crimp|multimeter|waveform|light source|one-?click|cletop/i,
+      tools: [["Equipment library", "production", "equipment-library"], ["Exports & labels", "production", "exports"]] },
+    { id: "spares", name: "Spares & Consumables", short: "SPR", color: "#94A3B8", blurb: "Contingency equipment, replacement components and consumable supplies", types: ["spares", "consumables"], kinds: [], kw: /spare|consumable|gaffer|\btape\b|batter(y|ies)|zip ?tie|velcro|expendable|replacement/i,
+      tools: [["Equipment", "production", "equipment"], ["Connections & Cables", "production", "cabling"]] },
+    { id: "physical", name: "Physical Infrastructure", short: "PHY", color: "#D4B483", blurb: "Carts, cable protection, weather protection, equipment staging and utility cases", types: ["physical", "field"], kinds: ["shelf", "drawer"], kw: /\bcart\b|ramp|cable protect|yellow ?jacket|weather|rain|tarp|staging|utility case|dolly|\btent\b|ratchet strap|cover/i,
+      tools: [["Truck pack", "truck", null], ["Venue", "venue", null]] }
+  ];
+  var UT_CAT = Object.fromEntries(UT_CATS.map((c) => [c.id, c]));
+  var UT_TYPE_CAT = Object.fromEntries(UT_CATS.flatMap((c) => c.types.map((t) => [t, c.id])));
+  var UT_SVC = { network: "Network", poe: "PoE power", power: "Power", control: "Control", transmission: "Transmission", comms: "Communications position", workstation: "Operator workstation", tools: "Tools & testing", spares: "Spares" };
+  var UT_SVC_CAT = { network: "network", poe: "network", control: "network", power: "power", transmission: "transmission", comms: "comms", workstation: "workstations", tools: "tools", spares: "spares" };
+  var UT_AREA = { foh: "foh", houseLeft: "foh", houseRight: "foh", upstage: "stage", stageLeft: "stage", stageRight: "stage", pit: "stage", downstage: "stage", dimmerBeach: "stage", monitorWorld: "stage", videoWorld: "vw" };
+  var UT_AREA_NAME = { foh: "FOH", stage: "Stage", vw: "Video world" };
+  var UT_REDUNDANCY = [["", "Not decided"], ["none", "Single path (no redundancy)"], ["dual", "Dual path (A/B)"], ["spare", "Hot spare on site"]];
+  var UT_STEPS = [
+    ["type", "Infrastructure type or template"],
+    ["scope", "Scope and supply responsibility"],
+    ["deps", "Dependent production systems"],
+    ["place", "Locations and interface boundaries"],
+    ["equip", "Equipment and capacity"],
+    ["conn", "Connections, cables and redundancy"],
+    ["acc", "Accessories, tools and support"],
+    ["transport", "Cases, supply and transport"],
+    ["design", "Engineering findings and design confirmation"],
+    ["release", "Physical verification and release"]
+  ];
+  var UT_MANUAL_CHECKS = {
+    transmission: [["continuity", "Every trunk and breakout tested end to end on site"], ["labels", "Trunk ends and patch positions labelled to the schedule"]],
+    power: [["handoff", "Supply handoff confirmed with the provider (voltage, phase, connector)"], ["energised", "Distribution energised and checked by a qualified electrician"]],
+    network: [["config", "Switch configuration loaded and saved"], ["links", "Every planned link shows link and the right speed"]],
+    comms: [["positions", "Every position tested: talk, listen and call"], ["interfaces", "Departmental interfaces (2-wire/4-wire, camera intercom) tested"]],
+    workstations: [["built", "Positions built, powered and lit"], ["kvm", "KVM / extenders reach their machines"]],
+    tools: [["inventory", "Kit inventoried against the list"], ["calibration", "Test instruments within calibration or self-test passed"]],
+    spares: [["inventory", "Spares and consumables counted against the list"]],
+    physical: [["staged", "Carts, protection and cases staged and labelled"], ["weather", "Weather protection fitted where the plan needs it"]]
+  };
+  var UT_NONPOWER = /^(cable|conn|patch|shelf|blank|drawer|cablemgr|lacing|vent|frame|tile|xd|wall|breakout|homerun|beltpack|card|buttons)$/;
+  var UT_INFRA_KINDS = /^(netsw|switch|distro|pdu|ups|patch|comms|beltpack|cable|conn|shelf|blank|drawer|cablemgr|lacing|vent)$/;
+
+  // registry: the department keeps its id and types; it gains one generic type per category
+  try {
+    const D0 = getDept(UT_DEPT);
+    const add = [["transmission", "Transmission backbone"], ["workstation", "Operator workstations"], ["consumables", "Consumables"], ["physical", "Physical infrastructure"]];
+    for (const [id, name] of add) if (!D0.systemTypes.some((t) => t.id === id)) D0.systemTypes.push({ id, name });
+    for (const c of ["Transmission", "Network & Control", "Communications", "Workstations", "Tools & Testing", "Spares & Consumables", "Physical Infrastructure"]) if (!D0.equipmentCategories.includes(c)) D0.equipmentCategories.push(c);
+  } catch (e) { console.error("GENLOCK utility registry", e); }
+
+  // ---------- basic reads ----------
+  var utNow = () => new Date().toISOString();
+  var utLib = () => { try { return A().gearLibrary() ?? []; } catch { return []; } };
+  function utProfile(f, pid) { if (!pid) return null; return f.gearProfiles?.[pid] ?? utLib().find((g) => g.id === pid) ?? null; }
+  function utOn(f) { try { return !!f?.production && isActive(f, UT_DEPT); } catch { return false; } }
+  function utGroups(f) { return f?.production ? systemsOf(f, UT_DEPT).filter((s) => s.type !== "shared" && !s.archived) : []; }
+  function utCatOf(s) { const c = s?.settings?.infra?.cat; return c && UT_CAT[c] ? c : UT_TYPE_CAT[s?.type] ?? null; }
+  function utInfra(s) { return s?.settings?.infra ?? {}; }
+  function utItems(f, gid) { return Object.values(f.production?.equipment ?? {}).filter((e) => e.ownerSystem === gid && !e.removed && !e.archived); }
+  function utLooseItems(f) { return Object.values(f.production?.equipment ?? {}).filter((e) => e.ownerDept === UT_DEPT && !e.ownerSystem && !e.removed && !e.archived); }
+  function utRecordOfDevice(f, did) { const d = f.devices?.[did]; const eq = f.production?.equipment ?? {}; return (d?.equipmentId && eq[d.equipmentId]) || Object.values(eq).find((e) => e.legacy?.deviceId === did && !e.removed) || null; }
+  function utGroupOfDevice(f, did) {
+    const e = utRecordOfDevice(f, did);
+    if (e?.ownerDept === UT_DEPT && e.ownerSystem) return e.ownerSystem;
+    if (e && e.ownerDept !== UT_DEPT && e.ownerDept !== OWNER_SHARED && e.ownerDept !== OWNER_UNASSIGNED) return null;
+    const d = f.devices?.[did], rid = d?.rack?.rackId;
+    if (!rid) return null;
+    const re = Object.values(f.production?.equipment ?? {}).find((x2) => x2.kind === "rack" && x2.legacy?.rackId === rid && !x2.removed);
+    return re?.ownerDept === UT_DEPT && re.ownerSystem ? re.ownerSystem : null;
+  }
+  function utGroupDevices(f, gid) { return Object.values(f.devices ?? {}).filter((d) => utGroupOfDevice(f, d.id) === gid); }
+  function utZone(f, d) { if (!d) return null; const r = d.rack?.rackId ? f.racks?.[d.rack.rackId] : null; return r?.zone ?? d.zone ?? null; }
+  var utArea = (z) => UT_AREA[z] ?? null;
+  function utPosArea(text) { const t = String(text ?? ""); if (/foh|front of house|house|mix/i.test(t)) return "foh"; if (/pit|stage|drum|key|riser|upstage|wing|sl\b|sr\b/i.test(t)) return "stage"; if (/video ?world|ppu|vw\b/i.test(t)) return "vw"; return null; }
+  function utOwnerOfDevice(f, d) {
+    const e = utRecordOfDevice(f, d.id);
+    if (e && e.ownerDept && e.ownerDept !== OWNER_UNASSIGNED) return { dept: e.ownerDept, systemId: e.ownerSystem ?? null };
+    for (const s of camChains(f)) { const c = s.settings?.chain ?? {}; if (s.links?.cameraDeviceId === d.id || c.ccuDeviceId === d.id || c.ptzDeviceId === d.id || c.rcpDeviceId === d.id) return { dept: "cameras", systemId: s.id }; }
+    let o = null;
+    try { o = deviceOwner(f, d); } catch {}
+    return { dept: o ?? OWNER_UNASSIGNED, systemId: null };
+  }
+  function utSysName(f, ref) { const s = ref?.systemId ? f.production?.systems?.[ref.systemId] : null; const dn = ref?.dept === UT_DEPT ? "Utility & Support" : ref?.dept === OWNER_SHARED ? "Shared" : getDept(ref?.dept)?.name ?? ref?.dept ?? ""; return s ? `${dn} \u00B7 ${s.name}` : dn; }
+
+  // ---------- ports and evidence ----------
+  var utNetPort = (p) => !!p && !/smpte|lemo|\b311\b|optical ?con|triax/i.test(`${p.connector ?? ""} ${p.label ?? ""}`) && (((p.signal === "NETWORK" || p.signal === "CONTROL") && p.dir === "bidi") || /\b(q?sfp\+?|sfp28)\b/i.test(p.connector ?? ""));
+  var utPoeClass = (s) => /poe\+\+|802\.3bt/i.test(s ?? "") ? 3 : /poe\+|802\.3at/i.test(s ?? "") ? 2 : /\bpoe\b|802\.3af/i.test(s ?? "") ? 1 : 0;
+  var UT_POE_NAME = { 1: "PoE (802.3af)", 2: "PoE+ (802.3at)", 3: "PoE++ (802.3bt)" };
+  function utProfileNetPorts(g) {
+    if (!g?.ports) return [];
+    const P = g.ports, net = (P.net ?? []).slice();
+    for (const s of [...P.ins ?? [], ...P.outs ?? []]) if (/\b(lan|ethernet|gbe|management|mgmt|network)\b/i.test(s) && !/^port [a-d] /i.test(s)) net.push(s);
+    const L = net.filter((s) => !/smpte|lemo|\b311\b|optical ?con|triax/i.test(s));
+    if (g.kind === "ledproc") return L.filter((s) => /mgmt|management|control|rj ?45/i.test(s));
+    return L;
+  }
+  /** How well a library record documents a field: documented (manufacturer), estimated, or unknown. */
+  function utEvidence(g, field = "ports") {
+    const v = g?.verify?.f?.[field];
+    if (v === "mfr") return "documented";
+    if (v === "inc" || v === "est") return "estimated";
+    if (!g) return "unknown";
+    return v ? "unknown" : g.est === false ? "estimated" : "unknown";
+  }
+  var UT_EV_NAME = { documented: "Documented (manufacturer)", estimated: "Estimated", unknown: "Not documented", entered: "Entered with a source" };
+  function utDevicePorts(f, did) { return Object.values(f.ports ?? {}).filter((p) => p.deviceId === did); }
+  function utCablesAt(f) {
+    const m = new Map();
+    for (const c of Object.values(f.cables ?? {})) for (const pid of [c.source_port_id, c.destination_port_id]) { if (!pid) continue; const a = m.get(pid) ?? []; a.push(c); m.set(pid, a); }
+    return m;
+  }
+  /** The devices a port reaches over cables, walking through patch panels and other pass-through units (at most 4 hops). */
+  function utReach(f, pid, ix, hops = 4) {
+    const out = new Set(), seen = new Set([pid]);
+    let front = [pid];
+    for (let i = 0; i < hops && front.length; i++) {
+      const next = [];
+      for (const p of front) for (const c of ix.get(p) ?? []) {
+        const far = c.source_port_id === p ? c.destination_port_id : c.source_port_id;
+        const fp = f.ports?.[far];
+        if (!fp || seen.has(far)) continue;
+        seen.add(far);
+        out.add(fp.deviceId);
+        const g = utProfile(f, f.devices?.[fp.deviceId]?.profileId);
+        if (g?.kind === "patch" || /patch|coupler|feed-?thru/i.test(f.devices?.[fp.deviceId]?.label ?? "")) for (const q2 of utDevicePorts(f, fp.deviceId)) if (q2.id !== far && !seen.has(q2.id)) next.push(q2.id);
+      }
+      front = next;
+    }
+    return out;
+  }
+  var utKindOf = (f, did) => utProfile(f, f.devices?.[did]?.profileId)?.kind ?? "";
+  var utIsSwitch = (f, did) => /^(netsw|switch)$/.test(utKindOf(f, did)) || /\bnetwork switch\b|\bswitch$/i.test(f.devices?.[did]?.label ?? "") && !/switcher/i.test(f.devices?.[did]?.label ?? "");
+  var utIsDistro = (f, did) => /^(pdu|ups|distro)$/.test(utKindOf(f, did)) || !!f.devices?.[did]?.power?.distro || /distro|\bpdu\b|\bups\b|power strip/i.test(f.devices?.[did]?.label ?? "");
+  function utFiberCable(f, c) {
+    const t = `${c.cable_type_model ?? ""} ${c.signal_type ?? ""} ${c.signal_layer ?? ""}`;
+    if (/fib(er|re)|optical ?con|\bsm\b|\bmm\b|\bom\d\b|9\/125|50\/125|\btac\b|\bsmpte\b|\blc\b|\bst\b/i.test(t)) return true;
+    return [c.source_port_id, c.destination_port_id].some((pid) => /optical ?con|^lc|\blc\b|^st\b|smpte|sfp/i.test(f.ports?.[pid]?.connector ?? "") || f.ports?.[pid]?.signal === "FIBER");
+  }
+  /** Connector families a cable type ends in, read from its own name. Unknown when the name does not say. */
+  function utCableEnds(type) {
+    const t = String(type ?? "");
+    if (/optical ?con duo\s*(→|->|to)\s*lc/i.test(t)) return ["opticalCON", "LC"];
+    if (/optical ?con/i.test(t)) return ["opticalCON", "opticalCON"];
+    if (/\blc\b.*\bst\b|\bst\b.*\blc\b/i.test(t)) return ["LC", "ST"];
+    if (/\blc\b/i.test(t)) return ["LC", "LC"];
+    if (/\bst\b/i.test(t)) return ["ST", "ST"];
+    if (/smpte|311|hybrid/i.test(t)) return ["SMPTE", "SMPTE"];
+    return null;
+  }
+  function utConnFamily(conn) {
+    const c = String(conn ?? "");
+    if (/optical ?con/i.test(c)) return "opticalCON";
+    if (/\blc\b/i.test(c)) return "LC";
+    if (/\bst\b/i.test(c)) return "ST";
+    if (/smpte|lemo|3k\.93|311/i.test(c)) return "SMPTE";
+    if (/q?sfp/i.test(c)) return "SFP";
+    return null;
+  }
+  function utStrands(type) { const m = /(\d+)\s*-?\s*strand|tac-?\s?(\d+)/i.exec(String(type ?? "")); return m ? Number(m[1] ?? m[2]) : null; }
+
+  // ---------- requirement discovery ----------
+  var utMemo = new WeakMap();
+  /** Every infrastructure need the show's other departments create, with how (or whether) it is met. Pure. */
+  function utDiscover(f) {
+    if (!f?.production) return [];
+    const hit = utMemo.get(f);
+    if (hit) return hit;
+    const out = [];
+    try { utDiscover0(f, out); } catch (e) { console.error("GENLOCK utility discovery", e); }
+    const dec = f.production.utility?.reqs ?? {};
+    for (const r of out) {
+      const d = dec[r.key];
+      r.decision = d ?? null;
+      if (r.met) r.status = "connected";
+      else if (d?.state === "assigned" && d.equipmentId && f.production.equipment?.[d.equipmentId] && !f.production.equipment[d.equipmentId].removed) r.status = "assigned";
+      else if (d?.state === "assigned" && d.groupId && f.production.systems?.[d.groupId] && !f.production.systems[d.groupId].archived) r.status = "assigned";
+      else if (d?.state === "external") r.status = "external";
+      else if (d?.state === "na") r.status = "na";
+      else r.status = "open";
+      r.groupId = r.status === "connected" ? r.met.groupId ?? null : r.status === "assigned" ? d.groupId ?? f.production.equipment?.[d.equipmentId]?.ownerSystem ?? null : null;
+      r.equipmentId = r.status === "connected" ? r.met.equipmentId ?? null : r.status === "assigned" ? d.equipmentId ?? null : null;
+    }
+    utMemo.set(f, out);
+    return out;
+  }
+  function utDiscover0(f, out) {
+    const ix = utCablesAt(f), P = f.production;
+    const add = (r) => { if (!out.some((x2) => x2.key === r.key)) out.push({ evidence: "documented", need: 1, ...r, cat: UT_SVC_CAT[r.svc] }); };
+    const groupOf = (did) => utGroupOfDevice(f, did);
+    const recOf = (did) => utRecordOfDevice(f, did);
+    const metBy = (did, how) => { const g = groupOf(did), e = recOf(did); return { deviceId: did, groupId: g, equipmentId: g ? e?.id ?? null : null, how, label: f.devices?.[did]?.label ?? "" }; };
+    const chains = camChains(f);
+    const chainOfDev = new Map();
+    for (const s of chains) for (const k of ["cameraDeviceId"]) if (s.links?.[k]) chainOfDev.set(s.links[k], s);
+
+    // 1. units already in the show: network, PoE and power, from their ports
+    const rackPowered = new Map();
+    for (const d of Object.values(f.devices ?? {})) {
+      const g = utProfile(f, d.profileId);
+      const kind = g?.kind ?? "";
+      if (groupOf(d.id) || UT_INFRA_KINDS.test(kind)) continue;
+      const own = utOwnerOfDevice(f, d);
+      if (own.dept === UT_DEPT || own.dept === OWNER_SHARED && /^(pdu|ups|netsw)$/.test(kind)) continue;
+      if (own.dept === "screens" && /^(xd|tile|wall)$/.test(kind)) continue;
+      const from = { dept: own.dept, systemId: own.systemId, deviceId: d.id, label: d.label };
+      const ports = utDevicePorts(f, d.id);
+      const net = ports.filter(utNetPort);
+      const profNet = utProfileNetPorts(g);
+      const ev = utEvidence(g);
+      if (net.length || profNet.length) {
+        let met = null;
+        for (const p of net) for (const did of utReach(f, p.id, ix)) if (!met && utIsSwitch(f, did)) met = metBy(did, "cable");
+        const label = kind === "ledproc" ? "management network" : kind === "ptz" ? "IP control network" : "network";
+        add({ key: `net:dev:${d.id}`, svc: "network", from, text: `${d.label}: ${label} connection`, detail: `${net.length || profNet.length} network port${(net.length || profNet.length) === 1 ? "" : "s"} on the unit (${(net.length ? net.map((p) => `${p.label} \u00B7 ${p.connector}`) : profNet).slice(0, 4).join(", ")})`, ports: net.map((p) => p.id), connector: net[0]?.connector ?? "", evidence: ev, met });
+        const poe = Math.max(0, ...net.map((p) => utPoeClass(`${p.label} ${p.connector}`)), ...profNet.map(utPoeClass));
+        const chain = chainOfDev.get(d.id);
+        if (poe && chain?.settings?.chain?.power === "poe") {
+          let pm = null;
+          for (const p of net) for (const c of ix.get(p.id) ?? []) { const far = f.ports?.[c.source_port_id === p.id ? c.destination_port_id : c.source_port_id]; if (far && utIsSwitch(f, far.deviceId) && utPoeClass(`${far.label} ${far.connector}`) >= poe) pm = metBy(far.deviceId, "cable"); }
+          add({ key: `poe:dev:${d.id}`, svc: "poe", from, text: `${d.label}: ${UT_POE_NAME[poe]} power from the network`, detail: `The camera chain is set to PoE power; the unit's port is ${UT_POE_NAME[poe]}. The switch port feeding it must document the same class or higher.`, poe, evidence: ev, met: pm });
+        }
+      }
+      // power: rack-mounted units are powered through their rack; the rest one by one
+      const racked = !!(d.rack?.rackId && f.racks?.[d.rack.rackId]);
+      const powered = g ? !UT_NONPOWER.test(kind) && (racked || Number(g.w) > 0 || /\b(ac|dc) in\b|powercon|iec|edison|psu/i.test(JSON.stringify(g.ports ?? {}))) : ports.some((p) => p.signal === "POWER" && p.dir === "in");
+      const chain = chainOfDev.get(d.id);
+      const cpow = chain?.settings?.chain?.power;
+      if (!powered || cpow === "ccu" || cpow === "battery") continue;
+      if (d.rack?.rackId && f.racks?.[d.rack.rackId]) { const L = rackPowered.get(d.rack.rackId) ?? []; L.push(d); rackPowered.set(d.rack.rackId, L); continue; }
+      if (cpow === "poe") continue;
+      const feeds = (d.power?.feeds ?? []).filter((x2) => x2.from || x2.circuit);
+      let met = feeds.find((x2) => x2.from && f.devices?.[x2.from]) ? metBy(feeds.find((x2) => x2.from).from, "feed") : feeds.length ? { how: "circuit", label: feeds[0].circuit, groupId: null, equipmentId: null } : null;
+      if (!met) for (const p of ports.filter((x2) => x2.signal === "POWER" && x2.dir !== "out")) for (const did of utReach(f, p.id, ix, 2)) if (!met && utIsDistro(f, did)) met = metBy(did, "cable");
+      add({ key: `pwr:dev:${d.id}`, svc: "power", from, text: `${d.label}: power`, detail: g?.w ? `${g.w} W in the equipment record (${UT_EV_NAME[utEvidence(g, "power")]})` : "Power draw not documented", evidence: utEvidence(g, "power"), met });
+    }
+    for (const [rid, devs] of rackPowered) {
+      const r = f.racks[rid];
+      const owner = (() => { try { return rackAssignMap(f)[rid]?.dept ?? OWNER_SHARED; } catch { return OWNER_SHARED; } })();
+      if (owner === UT_DEPT) continue;
+      const pdus = Object.values(f.devices ?? {}).filter((x2) => x2.rack?.rackId === rid && utIsDistro(f, x2.id));
+      const fed = devs.filter((x2) => (x2.power?.feeds ?? []).some((fd) => fd.from || fd.circuit));
+      const ext = pdus.map((x2) => (x2.power?.feeds ?? []).find((fd) => fd.from && fd.from !== x2.id && f.devices?.[fd.from]) ?? null).find(Boolean);
+      const met = ext ? metBy(ext.from, "feed") : null;
+      const w = devs.reduce((n, x2) => n + (Number(utProfile(f, x2.profileId)?.w) || 0), 0);
+      add({ key: `pwr:rack:${rid}`, svc: "power", from: { dept: owner, systemId: null, rackId: rid, label: r.name }, text: `${r.name}: power supply to the rack`, detail: `${devs.length} powered unit${devs.length === 1 ? "" : "s"}, ${fed.length} with a feed set in Rack power${pdus.length ? `, ${pdus.length} distribution unit${pdus.length === 1 ? "" : "s"} in the rack` : ", no distribution unit in the rack"}${w ? ` \u00B7 ${w} W from equipment records` : ""}. The supply that feeds the rack comes from shared power.`, evidence: devs.every((x2) => utEvidence(utProfile(f, x2.profileId), "power") === "documented") ? "documented" : w ? "estimated" : "unknown", met });
+    }
+
+    // 2. camera chains: PTZ control and network, operator comms, power and transport when no unit exists yet
+    for (const s of chains) {
+      const c = s.settings?.chain ?? {}, T = CAM_TYPE[s.type] ?? {};
+      const from = { dept: "cameras", systemId: s.id, label: s.name };
+      const head = s.links?.cameraDeviceId && f.devices?.[s.links.cameraDeviceId];
+      if (s.type === "robotic") {
+        add({ key: `ctl:cam:${s.id}`, svc: "control", from, text: `${s.name}: PTZ control path`, detail: c.ptzDeviceId && f.devices?.[c.ptzDeviceId] ? `Controller ${f.devices[c.ptzDeviceId].label} is chosen in the camera chain; control runs over the show network.` : "No PTZ controller is chosen in the camera chain yet (Cameras \u203A Control & Engineering).", evidence: c.ptzDeviceId ? "documented" : "unknown", met: c.ptzDeviceId && f.devices?.[c.ptzDeviceId] && head && out.find((x2) => x2.key === `net:dev:${head.id}`)?.met ? { how: "chain", label: f.devices[c.ptzDeviceId].label, groupId: null, equipmentId: null } : null, fix: { href: `${prodHref("cameras")}?tab=chains` } });
+        if (!head) add({ key: `net:sys:${s.id}`, svc: "network", from, text: `${s.name}: IP control network`, detail: "No camera unit chosen yet; the exact ports follow from the model chosen in the camera chain.", evidence: "unknown", met: null });
+      }
+      if (!head && !["ccu", "battery", "poe"].includes(c.power) && s.type !== "external" && T.body?.length) add({ key: `pwr:sys:${s.id}`, svc: "power", from, text: `${s.name}: power at the camera position`, detail: c.power ? `Camera chain power: ${(CAM_POWER.find((x2) => x2[0] === c.power) ?? [, c.power])[1]}` : "The camera chain does not say how the camera is powered yet.", evidence: "unknown", met: null });
+      const comms = c.services?.comms ?? (c.operator === "operator" ? "required" : null);
+      if (c.operator === "operator" || comms === "required") add({ key: `comms:cam:${s.id}`, svc: "comms", from, text: `${s.name}: camera operator intercom position`, detail: `${c.operator === "operator" ? "Operated camera" : "Intercom marked required in the camera chain"}${c.position ? ` at ${c.position}` : ""}: one beltpack (or panel) and one headset.`, evidence: "documented", met: null });
+      const ar = head ? utArea(utZone(f, head)) : utPosArea(c.position);
+      if (ar && ar !== "vw" && s.type !== "external" && s.type !== "wireless" && !head) add({ key: `tx:cam:${s.id}`, svc: "transmission", from, text: `${s.name}: video from ${UT_AREA_NAME[ar]} to Video world`, detail: `${CAM_TRANSPORT[c.transport] ?? "Camera transport not chosen"}; runs either over the shared backbone or as the camera's own cable.`, evidence: c.transport ? "documented" : "unknown", areas: [ar, "vw"], met: null });
+    }
+
+    // 3. media servers: operator workstation; network and power when no unit exists yet
+    for (const s of systemsOf(f, "servers").filter((x2) => !x2.archived && x2.type !== "shared")) {
+      if (s.serverClass === "client" || s.serverClass === "external") continue;
+      const from = { dept: "servers", systemId: s.id, label: s.name };
+      const units = Object.values(P.equipment ?? {}).filter((e) => e.ownerSystem === s.id && e.legacy?.deviceId && !e.removed);
+      add({ key: `ws:srv:${s.id}`, svc: "workstation", from, text: `${s.name}: operator workstation`, detail: `A programming/operator position with its table, monitors and KVM or extension to ${units.length ? `${units.length} server unit${units.length === 1 ? "" : "s"}` : "the servers"}.`, evidence: "documented", met: null });
+      if (!units.length) {
+        add({ key: `net:sys:${s.id}`, svc: "network", from, text: `${s.name}: show network`, detail: "No server units placed yet; ports follow from the server model once it is placed.", evidence: "unknown", met: null });
+        add({ key: `pwr:sys:${s.id}`, svc: "power", from, text: `${s.name}: power`, detail: "No server units placed yet.", evidence: "unknown", met: null });
+      }
+    }
+
+    // 4. signal paths that cross between FOH, stage and video world: one need per pair of areas
+    const pairs = new Map();
+    for (const c of Object.values(f.cables ?? {})) {
+      const a = f.ports?.[c.source_port_id], b = f.ports?.[c.destination_port_id];
+      if (!a || !b) continue;
+      const da = f.devices?.[a.deviceId], db = f.devices?.[b.deviceId];
+      const za = utArea(utZone(f, da)), zb = utArea(utZone(f, db));
+      if (!za || !zb || za === zb) continue;
+      if (/power/i.test(`${c.signal_layer ?? ""} ${a.signal ?? ""}`)) continue;
+      const k = [za, zb].sort().join("-");
+      const L = pairs.get(k) ?? { areas: [za, zb].sort(), cables: [], sig: {} };
+      L.cables.push(c.id);
+      const sg = String(c.signal_type ?? c.signal_layer ?? a.signal ?? "OTHER").toUpperCase();
+      L.sig[sg] = (L.sig[sg] ?? 0) + 1;
+      pairs.set(k, L);
+    }
+    for (const [k, L] of pairs) {
+      const viaGroup = L.cables.filter((id) => { const c = f.cables[id]; return [c.source_port_id, c.destination_port_id].some((pid) => groupOf(f.ports?.[pid]?.deviceId)); });
+      const tg = viaGroup.length === L.cables.length ? groupOf(f.ports[f.cables[L.cables[0]].source_port_id]?.deviceId) ?? groupOf(f.ports[f.cables[L.cables[0]].destination_port_id]?.deviceId) : null;
+      add({ key: `tx:${k}`, svc: "transmission", from: { dept: "show", systemId: null, label: `${UT_AREA_NAME[L.areas[0]]} \u2194 ${UT_AREA_NAME[L.areas[1]]}` }, text: `${UT_AREA_NAME[L.areas[0]]} \u2194 ${UT_AREA_NAME[L.areas[1]]}: ${L.cables.length} circuit${L.cables.length === 1 ? "" : "s"} cross between areas`, detail: Object.entries(L.sig).map(([s2, n]) => `${n} ${s2}`).join(" \u00B7 "), areas: L.areas, cables: L.cables, need: L.cables.length, evidence: "documented", met: tg ? { how: "cable", groupId: tg, equipmentId: null, label: f.production.systems?.[tg]?.name ?? "" } : null });
+    }
+
+    // 5. fiber: compatible ends, inspection and cleaning tools, test records
+    const fibers = Object.values(f.cables ?? {}).filter((c) => utFiberCable(f, c));
+    if (fibers.length) {
+      const toolRec = Object.values(P.equipment ?? {}).find((e) => !e.removed && e.ownerDept === UT_DEPT && /clean|inspect|scope|one-?click|cletop|otdr|power meter|light source/i.test(`${e.name} ${e.model ?? ""}`));
+      add({ key: "tools:fiber", svc: "tools", from: { dept: "show", systemId: null, label: `${fibers.length} fiber connection${fibers.length === 1 ? "" : "s"}` }, text: "Fiber inspection and cleaning kit for the show's fiber connections", detail: `${fibers.length} fiber cable${fibers.length === 1 ? "" : "s"} in the cable schedule; every connector is inspected and cleaned before it is mated, and tested after.`, evidence: "documented", met: toolRec ? { how: "record", groupId: toolRec.ownerSystem ?? null, equipmentId: toolRec.id, label: toolRec.name } : null });
+    }
+  }
+
+  /** Fiber endpoint compatibility, read from each cable's type name and the connectors on its two ports. */
+  function utFiberEnds(f) {
+    const out = [];
+    for (const c of Object.values(f.cables ?? {})) {
+      if (!utFiberCable(f, c)) continue;
+      const a = f.ports?.[c.source_port_id], b = f.ports?.[c.destination_port_id];
+      if (!a || !b) continue;
+      const ends = utCableEnds(c.cable_type_model);
+      const fa = utConnFamily(a.connector), fb = utConnFamily(b.connector);
+      if (!ends || !fa || !fb) { out.push({ cable: c, state: "unknown", text: `${c.cable_tag ?? "Cable"}: ${!ends ? `the cable type "${c.cable_type_model ?? "not set"}" does not name its connectors` : "a port's connector is not documented"}, so the fiber ends cannot be checked` }); continue; }
+      if (fa === "SFP" || fb === "SFP") { const other = fa === "SFP" ? fb : fa; const okc = ends.includes("LC") || other === "LC"; out.push({ cable: c, state: okc ? "ok" : "bad", sfp: true, text: `${c.cable_tag ?? "Cable"}: SFP port ${okc ? "takes an LC transceiver" : `cannot take a ${ends.join("/")} connector directly`}` }); continue; }
+      const ok = (ends[0] === fa && ends[1] === fb) || (ends[0] === fb && ends[1] === fa);
+      out.push({ cable: c, state: ok ? "ok" : "bad", text: ok ? `${c.cable_tag ?? "Cable"}: ${ends.join(" \u2194 ")} ends match the ports` : `${c.cable_tag ?? "Cable"}: cable ends ${ends.join(" \u2194 ")} do not match the ports (${a.connector} \u2194 ${b.connector}); use a matching cable or a hybrid jumper` });
+    }
+    return out;
+  }
+
+  // ---------- candidates for an open requirement ----------
+  function utCatalog() { try { return globalThis.__glOcat?.get?.() ?? null; } catch { return null; } }
+  function utIcodeChoices(cat, text = "", limit = 8) {
+    const C = utCatalog(), items = C?.items ?? [];
+    const kw = UT_CAT[cat]?.kw;
+    const toks = String(text).toLowerCase().split(/[^a-z0-9+]+/).filter((t) => t.length > 2);
+    return items.filter((it) => kw?.test(`${it.d} ${it.g}`)).map((it) => ({ it, score: toks.filter((t) => `${it.d} ${it.g}`.toLowerCase().includes(t)).length })).sort((a, b) => b.score - a.score || a.it.d.localeCompare(b.it.d)).slice(0, limit).map((x2) => x2.it);
+  }
+  function utLibChoices(cat) {
+    const kinds = UT_CAT[cat]?.kinds ?? [];
+    return utLib().filter((g) => kinds.includes(g.kind)).map((g) => ({ id: g.id, name: g.name, kind: g.kind, evidence: utEvidence(g), ports: utProfileNetPorts(g).length }));
+  }
+
+  // ---------- capacity ----------
+  function utCapacity(f, gid, reqs = utDiscover(f)) {
+    const s = f.production?.systems?.[gid];
+    const cat = utCatOf(s), items = utItems(f, gid), devs = utGroupDevices(f, gid), inf = utInfra(s);
+    const mine = reqs.filter((r) => r.groupId === gid && (r.status === "assigned" || r.status === "connected"));
+    const rows = [];
+    const ix = utCablesAt(f);
+    const devRec = new Set(devs.map((d) => utRecordOfDevice(f, d.id)?.id).filter(Boolean));
+    const sumProfiles = (test) => {
+      let n = 0, doc = 0, ev = "documented", any = false;
+      for (const d of devs) { const g = utProfile(f, d.profileId); if (!test(g, d)) continue; any = true; const ports = utDevicePorts(f, d.id).filter(utNetPort); const k = ports.length || utProfileNetPorts(g).length; n += k; const e = utEvidence(g); if (e === "documented") doc += k; if (!k) ev = "unknown"; else if (e !== "documented" && ev === "documented") ev = e; }
+      for (const e of items) { if (devRec.has(e.id) || e.legacy?.deviceId) continue; const g = utProfile(f, e.profileId); if (!test(g, null, e)) continue; any = true; const k = utProfileNetPorts(g).length * qtyOf(e); n += k; const v = utEvidence(g); if (v === "documented") doc += k; if (!k) ev = "unknown"; else if (v !== "documented" && ev === "documented") ev = v; }
+      return { n, doc, ev: any ? ev : "none" };
+    };
+    const countItems = (re) => items.filter((e) => re.test(`${e.name} ${e.model ?? ""} ${e.category ?? ""}`)).reduce((n, e) => n + qtyOf(e), 0);
+    if (cat === "network") {
+      const sw = sumProfiles((g, d, e) => /^(netsw|switch)$/.test(g?.kind ?? "") || (!g && /switch(?!er)/i.test(e?.name ?? d?.label ?? "")));
+      const used = devs.filter((d) => utIsSwitch(f, d.id)).reduce((n, d) => n + utDevicePorts(f, d.id).filter((p) => utNetPort(p) && (ix.get(p.id) ?? []).length).length, 0);
+      const need = mine.filter((r) => r.svc === "network").length;
+      rows.push({ k: "ports", label: "Switch ports", have: sw.ev === "none" ? 0 : sw.n, doc: sw.doc, ev: sw.ev, need: Math.max(need, used), used, unit: "ports", note: sw.ev !== "documented" && sw.doc ? `${sw.doc} of the ${sw.n} ports are on units with manufacturer-documented port lists.` : "" });
+      const poeNeed = mine.filter((r) => r.svc === "poe");
+      if (poeNeed.length) {
+        const cls = Math.max(...poeNeed.map((r) => r.poe ?? 0));
+        let have = 0;
+        for (const d of devs.filter((x2) => utIsSwitch(f, x2.id))) have += utDevicePorts(f, d.id).filter((p) => utPoeClass(`${p.label} ${p.connector}`) >= cls).length;
+        for (const e of items.filter((x2) => !x2.legacy?.deviceId)) have += utProfileNetPorts(utProfile(f, e.profileId)).filter((p) => utPoeClass(p) >= cls).length * qtyOf(e);
+        rows.push({ k: "poe", label: `${UT_POE_NAME[cls]} ports`, have, ev: "documented", need: poeNeed.length, unit: "ports", note: "PoE class from the port labels in the library record. The switch's total PoE budget is not in the record: check it against the datasheet." });
+      }
+    } else if (cat === "power") {
+      const pd = devs.filter((d) => utIsDistro(f, d.id));
+      const outlets = pd.reduce((n, d) => n + (Number(d.power?.distro?.outlets) || 0), 0);
+      const documented = pd.length > 0 && pd.every((d) => Number(d.power?.distro?.outlets) > 0);
+      const used = Object.values(f.devices ?? {}).reduce((n, d) => n + (d.power?.feeds ?? []).filter((fd) => pd.some((x2) => x2.id === fd.from)).length, 0);
+      rows.push({ k: "outlets", label: "Distribution outlets", have: outlets, ev: !pd.length ? (items.length ? "unknown" : "none") : documented ? "entered" : "unknown", need: Math.max(used, mine.filter((r) => r.svc === "power").length), used, unit: "outlets", note: "Outlet counts and ratings are the ones entered on each distribution unit in Rack power. Electrical load stays in the power checks (pwr.*)." });
+    } else if (cat === "transmission") {
+      const panels = Object.values(f.patchPanels ?? {}).filter((pp) => pp.deviceId && devs.some((d) => d.id === pp.deviceId));
+      const pos = panels.reduce((n, pp) => n + (pp.connectors?.length ?? 0), 0);
+      const strands = items.reduce((n, e) => n + (utStrands(`${e.name} ${e.model ?? ""}`) ?? 0) * qtyOf(e), 0);
+      const doc = inf.capacity?.circuits > 0 && inf.capacity?.source ? Number(inf.capacity.circuits) : 0;
+      const have = doc || pos;
+      const need = mine.filter((r) => r.svc === "transmission").reduce((n, r) => n + (r.need ?? 1), 0);
+      rows.push({ k: "circuits", label: "Trunk circuits", have, ev: doc ? "entered" : pos ? "documented" : items.length || devs.length ? "unknown" : "none", need, unit: "circuits", note: doc ? `Documented capacity: ${inf.capacity.circuits} circuits (source: ${inf.capacity.source}).` : pos ? `${panels.length} patch panel${panels.length === 1 ? "" : "s"} with ${pos} positions in the patch panel designer.` : "No patch panel positions or documented trunk capacity in this group yet." });
+      if (strands) rows.push({ k: "strands", label: "Fiber strands (from cable names)", have: strands, ev: "documented", need: 0, unit: "strands" });
+    } else if (cat === "comms") {
+      const packs = countItems(/beltpack|belt pack|key ?panel|wireless pack|station/i), heads = countItems(/headset/i);
+      const need = mine.filter((r) => r.svc === "comms").length;
+      rows.push({ k: "positions", label: "Beltpacks / panels", have: packs, ev: "documented", need, unit: "positions", note: "Counted from the group's own equipment lines." });
+      rows.push({ k: "headsets", label: "Headsets", have: heads, ev: "documented", need, unit: "headsets" });
+    } else if (cat === "workstations") {
+      const pos = countItems(/table|desk|workstation|position/i);
+      rows.push({ k: "positions", label: "Operator positions (tables / desks)", have: pos, ev: "documented", need: mine.filter((r) => r.svc === "workstation").length, unit: "positions" });
+    }
+    for (const r of rows) r.state = r.need <= 0 ? "ok" : r.ev === "none" ? "missing" : r.doc >= r.need ? "ok" : r.ev === "unknown" || r.ev === "estimated" && r.have < r.need ? "unknown" : r.have >= r.need ? "ok" : "short";
+    return { cat, rows };
+  }
+
+  // ---------- accessories GENLOCK can count from the show (step 7) ----------
+  function utAccessories(f, gid, reqs = utDiscover(f)) {
+    const s = f.production?.systems?.[gid], cat = utCatOf(s), out = [];
+    const items = utItems(f, gid).filter((e) => e.origin !== "calculated");
+    const listed = (re) => items.filter((e) => re.test(`${e.name} ${e.model ?? ""}`)).reduce((n, e) => n + qtyOf(e), 0);
+    const devs = utGroupDevices(f, gid), ix = utCablesAt(f);
+    if (cat === "network") {
+      const sfp = devs.reduce((n, d) => n + utDevicePorts(f, d.id).filter((p) => /sfp/i.test(p.connector ?? "") && (ix.get(p.id) ?? []).length).length, 0);
+      if (sfp) out.push({ calcKey: "sfp", name: "SFP transceiver module (type to match the cable)", category: "Network & Control", role: "accessory", qty: Math.max(0, sfp - listed(/\bsfp\b.*(module|transceiver)|transceiver/i)), why: `${sfp} cabled SFP port${sfp === 1 ? "" : "s"} on this group's switches` });
+    }
+    if (cat === "comms") {
+      const need = reqs.filter((r) => r.groupId === gid && r.svc === "comms" && (r.status === "assigned" || r.status === "connected")).length;
+      if (need) {
+        out.push({ calcKey: "beltpack", name: "Intercom beltpack (model to choose)", category: "Communications", role: "primary", qty: Math.max(0, need - listed(/beltpack|belt pack|key ?panel|wireless pack|station/i)), why: `${need} operator position${need === 1 ? "" : "s"} assigned to this group` });
+        out.push({ calcKey: "headset", name: "Intercom headset (model to choose)", category: "Communications", role: "accessory", qty: Math.max(0, need - listed(/headset/i)), why: `${need} operator position${need === 1 ? "" : "s"} assigned to this group` });
+      }
+    }
+    if (cat === "tools") {
+      const fiber = reqs.find((r) => r.key === "tools:fiber");
+      if (fiber && fiber.groupId !== gid && fiber.status === "open" || fiber && fiber.groupId === gid && !listed(/clean|inspect|scope|one-?click|cletop/i)) out.push({ calcKey: "fiberkit", name: "Fiber inspection and cleaning kit (model to choose)", category: "Tools & Testing", role: "primary", qty: 1, why: fiber.detail });
+    }
+    if (cat === "workstations") {
+      const need = reqs.filter((r) => r.groupId === gid && r.svc === "workstation" && r.status !== "open").length;
+      if (need) out.push({ calcKey: "position", name: "Operator table / position (model to choose)", category: "Workstations", role: "primary", qty: Math.max(0, need - listed(/table|desk|workstation|position/i)), why: `${need} operator workstation${need === 1 ? "" : "s"} assigned to this group` });
+    }
+    return out;
+  }
+
+  // ---------- single source of truth: duplicates and shared items owned elsewhere ----------
+  var utNorm = (s) => String(s ?? "").toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  function utDuplicates(f) {
+    const eq = Object.values(f.production?.equipment ?? {}).filter((e) => !e.removed && !e.archived && e.kind !== "rack" && e.kind !== "case");
+    const ut = eq.filter((e) => e.ownerDept === UT_DEPT && !e.legacy?.deviceId);
+    const out = [];
+    for (const o of eq) {
+      if (o.ownerDept === UT_DEPT || o.legacy?.deviceId || o.origin === "calculated") continue;
+      const u = ut.find((x2) => (x2.profileId && x2.profileId === o.profileId) || (x2.rwRef?.icode && x2.rwRef.icode === o.rwRef?.icode) || utNorm(x2.name).length > 5 && utNorm(x2.name) === utNorm(o.name));
+      if (u && Object.values(UT_CATS).some((c) => c.kw.test(`${o.name} ${o.category ?? ""}`))) out.push({ other: o, util: u, why: u.profileId && u.profileId === o.profileId ? "same equipment definition" : u.rwRef?.icode && u.rwRef.icode === o.rwRef?.icode ? `same I-Code ${o.rwRef.icode}` : "same name" });
+    }
+    return out;
+  }
+  /** Records owned by a department but used by others, or owned by the old Shared bucket, that look like infrastructure. */
+  function utOwnershipSuggestions(f) {
+    const out = [];
+    for (const e of Object.values(f.production?.equipment ?? {})) {
+      if (e.removed || e.archived || e.ownerDept === UT_DEPT || e.kind === "rack" || e.kind === "case") continue;
+      const cat = UT_CATS.find((c) => c.kw.test(`${e.name} ${e.category ?? ""} ${e.model ?? ""}`))?.id;
+      if (!cat) continue;
+      const users = new Set([e.ownerDept, ...(e.associated ?? []).map((a) => a.dept)].filter((d) => d && d !== OWNER_SHARED && d !== OWNER_UNASSIGNED));
+      if (e.ownerDept === OWNER_SHARED || e.shared) out.push({ e, cat, why: "Owned by the old Shared bucket" });
+      else if (users.size >= 2) out.push({ e, cat, why: `Used by ${[...users].map((d) => getDept(d)?.name ?? d).join(" and ")}` });
+    }
+    return out;
+  }
+
+  // ---------- fingerprints and states ----------
+  function utFingerprint(f, gid) {
+    const s = f.production?.systems?.[gid];
+    if (!s) return "";
+    const { approval, verified, steps, refs, notes, template, ...tech } = utInfra(s);
+    const items = utItems(f, gid).map((e) => [e.id, e.profileId ?? null, qtyOf(e), e.supply ?? null, e.provider ?? "", e.rwRef?.icode ?? null, e.role ?? null]).sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+    const reqs = utDiscover(f).filter((r) => r.groupId === gid).map((r) => [r.key, r.status]).sort();
+    const devs = new Set(utGroupDevices(f, gid).map((d) => d.id));
+    const cables = Object.values(f.cables ?? {}).filter((c) => [c.source_port_id, c.destination_port_id].some((p) => devs.has(f.ports?.[p]?.deviceId))).map((c) => [c.id, c.source_port_id, c.destination_port_id, c.cable_type_model ?? ""]).sort();
+    return hx([s.type, tech, items, reqs, cables]);
+  }
+  /** Results of the shared validation that belong to one group. */
+  function utResultsFor(V, gid) { return (V?.results ?? []).filter((r) => r.cat === "utility" && (r.affected?.groups ?? []).includes(gid)); }
+  function utGroupState(f, gid, V = null) {
+    const s = f.production?.systems?.[gid];
+    if (!s) return null;
+    const inf = utInfra(s), cat = utCatOf(s), reqs = utDiscover(f);
+    const mine = reqs.filter((r) => r.groupId === gid);
+    const items = utItems(f, gid), devs = utGroupDevices(f, gid);
+    let Vr = V;
+    if (!Vr) try { Vr = runValidation(f); } catch { Vr = { results: [] }; }
+    const res = utResultsFor(Vr, gid).filter((r) => r.status !== "pass" && r.status !== "na");
+    const blocks = res.filter((r) => r.blocks);
+    const cap = utCapacity(f, gid, reqs);
+    const acc = utAccessories(f, gid, reqs).filter((x2) => x2.qty > 0);
+    const catReqs = reqs.filter((r) => r.cat === cat);
+    const needCable = mine.filter((r) => (r.svc === "network" || r.svc === "power") && r.status === "assigned" && (r.ports?.length || r.from?.deviceId || r.from?.rackId));
+    const supplyOk = !!inf.scope?.supply && inf.scope.supply !== "tbd" && (inf.scope.supply === "company" || !!String(inf.scope.provider ?? "").trim());
+    const placeOk = cat === "transmission" ? !!(inf.location?.from && inf.location?.to) : !!inf.location?.from;
+    const boundaryNeeded = inf.scope?.supply && inf.scope.supply !== "company" || cat === "power";
+    const fp = utFingerprint(f, gid);
+    const approval = inf.approval ?? null;
+    const confirmed = !!approval && approval.fp === fp;
+    const checks = utVerifyChecks(f, gid);
+    const release = inf.verified?.release ?? null;
+    const released = !!release && confirmed && release.fp === fp && checks.every((c) => c.state === "pass");
+    const st = (k, done, open = [], extra = {}) => ({ key: k, label: UT_STEPS.find((x2) => x2[0] === k)[1], done: !!done, open: open.filter(Boolean), ...extra });
+    const noItems = !items.length && !devs.length;
+    const unplacedItems = items.filter((e) => !e.legacy?.deviceId && !e.caseId && !(e.transport?.notes ?? "").trim() && e.supply === "company");
+    const steps = [
+      st("type", !!cat, [!cat && "Choose the infrastructure category"]),
+      st("scope", supplyOk, [!inf.scope?.supply ? "Say who supplies this group" : inf.scope.supply === "tbd" ? "Supply is still To Be Determined" : !supplyOk && "Name the provider"]),
+      st("deps", catReqs.every((r) => r.status !== "open") && (mine.length > 0 || !!inf.standalone), [catReqs.filter((r) => r.status === "open").length && `${catReqs.filter((r) => r.status === "open").length} ${UT_CAT[cat]?.name ?? ""} need${catReqs.filter((r) => r.status === "open").length === 1 ? "" : "s"} not yet resolved`, !mine.length && !inf.standalone && "No production system depends on this group yet (or mark it standalone: spares, tools)"]),
+      st("place", placeOk && (!boundaryNeeded || !!String(inf.boundary ?? "").trim()), [!placeOk && (cat === "transmission" ? "Set both ends of the backbone (from and to)" : "Set where the group is deployed"), boundaryNeeded && !String(inf.boundary ?? "").trim() && "Describe the interface boundary (who hands over what, where)"]),
+      st("equip", !noItems && cap.rows.every((r) => r.state !== "short" && r.state !== "missing"), [noItems && "Add equipment to the group", ...cap.rows.filter((r) => r.state === "short").map((r) => `${r.label}: ${r.have} documented, ${r.need} needed`), ...cap.rows.filter((r) => r.state === "missing").map((r) => `${r.label}: no equipment that provides it`)]),
+      st("conn", !!inf.redundancy && needCable.length === 0 && !blocks.some((r) => r.rule === "util.redundant"), [!inf.redundancy && "Decide the redundancy (single path, dual path or hot spare)", needCable.length && `${needCable.length} assigned need${needCable.length === 1 ? "" : "s"} not cabled yet`, blocks.some((r) => r.rule === "util.redundant") && "The declared redundancy is not met"]),
+      st("acc", acc.length === 0, acc.map((x2) => `${x2.qty} \u00D7 ${x2.name} (${x2.why})`)),
+      st("transport", unplacedItems.length === 0 && items.every((e) => e.supply && e.supply !== "tbd"), [unplacedItems.length && `${unplacedItems.length} company item${unplacedItems.length === 1 ? "" : "s"} with no case, rack or transport note`, items.some((e) => !e.supply || e.supply === "tbd") && "Some items have no supply source"]),
+      st("design", confirmed && !blocks.length, [blocks.length && `${blocks.length} blocking finding${blocks.length === 1 ? "" : "s"}`, !confirmed && (approval ? "Changed since its design was confirmed: review and reconfirm" : "Design not confirmed yet")]),
+      st("release", released, [!confirmed && "Confirm the design first", ...checks.filter((c) => c.state !== "pass").slice(0, 4).map((c) => `${c.label}: ${c.state === "fail" ? "failed" : "not done"}`), confirmed && checks.every((c) => c.state === "pass") && !released && "Record the release"])
+    ];
+    const ready = steps.slice(0, 8).every((x2) => x2.done) && !blocks.length;
+    const state = released ? "released" : confirmed ? "confirmed" : approval ? "reconfirm" : ready ? "ready" : steps.some((x2) => x2.done) ? "progress" : "none";
+    return { s, cat, inf, steps, next: steps.find((x2) => !x2.done) ?? null, done: steps.filter((x2) => x2.done).length, reqs: mine, items, devs, cap, acc, res, blocks, fp, approval, confirmed, ready, checks, released, state };
+  }
+  var UT_STATE = { none: ["Not started", void 0], progress: ["In progress", "warn"], ready: ["Ready to confirm", "info"], confirmed: ["Design confirmed", "ok"], reconfirm: ["Changed: reconfirm", "bad"], released: ["Released", "ok"] };
+
+  // ---------- physical verification: test records from the crew tools, and named sign-offs ----------
+  function utVerifyChecks(f, gid) {
+    const s = f.production?.systems?.[gid], cat = utCatOf(s), V = utInfra(s).verified?.checks ?? {};
+    const out = [];
+    const devs = new Set(utGroupDevices(f, gid).map((d) => d.id));
+    for (const c of Object.values(f.cables ?? {})) {
+      if (![c.source_port_id, c.destination_port_id].some((p) => devs.has(f.ports?.[p]?.deviceId))) continue;
+      const v = c.verification?.status;
+      out.push({ id: `cable:${c.id}`, label: `${c.cable_tag ?? "Cable"} tested${utFiberCable(f, c) ? " (fiber)" : ""}`, state: v === "verified" ? "pass" : v === "failed" ? "fail" : "open", auto: true, by: c.verification?.by ?? null, at: c.verification?.at ?? null, cableId: c.id });
+    }
+    for (const [k, label] of UT_MANUAL_CHECKS[cat] ?? []) { const x2 = V[k]; out.push({ id: k, label, state: x2?.state === "pass" && x2.by ? "pass" : x2?.state === "fail" ? "fail" : "open", by: x2?.by ?? null, at: x2?.at ?? null, note: x2?.note ?? "" }); }
+    return out;
+  }
+
+  // ---------- writes (inside a commit) ----------
+  function utState(x2) { const p = prod(x2); p.utility = p.utility ?? { v: 1, reqs: {} }; p.utility.reqs = p.utility.reqs ?? {}; return p.utility; }
+  function utSetInfra(x2, gid, patch) {
+    const s = prod(x2).systems[gid];
+    if (!s || s.dept !== UT_DEPT) throw new Error("That infrastructure group is no longer in the show.");
+    const cur = s.settings?.infra ?? {};
+    const next = { ...cur, ...patch };
+    if (patch.scope) next.scope = { ...cur.scope ?? {}, ...patch.scope };
+    if (patch.location) next.location = { ...cur.location ?? {}, ...patch.location };
+    if (patch.refs) next.refs = { ...cur.refs ?? {}, ...patch.refs };
+    if (patch.capacity) next.capacity = { ...cur.capacity ?? {}, ...patch.capacity };
+    if (patch.cat && UT_CAT[patch.cat] && !UT_CAT[patch.cat].types.includes(s.type)) s.type = UT_CAT[patch.cat].types[0];
+    s.settings = { ...s.settings ?? {}, infra: next };
+    s.updatedAt = utNow();
+    return s;
+  }
+  /** A new group with verified defaults: company supply, the category's own type. Nothing is marked confirmed. */
+  function utAddGroup(x2, { cat, name, supply = "company", from = null, to = null } = {}) {
+    if (!isActive(x2, UT_DEPT)) addDepartment(x2, UT_DEPT);
+    const C = UT_CAT[cat];
+    if (!C) throw new Error("Choose an infrastructure category.");
+    const names = new Set(systemsOf(x2, UT_DEPT, { archived: true }).map((s2) => s2.name));
+    let nm = String(name || C.name).trim();
+    for (let i = 2; names.has(nm); i++) nm = `${String(name || C.name).trim()} ${i}`;
+    const s = addSystem(x2, UT_DEPT, { type: C.types[0], name: nm, settings: { infra: { cat, scope: { supply, provider: "" }, location: { from, to }, standalone: cat === "tools" || cat === "spares" } } });
+    return s;
+  }
+  function utDecide(x2, key, d) {
+    const U = utState(x2);
+    if (!d) { delete U.reqs[key]; return; }
+    U.reqs[key] = { ...d, by: d.by ?? whoAmI() ?? "", at: utNow() };
+  }
+  /** Associate a requirement with an existing record (or a group). The record lists the dependent system once. */
+  function utAssign(x2, key, { equipmentId = null, groupId = null, auto = false, by = "" } = {}) {
+    const P = prod(x2);
+    if (equipmentId && !P.equipment[equipmentId]) throw new Error("That equipment record is no longer in the show.");
+    const gid = groupId ?? P.equipment[equipmentId]?.ownerSystem ?? null;
+    utDecide(x2, key, { state: "assigned", equipmentId, groupId: gid, auto, by: by || (auto ? "GENLOCK (single documented match)" : whoAmI() || "") });
+  }
+  function utAddRecord(x2, gid, fields) {
+    const s = prod(x2).systems[gid];
+    if (!s) throw new Error("Choose an infrastructure group.");
+    if (fields.profileId) { const g = utLib().find((y) => y.id === fields.profileId); if (g && !x2.gearProfiles?.[g.id]) { x2.gearProfiles = x2.gearProfiles ?? {}; x2.gearProfiles[g.id] = clone(g); } }
+    const cat = utCatOf(s);
+    return addEquipment(x2, { category: UT_CAT[cat]?.name ?? "", role: "primary", qty: 1, supply: utInfra(s).scope?.supply === "company" || !utInfra(s).scope?.supply ? "company" : utInfra(s).scope.supply, provider: utInfra(s).scope?.provider ?? "", ...fields, ownerDept: UT_DEPT, ownerSystem: gid, origin: fields.origin ?? "manual" });
+  }
+  /** Count a duplicated item once: the Utility record stays, the other becomes a reference on it. */
+  function utMerge(x2, otherId, utilId) {
+    const P = prod(x2), o = P.equipment[otherId], u = P.equipment[utilId];
+    if (!o || !u) throw new Error("One of the records is no longer in the show.");
+    u.associated = [...(u.associated ?? []).filter((a) => !(a.dept === o.ownerDept && (a.systemId ?? null) === (o.ownerSystem ?? null))), { dept: o.ownerDept, systemId: o.ownerSystem ?? null, kind: "reference", via: "merged duplicate" }];
+    if (!u.calcKey && qtyOf(o) > qtyOf(u)) { u.qty = qtyOf(o); u.notes = `${u.notes ? `${u.notes} \u00B7 ` : ""}Quantity taken from ${o.name} (${getDept(o.ownerDept)?.name ?? o.ownerDept}) when merged`; }
+    if (!u.rwRef?.icode && o.rwRef?.icode) u.rwRef = { ...o.rwRef };
+    const r = removeEquipment(x2, otherId, { force: false });
+    if (r === "marked-removed") P.equipment[otherId].mergedInto = utilId;
+    return r;
+  }
+  /** Give an infrastructure record to a Utility group; departments that used it stay listed on it. */
+  function utAdopt(x2, id, gid) {
+    const P = prod(x2), e = P.equipment[id], s = P.systems[gid];
+    if (!e || !s) throw new Error("Record or group missing.");
+    const prev = e.ownerDept && e.ownerDept !== OWNER_SHARED && e.ownerDept !== OWNER_UNASSIGNED && e.ownerDept !== UT_DEPT ? { dept: e.ownerDept, systemId: e.ownerSystem ?? null, kind: "reference", via: "moved to Utility & Support" } : null;
+    P.equipment[id] = { ...e, ownerDept: UT_DEPT, ownerSystem: gid, shared: false, associated: [...(e.associated ?? []).filter((a) => !(prev && a.dept === prev.dept && (a.systemId ?? null) === prev.systemId)), ...prev ? [prev] : []], updatedAt: utNow() };
+  }
+  function utApproveDesign(x2, gid, by) {
+    if (!String(by ?? "").trim()) throw new Error("Type your name to confirm the design.");
+    const st = utGroupState(x2, gid);
+    if (!st.ready && !st.confirmed) throw new Error(`Not ready: ${st.next?.open?.[0] ?? st.blocks[0]?.text ?? "resolve the open steps first"}`);
+    utSetInfra(x2, gid, { approval: { by: String(by).trim(), at: utNow(), fp: utFingerprint(x2, gid) } });
+  }
+  function utWithdraw(x2, gid) { const s = prod(x2).systems[gid]; const { approval, ...rest } = s.settings?.infra ?? {}; s.settings = { ...s.settings, infra: { ...rest, verified: { ...rest.verified ?? {}, release: null } } }; }
+  function utSetCheck(x2, gid, id, state, by, note = "") {
+    if (state === "pass" && !String(by ?? "").trim()) throw new Error("A pass is recorded by a named person. Type your name.");
+    const s = prod(x2).systems[gid], inf = s.settings?.infra ?? {};
+    const checks = { ...inf.verified?.checks ?? {} };
+    if (!state) delete checks[id]; else checks[id] = { state, by: String(by ?? "").trim(), at: utNow(), note };
+    utSetInfra(x2, gid, { verified: { ...inf.verified ?? {}, checks } });
+  }
+  function utRelease(x2, gid, by) {
+    const st = utGroupState(x2, gid);
+    if (!st.confirmed) throw new Error("Confirm the design before release.");
+    const open = st.checks.filter((c) => c.state !== "pass");
+    if (open.length) throw new Error(`${open.length} verification item${open.length === 1 ? "" : "s"} not passed: ${open[0].label}`);
+    if (!String(by ?? "").trim()) throw new Error("Type your name to release.");
+    utSetInfra(x2, gid, { verified: { ...st.inf.verified ?? {}, release: { by: String(by).trim(), at: utNow(), fp: st.fp } } });
+  }
+  function utGenerateAccessories(x2, gid) {
+    const acc = utAccessories(x2, gid);
+    const keep = utItems(x2, gid).filter((e) => e.origin === "calculated" && e.calcKey).map((e) => ({ calcKey: e.calcKey, name: e.name, category: e.category, role: e.role, qty: e.calcQty ?? e.qty }));
+    const merged = new Map(keep.map((k) => [k.calcKey, k]));
+    for (const a of acc) { const cur = merged.get(a.calcKey); merged.set(a.calcKey, { calcKey: a.calcKey, name: a.name, category: a.category, role: a.role, qty: (cur?.qty ?? 0) + a.qty }); }
+    return applyCalculated(x2, gid, [...merged.values()].filter((x3) => x3.qty > 0), { source: "utility accessories" });
+  }
+
+  // ---------- automatic propagation: runs after every commit in any workspace ----------
+  /** Keeps service references on records in step with the requirements, and associates single documented matches. Copy-on-write. */
+  function utAfterCommit(base, next) {
+    if (!next?.production || !utOn(next)) return next;
+    if (base && base.production === next.production && base.devices === next.devices && base.cables === next.cables && base.ports === next.ports && base.racks === next.racks) return next;
+    let reqs;
+    try { reqs = utDiscover(next); } catch { return next; }
+    const P = next.production, dec = P.utility?.reqs ?? {}, keys = new Set(reqs.map((r) => r.key));
+    let decN = null;
+    // stale decisions: the need disappeared
+    for (const k of Object.keys(dec)) if (!keys.has(k)) { decN = decN ?? { ...dec }; delete decN[k]; }
+    // a single documented match associates on its own (capacity counted as it fills)
+    const taken = new Map();
+    for (const r of reqs) {
+      if (r.status !== "open" || dec[r.key]) continue;
+      const m = utAutoMatch(next, r, reqs, taken);
+      if (m) { taken.set(m.groupId, (taken.get(m.groupId) ?? 0) + (r.need ?? 1)); decN = decN ?? { ...dec }; decN[r.key] = { state: "assigned", equipmentId: m.equipmentId ?? null, groupId: m.groupId, auto: true, by: "GENLOCK (single documented match)", at: utNow() }; }
+    }
+    const decF = decN ?? dec;
+    // the service references each record should carry
+    const want = new Map();
+    for (const r of reqs) {
+      const d = decF[r.key];
+      const gid = r.met?.groupId ?? (d?.state === "assigned" ? d.groupId : null);
+      const eid = r.met?.equipmentId ?? (d?.state === "assigned" ? d.equipmentId : null) ?? (gid ? utProviderRecord(next, gid)?.id ?? null : null);
+      if (!eid || !P.equipment?.[eid] || !r.from?.dept || r.from.dept === "show") continue;
+      const L = want.get(eid) ?? [];
+      L.push({ dept: r.from.dept, systemId: r.from.systemId ?? null, kind: "service", svc: r.svc, req: r.key });
+      want.set(eid, L);
+    }
+    let eqN = null;
+    for (const e of Object.values(P.equipment ?? {})) {
+      const cur = (e.associated ?? []).filter((a) => a.kind === "service");
+      const w = (want.get(e.id) ?? []).filter((a) => a.dept !== e.ownerDept || (a.systemId ?? null) !== (e.ownerSystem ?? null));
+      const sig = (L) => L.map((a) => `${a.req}|${a.dept}|${a.systemId ?? ""}`).sort().join(",");
+      if (sig(cur) === sig(w)) continue;
+      eqN = eqN ?? { ...P.equipment };
+      eqN[e.id] = { ...e, associated: [...(e.associated ?? []).filter((a) => a.kind !== "service"), ...w] };
+    }
+    if (!decN && !eqN) return next;
+    return { ...next, production: { ...P, ...eqN ? { equipment: eqN } : {}, ...decN ? { utility: { ...P.utility ?? { v: 1 }, reqs: decN } } : {} } };
+  }
+  /** The record that provides a group's service: a unit or line whose library kind belongs to the category, else its first primary line. */
+  function utProviderRecord(f, gid) {
+    const s = f.production?.systems?.[gid], kinds = UT_CAT[utCatOf(s)]?.kinds ?? [];
+    const items = utItems(f, gid).filter((e) => e.kind !== "rack" && e.kind !== "case" && e.origin !== "calculated");
+    return items.find((e) => kinds.includes(utProfile(f, e.profileId ?? f.devices?.[e.legacy?.deviceId]?.profileId)?.kind) || e.legacy?.deviceId && (utIsSwitch(f, e.legacy.deviceId) || utIsDistro(f, e.legacy.deviceId))) ?? items.find((e) => e.role === "primary") ?? null;
+  }
+  /** One group of the right category whose documented capacity has room: associate it. Anything less certain stays open. */
+  function utAutoMatch(f, r, reqs, taken = new Map()) {
+    const groups = utGroups(f).filter((s) => utCatOf(s) === r.cat);
+    if (groups.length !== 1) return null;
+    const g = groups[0];
+    if (r.svc === "transmission") { const L = utInfra(g).location ?? {}; const a = [utArea(L.from) ?? L.from, utArea(L.to) ?? L.to].sort(); if (!r.areas || a.join("-") !== [...r.areas].sort().join("-")) return null; }
+    const row = { network: "ports", poe: "poe", power: "outlets", transmission: "circuits", comms: "positions", workstation: "positions" }[r.svc];
+    if (!row) return null;
+    const cap = utCapacity(f, g.id, reqs).rows.find((x2) => x2.k === row);
+    if (!cap) return null;
+    const have = cap.ev === "documented" || cap.ev === "entered" ? cap.have : cap.doc ?? 0;
+    if (have < cap.need + (taken.get(g.id) ?? 0) + (r.need ?? 1)) return null;
+    return { groupId: g.id, equipmentId: null };
+  }
+
+  // ---------- section requirements (lifecycle) ----------
+  function utSectionReqs(f) {
+    const out = [];
+    const groups = utGroups(f);
+    const reqs = utDiscover(f);
+    out.push(R("util:groups", groups.length ? `${groups.length} infrastructure group${groups.length === 1 ? "" : "s"} set up` : "At least one infrastructure group is set up", groups.length > 0, { dept: UT_DEPT, fix: { href: utHref("guide") } }));
+    const loose = utLooseItems(f).filter((e) => e.kind !== "rack" && e.kind !== "case");
+    if (loose.length) out.push(R("util:loose", `Every Utility item belongs to an infrastructure group (${loose.length} not grouped)`, false, { dept: UT_DEPT, fix: { href: utHref("equipment") } }));
+    let V = null;
+    try { V = runValidation(f); } catch {}
+    for (const s of groups) {
+      const st = utGroupState(f, s.id, V);
+      out.push(R(`util:g:${s.id}`, st.confirmed ? `${s.name}: design confirmed by ${st.approval.by}` : `${s.name}: ${st.approval ? "changed since its design was confirmed" : st.ready ? "ready, waiting for design confirmation" : `step ${UT_STEPS.findIndex((x2) => x2[0] === st.next?.key) + 1} open \u00B7 ${st.next?.open?.[0] ?? st.next?.label ?? ""}`}`, st.confirmed, { dept: UT_DEPT, fix: { href: utHref("guide", s.id) } }));
+    }
+    const open = reqs.filter((r) => r.status === "open");
+    out.push(R("util:reqs", open.length ? `${open.length} infrastructure need${open.length === 1 ? "" : "s"} from other departments not resolved` : `Every infrastructure need from other departments is resolved (${reqs.length})`, !open.length, { dept: UT_DEPT, fix: { href: utHref("deps") } }));
+    return out;
+  }
+  var utHref = (tab, gid = null, extra = "") => `${prodHref(UT_DEPT)}?tab=${tab}${gid ? `&g=${gid}` : ""}${extra}`;
+
+  // ---------- validation: category "utility" in the one validation service ----------
+  var UT_RULES = {
+    "util.owner": { v: 1, cat: "utility", name: "Shared infrastructure has one owning record and a group" },
+    "util.supply": { v: 1, cat: "utility", name: "Every infrastructure group has a supply responsibility" },
+    "util.service": { v: 1, cat: "utility", name: "Every infrastructure need from other departments is resolved" },
+    "util.iface": { v: 1, cat: "utility", name: "Interfaces between infrastructure and the systems it serves are compatible" },
+    "util.capacity": { v: 1, cat: "utility", name: "Documented capacity covers what is assigned" },
+    "util.cable": { v: 1, cat: "utility", name: "Assigned infrastructure is cabled to what it serves" },
+    "util.redundant": { v: 1, cat: "utility", name: "Declared redundant paths exist" },
+    "util.recon": { v: 1, cat: "utility", name: "Accessories and support equipment are reconciled" },
+    "util.transport": { v: 1, cat: "utility", name: "Infrastructure travels in a case, a rack or a named arrangement" },
+    "util.icode": { v: 1, cat: "utility", name: "Inventory I-Codes are in the inventory catalog" },
+    "util.verify": { v: 1, cat: "utility", name: "Physical verification is recorded" }
+  };
+  /** The kind of result, named the same everywhere in Utility & Support. */
+  function utKind(r) {
+    if (r.status === "pass" || r.status === "na") return "ok";
+    if (r.rule === "util.verify") return "physical";
+    if (r.status === "unverified" && !r.blocks) return "evidence";
+    if (r.blocks) return "blocker";
+    return "warning";
+  }
+  var UT_KIND = { blocker: ["Design blocker", "bad"], warning: ["Warning", "warn"], evidence: ["Missing engineering evidence", "info"], physical: ["Physical verification", "info"], ok: ["Pass", "ok"] };
+  function utValidate(f, at) {
+    const out = [];
+    if (!utOn(f)) return { out };
+    const mk = svMake(out, at);
+    const groups = utGroups(f), reqs = utDiscover(f);
+    const href = (tab, gid) => utHref(tab, gid);
+    // ownership and grouping
+    const loose = utLooseItems(f).filter((e) => e.kind !== "rack" && e.kind !== "case");
+    if (loose.length) mk("util.owner", "loose", "warn", { text: `${loose.length} Utility & Support item${loose.length === 1 ? " is" : "s are"} not in an infrastructure group`, action: "Put each item in the group it belongs to (Equipment & Packages)", evidence: loose.slice(0, 8).map((e) => e.name), link: href("equipment") });
+    for (const d of utDuplicates(f)) mk("util.owner", `dup:${d.other.id}`, "warn", { text: `${d.other.name} (${getDept(d.other.ownerDept)?.name ?? d.other.ownerDept}) duplicates ${d.util.name} in Utility & Support (${d.why}): it would be counted twice`, action: "Count it once: share the Utility record with that system", affected: { groups: [d.util.ownerSystem].filter(Boolean) }, link: href("equipment") });
+    for (const s of groups) {
+      const inf = utInfra(s), cat = utCatOf(s);
+      const G = { groups: [s.id] };
+      if (!cat) mk("util.owner", `cat:${s.id}`, "block", { text: `${s.name}: no infrastructure category`, action: "Choose one of the eight categories", affected: G, link: href("guide", s.id) });
+      const sup = inf.scope?.supply;
+      if (!sup || sup === "tbd") mk("util.supply", s.id, "block", { text: `${s.name}: supply responsibility ${sup === "tbd" ? "is To Be Determined" : "is not set"}`, action: "Say who supplies the group", affected: G, link: href("guide", s.id) });
+      else if (sup !== "company" && !String(inf.scope?.provider ?? "").trim()) mk("util.supply", s.id, "warn", { text: `${s.name}: supplied by ${SUPPLY_SOURCES.find((x2) => x2.id === sup)?.name ?? sup} with no provider named`, action: "Name the provider and the handoff", affected: G, link: href("guide", s.id) });
+      else mk("util.supply", s.id, "pass", { text: `${s.name}: ${SUPPLY_SOURCES.find((x2) => x2.id === sup)?.name ?? sup}${inf.scope?.provider ? ` \u00B7 ${inf.scope.provider}` : ""}`, affected: G });
+      // capacity
+      const cap = utCapacity(f, s.id, reqs);
+      for (const r of cap.rows) {
+        if (r.need <= 0) continue;
+        if (r.state === "short") mk("util.capacity", `${s.id}:${r.k}`, "block", { text: `${s.name}: ${r.label} ${r.have} ${UT_EV_NAME[r.ev]?.toLowerCase() ?? ""}, ${r.need} needed`, action: "Add equipment or move some needs to another group", affected: G, evidence: [r.note].filter(Boolean), link: href("equipment", s.id), confidence: r.ev === "documented" ? "confirmed" : "planned" });
+        else if (r.state === "missing") mk("util.capacity", `${s.id}:${r.k}`, "block", { text: `${s.name}: ${r.need} ${r.unit} needed and nothing in the group provides ${r.label.toLowerCase()}`, action: "Add the equipment that provides it", affected: G, link: href("equipment", s.id) });
+        else if (r.state === "unknown") mk("util.capacity", `${s.id}:${r.k}`, "unverified", { blocks: false, text: `${s.name}: ${r.label} not documented (${UT_EV_NAME[r.ev] ?? r.ev}); ${r.need} ${r.unit} needed`, action: "Use a library unit with documented ports, or enter the capacity with its source", affected: G, evidence: [r.note].filter(Boolean), link: href("equipment", s.id) });
+        else mk("util.capacity", `${s.id}:${r.k}`, "pass", { text: `${s.name}: ${r.label} ${r.have} for ${r.need}`, affected: G });
+      }
+      // accessories
+      for (const a of utAccessories(f, s.id, reqs)) if (a.qty > 0) mk("util.recon", `${s.id}:${a.calcKey}`, "block", { text: `${s.name}: ${a.qty} \u00D7 ${a.name} needed (${a.why})`, action: "Generate the accessories (Guided Setup step 7)", affected: G, link: href("guide", s.id, "&step=acc") });
+      // redundancy
+      if (inf.redundancy === "dual") {
+        for (const r of reqs.filter((x2) => x2.groupId === s.id && x2.from?.deviceId && (x2.svc === "network" || x2.svc === "power"))) {
+          const d = f.devices?.[r.from.deviceId];
+          let n = 0;
+          if (r.svc === "power") n = new Set((d?.power?.feeds ?? []).map((fd) => fd.from || fd.circuit).filter(Boolean)).size;
+          else { const ix = utCablesAt(f); const sw = new Set(); for (const p of utDevicePorts(f, d.id).filter(utNetPort)) for (const did of utReach(f, p.id, ix)) if (utIsSwitch(f, did)) sw.add(did); n = sw.size; }
+          if (n < 2) mk("util.redundant", `${s.id}:${r.key}`, "block", { text: `${s.name} is dual path, but ${d?.label ?? r.from.label} has ${n} ${r.svc === "power" ? "independent feed" : "switch connection"}${n === 1 ? "" : "s"}`, action: r.svc === "power" ? "Give it an A and a B feed from different sources (Rack power)" : "Cable a second network port to a second switch", affected: { ...G, devices: [d?.id].filter(Boolean) }, link: href("connections", s.id) });
+        }
+      }
+      // transport
+      const items = utItems(f, s.id).filter((e) => e.supply === "company" && !e.legacy?.deviceId && !e.caseId && !String(e.transport?.notes ?? "").trim() && e.kind !== "rack" && e.kind !== "case");
+      if (items.length) mk("util.transport", s.id, "warn", { text: `${s.name}: ${items.length} company item${items.length === 1 ? "" : "s"} with no case, rack or transport note`, action: "Assign a case, or note how they travel", affected: G, evidence: items.slice(0, 6).map((e) => e.name), link: href("transport", s.id) });
+      // physical verification (never blocks design; required for release)
+      const checks = utVerifyChecks(f, s.id), failed = checks.filter((c) => c.state === "fail"), openC = checks.filter((c) => c.state === "open");
+      if (failed.length) mk("util.verify", `${s.id}:fail`, "block", { text: `${s.name}: ${failed.length} verification item${failed.length === 1 ? "" : "s"} failed (${failed[0].label})`, action: "Fix and retest", affected: G, link: href("review", s.id) });
+      if (openC.length) mk("util.verify", `${s.id}:open`, "unverified", { blocks: false, noAck: true, text: `${s.name}: ${openC.length} of ${checks.length} verification item${checks.length === 1 ? "" : "s"} not done`, action: "Record each test or sign-off on site", affected: G, link: href("review", s.id) });
+      else if (checks.length && !failed.length) mk("util.verify", `${s.id}:open`, "pass", { text: `${s.name}: all ${checks.length} verification items passed`, affected: G });
+    }
+    // needs from other departments
+    for (const r of reqs) {
+      const G = { groups: [r.groupId].filter(Boolean), devices: [r.from?.deviceId].filter(Boolean) };
+      if (r.status === "open") mk("util.service", r.key, "block", { text: `${r.text}: not resolved`, action: "Associate existing infrastructure, add equipment, or record who provides it", evidence: [r.detail].filter(Boolean), affected: G, link: href("deps", null, `&req=${encodeURIComponent(r.key)}`) });
+      else mk("util.service", r.key, "pass", { text: `${r.text}: ${r.status === "connected" ? `connected (${r.met?.label ?? ""})` : r.status === "assigned" ? `assigned${r.decision?.auto ? " automatically" : ""}` : r.status === "external" ? `provided by ${r.decision?.provider || "others"}` : `not applicable${r.decision?.reason ? ` (${r.decision.reason})` : ""}`}`, affected: G });
+      if (r.status === "assigned" && (r.svc === "network" || r.svc === "power") && (r.ports?.length || r.from?.deviceId)) mk("util.cable", r.key, "warn", { text: `${r.text}: assigned to ${f.production.systems?.[r.groupId]?.name ?? "a group"} but not cabled or fed yet`, action: r.svc === "power" ? "Set the feed in Rack power, or cable its power input" : "Cable a network port to the group's switch", affected: G, link: href("connections", r.groupId) });
+    }
+    // needs that rest on undocumented ports or draw: one finding per group (or one for the unassigned), never a blocker
+    const est = new Map();
+    for (const r of reqs) if (r.evidence === "unknown" && r.status !== "na" && r.status !== "external") { const k = r.groupId ?? ""; const L = est.get(k) ?? []; L.push(r); est.set(k, L); }
+    for (const [k, L] of est) mk("util.service", `ev:${k || "open"}`, "unverified", { blocks: false, text: `${k ? `${f.production.systems?.[k]?.name ?? "Group"}: ` : ""}${L.length} need${L.length === 1 ? " rests" : "s rest"} on units whose ports or power draw are not documented`, action: "Choose library models with documented ports and power in the owning departments", evidence: L.slice(0, 8).map((r) => r.text), affected: { groups: k ? [k] : [] } });
+    // fiber ends
+    for (const x2 of utFiberEnds(f)) {
+      if (x2.state === "ok") continue;
+      mk("util.iface", `fiber:${x2.cable.id}`, x2.state === "bad" ? "block" : "unverified", { blocks: x2.state === "bad", text: x2.text, action: x2.state === "bad" ? "Change the cable type or add a hybrid jumper" : "Set the cable type with its connectors", affected: { cables: [x2.cable.id] }, link: "#" + A().Ku("signal", "cables") });
+    }
+    // PoE class against the switch port that feeds it
+    for (const r of reqs.filter((x2) => x2.svc === "poe" && x2.status === "assigned")) mk("util.iface", `poe:${r.key}`, "unverified", { blocks: false, text: `${r.text}: assigned, not yet cabled to a ${UT_POE_NAME[r.poe]} port`, action: "Cable it to a switch port that documents the class", affected: { devices: [r.from?.deviceId].filter(Boolean), groups: [r.groupId].filter(Boolean) } });
+    // I-Codes against the catalog
+    const C = utCatalog();
+    if (C?.items?.length) {
+      const known = new Set(C.items.map((x2) => x2.i));
+      for (const e of Object.values(f.production.equipment ?? {})) if (e.ownerDept === UT_DEPT && !e.removed && e.rwRef?.icode && !known.has(e.rwRef.icode)) mk("util.icode", e.id, "warn", { text: `${e.name}: I-Code ${e.rwRef.icode} is not in the inventory catalog (${C.src === "snapshot" ? `snapshot of ${C.at}` : C.src})`, action: "Refresh the inventory or correct the I-Code", affected: { groups: [e.ownerSystem].filter(Boolean) } });
+    }
+    return { out };
+  }
+
+  // ---------- built-in infrastructure templates (versioned, in the shared template library) ----------
+  // Lines name a model only where GENLOCK's library or inventory has it; everything else is "(model to choose)".
+  // I-Codes are the inventory catalog's own codes (snapshot 2026-12-06); a code that is not in the loaded catalog is flagged.
+  var UT_T = (name, qty, o = {}) => ({ name, qty, role: "primary", supply: "company", ...o });
+  var UT_BUILTIN_DEF = [
+    { id: "ut-foh-utility", name: "FOH Utility Package", description: "FOH position power, network edge, operator tables and protection for the video FOH.", groups: [
+      { name: "FOH power", cat: "power", location: { from: "foh" }, items: [UT_T("Socapex (M) to 6x Edison (F) Breakout Cable 6'", 1, { icode: "10812", category: "Power" }), UT_T("Socapex 12/14 Cable 150'", 1, { icode: "10969", category: "Power" }), UT_T("Power Cord 3 Slot (NEMA 5-15 to IEC C13)", 6, { icode: "10948", role: "accessory", category: "Power" })] },
+      { name: "FOH network", cat: "network", location: { from: "foh" }, items: [UT_T("NETGEAR M4250-26G4F-PoE+", 1, { profileId: "tpl-netgear-m4250-26g4f-poe-plus", category: "Network & Control" }), UT_T("Ethernet RJ45 Cat Cable 5'", 6, { icode: "10637", role: "support", category: "Network & Control" })] },
+      { name: "FOH workstations", cat: "workstations", location: { from: "foh" }, items: [UT_T("Operator table (model to choose)", 2, { category: "Workstations" }), UT_T("Task light (model to choose)", 2, { role: "accessory", category: "Workstations" })] }] },
+    { id: "ut-stage-video", name: "Stage Video Utility Package", description: "Stage-side power and network for video equipment, with cable protection.", groups: [
+      { name: "Stage video power", cat: "power", location: { from: "upstage" }, items: [UT_T("Socapex (M) to 6x TRUE1 (F) Breakout Cable 6'", 2, { icode: "10813", category: "Power" }), UT_T("Socapex 12/14 Cable 100'", 2, { icode: "10966", category: "Power" }), UT_T("TRUE1 12/3 Cable 5'", 6, { icode: "10987", role: "support", category: "Power" })] },
+      { name: "Stage network", cat: "network", location: { from: "upstage" }, items: [UT_T("NETGEAR M4250-26G4F-PoE+", 1, { profileId: "tpl-netgear-m4250-26g4f-poe-plus", category: "Network & Control" }), UT_T("etherCON Cat5e Shielded Cable 10'", 6, { icode: "10642", role: "support", category: "Network & Control" })] },
+      { name: "Stage cable protection", cat: "physical", location: { from: "upstage" }, items: [UT_T("Cable ramp (model to choose)", 4, { category: "Physical Infrastructure" })] }] },
+    { id: "ut-rxtx-backbone", name: "RX/TX Backbone Package", description: "Fiber backbone between FOH and Video world: trunk, couplers, jumpers and the testing kit it needs.", groups: [
+      { name: "FOH \u2194 Video world backbone", cat: "transmission", location: { from: "foh", to: "videoWorld" }, redundancy: "", items: [UT_T("All Singlemode Fiber", 1, { icode: "14160", category: "Transmission", notes: "Choose the trunk length and strand count from inventory" }), UT_T("Fiber ST Coupler", 4, { icode: "13412", role: "accessory", category: "Transmission" }), UT_T("Fiber Singlemode Duplex LC to ST (Yellow) Cable 1m (3\u2019)", 4, { icode: "14966", role: "support", category: "Transmission" }), UT_T("Armored Fiber ST-LC Duplex Singlemode Cable 0.3m (1')", 4, { icode: "14620", role: "support", category: "Transmission" })] },
+      { name: "Fiber testing", cat: "tools", items: [UT_T("Fiber inspection and cleaning kit (model to choose)", 1, { category: "Tools & Testing" }), UT_T("Optical power meter and light source (model to choose)", 1, { category: "Tools & Testing" })] }] },
+    { id: "ut-ptz-network", name: "PTZ Network Package", description: "Network and PoE for robotic cameras. PoE class comes from the switch's port labels; the switch's PoE budget must be checked against its datasheet.", groups: [
+      { name: "PTZ network", cat: "network", redundancy: "none", items: [UT_T("NETGEAR M4250-26G4F-PoE+", 1, { profileId: "tpl-netgear-m4250-26g4f-poe-plus", category: "Network & Control", notes: "PoE+ (802.3at) ports. A PTZ that needs PoE++ (802.3bt) needs a local supply or a PoE++ injector." }), UT_T("etherCON Cat5e Shielded Cable 10'", 4, { icode: "10642", role: "support", category: "Network & Control" })] }] },
+    { id: "ut-camera-comms", name: "Camera Communications Package", description: "Intercom positions for operated cameras: beltpacks and headsets, counted from the camera chains.", groups: [
+      { name: "Camera intercom", cat: "comms", items: [UT_T("Intercom beltpack (model to choose)", 2, { category: "Communications" }), UT_T("David Clark H8530 Dual Ear Headset 5Pin (M)", 2, { icode: "12273", role: "accessory", category: "Communications" }), UT_T("Panasonic CCU 4-Wire to RTS 2-Wire Adapter", 1, { icode: "12303", role: "accessory", category: "Communications" })] }] },
+    { id: "ut-ve-toolkit", name: "Video Engineering Tool Kit", description: "Diagnostic, fiber maintenance, cable testing and labelling tools.", groups: [
+      { name: "Video engineering tools", cat: "tools", standalone: true, items: [UT_T("Fiber inspection and cleaning kit (model to choose)", 1, { category: "Tools & Testing" }), UT_T("SDI / network cable tester (model to choose)", 1, { category: "Tools & Testing" }), UT_T("Label printer (model to choose)", 1, { category: "Tools & Testing" }), UT_T("Technician tool kit (model to choose)", 1, { category: "Tools & Testing" })] }] },
+    { id: "ut-led-support", name: "LED Support Kit", description: "Spares and support for LED processing and distribution. Processor and XD models are chosen in Screens.", groups: [
+      { name: "LED support spares", cat: "spares", standalone: true, items: [UT_T("Vinyl Weather Bag for Brompton XD 10G Fiber Box", 2, { icode: "15865C", category: "Spares & Consumables" }), UT_T("etherCON Cat5e Shielded Cable 10'", 4, { icode: "10642", role: "spare", category: "Spares & Consumables" }), UT_T("Lighting Safety Cable 30\"", 4, { icode: "13413", role: "spare", category: "Spares & Consumables" })] }] },
+    { id: "ut-festival-interface", name: "Festival Interface Package", description: "Handoff to a festival or house system: power handoff, signal interface and the boundary between the two.", groups: [
+      { name: "Festival power handoff", cat: "power", scope: { supply: "venue" }, boundary: "Venue/festival supplies the feeder to our distro; we provide everything downstream.", items: [UT_T("Camlock Feeder 4/0 5-Wire Tails (Set) 5'", 1, { icode: "10894", category: "Power" }), UT_T("Camlock Turnaround Male Package", 1, { icode: "18327-K", role: "accessory", category: "Power" }), UT_T("Camlock Turnaround Female Package", 1, { icode: "18328-K", role: "accessory", category: "Power" })] },
+      { name: "Festival signal interface", cat: "transmission", location: { from: "videoWorld" }, boundary: "Festival video system receives program and IMAG feeds at our patch.", items: [UT_T("Interface patch panel (model to choose)", 1, { category: "Transmission" })] }] },
+    { id: "ut-touring-spares", name: "Touring Spare Package", description: "Contingency equipment and consumables for a tour.", groups: [
+      { name: "Touring spares", cat: "spares", standalone: true, items: [UT_T("Spare SDI jumpers (lengths to choose)", 1, { role: "spare", category: "Spares & Consumables" }), UT_T("Power Cord 3 Slot (NEMA 5-15 to IEC C13)", 4, { icode: "10948", role: "spare", category: "Spares & Consumables" }), UT_T("Gaffer tape (case)", 1, { role: "spare", category: "Spares & Consumables" })] },
+      { name: "Touring utility cases", cat: "physical", standalone: true, items: [UT_T("20' Endless Loop Ratchet Strap (Black) 1\"", 4, { icode: "13377", category: "Physical Infrastructure" })] }] }
+  ];
+  var UT_BUILTIN = UT_BUILTIN_DEF.map((d) => {
+    const groups = d.groups.map((g) => ({ name: g.name, type: UT_CAT[g.cat].types[0], settings: { infra: { cat: g.cat, scope: { supply: g.scope?.supply ?? "company", provider: "" }, location: { from: g.location?.from ?? null, to: g.location?.to ?? null }, ...g.redundancy !== void 0 ? { redundancy: g.redundancy } : {}, ...g.boundary ? { boundary: g.boundary } : {}, ...g.standalone ? { standalone: true } : {} } }, items: g.items.map((it) => ({ name: it.name, qty: it.qty, role: it.role, supply: it.supply, category: it.category ?? "", profileId: it.profileId ?? null, rwRef: it.icode ? { icode: it.icode } : null, notes: it.notes ?? "" })), transport: [], requirements: [] }));
+    const items = groups.flatMap((g) => g.items);
+    return { id: d.id, kind: "infra", builtin: true, name: d.name, version: 1, description: d.description, source: { show: "Built in", item: "GENLOCK", by: "" }, body: { groups, items, units: [], connections: [] }, requirements: items.map((it) => ({ name: it.name, qty: it.qty, role: it.role, supply: it.supply, profileId: it.profileId, icode: it.rwRef?.icode ?? null })), parameters: [], connections: 0, dependencies: [{ need: "department", value: UT_DEPT, label: "Utility & Support in the production scope" }], validation: UT_GT_VALIDATION, counts: { items: items.length, groups: groups.length }, refs: {}, history: [{ version: 1, at: "2026-12-21", by: "", note: "Built in", source: "GENLOCK" }], createdAt: "2026-12-21", updatedAt: "2026-12-21" };
+  });
+  var UT_GT_VALIDATION = ["Every group has a supply responsibility (util.supply)", "Every line has a supply source and an owning group (util.owner)", "I-Codes are in the inventory catalog (util.icode)", "Documented capacity covers assigned needs (util.capacity)", "Nothing is approved or verified on apply (approvals and tests start over)"];
+  for (const T of UT_BUILTIN) T.validation = UT_GT_VALIDATION;
+
+  /** Capture one or more groups as an infrastructure template body. Approvals, test results and show IDs are left out. */
+  function utCapture(f, src = {}) {
+    const ids = src.groupIds ?? (src.systemId ? [src.systemId] : []);
+    const groups = ids.map((id) => f.production?.systems?.[id]).filter((s) => s && s.dept === UT_DEPT);
+    if (!groups.length) throw new Error("Choose the infrastructure group(s) to save.");
+    const reqs = utDiscover(f);
+    const caseName = (id) => (f.truck?.cases ?? []).find((c) => c.id === id)?.name ?? "";
+    const devIds = [];
+    const body = { groups: groups.map((s) => {
+      const items = utItems(f, s.id).filter((e) => e.origin !== "calculated" && e.kind !== "rack" && e.kind !== "case");
+      for (const e of items) if (e.legacy?.deviceId) devIds.push(e.legacy.deviceId);
+      const { approval, verified, ...inf } = utInfra(s);
+      return { name: s.name, type: s.type, settings: { infra: resetVerification(clone(inf)) },
+        items: items.filter((e) => !e.legacy?.deviceId).map((e) => ({ name: e.name, manufacturer: e.manufacturer ?? "", model: e.model ?? "", category: e.category ?? "", role: e.role ?? "primary", qty: qtyOf(e) || 1, profileId: e.profileId ?? null, supply: e.supply ?? "company", rwRef: e.rwRef?.icode ? { icode: e.rwRef.icode } : null, notes: e.notes ?? "", transport: e.caseId ? `Travels in ${caseName(e.caseId)}` : e.transport?.notes ?? "" })),
+        requirements: reqs.filter((r) => r.groupId === s.id).map((r) => ({ svc: r.svc, text: r.text })) };
+    }) };
+    const U = devIds.length ? gtCaptureUnits(f, devIds) : { units: [], connections: [], external: [] };
+    body.units = U.units; body.connections = U.connections; body.external = U.external;
+    body.items = body.groups.flatMap((g) => g.items);
+    return { body, source: groups.map((s) => s.name).join(", "), deps: [{ need: "department", value: UT_DEPT, label: "Utility & Support in the production scope" }] };
+  }
+  function utPlanTemplate(f, T) {
+    const out = { adds: [], dupes: [], missing: [], warn: [], reuseable: {} };
+    const b = T.body ?? {};
+    if (!isActive(f, UT_DEPT)) out.missing.push({ need: "department", value: UT_DEPT, fix: "add-dept", text: "Utility & Support is not in the production scope; it will be added if you confirm." });
+    const C = utCatalog(), known = new Set((C?.items ?? []).map((x2) => x2.i));
+    for (const g of b.groups ?? []) {
+      out.adds.push({ what: "system", text: `Infrastructure group \u00B7 ${g.name} \u00B7 ${UT_CAT[g.settings?.infra?.cat]?.name ?? "no category"}` });
+      for (const it of g.items ?? []) {
+        out.adds.push({ what: "item", text: `${it.qty ?? 1} \u00D7 ${it.name}${it.rwRef?.icode ? ` \u00B7 I-Code ${it.rwRef.icode}` : ""}${it.transport ? ` \u00B7 ${it.transport}` : ""}` });
+        if (it.rwRef?.icode && known.size && !known.has(it.rwRef.icode)) out.warn.push(`${it.name}: I-Code ${it.rwRef.icode} is not in the loaded inventory catalog.`);
+      }
+      const same = utGroups(f).filter((s) => utCatOf(s) === g.settings?.infra?.cat);
+      if (same.length) out.warn.push(`${UT_CAT[g.settings?.infra?.cat]?.name}: this show already has ${same.map((s) => s.name).join(", ")}. Applying adds another group; needs already assigned stay where they are.`);
+    }
+    for (const u of b.units ?? []) out.adds.push({ what: "unit", text: `${u.label} \u00B7 ${u.name || u.profileId}` });
+    for (const c of b.connections ?? []) out.adds.push({ what: "cable", text: `${c.from.port} \u2192 ${c.to.port}${c.lengthFt ? ` \u00B7 ${c.lengthFt} ft planned` : ""}` });
+    const prior = (f.templateInstances ?? []).filter((i) => i.templateId === T.id);
+    if (prior.length) out.warn.push(`This template was already applied ${prior.length} time${prior.length === 1 ? "" : "s"}. Applying again adds a second set.`);
+    return out;
+  }
+  /** Apply inside a commit: new groups and records with new IDs, planned status, approvals and verification empty. */
+  function utApplyTemplate(x2, T, opts = {}) {
+    if (!isActive(x2, UT_DEPT)) { if (opts.addDepts === false) throw new Error("Utility & Support is not in the scope; confirm adding it."); addDepartment(x2, UT_DEPT); }
+    const b = T.body ?? {}, made = { units: [], cables: [], items: 0, system: null, groups: [], rack: null, loom: null, sections: 0 }, at = utNow();
+    const C = utCatalog(), known = new Set((C?.items ?? []).map((y) => y.i));
+    for (const g of b.groups ?? []) {
+      const inf = resetVerification(clone(g.settings?.infra ?? {}));
+      delete inf.approval; delete inf.verified;
+      const s = utAddGroup(x2, { cat: inf.cat, name: g.name, supply: inf.scope?.supply ?? "company" });
+      utSetInfra(x2, s.id, { ...inf, template: { id: T.id, v: T.version ?? 1, at, name: T.name }, refs: { ...inf.refs ?? {}, ...T.refs ?? {} } });
+      s.origin = "template"; s.templateId = T.id;
+      made.groups.push(s.id); made.system = made.system ?? s.id;
+      for (const it of g.items ?? []) {
+        const e = utAddRecord(x2, s.id, { name: it.name, manufacturer: it.manufacturer ?? "", model: it.model ?? "", category: it.category ?? "", role: it.role ?? "primary", qty: it.qty ?? 1, profileId: it.profileId ?? null, supply: it.supply ?? "company", notes: it.notes ?? "", origin: "template", templateId: T.id, status: "unconfirmed" });
+        if (it.rwRef?.icode) e.rwRef = { icode: it.rwRef.icode, ...known.size && !known.has(it.rwRef.icode) ? { unverified: true } : {} };
+        if (it.transport) e.transport = { notes: `Template: ${it.transport}` };
+        made.items++;
+      }
+    }
+    if ((b.units ?? []).length && made.groups[0]) {
+      const r = gtApply0(x2, { ...T, kind: "ppu", body: { units: b.units, connections: b.connections ?? [], external: [] } }, { rackId: opts.rackId ?? null, reuse: opts.reuse ?? {} });
+      for (const id of r.units ?? []) gtOwn(x2, id, UT_DEPT, made.groups[0]);
+      made.units = r.units ?? []; made.cables = r.cables ?? [];
+      const last = x2.templateInstances?.[x2.templateInstances.length - 1];
+      if (last?.templateId === T.id) { last.kind = "infra"; last.scope = "infra"; }
+    } else (x2.templateInstances ?? (x2.templateInstances = [])).push({ instance: uid(), templateId: T.id, name: T.name, v: T.version ?? 1, at, scope: "infra", kind: "infra", madeUnits: 0, madeCables: 0, reused: 0 });
+    return made;
+  }
+  async function utSaveTemplate(f, groupIds, { name, note = "", asVersionOf = null, by = "", refs = {} } = {}) {
+    const C = utCapture(f, { groupIds });
+    const prev = asVersionOf ? GTS.list.find((x2) => x2.id === asVersionOf) : null;
+    if (prev && prev.kind !== "infra") throw new Error("A new version must be an infrastructure template.");
+    const v = prev ? (prev.version ?? 1) + 1 : 1, at = utNow();
+    const T = { id: prev?.id ?? `gt-infra-${uid()}`, kind: "infra", name: String(name || prev?.name || `${C.source} package`).trim().slice(0, 120), version: v, description: prev?.description ?? "", source: { show: f.show?.name ?? "", item: C.source, by },
+      requirements: gtRequirements(C.body), parameters: [], connections: (C.body.connections ?? []).length, dependencies: C.deps, validation: UT_GT_VALIDATION, body: resetVerification(C.body), counts: { ...gtCounts(C.body), groups: C.body.groups.length },
+      refs: { trello: String(refs.trello ?? prev?.refs?.trello ?? "").trim(), notion: String(refs.notion ?? prev?.refs?.notion ?? "").trim() },
+      history: [...prev?.history ?? [], { version: v, at, by, note: note || (prev ? "New version" : "Created"), source: `${f.show?.name ?? ""} \u00B7 ${C.source}` }], createdAt: prev?.createdAt ?? at, updatedAt: at };
+    for (const k of ["trello", "notion"]) if (T.refs[k] && !/^https:\/\//.test(T.refs[k])) throw new Error(`The ${k === "trello" ? "Trello card" : "Notion page"} reference must be an https link.`);
+    return gtPut(T);
+  }
+
+  // ---------- wiring into the existing services (same closure, same bindings) ----------
+  Object.assign(SV_RULES, UT_RULES);
+  if (!SV_CATS.some((c) => c[0] === "utility")) { SV_CATS.push(["utility", "Shared infrastructure (Utility & Support)"]); SV_CAT_NAME.utility = "Shared infrastructure (Utility & Support)"; }
+  var gtApply0 = gtApply, gtPlan0 = gtPlan, gtCapture0 = gtCapture, gtSources0 = gtSources, useTemplates0 = useTemplates;
+  gtApply = (x2, T, opts = {}) => T?.kind === "infra" && T.body?.groups ? utApplyTemplate(x2, T, opts) : gtApply0(x2, T, opts);
+  gtPlan = (f, T, opts = {}) => T?.kind === "infra" && T.body?.groups ? utPlanTemplate(f, T, opts) : gtPlan0(f, T, opts);
+  gtCapture = (f, kind, src) => kind === "infra" ? utCapture(f, src) : gtCapture0(f, kind, src);
+  gtSources = (f, kind) => kind === "infra" ? utGroups(f).map((s) => [s.id, `${s.name} \u00B7 ${UT_CAT[utCatOf(s)]?.name ?? "no category"}`]) : gtSources0(f, kind);
+  useTemplates = () => { const S = useTemplates0(); const have = new Set(S.list.map((x2) => x2.id)); return { ...S, list: [...S.list, ...UT_BUILTIN.filter((x2) => !have.has(x2.id))] }; };
+  if (!GT_KINDS.some((k) => k[0] === "infra")) GT_KINDS.splice(GT_KINDS.findIndex((k) => k[0] === "kit"), 0, ["infra", "Infrastructure package", "Utility & Support groups: equipment with I-Codes, accessories, connection requirements and transport, with optional Trello and Notion references"]);
+  GT_VALIDATION.infra = UT_GT_VALIDATION;
+  GT_KIND_OF_SEC.additional = "infra";
+  var runValidation0 = runValidation;
+  runValidation = (file, ctx = {}) => {
+    const V = runValidation0(file, ctx);
+    if (!V || V.partial || V.__ut) return V;
+    let U;
+    try { U = svOnce(file.show?.id ?? "show", "utility", [file.ports, file.cables, file.devices, file.racks, file.truck, file.gearProfiles, file.patchPanels, file.production?.equipment, file.production?.systems, file.production?.utility, file.production?.departments, file.production?.lifecycle], () => utValidate(file, V.at)); }
+    catch (e) { console.error("GENLOCK system review: utility", e); U = { out: [{ id: "engine:utility", rule: "engine", ruleVersion: 1, ruleName: "Validation ran", cat: "utility", status: "unverified", severity: "major", blocks: true, confidence: "unknown", affected: { devices: [], ports: [], cables: [], walls: [], circuits: [], boundaries: [] }, evidence: [], text: `Utility & Support could not be evaluated (${e?.message ?? e}). Nothing in it is treated as passing.`, action: "", link: null, noAck: true, at: V.at, sig: "engine" }] }; }
+    const acks = file.production?.validation?.acks ?? {};
+    const mine = U.out.map((r) => { const a = acks[r.id]; if (!a) return r; const live = a.sig === r.sig && !r.noAck && (r.status === "warn" || r.status === "unverified" && !r.blocks); return { ...r, ack: a, acked: live, stale: !live }; });
+    for (const r of mine) if (!Object.getOwnPropertyDescriptor(r, "rev")) Object.defineProperty(r, "rev", { get: () => V.rev, enumerable: false, configurable: true });
+    V.results = [...V.results, ...mine];
+    V.cats = svSummary(V.results);
+    V.__ut = true;
+    return V;
+  };
+  var issueSections0 = issueSections;
+  issueSections = (file, a) => /^val-(util\.|more-utility)/.test(String(a?.id ?? "")) ? ["additional"] : issueSections0(file, a);
+  var sectionRequirements0 = sectionRequirements;
+  sectionRequirements = (file, sec, ctx = {}) => {
+    const out2 = sectionRequirements0(file, sec, ctx);
+    if (sec?.id !== "additional" || !isActive(file, UT_DEPT)) return out2;
+    let mine = [];
+    try { mine = utSectionReqs(file); } catch (e) { console.error("GENLOCK section requirements: utility", e); mine = [R("util:error", "Utility & Support could not be checked, so the section cannot be confirmed", false, { dept: UT_DEPT })]; }
+    const at = out2.findIndex((r) => /^block:|:blocking$/.test(r.id));
+    return at < 0 ? [...out2, ...mine] : [...out2.slice(0, at), ...mine, ...out2.slice(at)];
+  };
+  try {
+    const after0 = shared_exports.afterCommit;
+    shared_exports.afterCommit = (base, next) => { const n = after0(base, next); try { return utAfterCommit(base, n); } catch (e) { console.error("GENLOCK utility propagation", e); return n; } };
+  } catch (e) { console.error("GENLOCK utility hook", e); }
+
+  // ---------- Utility & Support workspace: nine tabs over the same records ----------
+  var UT_ZONES = [["", "Not set"], ...Object.keys(UT_AREA).map((z) => [z, `${ZONE_NAMES[z] ?? zoneName(z)} (${UT_AREA_NAME[UT_AREA[z]]})`])];
+  var utQ = () => { try { return new URLSearchParams(location.hash.split("?")[1] ?? ""); } catch { return new URLSearchParams(); } };
+  function utSetQ(patch) { try { const sp = utQ(); for (const [k, v] of Object.entries(patch)) v == null || v === "" ? sp.delete(k) : sp.set(k, v); location.replace("#" + location.hash.slice(1).split("?")[0] + "?" + sp.toString()); } catch {} }
+  var utToolHref = (t) => t[1] === "production" ? prodHref(t[2]) : "#" + (t[2] ? A().Ku(t[1], t[2]) : A().Ku(t[1]));
+  function utRun(label, fn) { const r = commit(`Utility & Support: ${label}`, fn, ["home"]); if (!r.ok) toast?.(r.error ?? "That change could not be made"); return r; }
+  function utUseV(f) { return useMemo(() => { try { return runValidation(f); } catch { return { results: [] }; } }, [f]); }
+  var UtPill = ({ state }) => h(Pill, { tone: UT_STATE[state]?.[1] }, UT_STATE[state]?.[0] ?? state);
+  var UT_REQ_STATE = { open: ["Open", "bad"], connected: ["Connected", "ok"], assigned: ["Assigned", "ok"], external: ["Provided by others", "info"], na: ["Not applicable", void 0] };
+  var UtCatDot = ({ cat }) => h("span", { className: "glut-dot", style: { "--c": UT_CAT[cat]?.color ?? "#888" }, "aria-hidden": "true" });
+  function utSuggestCat(f, s) {
+    const n = {};
+    for (const e of utItems(f, s.id)) for (const c of UT_CATS) if (c.kw.test(`${e.name} ${e.category ?? ""} ${e.model ?? ""}`)) n[c.id] = (n[c.id] ?? 0) + (qtyOf(e) || 1);
+    if (UT_CAT[s.type]) n[s.type] = (n[s.type] ?? 0) + 100;
+    const best = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+    return best ? best[0] : null;
+  }
+
+  function UtOverview({ go }) {
+    const f = useFile();
+    const V = utUseV(f);
+    const reqs = utDiscover(f), groups = utGroups(f);
+    const open = reqs.filter((r) => r.status === "open");
+    const shared = Object.values(f.production.equipment ?? {}).filter((e) => e.ownerDept === UT_DEPT && !e.removed && (e.associated ?? []).length);
+    const res = (V.results ?? []).filter((r) => r.cat === "utility" && svOpen(r));
+    const sug = utOwnershipSuggestions(f), dup = utDuplicates(f), loose = utLooseItems(f).filter((e) => e.kind !== "rack" && e.kind !== "case");
+    const nocat = groups.filter((s) => !utCatOf(s));
+    return F2(
+      h("div", { className: "glp-sys-tiles" },
+        h("button", { type: "button", className: "glp-panel glp-sys-tile", onClick: () => go("infra") }, h("span", { className: "glp-cap" }, "Infrastructure groups"), h("b", null, groups.length), h("small", { className: "glp-faint" }, `${groups.filter((s) => utGroupState(f, s.id, V).confirmed).length} design confirmed`)),
+        h("button", { type: "button", className: "glp-panel glp-sys-tile", onClick: () => go("deps") }, h("span", { className: "glp-cap" }, "Needs from other systems"), h("b", null, reqs.length), h("small", { className: open.length ? "gle-warn" : "glp-faint" }, `${open.length} open`)),
+        h("button", { type: "button", className: "glp-panel glp-sys-tile", onClick: () => go("equipment") }, h("span", { className: "glp-cap" }, "Shared records"), h("b", null, shared.length), h("small", { className: "glp-faint" }, "one record each, referenced by the systems they serve")),
+        h("button", { type: "button", className: "glp-panel glp-sys-tile", onClick: () => go("review") }, h("span", { className: "glp-cap" }, "Engineering findings"), h("b", null, res.length), h("small", { className: res.some((r) => r.blocks) ? "gle-warn" : "glp-faint" }, `${res.filter((r) => r.blocks).length} blocking`))),
+      (nocat.length > 0 || loose.length > 0 || dup.length > 0 || sug.length > 0) && h("div", { className: "glp-note", "data-ut-attn": "" },
+        h("b", null, "Before you start: "),
+        [nocat.length && `${nocat.length} group${nocat.length === 1 ? " has" : "s have"} no infrastructure category`, loose.length && `${loose.length} item${loose.length === 1 ? " is" : "s are"} not in a group`, dup.length && `${dup.length} possible duplicate${dup.length === 1 ? "" : "s"} counted twice`, sug.length && `${sug.length} infrastructure record${sug.length === 1 ? "" : "s"} owned elsewhere`].filter(Boolean).join(" \u00B7 "), " ",
+        h(Btn, { small: true, onClick: () => go(nocat.length ? "infra" : "equipment") }, "Review")),
+      h("div", { className: "glut-cats" }, UT_CATS.map((c) => {
+        const gs = groups.filter((s) => utCatOf(s) === c.id);
+        const o = open.filter((r) => r.cat === c.id).length, n = reqs.filter((r) => r.cat === c.id).length;
+        return h("section", { key: c.id, className: "glp-card glut-cat", style: { "--glp-c": c.color }, "data-cat": c.id },
+          h("div", { className: "glp-row" }, h("h3", null, c.name), h("span", { className: "glp-sp" }), n > 0 && h(Pill, { tone: o ? "bad" : "ok" }, o ? `${o} of ${n} open` : `${n} resolved`)),
+          h("p", { className: "glp-faint" }, c.blurb),
+          gs.length ? h("ul", { className: "glut-gl" }, gs.map((s) => { const st = utGroupState(f, s.id, V); return h("li", { key: s.id }, h(Link, { to: utHref("guide", s.id) }, s.name), " ", h(UtPill, { state: st.state }), h("small", { className: "glp-faint" }, ` ${st.done}/10`)); })) : h("p", { className: "glp-dim" }, "No group yet."),
+          h("div", { className: "glp-row", style: { flexWrap: "wrap" } },
+            h(Btn, { small: true, primary: !gs.length && o > 0, onClick: () => { const r = utRun(`add ${c.name} group`, (x2) => utAddGroup(x2, { cat: c.id })); r.ok && r.result && (location.hash = utHref("guide", r.result.id).slice(1)); } }, gs.length ? "Add group" : "Set up"),
+            h(ActionsMenu, { label: "Tools", items: c.tools.map((t) => ({ label: t[0], onClick: () => { location.hash = utToolHref(t).slice(1); } })) })));
+      })));
+  }
+
+  // ---------- Guided setup: ten steps, resumable, opens on the first unresolved step ----------
+  function UtGuide() {
+    const f = useFile();
+    const V = utUseV(f);
+    const groups = utGroups(f);
+    const q = utQ();
+    const [gid, setGid] = useState(groups.some((s) => s.id === q.get("g")) ? q.get("g") : groups[0]?.id ?? null);
+    const g = groups.find((s) => s.id === gid) ?? null;
+    const st = g ? utGroupState(f, g.id, V) : null;
+    const s0 = q.get("step");
+    const [step, setStep] = useState(UT_STEPS.some((x2) => x2[0] === s0) ? s0 : st?.next?.key ?? "type");
+    const pickG = (id) => { setGid(id || null); const S = id ? utGroupState(getFile(), id) : null; const k = S?.next?.key ?? "type"; setStep(k); utSetQ({ g: id, step: k }); };
+    const pickS = (k) => { setStep(k); utSetQ({ step: k }); };
+    const i = UT_STEPS.findIndex((x2) => x2[0] === step);
+    const head = h("div", { className: "glp-row glut-gh" },
+      h("label", null, "Infrastructure group ", h("select", { value: gid ?? "", "aria-label": "Infrastructure group", onChange: (e) => pickG(e.target.value) }, h("option", { value: "" }, "New group\u2026"), groups.map((s) => h("option", { key: s.id, value: s.id }, `${s.name} \u00B7 ${UT_CAT[utCatOf(s)]?.name ?? "no category"}`)))),
+      st && h(UtPill, { state: st.state }), st && h("span", { className: "glp-dim" }, `${st.done} of 10 steps`),
+      h("span", { className: "glp-sp" }),
+      st?.next && st.next.key !== step && h(Btn, { small: true, onClick: () => pickS(st.next.key) }, `Next unresolved: ${UT_STEPS.findIndex((x2) => x2[0] === st.next.key) + 1}. ${st.next.label}`),
+      g && h(Btn, { small: true, onClick: () => openModal({ component: SaveTemplateModal, props: { kind: "infra", src: g.id } }) }, "Save as template\u2026"));
+    if (!g) return F2(head, h(UtNewGroup, { onMade: pickG }));
+    return F2(head,
+      h("div", { className: "glut-guide" },
+        h("ol", { className: "glut-steps", "aria-label": "Steps" }, st.steps.map((x2, n) => h("li", { key: x2.key }, h("button", { type: "button", "aria-current": x2.key === step || void 0, "data-done": x2.done || void 0, onClick: () => pickS(x2.key) }, h("i", { "aria-hidden": "true" }, x2.done ? "\u2713" : n + 1), h("span", null, x2.label), !x2.done && x2.open.length > 0 && h("small", null, x2.open[0]))))),
+        h("div", { className: "glp-panel glut-step", "data-step": step },
+          h("div", { className: "glp-row" }, h("span", { className: "glp-cap" }, `Step ${i + 1} of 10`), h("h3", null, UT_STEPS[i][1]), h("span", { className: "glp-sp" }), st.steps[i].done ? h(Pill, { tone: "ok" }, "Done") : h(Pill, { tone: "warn" }, "Open")),
+          st.steps[i].open.length > 0 && h("ul", { className: "glut-open" }, st.steps[i].open.map((t, n) => h("li", { key: n }, t))),
+          h(UT_STEP_BODY[step], { f, g, st, V }),
+          h("div", { className: "glp-row glut-nav" }, i > 0 && h(Btn, { onClick: () => pickS(UT_STEPS[i - 1][0]) }, "\u2190 Back"), h("span", { className: "glp-sp" }), i < 9 && h(Btn, { primary: st.steps[i].done, onClick: () => pickS(UT_STEPS[i + 1][0]) }, "Next \u2192")))));
+  }
+  function UtNewGroup({ onMade }) {
+    const S = useTemplates();
+    const [cat, setCat] = useState("");
+    const [name, setName] = useState("");
+    const T = S.list.filter((t) => t.kind === "infra");
+    return h("div", { className: "glp-panel" }, h("span", { className: "glp-cap" }, "Step 1 of 10"), h("h3", null, "Infrastructure type or template"),
+      h("p", { className: "glp-faint" }, "Start from one of the eight categories, or apply a template: it adds new groups and records with planned status; nothing in it is approved or verified."),
+      h("div", { className: "glp-row", style: { flexWrap: "wrap" } },
+        h(Select, { value: cat, "aria-label": "Category", onChange: setCat, options: [["", "Choose a category"], ...UT_CATS.map((c) => [c.id, c.name])] }),
+        h("input", { value: name, onChange: (e) => setName(e.target.value), placeholder: cat ? UT_CAT[cat].name : "Group name", "aria-label": "Group name" }),
+        h(Btn, { primary: true, disabled: !cat, onClick: () => { const r = utRun("add group", (x2) => utAddGroup(x2, { cat, name })); r.ok && r.result && onMade(r.result.id); } }, "Create group")),
+      h("h4", null, `Templates \u00B7 ${T.length}`),
+      h("table", { className: "glp-table" }, h("tbody", null, T.map((t) => h("tr", { key: t.id }, h("td", null, h("b", null, t.name), " ", h("small", { className: "glp-faint" }, `v${t.version ?? 1}${t.builtin ? " \u00B7 built in" : ""}`), h("div", { className: "glp-faint" }, t.description)), h("td", null, `${t.body?.groups?.length ?? 0} group${t.body?.groups?.length === 1 ? "" : "s"} \u00B7 ${t.counts?.items ?? 0} lines`), h("td", null, h(Btn, { small: true, onClick: () => openModal({ component: ApplyTemplateModal, props: { id: t.id } }) }, "Preview & apply")))))));
+  }
+  function UtStepType({ f, g, st }) {
+    const sug = !st.cat ? utSuggestCat(f, g) : null;
+    return F2(
+      h("div", { className: "glp-row", style: { flexWrap: "wrap" } },
+        h(Field, { label: "Category" }, h(Select, { value: st.cat ?? "", onChange: (v) => v && utRun("category", (x2) => utSetInfra(x2, g.id, { cat: v })), options: [["", "Choose"], ...UT_CATS.map((c) => [c.id, c.name])] })),
+        h(Field, { label: "Group name" }, h(Input, { value: g.name, onCommit: (v) => v.trim() && utRun("rename group", (x2) => { prod(x2).systems[g.id].name = v.trim(); }) })),
+        sug && h(Btn, { small: true, onClick: () => utRun("category", (x2) => utSetInfra(x2, g.id, { cat: sug })) }, `Use ${UT_CAT[sug].name} (from its ${utItems(f, g.id).length} items)`)),
+      st.cat && h("p", { className: "glp-faint" }, UT_CAT[st.cat].blurb),
+      st.inf.template && h("p", { className: "glp-dim" }, `Made from template ${st.inf.template.name} v${st.inf.template.v} on ${fmtWhen(st.inf.template.at)}.`));
+  }
+  function UtStepScope({ g, st }) {
+    const inf = st.inf;
+    return F2(
+      h("div", { className: "glp-grid2" },
+        h(Field, { label: "Supply responsibility" }, h(Select, { value: inf.scope?.supply ?? "", onChange: (v) => utRun("supply", (x2) => utSetInfra(x2, g.id, { scope: { supply: v } })), options: [["", "Not set"], ...SUPPLY_SOURCES.map((x2) => [x2.id, x2.name])] })),
+        h(Field, { label: "Provider (vendor, venue, festival, client)" }, h(Input, { value: inf.scope?.provider ?? "", placeholder: inf.scope?.supply === "company" ? "Optional" : "Who supplies it", onCommit: (v) => utRun("provider", (x2) => utSetInfra(x2, g.id, { scope: { provider: v.trim() } })) })),
+        h(Field, { label: "Trello card (optional)" }, h(Input, { value: inf.refs?.trello ?? "", placeholder: "https://trello.com/c/\u2026", onCommit: (v) => utRun("Trello reference", (x2) => utSetInfra(x2, g.id, { refs: { trello: v.trim() } })) })),
+        h(Field, { label: "Notion document (optional)" }, h(Input, { value: inf.refs?.notion ?? "", placeholder: "https://www.notion.so/\u2026", onCommit: (v) => utRun("Notion reference", (x2) => utSetInfra(x2, g.id, { refs: { notion: v.trim() } })) }))),
+      h("label", { className: "glp-row" }, h("input", { type: "checkbox", checked: !!inf.standalone, onChange: (e) => utRun("standalone", (x2) => utSetInfra(x2, g.id, { standalone: e.target.checked })) }), " Standalone: no production system depends on this group (tools, spares, consumables)"),
+      h("p", { className: "glp-faint" }, "Items added to the group take this supply as their default. Each item can still have its own."));
+  }
+  function UtReqRow({ f, r, g = null, compact = false }) {
+    const groups = utGroups(f).filter((s) => utCatOf(s) === r.cat);
+    const [prov, setProv] = useState("");
+    const rs = UT_REQ_STATE[r.status];
+    const choices = r.status === "open" && !compact ? utIcodeChoices(r.cat, r.text, 4) : [];
+    return h("tr", { "data-req": r.key, "data-state": r.status },
+      h("td", null, h("b", null, r.text), h("div", { className: "glp-faint" }, r.detail), r.evidence !== "documented" && h(Pill, { tone: "info", title: "How well the need is documented" }, UT_EV_NAME[r.evidence] ?? r.evidence),
+        choices.length > 0 && h("details", { className: "glut-ic" }, h("summary", null, `Inventory choices \u00B7 ${choices.length}`), h("ul", null, choices.map((it) => h("li", { key: it.i }, h("code", null, it.i), ` ${it.d}`, h("small", { className: "glp-faint" }, ` \u00B7 ${it.g}${it.k ? " \u00B7 kit" : ""}`)))))),
+      !compact && h("td", null, utSysName(f, r.from)),
+      h("td", null, h(Pill, { tone: rs[1] }, rs[0]), r.status === "connected" && h("div", { className: "glp-faint" }, `via ${r.met?.label}`), r.status === "assigned" && h("div", { className: "glp-faint" }, `${f.production.systems?.[r.groupId]?.name ?? ""}${r.decision?.auto ? " \u00B7 automatic (single documented match)" : ""}`), r.status === "external" && h("div", { className: "glp-faint" }, r.decision?.provider)),
+      h("td", { className: "glut-act" }, r.status === "connected" ? h("span", { className: "glp-faint" }, "Cabled or fed in the show") : F2(
+        r.status !== "open" && h(Btn, { small: true, onClick: () => utRun("reopen need", (x2) => utDecide(x2, r.key, null)) }, "Reopen"),
+        r.status === "open" && (g ? h(Btn, { small: true, primary: true, onClick: () => utRun("assign need", (x2) => utAssign(x2, r.key, { groupId: g.id })) }, `Assign to ${g.name}`) : groups.length ? h(Select, { value: "", "aria-label": `Assign ${r.text}`, onChange: (v) => v && utRun("assign need", (x2) => utAssign(x2, r.key, { groupId: v })), options: [["", "Assign to\u2026"], ...groups.map((s) => [s.id, s.name])] }) : h(Btn, { small: true, onClick: () => { const x = utRun(`add ${UT_CAT[r.cat].name} group`, (x2) => { const s = utAddGroup(x2, { cat: r.cat }); utAssign(x2, r.key, { groupId: s.id }); return s; }); x.ok && x.result && (location.hash = utHref("guide", x.result.id).slice(1)); } }, `New ${UT_CAT[r.cat].name} group`)),
+        r.status === "open" && h("span", { className: "glut-ext" }, h("input", { value: prov, onChange: (e) => setProv(e.target.value), placeholder: "Provided by\u2026", "aria-label": "Provided by" }), h(Btn, { small: true, disabled: !prov.trim(), onClick: () => utRun("need provided by others", (x2) => utDecide(x2, r.key, { state: "external", provider: prov.trim() })) }, "Others")),
+        r.status === "open" && h(Btn, { small: true, onClick: () => utRun("need not applicable", (x2) => utDecide(x2, r.key, { state: "na", reason: "" })) }, "N/A"),
+        r.fix?.href && h(Link, { to: r.fix.href, className: "glp-link" }, "Owner \u2192"))));
+  }
+  function UtStepDeps({ f, g, st }) {
+    const reqs = utDiscover(f).filter((r) => r.cat === st.cat);
+    const others = reqs.filter((r) => r.groupId && r.groupId !== g.id);
+    const open = reqs.filter((r) => r.status === "open");
+    const mine = reqs.filter((r) => r.groupId === g.id || r.status === "open");
+    return F2(
+      h("p", { className: "glp-faint" }, "Worked out from the show: units, camera chains, media servers and signal paths. Where a unit is already cabled or fed from this group, it shows as connected. GENLOCK assigns a need by itself only when exactly one group of the category has documented capacity for it."),
+      open.length > 1 && h(Btn, { small: true, onClick: () => utRun("assign needs", (x2) => { for (const r of open) utAssign(x2, r.key, { groupId: g.id }); }) }, `Assign all ${open.length} open needs to ${g.name}`),
+      mine.length ? h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Need", "From", "Status", ""].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, mine.map((r) => h(UtReqRow, { key: r.key, f, r, g })))) : h("p", { className: "glp-dim" }, st.cat ? `No production system needs ${UT_CAT[st.cat].name} from this group yet.` : "Choose the category first."),
+      others.length > 0 && h("p", { className: "glp-faint" }, `${others.length} more ${UT_CAT[st.cat]?.name ?? ""} need${others.length === 1 ? " is" : "s are"} served by other groups.`));
+  }
+  function UtStepPlace({ g, st }) {
+    const L = st.inf.location ?? {};
+    return F2(
+      h("div", { className: "glp-grid2" },
+        h(Field, { label: st.cat === "transmission" ? "From (one end)" : "Deployed at" }, h(Select, { value: L.from ?? "", onChange: (v) => utRun("location", (x2) => utSetInfra(x2, g.id, { location: { from: v || null } })), options: UT_ZONES })),
+        st.cat === "transmission" && h(Field, { label: "To (other end)" }, h(Select, { value: L.to ?? "", onChange: (v) => utRun("location", (x2) => utSetInfra(x2, g.id, { location: { to: v || null } })), options: UT_ZONES })),
+        h(Field, { label: "Interface boundary", wide: true }, h("textarea", { defaultValue: st.inf.boundary ?? "", key: st.inf.boundary ?? "", rows: 3, placeholder: "Who hands over what, where. e.g. Venue supplies 400 A 3-phase on camlock at USL; we provide everything downstream.", onBlur: (e) => e.target.value !== (st.inf.boundary ?? "") && utRun("boundary", (x2) => utSetInfra(x2, g.id, { boundary: e.target.value })) }))),
+      h("p", { className: "glp-faint" }, st.cat === "transmission" ? "A need that crosses between two areas is assigned automatically to the one backbone whose two ends match." : "Location is where the group is deployed; units keep their own rack and zone in the rack builder."));
+  }
+  function UtStepEquip({ f, g, st }) {
+    const [lib, setLib] = useState("");
+    const [qtxt, setQtxt] = useState("");
+    const [free, setFree] = useState("");
+    const libs = utLibChoices(st.cat);
+    const ics = qtxt.trim().length > 1 ? utIcodeChoices(st.cat, qtxt, 10) : [];
+    const C = utCatalog();
+    return F2(
+      h(UtCapTable, { cap: st.cap }),
+      st.cat === "transmission" && h(UtTxCapacity, { g, st }),
+      h(UtItemTable, { f, items: st.items, devs: st.devs }),
+      h("div", { className: "glut-add" },
+        h("div", { className: "glp-row", style: { flexWrap: "wrap" } },
+          libs.length > 0 && F2(h(Select, { value: lib, "aria-label": "Library equipment", onChange: setLib, options: [["", "From the equipment library\u2026"], ...libs.map((x2) => [x2.id, `${x2.name}${x2.ports ? ` \u00B7 ${x2.ports} network ports` : ""} \u00B7 ${UT_EV_NAME[x2.evidence]}`])] }),
+            h(Btn, { small: true, disabled: !lib, onClick: () => { const x2 = libs.find((y) => y.id === lib); utRun(`add ${x2.name}`, (y) => utAddRecord(y, g.id, { name: x2.name, profileId: x2.id })); setLib(""); } }, "Add"))),
+        h("div", { className: "glp-row", style: { flexWrap: "wrap" } },
+          h("input", { value: qtxt, onChange: (e) => setQtxt(e.target.value), placeholder: "Search the inventory (I-Code or words)", "aria-label": "Search the inventory", style: { minWidth: 260 } }),
+          h("small", { className: "glp-faint" }, C ? `${C.items?.length ?? 0} items \u00B7 ${C.src === "snapshot" ? `snapshot ${C.at ?? ""}` : C.src ?? "inventory"}` : "Inventory catalog not loaded")),
+        ics.length > 0 && h("ul", { className: "glut-ics" }, ics.map((it) => h("li", { key: it.i }, h("code", null, it.i), ` ${it.d} `, h("small", { className: "glp-faint" }, it.g), " ", h(Btn, { small: true, onClick: () => utRun(`add ${it.d}`, (y) => { const e = utAddRecord(y, g.id, { name: it.d }); e.rwRef = { icode: it.i }; }) }, "Add")))),
+        h("div", { className: "glp-row" }, h("input", { value: free, onChange: (e) => setFree(e.target.value), placeholder: "Or a line with no model yet, e.g. Cable ramp (model to choose)", "aria-label": "Free line", style: { minWidth: 320 } }), h(Btn, { small: true, disabled: !free.trim(), onClick: () => { utRun(`add ${free.trim()}`, (y) => utAddRecord(y, g.id, { name: free.trim() })); setFree(""); } }, "Add line"))),
+      h(UtAdoptPanel, { f, g, cat: st.cat }));
+  }
+  function UtCapTable({ cap }) {
+    if (!cap.rows.length) return h("p", { className: "glp-faint" }, "This category has no capacity GENLOCK can count; the equipment list is the plan.");
+    const tone = { ok: "ok", short: "bad", missing: "bad", unknown: "info" };
+    return h("table", { className: "glp-table glut-cap" }, h("thead", null, h("tr", null, ["Capacity", "Have", "Needed", "Evidence", ""].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, cap.rows.map((r) => h("tr", { key: r.k, "data-state": r.state }, h("td", null, r.label, r.note && h("div", { className: "glp-faint" }, r.note)), h("td", null, r.have), h("td", null, r.need), h("td", null, UT_EV_NAME[r.ev] ?? (r.ev === "none" ? "Nothing provides it" : r.ev)), h("td", null, h(Pill, { tone: tone[r.state] }, r.state === "ok" ? "Enough" : r.state === "short" ? "Short" : r.state === "missing" ? "Missing" : "Not documented"))))));
+  }
+  function UtTxCapacity({ g, st }) {
+    const c = st.inf.capacity ?? {};
+    return h("div", { className: "glp-row", style: { flexWrap: "wrap" } }, h("small", { className: "glp-faint" }, "Documented trunk capacity (only with its source):"),
+      h(Input, { value: c.circuits ?? "", type: "number", min: 0, "aria-label": "Circuits", placeholder: "Circuits", style: { width: 90 }, onCommit: (v) => utRun("trunk capacity", (x2) => utSetInfra(x2, g.id, { capacity: { circuits: v === "" ? null : Math.max(0, Number(v) || 0) } })) }),
+      h(Input, { value: c.source ?? "", "aria-label": "Source", placeholder: "Source: datasheet, test record, inventory", style: { minWidth: 260 }, onCommit: (v) => utRun("trunk capacity source", (x2) => utSetInfra(x2, g.id, { capacity: { source: v.trim() } })) }));
+  }
+  function UtItemTable({ f, items, devs = [], transport = false }) {
+    const cases = f.truck?.cases ?? [];
+    if (!items.length && !devs.length) return h("p", { className: "glp-dim" }, "No equipment in this group yet.");
+    const C = utCatalog(), known = new Set((C?.items ?? []).map((x2) => x2.i));
+    return h("table", { className: "glp-table glut-items" },
+      h("thead", null, h("tr", null, (transport ? ["Item", "Qty", "Supply", "Case", "Transport note"] : ["Item", "Qty", "I-Code", "Supply", "Used by"]).map((x2) => h("th", { key: x2 }, x2)))),
+      h("tbody", null, items.map((e) => h("tr", { key: e.id, "data-eq": e.id },
+        h("td", null, h("b", null, e.name), e.origin === "calculated" && h(Pill, { tone: "info" }, "calculated"), e.legacy?.deviceId && h(Pill, null, "unit"), e.origin === "template" && h(Pill, null, "from template")),
+        h("td", null, e.legacy?.deviceId ? 1 : h(Input, { value: qtyOf(e), type: "number", min: 0, style: { width: 64 }, "aria-label": `Quantity of ${e.name}`, onCommit: (v) => utRun("quantity", (x2) => updateEquipment(x2, e.id, { qty: v })) })),
+        !transport && h("td", null, h(Input, { value: e.rwRef?.icode ?? "", style: { width: 90 }, "aria-label": `I-Code of ${e.name}`, placeholder: "I-Code", onCommit: (v) => utRun("I-Code", (x2) => updateEquipment(x2, e.id, { rwRef: v.trim() ? { ...e.rwRef ?? {}, icode: v.trim() } : null })) }), e.rwRef?.icode && known.size > 0 && !known.has(e.rwRef.icode) && h(Pill, { tone: "warn" }, "not in catalog")),
+        h("td", null, h(Select, { value: e.supply ?? "", "aria-label": `Supply of ${e.name}`, onChange: (v) => utRun("supply", (x2) => updateEquipment(x2, e.id, { supply: v })), options: [["", "Not set"], ...SUPPLY_SOURCES.map((x2) => [x2.id, x2.name])] })),
+        transport ? F2(
+          h("td", null, e.legacy?.deviceId ? h("span", { className: "glp-faint" }, "Travels with its rack") : h(Select, { value: e.caseId ?? "", "aria-label": `Case for ${e.name}`, onChange: (v) => utRun("case", (x2) => updateEquipment(x2, e.id, { caseId: v || null })), options: [["", "No case"], ...cases.map((c) => [c.id, c.name])] })),
+          h("td", null, h(Input, { value: e.transport?.notes ?? "", placeholder: "e.g. In the FOH work box", "aria-label": `Transport note for ${e.name}`, onCommit: (v) => utRun("transport note", (x2) => setTransport(x2, e.id, { notes: v })) }))) :
+          h("td", null, (e.associated ?? []).length ? utUsedBy(f, e).map(([t, n]) => h("div", { key: t, className: "glp-faint" }, n > 1 ? `${t} \u00D7${n}` : t)) : h("span", { className: "glp-faint" }, "\u2014"))))));
+  }
+  function utUsedBy(f, e) { const m = new Map(); for (const a of e.associated ?? []) { const t = `${utSysName(f, a)}${a.svc ? ` \u00B7 ${UT_SVC[a.svc] ?? a.svc}` : ""}`; m.set(t, (m.get(t) ?? 0) + 1); } return [...m]; }
+  function UtAdoptPanel({ f, g, cat }) {
+    const sug = utOwnershipSuggestions(f).filter((x2) => x2.cat === cat);
+    const loose = utLooseItems(f).filter((e) => e.kind !== "rack" && e.kind !== "case" && (UT_CAT[cat]?.kw.test(`${e.name} ${e.category ?? ""}`) ?? false));
+    if (!sug.length && !loose.length) return null;
+    return h("details", { className: "glut-adopt" }, h("summary", null, `Existing records that may belong here \u00B7 ${sug.length + loose.length}`),
+      h("p", { className: "glp-faint" }, "Moving a record keeps it one record: the department that owned it stays listed on it."),
+      h("table", { className: "glp-table" }, h("tbody", null, [...loose.map((e) => ({ e, why: "Utility item not in a group" })), ...sug].map(({ e, why }) => h("tr", { key: e.id }, h("td", null, e.name), h("td", { className: "glp-faint" }, `${getDept(e.ownerDept)?.name ?? (e.ownerDept === OWNER_SHARED ? "Shared" : e.ownerDept)} \u00B7 ${why}`), h("td", null, h(Btn, { small: true, onClick: () => utRun(`move ${e.name} to ${g.name}`, (x2) => utAdopt(x2, e.id, g.id)) }, `Move to ${g.name}`)))))));
+  }
+  function UtStepConn({ f, g, st }) {
+    const need = st.reqs.filter((r) => (r.svc === "network" || r.svc === "power") && r.status === "assigned");
+    const devs = new Set(st.devs.map((d) => d.id));
+    const fib = utFiberEnds(f).filter((x2) => [x2.cable.source_port_id, x2.cable.destination_port_id].some((p) => devs.has(f.ports?.[p]?.deviceId)) || st.cat === "transmission");
+    return F2(
+      h(Field, { label: "Redundancy" }, h(Select, { value: st.inf.redundancy ?? "", onChange: (v) => utRun("redundancy", (x2) => utSetInfra(x2, g.id, { redundancy: v })), options: UT_REDUNDANCY })),
+      st.inf.redundancy === "dual" && h("p", { className: "glp-faint" }, "Dual path: every network and power need assigned here must reach two switches or two independent feeds. GENLOCK checks it from the cables and Rack power feeds."),
+      need.length > 0 && h("div", null, h("h4", null, `Assigned, not cabled yet \u00B7 ${need.length}`), h("ul", null, need.map((r) => h("li", { key: r.key }, r.text, " ", h(Link, { className: "glp-link", to: r.svc === "power" ? "#" + A().Ku("racks", "engineering") : "#" + A().Ku("signal", "cables") }, r.svc === "power" ? "Rack power \u2192" : "Cable schedule \u2192"))))),
+      fib.length > 0 && h("div", null, h("h4", null, `Fiber ends \u00B7 ${fib.length}`), h("ul", null, fib.map((x2) => h("li", { key: x2.cable.id, "data-state": x2.state }, h(Pill, { tone: x2.state === "ok" ? "ok" : x2.state === "bad" ? "bad" : "info" }, x2.state === "ok" ? "Match" : x2.state === "bad" ? "Mismatch" : "Unknown"), " ", x2.text)))),
+      h("div", { className: "glp-row", style: { flexWrap: "wrap" } }, (UT_CAT[st.cat]?.tools ?? []).map((t) => h(LinkBtn, { key: t[0], small: true, to: utToolHref(t) }, t[0]))));
+  }
+  function UtStepAcc({ f, g, st }) {
+    const calc = st.items.filter((e) => e.origin === "calculated");
+    return F2(
+      h("p", { className: "glp-faint" }, "Only what GENLOCK can count from the show: SFP modules for cabled SFP ports, a beltpack and headset per assigned operator position, a table per workstation, a fiber kit when the show has fiber. Models are chosen by you."),
+      st.acc.length ? h("table", { className: "glp-table" }, h("tbody", null, st.acc.map((a) => h("tr", { key: a.calcKey }, h("td", null, `${a.qty} \u00D7 ${a.name}`), h("td", { className: "glp-faint" }, a.why))))) : h("p", { className: "glp-dim" }, "Nothing more to add."),
+      st.acc.length > 0 && h(Btn, { primary: true, onClick: () => utRun("generate accessories", (x2) => utGenerateAccessories(x2, g.id)) }, "Add these to the group"),
+      calc.length > 0 && h("p", { className: "glp-faint" }, `${calc.length} calculated line${calc.length === 1 ? "" : "s"} in the group follow the show; a quantity you type overrides it and is kept.`));
+  }
+  function UtStepTransport({ f, st }) {
+    return F2(h("p", { className: "glp-faint" }, "Every company item travels in a case, in a rack, or with a note saying how. Client, venue and vendor items stay with their provider."), h(UtItemTable, { f, items: st.items.filter((e) => e.kind !== "rack" && e.kind !== "case"), transport: true }), h("div", { className: "glp-row" }, h(LinkBtn, { small: true, to: "#" + A().Ku("truck") }, "Truck pack")));
+  }
+  function UtFindings({ res }) {
+    const by = {};
+    for (const r of res) (by[utKind(r)] = by[utKind(r)] ?? []).push(r);
+    const order = ["blocker", "warning", "evidence", "physical"];
+    if (!res.length) return h("p", { className: "glp-ok" }, "No open findings.");
+    return F2(...order.filter((k) => by[k]?.length).map((k) => h("div", { key: k, className: "glut-fk", "data-kind": k }, h("h4", null, h(Pill, { tone: UT_KIND[k][1] }, UT_KIND[k][0]), ` \u00B7 ${by[k].length}`), h("ul", null, by[k].map((r) => h("li", { key: r.id }, r.text, r.action && h("span", { className: "glp-faint" }, ` \u2014 ${r.action}`), r.link && h(Link, { className: "glp-link", to: r.link.startsWith("#") ? r.link : "#" + r.link.replace(/^#?/, "") }, " Fix \u2192")))))));
+  }
+  function UtStepDesign({ g, st }) {
+    const [who, setWho] = useState(whoAmI() || "");
+    const ev = st.res.filter((r) => !r.blocks);
+    return F2(
+      h(UtFindings, { res: st.res }),
+      h("p", { className: "glp-faint" }, "Design confirmation records that the group's engineering is complete. Missing engineering evidence and physical verification do not block it; physical verification is recorded at release."),
+      st.confirmed ? h("div", { className: "glp-row" }, h(Pill, { tone: "ok" }, `Design confirmed by ${st.approval.by} \u00B7 ${fmtWhen(st.approval.at)}`), h(Btn, { small: true, onClick: () => utRun("withdraw confirmation", (x2) => utWithdraw(x2, g.id)) }, "Withdraw")) :
+        h("div", { className: "glp-row" }, st.approval && h(Pill, { tone: "bad" }, `Confirmed by ${st.approval.by}, then changed`), h("input", { value: who, onChange: (e) => setWho(e.target.value), placeholder: "Your name", "aria-label": "Your name" }), h(Btn, { primary: true, disabled: !st.ready || !who.trim(), onClick: () => utRun("confirm design", (x2) => utApproveDesign(x2, g.id, who)) }, st.approval ? "Reconfirm design" : "Confirm design"), !st.ready && h("span", { className: "glp-dim" }, st.next?.open?.[0] ?? st.blocks[0]?.text ?? "")),
+      ev.length > 0 && st.ready && h("p", { className: "glp-faint" }, `${ev.length} non-blocking finding${ev.length === 1 ? "" : "s"} stay open and are listed in the review.`));
+  }
+  function UtStepRelease({ g, st }) {
+    const [who, setWho] = useState(whoAmI() || "");
+    return F2(
+      h("table", { className: "glp-table" }, h("tbody", null, st.checks.map((c) => h("tr", { key: c.id, "data-check": c.id }, h("td", null, c.label, c.auto && h("div", { className: "glp-faint" }, "From the cable's own test record (crew view)")), h("td", null, h(Pill, { tone: c.state === "pass" ? "ok" : c.state === "fail" ? "bad" : void 0 }, c.state === "pass" ? `Passed${c.by ? ` \u00B7 ${c.by}` : ""}` : c.state === "fail" ? "Failed" : "Not done")),
+        h("td", null, !c.auto && F2(h(Btn, { small: true, disabled: !who.trim(), onClick: () => utRun("verification", (x2) => utSetCheck(x2, g.id, c.id, "pass", who)) }, "Pass"), h(Btn, { small: true, onClick: () => utRun("verification", (x2) => utSetCheck(x2, g.id, c.id, "fail", who)) }, "Fail"), c.state !== "open" && h(Btn, { small: true, onClick: () => utRun("verification", (x2) => utSetCheck(x2, g.id, c.id, null, who)) }, "Clear"))))))),
+      h("div", { className: "glp-row" }, h("input", { value: who, onChange: (e) => setWho(e.target.value), placeholder: "Your name", "aria-label": "Your name" }),
+        st.released ? h(Pill, { tone: "ok" }, `Released by ${st.inf.verified.release.by}`) : h(Btn, { primary: true, disabled: !st.confirmed || st.checks.some((c) => c.state !== "pass") || !who.trim(), onClick: () => utRun("release", (x2) => utRelease(x2, g.id, who)) }, "Release")),
+      !st.confirmed && h("p", { className: "glp-dim" }, "Confirm the design first."));
+  }
+  var UT_STEP_BODY = { type: UtStepType, scope: UtStepScope, deps: UtStepDeps, place: UtStepPlace, equip: UtStepEquip, conn: UtStepConn, acc: UtStepAcc, transport: UtStepTransport, design: UtStepDesign, release: UtStepRelease };
+
+  // ---------- the other tabs ----------
+  function UtInfra() {
+    const f = useFile();
+    const V = utUseV(f);
+    const groups = utGroups(f);
+    return F2(h("div", { className: "glp-row" }, h(Btn, { primary: true, small: true, onClick: () => { location.hash = utHref("guide").slice(1); } }, "New group"), h(LinkBtn, { small: true, to: prodHref("config-templates") }, "Template library")),
+      !groups.length ? h("p", { className: "glp-dim" }, "No infrastructure groups yet.") : h("div", { className: "glut-groups" }, groups.map((s) => {
+        const st = utGroupState(f, s.id, V), cat = UT_CAT[st.cat];
+        return h("section", { key: s.id, className: "glp-card", style: { "--glp-c": cat?.color ?? "#888" }, "data-group": s.id },
+          h("div", { className: "glp-row" }, h("h3", null, s.name), h("span", { className: "glp-sp" }), h(UtPill, { state: st.state })),
+          h("div", { className: "glp-faint" }, `${cat?.name ?? "No category"} \u00B7 ${SUPPLY_SOURCES.find((x2) => x2.id === st.inf.scope?.supply)?.name ?? "supply not set"} \u00B7 ${st.items.length} record${st.items.length === 1 ? "" : "s"} \u00B7 serves ${new Set(st.reqs.map((r) => r.from?.systemId ?? r.from?.label)).size} system${new Set(st.reqs.map((r) => r.from?.systemId ?? r.from?.label)).size === 1 ? "" : "s"}`),
+          h("div", { className: "glut-prog", "aria-label": `${st.done} of 10 steps` }, st.steps.map((x2) => h("i", { key: x2.key, "data-done": x2.done || void 0, title: x2.label }))),
+          st.cap.rows.length > 0 && h("div", { className: "glp-faint" }, st.cap.rows.map((r) => `${r.label}: ${r.have}/${r.need}`).join(" \u00B7 ")),
+          h("div", { className: "glp-row", style: { flexWrap: "wrap" } }, h(LinkBtn, { small: true, primary: !st.confirmed, to: utHref("guide", s.id, st.next ? `&step=${st.next.key}` : "") }, st.next ? `Continue: ${st.next.label}` : "Open"), (cat?.tools ?? []).map((t) => h(LinkBtn, { key: t[0], small: true, to: utToolHref(t) }, t[0])), h(Btn, { small: true, onClick: () => openModal({ component: SaveTemplateModal, props: { kind: "infra", src: s.id } }) }, "Save as template")));
+      })));
+  }
+  function UtDeps() {
+    const f = useFile();
+    const [show, setShow] = useState(utQ().get("req") ? "all" : "open");
+    const [cat, setCat] = useState("");
+    const reqs = utDiscover(f).filter((r) => (show === "all" || r.status === "open") && (!cat || r.cat === cat));
+    const all = utDiscover(f);
+    const hl = utQ().get("req");
+    useEffect(() => { if (hl) try { document.querySelector(`[data-req="${CSS.escape(hl)}"]`)?.scrollIntoView({ block: "center" }); } catch {} }, [hl]);
+    return h("div", { className: "glp-panel" },
+      h("div", { className: "glp-row", style: { flexWrap: "wrap" } }, h("h3", null, `Dependencies \u00B7 ${all.filter((r) => r.status === "open").length} open of ${all.length}`), h("span", { className: "glp-sp" }),
+        h("div", { className: "glp-seg" }, [["open", "Open"], ["all", "All"]].map(([k, n]) => h("button", { key: k, type: "button", "data-on": show === k || void 0, onClick: () => setShow(k) }, n))),
+        h(Select, { value: cat, "aria-label": "Category", onChange: setCat, options: [["", "All categories"], ...UT_CATS.map((c) => [c.id, `${c.name} \u00B7 ${all.filter((r) => r.cat === c.id).length}`])] })),
+      h("p", { className: "glp-faint" }, "Every infrastructure need another department's records create. Each is resolved once: connected (already cabled or fed), assigned to a group, provided by others, or not applicable. The owning department keeps its equipment; Utility & Support keeps the infrastructure."),
+      reqs.length ? h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Need", "From", "Status", ""].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, reqs.map((r) => h(UtReqRow, { key: r.key, f, r })))) : h("p", { className: "glp-ok" }, show === "open" ? "Every need is resolved." : "No needs."));
+  }
+  function UtEquipment() {
+    const f = useFile();
+    const groups = utGroups(f);
+    const dup = utDuplicates(f), sug = utOwnershipSuggestions(f), loose = utLooseItems(f).filter((e) => e.kind !== "rack" && e.kind !== "case");
+    const [g, setG] = useState(groups[0]?.id ?? "");
+    return F2(
+      dup.length > 0 && h("div", { className: "glp-panel", "data-ut-dup": "" }, h("h3", null, `Counted twice \u00B7 ${dup.length}`), h("p", { className: "glp-faint" }, "The same item is listed by another department and by Utility & Support. Merging keeps the Utility record and lists the department on it; the other record is removed (or marked removed if it is protected)."),
+        h("table", { className: "glp-table" }, h("tbody", null, dup.map((d) => h("tr", { key: d.other.id }, h("td", null, d.other.name), h("td", { className: "glp-faint" }, `${getDept(d.other.ownerDept)?.name ?? d.other.ownerDept} \u00B7 ${d.why}`), h("td", null, `\u2192 ${d.util.name}`), h("td", null, h(Btn, { small: true, onClick: () => utRun(`merge ${d.other.name}`, (x2) => utMerge(x2, d.other.id, d.util.id)) }, "Count once"))))))),
+      (sug.length > 0 || loose.length > 0) && h("div", { className: "glp-panel" }, h("div", { className: "glp-row" }, h("h3", null, `Ownership \u00B7 ${sug.length + loose.length}`), h("span", { className: "glp-sp" }), groups.length > 0 && h(Select, { value: g, "aria-label": "Target group", onChange: setG, options: groups.map((s) => [s.id, s.name]) })),
+        h("p", { className: "glp-faint" }, "Infrastructure used by more than one department, or left in the old Shared bucket, or Utility items with no group. Department-specific gear stays with its department."),
+        h("table", { className: "glp-table" }, h("tbody", null, [...loose.map((e) => ({ e, why: "No group", cat: UT_CATS.find((c) => c.kw.test(`${e.name} ${e.category ?? ""}`))?.id })), ...sug].map(({ e, why, cat }) => h("tr", { key: e.id }, h("td", null, e.name), h("td", { className: "glp-faint" }, `${e.ownerDept === UT_DEPT ? "Utility & Support" : getDept(e.ownerDept)?.name ?? (e.ownerDept === OWNER_SHARED ? "Shared" : e.ownerDept)} \u00B7 ${why}${cat ? ` \u00B7 looks like ${UT_CAT[cat].name}` : ""}`), h("td", null, groups.length ? h(Btn, { small: true, onClick: () => utRun(`move ${e.name}`, (x2) => utAdopt(x2, e.id, g)) }, `Move to ${groups.find((s) => s.id === g)?.name ?? "group"}`) : h("span", { className: "glp-faint" }, "Create a group first"))))))),
+      groups.map((s) => { const st = utGroupState(f, s.id); return h("div", { key: s.id, className: "glp-panel", "data-group": s.id }, h("div", { className: "glp-row" }, h(UtCatDot, { cat: st.cat }), h("h3", null, s.name), h("span", { className: "glp-sp" }), h(LinkBtn, { small: true, to: utHref("guide", s.id, "&step=equip") }, "Add equipment")), h(UtCapTable, { cap: st.cap }), h(UtItemTable, { f, items: st.items })); }));
+  }
+  function UtConnections(props) {
+    const f = useFile();
+    const fib = utFiberEnds(f);
+    const reqs = utDiscover(f);
+    const unc = reqs.filter((r) => (r.svc === "network" || r.svc === "power") && r.status === "assigned");
+    const poe = reqs.filter((r) => r.svc === "poe");
+    return F2(
+      h("div", { className: "glp-panel" }, h("h3", null, "Interface compatibility"),
+        h("p", { className: "glp-faint" }, "Checked from the connectors on each port and the cable type's own name. Where either is not documented the result says so; nothing is assumed."),
+        fib.length ? h("ul", null, fib.map((x2) => h("li", { key: x2.cable.id }, h(Pill, { tone: x2.state === "ok" ? "ok" : x2.state === "bad" ? "bad" : "info" }, x2.state === "ok" ? "Match" : x2.state === "bad" ? "Mismatch" : "Unknown"), " ", x2.text))) : h("p", { className: "glp-dim" }, "No fiber connections in the cable schedule."),
+        poe.length > 0 && h("div", null, h("h4", null, `PoE \u00B7 ${poe.length}`), h("ul", null, poe.map((r) => h("li", { key: r.key }, h(Pill, { tone: UT_REQ_STATE[r.status][1] }, UT_REQ_STATE[r.status][0]), ` ${r.text}`))))),
+      unc.length > 0 && h("div", { className: "glp-panel" }, h("h3", null, `Assigned, waiting for a cable or feed \u00B7 ${unc.length}`), h("ul", null, unc.map((r) => h("li", { key: r.key }, `${r.text} \u2192 ${f.production.systems?.[r.groupId]?.name ?? ""}`)))),
+      h(SysConnections, props));
+  }
+  function UtCables(props) {
+    const f = useFile();
+    const fibers = Object.values(f.cables ?? {}).filter((c) => utFiberCable(f, c));
+    return F2(
+      fibers.length > 0 && h("div", { className: "glp-panel" }, h("div", { className: "glp-row" }, h("h3", null, `Fiber \u00B7 ${fibers.length}`), h("span", { className: "glp-sp" }), h(LinkBtn, { small: true, to: "#" + A().Ku("racks", "loom-plan") }, "Loom plan")),
+        h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Cable", "Type", "Ends", "Strands", "Loom", "Test"].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, fibers.map((c) => h("tr", { key: c.id }, h("td", null, c.cable_tag ?? c.id), h("td", null, c.cable_type_model ?? h("span", { className: "glp-faint" }, "not set")), h("td", null, utCableEnds(c.cable_type_model)?.join(" \u2194 ") ?? h("span", { className: "glp-faint" }, "not named")), h("td", null, utStrands(c.cable_type_model) ?? "\u2014"), h("td", null, c.loomId ? f.looms?.[c.loomId]?.code ?? "loom" : "\u2014"), h("td", null, h(Pill, { tone: c.verification?.status === "verified" ? "ok" : c.verification?.status === "failed" ? "bad" : void 0 }, c.verification?.status ?? "not tested"))))))),
+      h(SysCables, props));
+  }
+  function UtTransport(props) {
+    const f = useFile();
+    const groups = utGroups(f);
+    return F2(groups.map((s) => h("div", { key: s.id, className: "glp-panel", "data-group": s.id }, h("div", { className: "glp-row" }, h(UtCatDot, { cat: utCatOf(s) }), h("h3", null, s.name), h("span", { className: "glp-faint" }, SUPPLY_SOURCES.find((x2) => x2.id === utInfra(s).scope?.supply)?.name ?? "")), h(UtItemTable, { f, items: utItems(f, s.id).filter((e) => e.kind !== "rack" && e.kind !== "case"), transport: true }))), h(SysTransport, props));
+  }
+  function UtReview(props) {
+    const f = useFile();
+    const V = utUseV(f);
+    const groups = utGroups(f);
+    const other = (V.results ?? []).filter((r) => r.cat === "utility" && svOpen(r) && !(r.affected?.groups ?? []).length);
+    return F2(
+      h("div", { className: "glp-panel" }, h("h3", null, "Infrastructure groups"),
+        h("table", { className: "glp-table" }, h("thead", null, h("tr", null, ["Group", "State", "Blockers", "Warnings", "Missing evidence", "Physical", ""].map((x2) => h("th", { key: x2 }, x2)))), h("tbody", null, groups.map((s) => {
+          const st = utGroupState(f, s.id, V), n = (k) => st.res.filter((r) => utKind(r) === k && svOpen(r)).length;
+          return h("tr", { key: s.id, "data-group": s.id }, h("td", null, h(UtCatDot, { cat: st.cat }), " ", s.name), h("td", null, h(UtPill, { state: st.state })), h("td", null, n("blocker")), h("td", null, n("warning")), h("td", null, n("evidence")), h("td", null, `${st.checks.filter((c) => c.state === "pass").length}/${st.checks.length}`), h("td", null, h(LinkBtn, { small: true, to: utHref("guide", s.id, `&step=${st.confirmed ? "release" : "design"}`) }, st.confirmed ? "Verify" : "Review")));
+        })))),
+      other.length > 0 && h("div", { className: "glp-panel" }, h("h3", null, "Across the show"), h(UtFindings, { res: other })),
+      h(SysReview, props));
+  }
+  var UT_TABS = [
+    ["overview", "Overview", UtOverview],
+    ["guide", "Guided Setup", UtGuide],
+    ["infra", "Infrastructure", [["groups", "Groups", UtInfra], ["editor", "Group editor", SysConfig]]],
+    ["deps", "Dependencies", UtDeps],
+    ["equipment", "Equipment & Packages", [["records", "Records & capacity", UtEquipment], ["all", "All equipment", SysEquipment], ["racks", "Racks", SysRacks]]],
+    ["connections", "Connections", UtConnections],
+    ["cables", "Cables & Looms", UtCables],
+    ["transport", "Deployment & Transport", UtTransport],
+    ["review", "Review & Verification", UtReview]
+  ];
+  SEC_TABS.additional = UT_TABS;
+  SEC_TAB_ALIAS.additional = { config: "infra", systems: "infra", racks: "equipment" };
+  var UT_CSS = [
+    ".glut-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:4px;vertical-align:middle}",
+    ".glut-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}",
+    ".glut-cat h3{margin:0;font-size:15px}.glut-gl{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:13px}",
+    ".glut-guide{display:grid;grid-template-columns:minmax(220px,280px) 1fr;gap:12px;align-items:start;margin-top:10px}",
+    "@media (max-width:820px){.glut-guide{grid-template-columns:1fr}}",
+    ".glut-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}",
+    ".glut-steps button{display:grid;grid-template-columns:26px 1fr;column-gap:8px;width:100%;text-align:left;padding:6px 8px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-panel);color:var(--color-text-soft);font:500 13px var(--font-body);cursor:pointer;min-height:40px}",
+    ".glut-steps button i{font-style:normal;grid-row:span 2;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--color-control);font:600 11px var(--font-mono)}",
+    ".glut-steps button[data-done] i{background:color-mix(in srgb,var(--status-pass) 25%,transparent);border-color:var(--status-pass);color:var(--status-pass)}",
+    ".glut-steps button[aria-current]{border-color:var(--glp-c,var(--color-focus));color:var(--color-text);background:color-mix(in srgb,var(--glp-c,var(--color-focus)) 12%,var(--color-panel))}",
+    ".glut-steps small{grid-column:2;color:var(--color-text-muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    ".glut-step{display:flex;flex-direction:column;gap:10px;min-width:0}.glut-step h3{margin:0}",
+    ".glut-open{margin:0;padding-left:18px;color:var(--status-marginal);font-size:12.5px}",
+    ".glut-nav{border-top:1px solid var(--color-border);padding-top:8px}",
+    ".glut-act{white-space:nowrap}.glut-act .glp-btn,.glut-act select{margin:2px}.glut-ext input{width:150px;margin:2px}",
+    ".glut-ic summary,.glut-adopt summary{cursor:pointer;font-size:12px;color:var(--color-text-muted)}.glut-ics{margin:0;padding-left:16px;font-size:12.5px;display:flex;flex-direction:column;gap:4px}",
+    ".glut-add{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--color-border);padding-top:8px}",
+    ".glut-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-top:10px}",
+    ".glut-prog{display:flex;gap:3px}.glut-prog i{flex:1;height:6px;border-radius:3px;background:var(--color-border)}.glut-prog i[data-done]{background:var(--status-pass)}",
+    ".glut-fk h4{margin:6px 0 2px}.glut-fk ul{margin:0;padding-left:18px;font-size:12.5px;display:flex;flex-direction:column;gap:3px}",
+    ".glut-cap tr[data-state=short] td,.glut-cap tr[data-state=missing] td{color:var(--status-fail)}",
+    ".glp-grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}",
+    ".glut-gh{flex-wrap:wrap}"
+  ].join("\n");
+  try { if (typeof document !== "undefined") { const add = () => { if (document.getElementById("glut-css")) return; const el = document.createElement("style"); el.id = "glut-css"; el.textContent = UT_CSS; document.head.appendChild(el); }; document.head ? add() : document.addEventListener("DOMContentLoaded", add); } } catch {}
+  GLProd.utility = { CATS: UT_CATS, STEPS: UT_STEPS, TABS: UT_TABS, RULES: UT_RULES, BUILTIN: UT_BUILTIN, discover: utDiscover, capacity: utCapacity, accessories: utAccessories, state: utGroupState, groups: utGroups, catOf: utCatOf, validate: utValidate, duplicates: utDuplicates, ownership: utOwnershipSuggestions, fiberEnds: utFiberEnds, catalog: utCatalog, icodeChoices: utIcodeChoices, sectionReqs: utSectionReqs, afterCommit: utAfterCommit, autoMatch: utAutoMatch, fingerprint: utFingerprint, capture: utCapture, plan: utPlanTemplate, apply: utApplyTemplate, saveTemplate: utSaveTemplate, kind: utKind,
+    w: { addGroup: utAddGroup, setInfra: utSetInfra, decide: utDecide, assign: utAssign, addRecord: utAddRecord, merge: utMerge, adopt: utAdopt, approve: utApproveDesign, withdraw: utWithdraw, setCheck: utSetCheck, release: utRelease, generate: utGenerateAccessories } };
+  sysval_exports.run = runValidation;
+  lifecycle_exports.sectionRequirements = sectionRequirements;
+  lifecycle_exports.issueSections = issueSections;
+
+  /*glu:utility:end*/
   GLProd.sec = { TABS: SEC_TABS, RigScreenReq, CamControl, ServerClass, ScreenAssoc, rigFacts: screenRigFacts, cableEvidence };
   GLProd.nav = { Side: NavSide, tree: navTree, active: navActive };
   GLProd.seat = { Btn: SeatBtn, Viewer: SeatViewer, generate: seatGenerate, defaults: seatDefaults, eye: seatEye, metrics: seatMetrics };

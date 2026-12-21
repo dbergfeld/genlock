@@ -9,8 +9,20 @@ How `app.js` is made: start from the v382 base (the live build of 2026-12-15, co
 `node tools/apply-hooks.mjs app.js gl-connect.js` and `node tools/apply-ui.mjs app.js`. `production.js`
 is built from `src/production` with `node tools/build.mjs`.
 
+Live baseline (`1797893097-296d`):
+
 | File | sha256 |
 | --- | --- |
 | index.html | 3d94305c00b485fc1ec0954610420ffde084f076a778ba38b1d6050d0c8a544d |
 | app.js | cc2019a0011adc138589538eb0c540a69d22d324e0c2bfa87d48349dc2d5330f |
 | production.js | 843d2ff8d56de8000c01c9b613c80a9edaba1d986120afa895ada95568b25c7d |
+
+Utility & Support (shared infrastructure), not yet published to the live artifact: the baseline above plus
+`node tools/apply-utility.mjs` (injects `src/utility/*.js` into `production.js`; one anchored patch in `app.js`
+exposes the inventory catalog). Development report: `docs/utility-support-report.md`.
+
+| File | sha256 |
+| --- | --- |
+| index.html | 3d94305c00b485fc1ec0954610420ffde084f076a778ba38b1d6050d0c8a544d (unchanged) |
+| app.js | f95b2d601a99f313524ccef9a3d63a5662242350ec84c0a45f3dbde7b2079efd |
+| production.js | 6c9ec5e43aef086c3ad06666fbbdac918a9794de2f68b278ae15c10557595fbd |
