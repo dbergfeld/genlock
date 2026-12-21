@@ -1,6 +1,6 @@
 # Snapshot of the claude.ai GENLOCK artifact
 
-Release 2.0.0 (bundle v385), 2026-12-15. These are the files published to the public claude.ai artifact
+Synced 2026-12-21 from live artifact version `1797893097-296d` (the baseline before the Utility & Support work). Earlier: release 2.0.0 (bundle v385), 2026-12-15. These are the files published to the public claude.ai artifact
 "GENLOCK". The artifact variant loads `production.js` then `app.js` directly, with no `gl-connect.js`;
 the root of `main` is the GitHub Pages "Connected" site and loads the same `app.js` and `production.js`
 through `gl-connect.js`.
@@ -11,6 +11,6 @@ is built from `src/production` with `node tools/build.mjs`.
 
 | File | sha256 |
 | --- | --- |
-| index.html | df52c77decc194848ae4a537c3500b8a37b4b162a5c21402499f19125e87ac4a |
-| app.js | 6226cdd0d42d2dff6a70aaa82c6a82cd617f883852efe947030074f8a16fcea1 |
-| production.js | f175a296a310af13b69487ef6653965faa03ff275d05917771abc7f872ecaddd |
+| index.html | 3d94305c00b485fc1ec0954610420ffde084f076a778ba38b1d6050d0c8a544d |
+| app.js | cc2019a0011adc138589538eb0c540a69d22d324e0c2bfa87d48349dc2d5330f |
+| production.js | 843d2ff8d56de8000c01c9b613c80a9edaba1d986120afa895ada95568b25c7d |
