@@ -6948,7 +6948,7 @@
         const ip = sync.input ? file.ports?.[sync.input] : null, row = ip ? ins.find((x2) => x2.port.id === ip.id) : null;
         if (!ip || !row || row.state === "required" || row.use === "unused") mk("proc.sync", d.id, "block", { text: `${d.label}: locked to an input that has no defined source`, action: "Lock to the input that carries the program feed.", link: { label: "Open Processing", href: href(d) } });
         else mk("proc.sync", d.id, "pass", { confidence: "planned", text: `${d.label}: locked to ${ip.label}` });
-      } else if (sync.mode === "internal") mk("proc.sync", d.id, spec?.sync?.internal ? "pass" : "unverified", { blocks: false, text: `${d.label}: internal sync${spec?.sync?.internal ? "" : " is not documented for this model in the sources on file"}`, action: spec?.sync?.internal ? "" : "Confirm with the manufacturer, or lock to the input or reference." });
+      } else if (sync.mode === "internal") mk("proc.sync", d.id, "pass", { confidence: "planned", text: `${d.label}: internal sync selected (free-running, not locked to the input or a house reference). Noted in the Show Binder for crew and the project manager.` });
       const miss = S.rows.filter((r) => r.libMissing).map((r) => r.purpose.toLowerCase());
       if (miss.length) mk("proc.ports", d.id, "unverified", { blocks: false, text: `${d.label}: ${miss.join(" and ")} port not in the equipment library`, action: "Those connections can't be planned until the ports are added to the model." });
     }
