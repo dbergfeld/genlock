@@ -23201,7 +23201,7 @@ ${body}`;
       const d = s.active?.[0] ?? s.depts[0];
       const col = getDept(d)?.color ?? "#9aa4b2";
       const tip = `${s.name}: ${s.label}`;
-      /* a Screens icon opens the Screen systems page and asks for View system or Continue build there (production/auto/screenpick.js); with no screen yet it opens the setup assistant */
+      /* a Screens icon opens the Screen systems page and asks for Continue build or Edit system there (production/auto/screenpick.js); with no screen yet it opens the setup assistant */
       const chipHref = d === "screens" ? Object.keys(file?.ledWalls ?? {}).length ? `#${A().Ku("led", "overview")}?pick=1` : `#${A().Ku("led", "build")}?sec=layout&setup=1` : prodHref(d);
       const kids = [
         h("svg", { key: "i", viewBox: "0 0 24 24", width: 14, height: 14, fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, h("path", { d: SEC_ICON[s.id] ?? SEC_ICON.additional })),
@@ -35914,12 +35914,12 @@ ${body}`;
 
 // production/auto/screenpick.js
 	const PICK_CSS = `
-[data-gla-pick] .ocsd-head h2::after{content:"Choose View system or Continue build";margin-left:12px;font:500 13px Inter,system-ui,sans-serif;color:#8FB6FF}
+[data-gla-pick] .ocsd-head h2::after{content:"Choose Continue build or Edit system";margin-left:12px;font:500 13px Inter,system-ui,sans-serif;color:#8FB6FF}
 .ocsd-act button[data-gla-pick]{outline:2px solid #8FB6FF;outline-offset:2px;animation:gla-pick 1.1s ease-in-out 3}
 @keyframes gla-pick{50%{outline-offset:5px}}
 @media (prefers-reduced-motion:reduce){.ocsd-act button[data-gla-pick]{animation:none}}
 `;
-	const WANT = ["Continue build", "View system"];
+	const WANT = ["Continue build", "Edit system"];
 	const isPick = (hash) => /\/overview\?(?:.*&)?pick=1(?:&|$)/.test(String(hash ?? ""));
 	function watchPick() {
 		if (typeof document === "undefined") return;

@@ -327,7 +327,9 @@ for (const [id, label, fx] of [['H1', 'Goosemas (legacy fixture)', 'test/fixture
 await check('H2', 'Example show: Utility tabs render and the other workspaces still open', async () => {
   await ev(() => window.__glStore().getState().resetToExample());
   await page.waitForTimeout(2500);
-  for (const t of TABS) { await go(`#/production/additional?tab=${t}`, 800); assert(!/This page hit an error|Something went wrong/.test(await text()), `tab ${t} crashed`); }
+  await ev(() => __ut.c('scope', (x) => { for (const d of ['screens', 'rigging', 'cameras', 'switching', 'engineering', 'servers', 'additional']) GLProd.model.addDepartment(x, d); }));
+  await page.waitForTimeout(800);
+  for (const t of TABS) { await go(`#/production/additional?tab=${t}`, 800); assert(!/This page hit an error|Something went wrong/.test(await text()), `tab ${t} crashed`); assert(await page.$('.glp-sys[data-sys="additional"]'), `tab ${t} rendered nothing`); }
   for (const h of ['#/production/cameras', '#/production/screens', '#/production/ppu', '#/production/servers', '#/production/rigging', '#/production/scope', '#/racks/builder', '#/signal/cables']) { await go(h, 900); assert(!/This page hit an error|Something went wrong/.test(await text()), `${h} crashed`); }
 });
 
