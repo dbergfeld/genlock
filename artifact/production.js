@@ -27087,17 +27087,63 @@ ${body}`;
     const o = Object.values(S.M.info).filter((r) => r.over), z = o[0];
     return [o.length === 1 ? `${z.xdName} ${z.portLabel} is over capacity` : `${o.length} ports are over capacity`, `The last ${lsS(z.n - S.M.lim, "tile")} in cable order ${z.n - S.M.lim === 1 ? "is" : "are"} black${o.length > 1 ? " on each of those cables" : ""}. Swapping the tile or the jumper changes nothing.`, `${z.n} tiles need ${lsNum(z.n * M.tilePx)} px. The port carries ${lsNum(ppp)} px, which is ${S.M.lim} tiles. Move the extra tiles to a free port.`, "data"];
   }
-  function LiveSignal() {
+  /* Sources that can reach each processor's active input: the path as patched, plus every cabled input of a router or
+     switcher already on that path (one crosspoint changed). Built from the cable schedule and crosspoints; nothing is assumed. */
+  function lsSources(f, M) {
+    const X = svIndex(f), opts = new Map(), lab = (id) => f.ports?.[id]?.label ?? "port";
+    for (const p of M?.procs ?? []) {
+      if (!p.dev) continue;
+      const act = procSummary(f, p.dev).active;
+      if (!act) continue;
+      const add = (path, xp) => {
+        if (!["source", "external", "bus"].includes(path.end)) return;
+        const id = path.source, label = path.end === "external" ? `${path.iface.provider} (external feed)` : path.end === "bus" ? `${svPortName(f, path.source)} (program)` : svPortName(f, path.source);
+        const o = opts.get(id) ?? { id, label, per: {} };
+        if (!o.per[p.j] || o.per[p.j].xp.length > xp.length) o.per[p.j] = { xp, chain: path.hops.slice().reverse().map((h2) => f.devices?.[h2.device]?.label).filter(Boolean) };
+        opts.set(id, o);
+      };
+      const base = svResolve(f, act.id, f.routes ?? {}, X);
+      add(base, []);
+      for (const hp of base.hops) {
+        if (!(X.isRouter(hp.device) || X.isSwitcher(hp.device))) continue;
+        for (const q2 of X.byDev.get(hp.device) ?? []) {
+          if (q2.dir === "out" || q2.id === hp.in || !X.byDst.has(q2.id)) continue;
+          add(svResolve(f, act.id, { ...f.routes ?? {}, [hp.out]: q2.id }, X), [{ out: hp.out, in: q2.id, text: `${f.devices?.[hp.device]?.label ?? "Router"} ${lab(q2.id)} \u2192 ${lab(hp.out)}` }]);
+        }
+      }
+    }
+    return [...opts.values()].sort((a, b) => a.label.localeCompare(b.label));
+  }
+  /* The live-signal model with a chosen source fed through: processors it reaches get a good input, the rest lose theirs. */
+  function lsWithSource(M, SRC, id) {
+    const o = M && id ? SRC.find((x2) => x2.id === id) : null;
+    if (!o) return M;
+    const real = { ...M.real };
+    const procs = M.procs.map((p) => {
+      if (!p.dev) return p;
+      const r = o.per[p.j];
+      if (r) { delete real[`in${p.j}`]; return { ...p, input: { ok: true, src: o.label, why: [...r.chain.length ? r.chain : [o.label], p.name].join(" \u2192 ") } }; }
+      real[`in${p.j}`] = "input";
+      return { ...p, input: { ok: false, why: `${o.label} has no recorded path to ${p.name}. No cable, or router on its input path, connects them.` } };
+    });
+    const xps = [...new Map(Object.values(o.per).flatMap((r) => r.xp).map((x2) => [x2.out, x2])).values()];
+    const reach = procs.filter((p) => p.dev && o.per[p.j]).map((p) => p.name);
+    const note = reach.length ? `${o.label} \u2192 ${reach.join(" and ")}. ${xps.length ? `What-if crosspoint: ${xps.map((x2) => x2.text).join(", ")}. The show's routing is not changed.` : "This is the source as patched."}` : `${o.label} cannot reach any processor for this screen.`;
+    return { ...M, real, procs, source: o.label, srcNote: note };
+  }
+  function LiveSignal({ wallId } = {}) {
     const f = useFile();
     const sel = A().scrSel;
     const [, bump] = useState(0);
     useEffect(() => sel?.sub?.(() => bump((n) => n + 1)), []);
     const q = new URLSearchParams(location.hash.split("?")[1] ?? "");
     const walls = Object.values(f.ledWalls ?? {});
-    const wid = (q.get("screen") && f.ledWalls?.[q.get("screen")] ? q.get("screen") : null) ?? (f.ledWalls?.[sel?.get?.(f.show?.id)] ? sel.get(f.show.id) : walls[0]?.id);
-    const M = useMemo(() => wid ? lsModel(f, wid) : null, [f, wid]);
-    const [st, setSt] = useState({ off: {}, mode: "trace", why: false, bits: null, sel: null, port: null, lib: null });
-    useEffect(() => { setSt((s) => ({ ...s, off: {}, sel: null, port: null, lib: null, bits: null })); }, [wid]);
+    const wid = (wallId && f.ledWalls?.[wallId] ? wallId : null) ?? (q.get("screen") && f.ledWalls?.[q.get("screen")] ? q.get("screen") : null) ?? (f.ledWalls?.[sel?.get?.(f.show?.id)] ? sel.get(f.show.id) : walls[0]?.id);
+    const M0 = useMemo(() => wid ? lsModel(f, wid) : null, [f, wid]);
+    const SRC = useMemo(() => { try { return M0 ? lsSources(f, M0) : []; } catch { return []; } }, [f, M0]);
+    const [st, setSt] = useState({ off: {}, mode: "trace", why: false, bits: null, sel: null, port: null, lib: null, src: null });
+    useEffect(() => { setSt((s) => ({ ...s, off: {}, sel: null, port: null, lib: null, bits: null, src: null })); }, [wid]);
+    const M = lsWithSource(M0, SRC, st.src);
     if (!walls.length) return h("div", { className: "glp-panel" }, h("p", { className: "glp-faint" }, "No screens in this show yet."));
     if (!M) return h("div", { className: "glp-panel" }, h("p", { className: "glp-faint" }, "This screen has no data plan yet."), h(LinkBtn, { to: scrHref("data", "data", { screen: wid }) }, "Open the data plan"));
     const ppp = st.bits ? LS_BITS.find((b) => b[0] === st.bits)[1] : M.ppp;
@@ -27148,7 +27194,7 @@ ${body}`;
     // trace
     const run = T?.s != null ? S.info[T.s] : null, viaB = run && T.i > run.a && T.i >= run.b, steps = [];
     const add = (t, ok, d, bad) => steps.push({ t, ok, d: ok ? d : bad });
-    add(M.source ? `Source · ${M.source}` : "Source", !off.src && M.procs.some((p) => !off[`in${p.j}`]), "Sending picture", M.procs.every((p) => off[`in${p.j}`]) ? "No input path recorded" : "Not sending");
+    add(M.source ? `Source · ${M.source}` : "Source", !off.src && M.procs.some((p) => !off[`in${p.j}`]), M.srcNote ? `Sending picture \u00B7 ${M.procs.find((p) => !off[`in${p.j}`] && p.input?.ok)?.input?.why ?? ""}` : "Sending picture", M.procs.every((p) => off[`in${p.j}`]) ? "No input path recorded" : "Not sending");
     if (!run) add("XD port", false, "", "This tile is not on any data string");
     else {
       const xdK = viaB ? run.B.xd : run.xd, f0 = S.F[xdK], pj = f0.by ?? 0, pn = M.procs[pj];
@@ -27182,9 +27228,13 @@ ${body}`;
       h("button", { type: "button", className: "glls-pwr", onClick: () => toggle(`p${p.j}`), disabled: !!M.real[`p${p.j}`], "aria-label": `${p.name}, power ${on ? "off" : "on"}` }, "Power")); };
     return h("div", { className: "glls" },
       h("div", { className: "glls-top" },
-        h("div", null, h("div", { className: "glp-row" }, h("h3", { style: { margin: 0 } }, `Live signal \u00B7 ${M.w.name}`), walls.length > 1 && h("select", { value: wid, "aria-label": "Screen", onChange: (e) => { sel?.set?.(f.show.id, e.target.value); const sp = new URLSearchParams(location.hash.split("?")[1] ?? ""); sp.set("screen", e.target.value); location.replace("#" + location.hash.slice(1).split("?")[0] + "?" + sp); } }, walls.map((w) => h("option", { key: w.id, value: w.id }, w.name)))),
-          h("p", { className: "glp-dim", style: { margin: "2px 0 0" } }, `Your data plan, plugged in and powered up. ${M.D.tileName ?? ""}, ${M.C} \u00D7 ${M.R}, ${lsNum(M.C * Math.sqrt(M.tilePx * M.mm[0] / M.mm[1]))} \u00D7 ${lsNum(M.R * Math.sqrt(M.tilePx * M.mm[1] / M.mm[0]))} px. What-if faults stay in this view; the show is not changed.`)),
+        h("div", null, h("div", { className: "glp-row" }, h("h3", { style: { margin: 0 } }, `Live signal \u00B7 ${M.w.name}`), walls.length > 1 && !wallId && h("select", { value: wid, "aria-label": "Screen", onChange: (e) => { sel?.set?.(f.show.id, e.target.value); const sp = new URLSearchParams(location.hash.split("?")[1] ?? ""); sp.set("screen", e.target.value); location.replace("#" + location.hash.slice(1).split("?")[0] + "?" + sp); } }, walls.map((w) => h("option", { key: w.id, value: w.id }, w.name)))),
+          h("p", { className: "glp-dim", style: { margin: "2px 0 0" } }, `Your data plan, plugged in and powered up. ${M.D.tileName ?? ""}, ${M.C} \u00D7 ${M.R}, ${lsNum(M.C * Math.sqrt(M.tilePx * M.mm[0] / M.mm[1]))} \u00D7 ${lsNum(M.R * Math.sqrt(M.tilePx * M.mm[1] / M.mm[0]))} px. What-if faults stay in this view; the show is not changed.`), M.srcNote && h("p", { className: "glp-dim", role: "status", style: { margin: "4px 0 0", color: "#8fb6ff" } }, M.srcNote)),
         h("div", { className: "glls-ctl" },
+          h("div", null, h("span", null, "Signal source"), h("select", { value: st.src ?? "", "aria-label": "Signal source", style: { minHeight: 34, maxWidth: 300, background: "#10151b", color: "#e7ecf2", border: "1px solid #222a34", borderRadius: 8, padding: "0 8px", font: "inherit" }, onChange: (e) => setSt((s) => ({ ...s, src: e.target.value || null, lib: null })) },
+            h("option", { value: "" }, (() => { const pt = SRC.find((o) => Object.values(o.per).some((r) => !r.xp.length))?.label ?? M0.source; return `As patched${pt ? ` \u00B7 ${pt}` : " \u00B7 no source recorded"}`; })()),
+            SRC.map((o) => h("option", { key: o.id, value: o.id }, `${o.label}${Object.values(o.per).some((r) => r.xp.length) ? " \u00B7 via crosspoint" : ""}`)),
+            !SRC.length && h("option", { value: "", disabled: true }, "No source is cabled to this screen's processors"))),
           h("div", null, h("span", null, "Port capacity"), h("div", { className: "glls-segs" }, seg(!st.bits, `As planned \u00B7 ${lsNum(M.ppp)} px`, () => setSt((s) => ({ ...s, bits: null })), "plan"), LS_BITS.map(([b, v]) => seg(st.bits === b, `${b}-bit`, () => setSt((s) => ({ ...s, bits: b, lib: null })), b)))),
           h("div", null, h("span", null, "On the wall"), h("div", { className: "glls-segs" }, seg(!st.look, "Test pattern", () => setSt((s) => ({ ...s, look: false }))), seg(!!st.look, "Show look", () => setSt((s) => ({ ...s, look: true }))))),
           h("div", null, h("span", null, "View"), h("div", { className: "glls-segs" }, seg(!st.why, "From the house", () => setSt((s) => ({ ...s, why: false }))), seg(st.why, "Signal overlay", () => setSt((s) => ({ ...s, why: true }))))))),
@@ -28643,6 +28693,8 @@ ${body}`;
   lifecycle_exports.issueSections = issueSections;
 
   /*glu:utility:end*/
+  GLProd.liveSignal = LiveSignal;
+  LiveSignal.sources = lsSources;
   GLProd.sec = { TABS: SEC_TABS, RigScreenReq, CamControl, ServerClass, ScreenAssoc, rigFacts: screenRigFacts, cableEvidence };
   GLProd.nav = { Side: NavSide, tree: navTree, active: navActive };
   GLProd.seat = { Btn: SeatBtn, Viewer: SeatViewer, generate: seatGenerate, defaults: seatDefaults, eye: seatEye, metrics: seatMetrics };
