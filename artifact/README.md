@@ -17,7 +17,7 @@ Live baseline (`1797893097-296d`):
 | app.js | cc2019a0011adc138589538eb0c540a69d22d324e0c2bfa87d48349dc2d5330f |
 | production.js | 843d2ff8d56de8000c01c9b613c80a9edaba1d986120afa895ada95568b25c7d |
 
-Utility & Support (shared infrastructure), not yet published to the live artifact: the baseline above plus
+Utility & Support (shared infrastructure), published 2026-12-22 as live version `1797898166-f10a`: the baseline above plus
 `node tools/apply-utility.mjs` (injects `src/utility/*.js` into `production.js`; one anchored patch in `app.js`
 exposes the inventory catalog). Development report: `docs/utility-support-report.md`.
 

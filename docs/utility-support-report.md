@@ -102,7 +102,6 @@ assigned, beltpack and headset counted); the template library; existing shows un
 
 ## Remaining limitations
 
-- Not published: the live public artifact still runs the baseline. Publishing is a separate, explicit step.
 - PoE budgets, switch backplane and power figures are not in the library records, so they are reported as
   missing evidence, never computed. Distro outlet counts depend on what is entered in Rack power.
 - Generic demo/legacy profiles carry no verification data; needs on those units show as "not documented" until a
@@ -126,6 +125,8 @@ assigned, beltpack and headset counted); the template library; existing shows un
 | Now | **8.7 / 10** |
 | Target | 9.2 / 10 |
 
-Gap to 9.2: publishing and a run on real production shows, PoE budget and intercom channel capacity in the library,
+Published 2026-12-22 as live version `1797898166-f10a`.
+
+Gap to 9.2: a run on real production shows, PoE budget and intercom channel capacity in the library,
 port-level assignment for network and power, and multi-group automatic association. Operations workspaces were not
 touched, as instructed.
