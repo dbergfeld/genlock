@@ -62,11 +62,23 @@ for (const b of BUILDS) {
   });
 }
 
-test('LITE-BMD-UHD: the 2 RU Constellation 8K and both decks are racked; only CCU 5-8 are not', () => {
+test('LITE-BMD-UHD: the 2 RU Constellation 8K and both decks are racked; only the system computer is not', () => {
   const pkg = build(BUILDS[0]);
   const left = pkg.racks[0];
   const sw = left.devices.find((d) => /Constellation 8K/.test(d.label));
   assert.equal(left.profiles[sw.profileId].ru, 2);
   assert.equal(sw.rack.ru, 10);
-  assert.deepEqual(pkg.devices.map((d) => d.label), ['CCU 5', 'CCU 6', 'CCU 7', 'CCU 8']);
+  assert.deepEqual(pkg.devices.map((d) => d.label), ['System computer']);
+});
+
+test('LITE-BMD-UHD: owner-confirmed details', () => {
+  const [left, right] = build(BUILDS[0]).racks;
+  const bnc = left.panels.find((p) => /^BNC 32/.test(p.name));
+  const count = (re, dir, signal) => bnc.connectors.filter((c) => re.test(c.label) && c.direction === dir && c.signal === signal).length;
+  assert.deepEqual([count(/^RTR IN/, 'in', 'SDI'), count(/^RTR OUT/, 'out', 'SDI'), count(/^REF OUT/, 'out', 'REF'), count(/^SW IN/, 'in', 'SDI'), count(/^SW OUT/, 'out', 'SDI')], [12, 12, 4, 2, 2]);
+  assert.equal(bnc.connectors.length, 32);
+  assert.deepEqual(right.devices.filter((d) => /^CCU/.test(d.label)).map((d) => [d.label.slice(0, 5), d.rack.ru, d.rack.side]), [['CCU 5', 13, 'front'], ['CCU 6', 10, 'front'], ['CCU 7', 8, 'front'], ['CCU 8', 6, 'front']]);
+  const name = (re) => left.profiles[left.devices.find((d) => re.test(d.label)).profileId].name;
+  assert.match(name(/^Videohub/), /12G/);
+  assert.match(name(/^Network switch/), /PoE/);
 });
