@@ -202,8 +202,8 @@ Signal inputs,LITE-BMD-UHD LEFT BAY,"BNC 32 patch · router, reference, switcher
 Signal inputs,LITE-BMD-UHD LEFT BAY,"BNC 32 patch · router, reference, switcher",U23-24 rear,A12 · RTR IN 12,in,BNC,Owner (count); position in panel: CONFIRM,
 Signal inputs,LITE-BMD-UHD LEFT BAY,"BNC 32 patch · router, reference, switcher",U23-24 rear,B13 · SW IN 1,in,BNC,Owner (count); position in panel: CONFIRM,Assignable in the Blackmagic software on the system computer.
 Signal inputs,LITE-BMD-UHD LEFT BAY,"BNC 32 patch · router, reference, switcher",U23-24 rear,B14 · SW IN 2,in,BNC,Owner (count); position in panel: CONFIRM,Assignable in the Blackmagic software on the system computer.
-Signal inputs,LITE-BMD-UHD LEFT BAY,"D-series 8 patch · network, audio, comms",U1 rear,A3 · AUDIO IN 1,in,XLR 3,Owner (count); position in panel and connector: CONFIRM,
-Signal inputs,LITE-BMD-UHD LEFT BAY,"D-series 8 patch · network, audio, comms",U1 rear,A4 · AUDIO IN 2,in,XLR 3,Owner (count); position in panel and connector: CONFIRM,
+Signal inputs,LITE-BMD-UHD LEFT BAY,"D-series 8 patch · network, audio, comms",U1 rear,A3 · AUDIO IN 1,in,XLR 3,Owner (count); position in panel: CONFIRM,
+Signal inputs,LITE-BMD-UHD LEFT BAY,"D-series 8 patch · network, audio, comms",U1 rear,A4 · AUDIO IN 2,in,XLR 3,Owner (count); position in panel: CONFIRM,
 Signal outputs,LITE-BMD-UHD LEFT BAY,Rack monitor L,U23-28 front,SDI loop out,out,BNC,CONFIRM ON RACK,"Drawing says only ""Rack monitor"". Loop, network and AC inlet to confirm."
 Signal outputs,LITE-BMD-UHD LEFT BAY,Audio monitor,U22 front,SDI loop out,out,BNC,CONFIRM ON RACK,"Ports are the published Audio Monitor 12G G3. The drawing says only ""Audio monitor"": confirm the model."
 Signal outputs,LITE-BMD-UHD LEFT BAY,Audio monitor,U22 front,HDMI out,out,HDMI,CONFIRM ON RACK,"Ports are the published Audio Monitor 12G G3. The drawing says only ""Audio monitor"": confirm the model."
@@ -393,8 +393,8 @@ Signal outputs,LITE-BMD-UHD LEFT BAY,"BNC 32 patch · router, reference, switche
 Signal outputs,LITE-BMD-UHD LEFT BAY,"BNC 32 patch · router, reference, switcher",U23-24 rear,B12 · RTR OUT 12,out,BNC,Owner (count); position in panel: CONFIRM,
 Signal outputs,LITE-BMD-UHD LEFT BAY,"BNC 32 patch · router, reference, switcher",U23-24 rear,B15 · SW OUT 1,out,BNC,Owner (count); position in panel: CONFIRM,Assignable in the Blackmagic software on the system computer.
 Signal outputs,LITE-BMD-UHD LEFT BAY,"BNC 32 patch · router, reference, switcher",U23-24 rear,B16 · SW OUT 2,out,BNC,Owner (count); position in panel: CONFIRM,Assignable in the Blackmagic software on the system computer.
-Signal outputs,LITE-BMD-UHD LEFT BAY,"D-series 8 patch · network, audio, comms",U1 rear,A5 · AUDIO OUT 1,out,XLR 3,Owner (count); position in panel and connector: CONFIRM,
-Signal outputs,LITE-BMD-UHD LEFT BAY,"D-series 8 patch · network, audio, comms",U1 rear,A6 · AUDIO OUT 2,out,XLR 3,Owner (count); position in panel and connector: CONFIRM,
+Signal outputs,LITE-BMD-UHD LEFT BAY,"D-series 8 patch · network, audio, comms",U1 rear,A5 · AUDIO OUT 1,out,XLR 3,Owner (count); position in panel: CONFIRM,
+Signal outputs,LITE-BMD-UHD LEFT BAY,"D-series 8 patch · network, audio, comms",U1 rear,A6 · AUDIO OUT 2,out,XLR 3,Owner (count); position in panel: CONFIRM,
 Network,LITE-BMD-UHD LEFT BAY,Rack monitor L,U23-28 front,Ethernet,in/out,RJ45,CONFIRM ON RACK,"Drawing says only ""Rack monitor"". Loop, network and AC inlet to confirm."
 Network,LITE-BMD-UHD LEFT BAY,Audio monitor,U22 front,Ethernet,in/out,RJ45,CONFIRM ON RACK,"Ports are the published Audio Monitor 12G G3. The drawing says only ""Audio monitor"": confirm the model."
 Network,LITE-BMD-UHD LEFT BAY,Videohub 40x40,U19-20 front,Ethernet,in/out,RJ45,Model: owner. Ports: app library (cites maker spec),"12G 40x40 confirmed by the owner (the tech sheet says 80x). Two internal AC supplies, 46.5 W max."
@@ -453,8 +453,8 @@ Network,LITE-BMD-UHD RIGHT BAY,CCU 8 (when needed),U6-7 front,LAN,in/out,RJ45,CO
 Network,LITE-BMD-UHD RIGHT BAY,CCU 8 (when needed),U6-7 front,LAN trunk,in/out,RJ45,CONFIRM ON RACK,"The drawing says only ""CCU"". The AK-UCU600 is the CCU on the Lite-BMD-HD1 order; swap the definition if the show carries another. 500 W includes the camera head."
 Network,LITE-BMD-UHD RIGHT BAY,openGear frame,U3-4 front,Ethernet,in/out,RJ45,CONFIRM ON RACK,"Card load is not documented, so card connectors are not listed. Frame reference count and second supply to confirm."
 Network,,System computer,NOT PLACED,Ethernet,in/out,RJ45,CONFIRM ON RACK,"Inside the rack, per the owner; runs the Blackmagic control software. Model, height, position and display/USB connections are not documented."
-Network,LITE-BMD-UHD LEFT BAY,"D-series 8 patch · network, audio, comms",U1 rear,A1 · NET 1,in/out,etherCON,Owner (count); position in panel and connector: CONFIRM,
-Network,LITE-BMD-UHD LEFT BAY,"D-series 8 patch · network, audio, comms",U1 rear,A2 · NET 2,in/out,etherCON,Owner (count); position in panel and connector: CONFIRM,
+Network,LITE-BMD-UHD LEFT BAY,"D-series 8 patch · network, audio, comms",U1 rear,A1 · NET 1,in/out,etherCON,Owner (count); position in panel: CONFIRM,
+Network,LITE-BMD-UHD LEFT BAY,"D-series 8 patch · network, audio, comms",U1 rear,A2 · NET 2,in/out,etherCON,Owner (count); position in panel: CONFIRM,
 Reference,LITE-BMD-UHD LEFT BAY,Videohub 40x40,U19-20 front,Ref in,in,BNC,Model: owner. Ports: app library (cites maker spec),"12G 40x40 confirmed by the owner (the tech sheet says 80x). Two internal AC supplies, 46.5 W max."
 Reference,LITE-BMD-UHD LEFT BAY,Videohub 40x40,U19-20 front,Ref loop out,out,BNC,Model: owner. Ports: app library (cites maker spec),"12G 40x40 confirmed by the owner (the tech sheet says 80x). Two internal AC supplies, 46.5 W max."
 Reference,LITE-BMD-UHD LEFT BAY,Waveform LV5350,U16-18 front,Ext ref (loop) 1,in/out,BNC,App library (cites maker spec),Runs on DC: needs its external mains adapter.
@@ -511,5 +511,5 @@ Reference,LITE-BMD-UHD LEFT BAY,"BNC 32 patch · router, reference, switcher",U2
 "Control, comms, camera",LITE-BMD-UHD RIGHT BAY,CCU 8 (when needed),U6-7 front,Camera fiber,in/out,SMPTE 311,CONFIRM ON RACK,"The drawing says only ""CCU"". The AK-UCU600 is the CCU on the Lite-BMD-HD1 order; swap the definition if the show carries another. 500 W includes the camera head."
 "Control, comms, camera",LITE-BMD-UHD RIGHT BAY,CCU 8 (when needed),U6-7 front,ROP remote,in/out,Multipin,CONFIRM ON RACK,"The drawing says only ""CCU"". The AK-UCU600 is the CCU on the Lite-BMD-HD1 order; swap the definition if the show carries another. 500 W includes the camera head."
 "Control, comms, camera",LITE-BMD-UHD RIGHT BAY,CCU 8 (when needed),U6-7 front,Comm / tally,in/out,Multipin,CONFIRM ON RACK,"The drawing says only ""CCU"". The AK-UCU600 is the CCU on the Lite-BMD-HD1 order; swap the definition if the show carries another. 500 W includes the camera head."
-"Control, comms, camera",LITE-BMD-UHD LEFT BAY,"D-series 8 patch · network, audio, comms",U1 rear,A7 · COMMS 1,in/out,XLR 3,Owner (count); position in panel and connector: CONFIRM,
-"Control, comms, camera",LITE-BMD-UHD LEFT BAY,"D-series 8 patch · network, audio, comms",U1 rear,A8 · COMMS 2,in/out,XLR 3,Owner (count); position in panel and connector: CONFIRM,
+"Control, comms, camera",LITE-BMD-UHD LEFT BAY,"D-series 8 patch · network, audio, comms",U1 rear,A7 · COMMS 1,in/out,XLR 3,Owner (count); position in panel: CONFIRM,
+"Control, comms, camera",LITE-BMD-UHD LEFT BAY,"D-series 8 patch · network, audio, comms",U1 rear,A8 · COMMS 2,in/out,XLR 3,Owner (count); position in panel: CONFIRM,

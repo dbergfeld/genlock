@@ -67,7 +67,7 @@ const ccus = (top) => [0, 1, 2, 3].map((i) => ['ccu', `CCU ${i + 1}`, top + i * 
 // The 32 positions the owner listed. The split is theirs; the order on the panel is assumed.
 const run = (n, label, direction, signal) => Array.from({ length: n }, (_, i) => ({ label: `${label} ${i + 1}`, direction, signal }));
 const BNC32 = [...run(12, 'RTR IN', 'in', 'SDI'), ...run(4, 'REF OUT', 'out', 'REF'), ...run(12, 'RTR OUT', 'out', 'SDI'), ...run(2, 'SW IN', 'in', 'SDI'), ...run(2, 'SW OUT', 'out', 'SDI')];
-// D-series 8: what it carries is the owner's; the order and the connector types are assumed.
+// D-series 8: contents and connector types are the owner's; the order is assumed.
 const D8 = [...run(2, 'NET', 'bidi', 'NETWORK').map((x) => ({ ...x, connector: 'etherCON' })), ...[...run(2, 'AUDIO IN', 'in', 'AUDIO'), ...run(2, 'AUDIO OUT', 'out', 'AUDIO'), ...run(2, 'COMMS', 'bidi', 'INTERCOM')].map((x) => ({ ...x, connector: 'XLR 3' }))];
 
 export const BUILDS = [
@@ -194,7 +194,7 @@ export function schedule(pkg) {
   for (const t of pkg.racks) for (const pp of t.panels) for (const c of pp.connectors) {
     const io = c.label !== 'TBC';
     const owner = !/^Video I\/O/.test(pp.name);
-    rows.push([io ? group({ dir: c.direction, signal: c.signal }) : 'Unassigned panel positions', t.name, pp.name, `U${pp.at}${pp.ru > 1 ? `-${pp.at + pp.ru - 1}` : ''} rear`, `${c.key} · ${c.label}`, c.direction === 'bidi' ? 'in/out' : c.direction, c.connector === 'Custom' ? 'TO CONFIRM' : c.connector, io ? `${owner ? 'Owner' : 'Tech sheet'} (count); position in panel${/^D-series/.test(pp.name) ? ' and connector' : ''}: CONFIRM` : BASIS.confirm, /^SW /.test(c.label) ? 'Assignable in the Blackmagic software on the system computer.' : '']);
+    rows.push([io ? group({ dir: c.direction, signal: c.signal }) : 'Unassigned panel positions', t.name, pp.name, `U${pp.at}${pp.ru > 1 ? `-${pp.at + pp.ru - 1}` : ''} rear`, `${c.key} · ${c.label}`, c.direction === 'bidi' ? 'in/out' : c.direction, c.connector === 'Custom' ? 'TO CONFIRM' : c.connector, io ? `${owner ? 'Owner' : 'Tech sheet'} (count); position in panel: CONFIRM` : BASIS.confirm, /^SW /.test(c.label) ? 'Assignable in the Blackmagic software on the system computer.' : '']);
   }
   const order = [...GROUPS, 'Unassigned panel positions'];
   return rows.map((r, i) => [r, i]).sort((a, b) => order.indexOf(a[0][0]) - order.indexOf(b[0][0]) || a[1] - b[1]).map(([r]) => r);
