@@ -1,0 +1,7601 @@
+{
+ "id": "lbhd-0001",
+ "kind": "package",
+ "name": "LITE-BMD-HD",
+ "notes": "LITE-HD-1 to HD-4. 12 IN / 16 OUT on the rear panel, 4 camera chains. Loose devices need a rack position. No internal wiring or power feeds: not documented.",
+ "savedAt": "2027-01-01T00:00:00.000Z",
+ "source": {
+  "show": "",
+  "showId": ""
+ },
+ "profiles": {
+  "lite-bmd-deckhd": {
+   "id": "lite-bmd-deckhd",
+   "cat": "Record & monitoring",
+   "kind": "deck",
+   "name": "Blackmagic HyperDeck Studio HD Mini",
+   "model": "",
+   "ru": 1,
+   "width": 0.33,
+   "w": 50,
+   "lb": null,
+   "est": false,
+   "rows": [
+    [
+     "Rack units",
+     "1 RU"
+    ],
+    [
+     "Ports from",
+     "Model: tech sheet. Ports: maker or app library"
+    ]
+   ],
+   "notes": "Tech sheet says three \"Hyperdeck mini\"; the drawing has room for two. Ref in is from the app record. Confirm generation.",
+   "io": null,
+   "panel": null,
+   "ports": {
+    "tpl": "Blackmagic HyperDeck Studio HD Mini",
+    "ins": [
+     "SDI in · BNC",
+     "Ref in · BNC",
+     "AC in · IEC C14"
+    ],
+    "outs": [
+     "SDI out · BNC",
+     "HDMI out · HDMI"
+    ],
+    "net": [
+     "Ethernet · RJ45"
+    ]
+   }
+  }
+ },
+ "racks": [
+  {
+   "id": "lbhd-0002",
+   "kind": "rack-template",
+   "name": "LITE-BMD-HD",
+   "savedAt": "2027-01-01T00:00:00.000Z",
+   "rack": {
+    "ru": 28,
+    "caseProfile": "FLYPACK WORKSTATION · 28 RU",
+    "zone": "videoWorld"
+   },
+   "profiles": {
+    "lite-bmd-monitor": {
+     "id": "lite-bmd-monitor",
+     "cat": "Record & monitoring",
+     "kind": "rackmon",
+     "name": "Rack monitor 6 RU (model to confirm)",
+     "model": "",
+     "ru": 6,
+     "width": 1,
+     "w": null,
+     "lb": null,
+     "est": true,
+     "rows": [
+      [
+       "Rack units",
+       "6 RU"
+      ],
+      [
+       "Ports from",
+       "CONFIRM ON RACK"
+      ]
+     ],
+     "notes": "Drawing says only \"Rack monitor\". Loop, network and AC inlet to confirm.",
+     "io": null,
+     "panel": null,
+     "ports": {
+      "tpl": "Rack monitor 6 RU (model to confirm)",
+      "ins": [
+       "SDI in · BNC",
+       "AC in · IEC C14"
+      ],
+      "outs": [
+       "SDI loop out · BNC"
+      ],
+      "net": [
+       "Ethernet · RJ45"
+      ]
+     }
+    },
+    "lite-bmd-audio": {
+     "id": "lite-bmd-audio",
+     "cat": "Record & monitoring",
+     "kind": "audiomon",
+     "name": "Blackmagic Audio Monitor 12G",
+     "model": "",
+     "ru": 1,
+     "width": 1,
+     "w": 55,
+     "lb": null,
+     "est": true,
+     "rows": [
+      [
+       "Rack units",
+       "1 RU"
+      ],
+      [
+       "Ports from",
+       "CONFIRM ON RACK"
+      ]
+     ],
+     "notes": "Ports are the published Audio Monitor 12G G3. The drawing says only \"Audio monitor\": confirm the model.",
+     "io": null,
+     "panel": null,
+     "ports": {
+      "tpl": "Blackmagic Audio Monitor 12G",
+      "ins": [
+       "SDI in · BNC",
+       "Analog in L · XLR 3",
+       "Analog in R · XLR 3",
+       "AES in · XLR 3",
+       "AC in · IEC C14"
+      ],
+      "outs": [
+       "SDI loop out · BNC",
+       "HDMI out · HDMI"
+      ],
+      "net": [
+       "Ethernet · RJ45"
+      ]
+     }
+    },
+    "lite-bmd-hub40": {
+     "id": "lite-bmd-hub40",
+     "cat": "Routing",
+     "kind": "router",
+     "name": "Blackmagic Smart Videohub 40x40",
+     "model": "",
+     "ru": 2,
+     "width": 1,
+     "w": null,
+     "lb": null,
+     "est": false,
+     "rows": [
+      [
+       "Rack units",
+       "2 RU"
+      ],
+      [
+       "Ports from",
+       "Model: tech sheet. Ports: maker or app library"
+      ]
+     ],
+     "notes": "40x router per the tech sheet; drawn as the legacy Smart Videohub 40x40. Confirm generation (6G or 12G).",
+     "io": [
+      40,
+      40
+     ],
+     "panel": null,
+     "ports": {
+      "tpl": "Blackmagic Smart Videohub 40x40",
+      "ins": [
+       "In 1 · BNC",
+       "In 2 · BNC",
+       "In 3 · BNC",
+       "In 4 · BNC",
+       "In 5 · BNC",
+       "In 6 · BNC",
+       "In 7 · BNC",
+       "In 8 · BNC",
+       "In 9 · BNC",
+       "In 10 · BNC",
+       "In 11 · BNC",
+       "In 12 · BNC",
+       "In 13 · BNC",
+       "In 14 · BNC",
+       "In 15 · BNC",
+       "In 16 · BNC",
+       "In 17 · BNC",
+       "In 18 · BNC",
+       "In 19 · BNC",
+       "In 20 · BNC",
+       "In 21 · BNC",
+       "In 22 · BNC",
+       "In 23 · BNC",
+       "In 24 · BNC",
+       "In 25 · BNC",
+       "In 26 · BNC",
+       "In 27 · BNC",
+       "In 28 · BNC",
+       "In 29 · BNC",
+       "In 30 · BNC",
+       "In 31 · BNC",
+       "In 32 · BNC",
+       "In 33 · BNC",
+       "In 34 · BNC",
+       "In 35 · BNC",
+       "In 36 · BNC",
+       "In 37 · BNC",
+       "In 38 · BNC",
+       "In 39 · BNC",
+       "In 40 · BNC",
+       "Ref in · BNC",
+       "AC in · IEC C14"
+      ],
+      "outs": [
+       "Out 1 · BNC",
+       "Out 2 · BNC",
+       "Out 3 · BNC",
+       "Out 4 · BNC",
+       "Out 5 · BNC",
+       "Out 6 · BNC",
+       "Out 7 · BNC",
+       "Out 8 · BNC",
+       "Out 9 · BNC",
+       "Out 10 · BNC",
+       "Out 11 · BNC",
+       "Out 12 · BNC",
+       "Out 13 · BNC",
+       "Out 14 · BNC",
+       "Out 15 · BNC",
+       "Out 16 · BNC",
+       "Out 17 · BNC",
+       "Out 18 · BNC",
+       "Out 19 · BNC",
+       "Out 20 · BNC",
+       "Out 21 · BNC",
+       "Out 22 · BNC",
+       "Out 23 · BNC",
+       "Out 24 · BNC",
+       "Out 25 · BNC",
+       "Out 26 · BNC",
+       "Out 27 · BNC",
+       "Out 28 · BNC",
+       "Out 29 · BNC",
+       "Out 30 · BNC",
+       "Out 31 · BNC",
+       "Out 32 · BNC",
+       "Out 33 · BNC",
+       "Out 34 · BNC",
+       "Out 35 · BNC",
+       "Out 36 · BNC",
+       "Out 37 · BNC",
+       "Out 38 · BNC",
+       "Out 39 · BNC",
+       "Out 40 · BNC",
+       "Ref loop out · BNC"
+      ],
+      "net": [
+       "Ethernet · RJ45"
+      ]
+     }
+    },
+    "lite-bmd-behringer": {
+     "id": "lite-bmd-behringer",
+     "cat": "Comms",
+     "kind": "audioconv",
+     "name": "Behringer ULTRALINK PRO MX882",
+     "model": "",
+     "ru": 1,
+     "width": 1,
+     "w": 15,
+     "lb": null,
+     "est": true,
+     "rows": [
+      [
+       "Rack units",
+       "1 RU"
+      ],
+      [
+       "Ports from",
+       "CONFIRM ON RACK"
+      ]
+     ],
+     "notes": "Drawing says \"Behringer 8-channel\"; ports are the app record for the MX882.",
+     "io": null,
+     "panel": null,
+     "ports": {
+      "tpl": "Behringer ULTRALINK PRO MX882",
+      "ins": [
+       "Main in L · XLR 3",
+       "Main in R · XLR 3",
+       "Ch in 1 · XLR 3",
+       "Ch in 2 · XLR 3",
+       "Ch in 3 · XLR 3",
+       "Ch in 4 · XLR 3",
+       "Ch in 5 · 1/4\" TRS",
+       "Ch in 6 · 1/4\" TRS",
+       "AC in · IEC C14"
+      ],
+      "outs": [
+       "Main out L · XLR 3",
+       "Main out R · XLR 3",
+       "Ch out 1 · XLR 3",
+       "Ch out 2 · XLR 3",
+       "Ch out 3 · XLR 3",
+       "Ch out 4 · XLR 3",
+       "Ch out 5 · 1/4\" TRS",
+       "Ch out 6 · 1/4\" TRS"
+      ],
+      "net": []
+     }
+    },
+    "lite-bmd-leader": {
+     "id": "lite-bmd-leader",
+     "cat": "Record & monitoring",
+     "kind": "rackmon",
+     "name": "Leader LV5350 waveform monitor",
+     "model": "",
+     "ru": 3,
+     "width": 0.5,
+     "w": 60,
+     "lb": null,
+     "est": false,
+     "rows": [
+      [
+       "Rack units",
+       "3 RU"
+      ],
+      [
+       "Ports from",
+       "App library (cites maker spec)"
+      ]
+     ],
+     "notes": "Runs on DC: needs its external mains adapter.",
+     "io": null,
+     "panel": null,
+     "ports": {
+      "tpl": "Leader LV5350 waveform monitor",
+      "ins": [
+       "SDI in 1 · BNC",
+       "SDI in 2 · BNC",
+       "DC in 10-18V · Custom"
+      ],
+      "outs": [
+       "SDI out 1 · BNC",
+       "SDI out 2 · BNC"
+      ],
+      "net": [
+       "Ext ref (loop) 1 · BNC",
+       "Ext ref (loop) 2 · BNC",
+       "Ethernet · RJ45"
+      ]
+     }
+    },
+    "lite-bmd-buttons": {
+     "id": "lite-bmd-buttons",
+     "cat": "Routing",
+     "kind": "buttons",
+     "name": "Videohub button panel (model to confirm)",
+     "model": "",
+     "ru": 1,
+     "width": 1,
+     "w": null,
+     "lb": null,
+     "est": true,
+     "rows": [
+      [
+       "Rack units",
+       "1 RU"
+      ],
+      [
+       "Ports from",
+       "CONFIRM ON RACK"
+      ]
+     ],
+     "notes": "Ports are the app record for the Videohub Smart Control Pro. Powered by PoE, so the switch port must supply it.",
+     "io": null,
+     "panel": null,
+     "ports": {
+      "tpl": "Videohub button panel (model to confirm)",
+      "ins": [],
+      "outs": [],
+      "net": [
+       "Ethernet in (PoE) · RJ45",
+       "Ethernet out · RJ45"
+      ]
+     }
+    },
+    "lite-bmd-rop": {
+     "id": "lite-bmd-rop",
+     "cat": "Rack hardware",
+     "kind": "shelf",
+     "name": "Four-ROP tray",
+     "model": "",
+     "ru": 3,
+     "width": 1,
+     "w": null,
+     "lb": null,
+     "est": true,
+     "rows": [
+      [
+       "Rack units",
+       "3 RU"
+      ],
+      [
+       "Ports from",
+       "CONFIRM ON RACK"
+      ]
+     ],
+     "notes": "One remote cable per ROP to its CCU. Connector to confirm.",
+     "io": null,
+     "panel": null,
+     "ports": {
+      "tpl": "Four-ROP tray",
+      "ins": [],
+      "outs": [],
+      "net": [
+       "ROP remote 1 · Multipin",
+       "ROP remote 2 · Multipin",
+       "ROP remote 3 · Multipin",
+       "ROP remote 4 · Multipin"
+      ]
+     }
+    },
+    "lite-bmd-atemhd": {
+     "id": "lite-bmd-atemhd",
+     "cat": "Switching",
+     "kind": "switcher",
+     "name": "Blackmagic ATEM 2 M/E Constellation HD",
+     "model": "",
+     "ru": 1,
+     "width": 1,
+     "w": null,
+     "lb": null,
+     "est": false,
+     "rows": [
+      [
+       "Rack units",
+       "1 RU"
+      ],
+      [
+       "Ports from",
+       "Model: tech sheet. Ports: maker or app library"
+      ]
+     ],
+     "notes": "HD Constellation 2 M/E per the tech sheet. Placed where the drawing has a 1 RU \"Switcher control panel\", because its panel is built in. Separate multiview connectors to confirm.",
+     "io": null,
+     "panel": null,
+     "ports": {
+      "tpl": "Blackmagic ATEM 2 M/E Constellation HD",
+      "ins": [
+       "SDI in 1 · BNC",
+       "SDI in 2 · BNC",
+       "SDI in 3 · BNC",
+       "SDI in 4 · BNC",
+       "SDI in 5 · BNC",
+       "SDI in 6 · BNC",
+       "SDI in 7 · BNC",
+       "SDI in 8 · BNC",
+       "SDI in 9 · BNC",
+       "SDI in 10 · BNC",
+       "SDI in 11 · BNC",
+       "SDI in 12 · BNC",
+       "SDI in 13 · BNC",
+       "SDI in 14 · BNC",
+       "SDI in 15 · BNC",
+       "SDI in 16 · BNC",
+       "SDI in 17 · BNC",
+       "SDI in 18 · BNC",
+       "SDI in 19 · BNC",
+       "SDI in 20 · BNC",
+       "Ref in · BNC",
+       "Analog in 1 · 1/4\" TRS",
+       "Analog in 2 · 1/4\" TRS",
+       "AC in · IEC C14"
+      ],
+      "outs": [
+       "SDI out 1 · BNC",
+       "SDI out 2 · BNC",
+       "SDI out 3 · BNC",
+       "SDI out 4 · BNC",
+       "SDI out 5 · BNC",
+       "SDI out 6 · BNC",
+       "SDI out 7 · BNC",
+       "SDI out 8 · BNC",
+       "SDI out 9 · BNC",
+       "SDI out 10 · BNC",
+       "SDI out 11 · BNC",
+       "SDI out 12 · BNC",
+       "Multiview 1 · BNC",
+       "Multiview 2 · BNC"
+      ],
+      "net": [
+       "Ethernet · RJ45"
+      ]
+     }
+    },
+    "lite-bmd-ccu": {
+     "id": "lite-bmd-ccu",
+     "cat": "Cameras",
+     "kind": "ccu",
+     "name": "CCU · Panasonic AK-UCU600",
+     "model": "",
+     "ru": 2,
+     "width": 1,
+     "w": 500,
+     "lb": 19.6,
+     "est": true,
+     "rows": [
+      [
+       "Rack units",
+       "2 RU"
+      ],
+      [
+       "Ports from",
+       "CONFIRM ON RACK"
+      ]
+     ],
+     "notes": "The drawing says only \"CCU\". The AK-UCU600 is the CCU on the Lite-BMD-HD1 order; swap the definition if the show carries another. 500 W includes the camera head.",
+     "io": null,
+     "panel": null,
+     "ports": {
+      "tpl": "CCU · Panasonic AK-UCU600",
+      "ins": [
+       "Return 1 · BNC",
+       "Return 2 · BNC",
+       "Return 3 · BNC",
+       "Return 4 · BNC",
+       "Prompter · BNC",
+       "Ref in · BNC",
+       "AC in · IEC C14"
+      ],
+      "outs": [
+       "12G-SDI out 1 · BNC",
+       "12G-SDI out 2 · BNC",
+       "3G-SDI out 1 · BNC",
+       "3G-SDI out 2 · BNC",
+       "3G-SDI out 3 · BNC",
+       "3G-SDI out 4 · BNC",
+       "3G-SDI out 5 · BNC",
+       "HD-SDI out / PM · BNC"
+      ],
+      "net": [
+       "Camera fiber · SMPTE 311",
+       "ROP remote · Multipin",
+       "Comm / tally · Multipin",
+       "LAN · RJ45",
+       "LAN trunk · RJ45"
+      ]
+     }
+    },
+    "lite-bmd-opengear": {
+     "id": "lite-bmd-opengear",
+     "cat": "Fiber/Copper",
+     "kind": "cardframe",
+     "name": "openGear 3.0 frame 2 RU",
+     "model": "",
+     "ru": 2,
+     "width": 1,
+     "w": null,
+     "lb": null,
+     "est": true,
+     "rows": [
+      [
+       "Rack units",
+       "2 RU"
+      ],
+      [
+       "PSU",
+       "Dual"
+      ],
+      [
+       "Ports from",
+       "CONFIRM ON RACK"
+      ]
+     ],
+     "notes": "Card load is not documented, so card connectors are not listed. Frame reference count and second supply to confirm.",
+     "io": null,
+     "panel": null,
+     "ports": {
+      "tpl": "openGear 3.0 frame 2 RU",
+      "ins": [
+       "AC in A · IEC C14",
+       "AC in B · IEC C14"
+      ],
+      "outs": [],
+      "net": [
+       "Frame ref (loop) 1 · BNC",
+       "Frame ref (loop) 2 · BNC",
+       "Ethernet · RJ45"
+      ]
+     }
+    },
+    "lite-bmd-pdu": {
+     "id": "lite-bmd-pdu",
+     "cat": "Power",
+     "kind": "pdu",
+     "name": "Power manager 1 RU (model to confirm)",
+     "model": "",
+     "ru": 1,
+     "width": 1,
+     "w": null,
+     "lb": null,
+     "est": true,
+     "rows": [
+      [
+       "Rack units",
+       "1 RU"
+      ],
+      [
+       "Ports from",
+       "CONFIRM ON RACK"
+      ]
+     ],
+     "notes": "Inlet type, rating and outlet count are not documented. Enter them in the rack Power tab, then assign feeds.",
+     "io": null,
+     "panel": null,
+     "ports": {
+      "tpl": "Power manager 1 RU (model to confirm)",
+      "ins": [
+       "AC in (supply) · Custom"
+      ],
+      "outs": [],
+      "net": []
+     }
+    },
+    "lite-bmd-net": {
+     "id": "lite-bmd-net",
+     "cat": "Network",
+     "kind": "netsw",
+     "name": "NETGEAR 24-port switch (model to confirm)",
+     "model": "",
+     "ru": 1,
+     "width": 1,
+     "w": null,
+     "lb": null,
+     "est": true,
+     "rows": [
+      [
+       "Rack units",
+       "1 RU"
+      ],
+      [
+       "Ports from",
+       "CONFIRM ON RACK"
+      ]
+     ],
+     "notes": "Model, PoE and uplink/SFP ports are not documented.",
+     "io": null,
+     "panel": null,
+     "ports": {
+      "tpl": "NETGEAR 24-port switch (model to confirm)",
+      "ins": [
+       "AC in · IEC C14"
+      ],
+      "outs": [],
+      "net": [
+       "Port 1 · RJ45",
+       "Port 2 · RJ45",
+       "Port 3 · RJ45",
+       "Port 4 · RJ45",
+       "Port 5 · RJ45",
+       "Port 6 · RJ45",
+       "Port 7 · RJ45",
+       "Port 8 · RJ45",
+       "Port 9 · RJ45",
+       "Port 10 · RJ45",
+       "Port 11 · RJ45",
+       "Port 12 · RJ45",
+       "Port 13 · RJ45",
+       "Port 14 · RJ45",
+       "Port 15 · RJ45",
+       "Port 16 · RJ45",
+       "Port 17 · RJ45",
+       "Port 18 · RJ45",
+       "Port 19 · RJ45",
+       "Port 20 · RJ45",
+       "Port 21 · RJ45",
+       "Port 22 · RJ45",
+       "Port 23 · RJ45",
+       "Port 24 · RJ45"
+      ]
+     }
+    },
+    "lite-bmd-tally": {
+     "id": "lite-bmd-tally",
+     "cat": "Rack hardware",
+     "kind": "converter",
+     "name": "GPI / tally / converter tray",
+     "model": "",
+     "ru": 1,
+     "width": 1,
+     "w": null,
+     "lb": null,
+     "est": true,
+     "rows": [
+      [
+       "Rack units",
+       "1 RU"
+      ],
+      [
+       "Ports from",
+       "CONFIRM ON RACK"
+      ]
+     ],
+     "notes": "Contents are not documented, so no ports are listed.",
+     "io": null,
+     "panel": null,
+     "ports": {
+      "tpl": "GPI / tally / converter tray",
+      "ins": [],
+      "outs": [],
+      "net": []
+     }
+    },
+    "lite-bmd-rts": {
+     "id": "lite-bmd-rts",
+     "cat": "Comms",
+     "kind": "comms",
+     "name": "RTS power supply (model to confirm)",
+     "model": "",
+     "ru": 1,
+     "width": 0.5,
+     "w": null,
+     "lb": null,
+     "est": true,
+     "rows": [
+      [
+       "Rack units",
+       "1 RU"
+      ],
+      [
+       "Ports from",
+       "CONFIRM ON RACK"
+      ]
+     ],
+     "notes": "The system is RTS 2-wire, 4-wire capable. Party-line connectors are not documented.",
+     "io": null,
+     "panel": null,
+     "ports": {
+      "tpl": "RTS power supply (model to confirm)",
+      "ins": [
+       "AC in · IEC C14"
+      ],
+      "outs": [],
+      "net": []
+     }
+    },
+    "lite-bmd-mv4": {
+     "id": "lite-bmd-mv4",
+     "cat": "Record & monitoring",
+     "kind": "controller",
+     "name": "Blackmagic MultiView 4",
+     "model": "",
+     "ru": 1,
+     "width": 0.33,
+     "w": 16,
+     "lb": 1.28,
+     "est": false,
+     "rows": [
+      [
+       "Rack units",
+       "1 RU"
+      ],
+      [
+       "Ports from",
+       "App library (cites maker spec)"
+      ]
+     ],
+     "notes": "Runs on AC or PoE+.",
+     "io": null,
+     "panel": null,
+     "ports": {
+      "tpl": "Blackmagic MultiView 4",
+      "ins": [
+       "SDI in 1 · BNC",
+       "SDI in 2 · BNC",
+       "SDI in 3 · BNC",
+       "SDI in 4 · BNC",
+       "AC in · IEC C14"
+      ],
+      "outs": [
+       "SDI loop out 1 · BNC",
+       "SDI loop out 2 · BNC",
+       "SDI loop out 3 · BNC",
+       "SDI loop out 4 · BNC",
+       "HD/UHD out · BNC",
+       "HDMI out · HDMI"
+      ],
+      "net": [
+       "Ethernet (PoE+) · RJ45"
+      ]
+     }
+    },
+    "eng-patch-panel-3u": {
+     "id": "eng-patch-panel-3u",
+     "cat": "Patch panels",
+     "kind": "patch",
+     "name": "Patch panel 3 RU (designer)",
+     "model": "",
+     "ru": 3,
+     "width": 1,
+     "w": 0,
+     "lb": null,
+     "est": false,
+     "rows": [
+      [
+       "Rack units",
+       "3 RU"
+      ],
+      [
+       "Power",
+       "0 W"
+      ]
+     ],
+     "notes": "Passive. Built in the patch panel designer; connectors and mapping are per panel.",
+     "ports": {
+      "ins": [],
+      "outs": [],
+      "net": []
+     }
+    },
+    "eng-patch-panel-2u": {
+     "id": "eng-patch-panel-2u",
+     "cat": "Patch panels",
+     "kind": "patch",
+     "name": "Patch panel 2 RU (designer)",
+     "model": "",
+     "ru": 2,
+     "width": 1,
+     "w": 0,
+     "lb": null,
+     "est": false,
+     "rows": [
+      [
+       "Rack units",
+       "2 RU"
+      ],
+      [
+       "Power",
+       "0 W"
+      ]
+     ],
+     "notes": "Passive. Built in the patch panel designer; connectors and mapping are per panel.",
+     "ports": {
+      "ins": [],
+      "outs": [],
+      "net": []
+     }
+    },
+    "eng-patch-panel-1u": {
+     "id": "eng-patch-panel-1u",
+     "cat": "Patch panels",
+     "kind": "patch",
+     "name": "Patch panel 1 RU (designer)",
+     "model": "",
+     "ru": 1,
+     "width": 1,
+     "w": 0,
+     "lb": null,
+     "est": false,
+     "rows": [
+      [
+       "Rack units",
+       "1 RU"
+      ],
+      [
+       "Power",
+       "0 W"
+      ]
+     ],
+     "notes": "Passive. Built in the patch panel designer; connectors and mapping are per panel.",
+     "ports": {
+      "ins": [],
+      "outs": [],
+      "net": []
+     }
+    }
+   },
+   "devices": [
+    {
+     "id": "lbhd-0004",
+     "profileId": "lite-bmd-monitor",
+     "label": "Rack monitor",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 23,
+      "side": "front"
+     }
+    },
+    {
+     "id": "lbhd-0005",
+     "profileId": "lite-bmd-audio",
+     "label": "Audio monitor",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 22,
+      "side": "front"
+     }
+    },
+    {
+     "id": "lbhd-0006",
+     "profileId": "lite-bmd-hub40",
+     "label": "Videohub 40x40",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 20,
+      "side": "front"
+     }
+    },
+    {
+     "id": "lbhd-0007",
+     "profileId": "lite-bmd-behringer",
+     "label": "Behringer 8-channel",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 19,
+      "side": "front"
+     }
+    },
+    {
+     "id": "lbhd-0008",
+     "profileId": "lite-bmd-leader",
+     "label": "Waveform LV5350",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 16,
+      "side": "front"
+     }
+    },
+    {
+     "id": "lbhd-0009",
+     "profileId": "lite-bmd-buttons",
+     "label": "Router button panel",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 15,
+      "side": "front"
+     }
+    },
+    {
+     "id": "lbhd-0010",
+     "profileId": "lite-bmd-rop",
+     "label": "ROP tray 1-4",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 12,
+      "side": "front"
+     }
+    },
+    {
+     "id": "lbhd-0011",
+     "profileId": "lite-bmd-atemhd",
+     "label": "ATEM 2 M/E Constellation HD",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 11,
+      "side": "front"
+     }
+    },
+    {
+     "id": "lbhd-0012",
+     "profileId": "lite-bmd-ccu",
+     "label": "CCU 1",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 9,
+      "side": "front"
+     }
+    },
+    {
+     "id": "lbhd-0013",
+     "profileId": "lite-bmd-ccu",
+     "label": "CCU 2",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 7,
+      "side": "front"
+     }
+    },
+    {
+     "id": "lbhd-0014",
+     "profileId": "lite-bmd-ccu",
+     "label": "CCU 3",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 5,
+      "side": "front"
+     }
+    },
+    {
+     "id": "lbhd-0015",
+     "profileId": "lite-bmd-ccu",
+     "label": "CCU 4",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 3,
+      "side": "front"
+     }
+    },
+    {
+     "id": "lbhd-0016",
+     "profileId": "lite-bmd-opengear",
+     "label": "openGear frame",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 1,
+      "side": "front"
+     }
+    },
+    {
+     "id": "lbhd-0017",
+     "profileId": "lite-bmd-pdu",
+     "label": "Power manager 1",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 28,
+      "side": "rear"
+     }
+    },
+    {
+     "id": "lbhd-0018",
+     "profileId": "lite-bmd-pdu",
+     "label": "Power manager 2",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 27,
+      "side": "rear"
+     }
+    },
+    {
+     "id": "lbhd-0019",
+     "profileId": "lite-bmd-net",
+     "label": "Network switch",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 26,
+      "side": "rear"
+     }
+    },
+    {
+     "id": "lbhd-0020",
+     "profileId": "lite-bmd-tally",
+     "label": "GPI / tally tray",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 25,
+      "side": "rear"
+     }
+    },
+    {
+     "id": "lbhd-0021",
+     "profileId": "lite-bmd-rts",
+     "label": "RTS PSU",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 15,
+      "side": "rear"
+     }
+    },
+    {
+     "id": "lbhd-0022",
+     "profileId": "lite-bmd-mv4",
+     "label": "MultiView 4",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 14,
+      "side": "rear"
+     }
+    },
+    {
+     "id": "lbhd-0023",
+     "profileId": "eng-patch-panel-3u",
+     "label": "R01-PP01",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 18,
+      "side": "rear"
+     },
+     "eng": {
+      "panelId": "lbhd-0514"
+     },
+     "links": [
+      {
+       "id": "lbhd-0514:A1:lbhd-0321",
+       "a": "lbhd-0320",
+       "b": "lbhd-0321",
+       "kind": "passive",
+       "note": "R01-PP01 A1"
+      },
+      {
+       "id": "lbhd-0514:A2:lbhd-0323",
+       "a": "lbhd-0322",
+       "b": "lbhd-0323",
+       "kind": "passive",
+       "note": "R01-PP01 A2"
+      },
+      {
+       "id": "lbhd-0514:A3:lbhd-0325",
+       "a": "lbhd-0324",
+       "b": "lbhd-0325",
+       "kind": "passive",
+       "note": "R01-PP01 A3"
+      },
+      {
+       "id": "lbhd-0514:A4:lbhd-0327",
+       "a": "lbhd-0326",
+       "b": "lbhd-0327",
+       "kind": "passive",
+       "note": "R01-PP01 A4"
+      },
+      {
+       "id": "lbhd-0514:A5:lbhd-0329",
+       "a": "lbhd-0328",
+       "b": "lbhd-0329",
+       "kind": "passive",
+       "note": "R01-PP01 A5"
+      },
+      {
+       "id": "lbhd-0514:A6:lbhd-0331",
+       "a": "lbhd-0330",
+       "b": "lbhd-0331",
+       "kind": "passive",
+       "note": "R01-PP01 A6"
+      },
+      {
+       "id": "lbhd-0514:A7:lbhd-0333",
+       "a": "lbhd-0332",
+       "b": "lbhd-0333",
+       "kind": "passive",
+       "note": "R01-PP01 A7"
+      },
+      {
+       "id": "lbhd-0514:A8:lbhd-0335",
+       "a": "lbhd-0334",
+       "b": "lbhd-0335",
+       "kind": "passive",
+       "note": "R01-PP01 A8"
+      },
+      {
+       "id": "lbhd-0514:A9:lbhd-0337",
+       "a": "lbhd-0336",
+       "b": "lbhd-0337",
+       "kind": "passive",
+       "note": "R01-PP01 A9"
+      },
+      {
+       "id": "lbhd-0514:A10:lbhd-0339",
+       "a": "lbhd-0338",
+       "b": "lbhd-0339",
+       "kind": "passive",
+       "note": "R01-PP01 A10"
+      },
+      {
+       "id": "lbhd-0514:A11:lbhd-0341",
+       "a": "lbhd-0340",
+       "b": "lbhd-0341",
+       "kind": "passive",
+       "note": "R01-PP01 A11"
+      },
+      {
+       "id": "lbhd-0514:A12:lbhd-0343",
+       "a": "lbhd-0342",
+       "b": "lbhd-0343",
+       "kind": "passive",
+       "note": "R01-PP01 A12"
+      },
+      {
+       "id": "lbhd-0514:A13:lbhd-0345",
+       "a": "lbhd-0344",
+       "b": "lbhd-0345",
+       "kind": "passive",
+       "note": "R01-PP01 A13"
+      },
+      {
+       "id": "lbhd-0514:A14:lbhd-0347",
+       "a": "lbhd-0346",
+       "b": "lbhd-0347",
+       "kind": "passive",
+       "note": "R01-PP01 A14"
+      },
+      {
+       "id": "lbhd-0514:A15:lbhd-0349",
+       "a": "lbhd-0348",
+       "b": "lbhd-0349",
+       "kind": "passive",
+       "note": "R01-PP01 A15"
+      },
+      {
+       "id": "lbhd-0514:A16:lbhd-0351",
+       "a": "lbhd-0350",
+       "b": "lbhd-0351",
+       "kind": "passive",
+       "note": "R01-PP01 A16"
+      },
+      {
+       "id": "lbhd-0514:B1:lbhd-0353",
+       "a": "lbhd-0352",
+       "b": "lbhd-0353",
+       "kind": "passive",
+       "note": "R01-PP01 B1"
+      },
+      {
+       "id": "lbhd-0514:B2:lbhd-0355",
+       "a": "lbhd-0354",
+       "b": "lbhd-0355",
+       "kind": "passive",
+       "note": "R01-PP01 B2"
+      },
+      {
+       "id": "lbhd-0514:B3:lbhd-0357",
+       "a": "lbhd-0356",
+       "b": "lbhd-0357",
+       "kind": "passive",
+       "note": "R01-PP01 B3"
+      },
+      {
+       "id": "lbhd-0514:B4:lbhd-0359",
+       "a": "lbhd-0358",
+       "b": "lbhd-0359",
+       "kind": "passive",
+       "note": "R01-PP01 B4"
+      },
+      {
+       "id": "lbhd-0514:B5:lbhd-0361",
+       "a": "lbhd-0360",
+       "b": "lbhd-0361",
+       "kind": "passive",
+       "note": "R01-PP01 B5"
+      },
+      {
+       "id": "lbhd-0514:B6:lbhd-0363",
+       "a": "lbhd-0362",
+       "b": "lbhd-0363",
+       "kind": "passive",
+       "note": "R01-PP01 B6"
+      },
+      {
+       "id": "lbhd-0514:B7:lbhd-0365",
+       "a": "lbhd-0364",
+       "b": "lbhd-0365",
+       "kind": "passive",
+       "note": "R01-PP01 B7"
+      },
+      {
+       "id": "lbhd-0514:B8:lbhd-0367",
+       "a": "lbhd-0366",
+       "b": "lbhd-0367",
+       "kind": "passive",
+       "note": "R01-PP01 B8"
+      },
+      {
+       "id": "lbhd-0514:B9:lbhd-0369",
+       "a": "lbhd-0368",
+       "b": "lbhd-0369",
+       "kind": "passive",
+       "note": "R01-PP01 B9"
+      },
+      {
+       "id": "lbhd-0514:B10:lbhd-0371",
+       "a": "lbhd-0370",
+       "b": "lbhd-0371",
+       "kind": "passive",
+       "note": "R01-PP01 B10"
+      },
+      {
+       "id": "lbhd-0514:B11:lbhd-0373",
+       "a": "lbhd-0372",
+       "b": "lbhd-0373",
+       "kind": "passive",
+       "note": "R01-PP01 B11"
+      },
+      {
+       "id": "lbhd-0514:B12:lbhd-0375",
+       "a": "lbhd-0374",
+       "b": "lbhd-0375",
+       "kind": "passive",
+       "note": "R01-PP01 B12"
+      },
+      {
+       "id": "lbhd-0514:B13:lbhd-0377",
+       "a": "lbhd-0376",
+       "b": "lbhd-0377",
+       "kind": "passive",
+       "note": "R01-PP01 B13"
+      },
+      {
+       "id": "lbhd-0514:B14:lbhd-0379",
+       "a": "lbhd-0378",
+       "b": "lbhd-0379",
+       "kind": "passive",
+       "note": "R01-PP01 B14"
+      },
+      {
+       "id": "lbhd-0514:B15:lbhd-0381",
+       "a": "lbhd-0380",
+       "b": "lbhd-0381",
+       "kind": "passive",
+       "note": "R01-PP01 B15"
+      },
+      {
+       "id": "lbhd-0514:B16:lbhd-0383",
+       "a": "lbhd-0382",
+       "b": "lbhd-0383",
+       "kind": "passive",
+       "note": "R01-PP01 B16"
+      },
+      {
+       "id": "lbhd-0514:C1:lbhd-0385",
+       "a": "lbhd-0384",
+       "b": "lbhd-0385",
+       "kind": "passive",
+       "note": "R01-PP01 C1"
+      },
+      {
+       "id": "lbhd-0514:C2:lbhd-0387",
+       "a": "lbhd-0386",
+       "b": "lbhd-0387",
+       "kind": "passive",
+       "note": "R01-PP01 C2"
+      },
+      {
+       "id": "lbhd-0514:C3:lbhd-0389",
+       "a": "lbhd-0388",
+       "b": "lbhd-0389",
+       "kind": "passive",
+       "note": "R01-PP01 C3"
+      },
+      {
+       "id": "lbhd-0514:C4:lbhd-0391",
+       "a": "lbhd-0390",
+       "b": "lbhd-0391",
+       "kind": "passive",
+       "note": "R01-PP01 C4"
+      },
+      {
+       "id": "lbhd-0514:C5:lbhd-0393",
+       "a": "lbhd-0392",
+       "b": "lbhd-0393",
+       "kind": "passive",
+       "note": "R01-PP01 C5"
+      },
+      {
+       "id": "lbhd-0514:C6:lbhd-0395",
+       "a": "lbhd-0394",
+       "b": "lbhd-0395",
+       "kind": "passive",
+       "note": "R01-PP01 C6"
+      },
+      {
+       "id": "lbhd-0514:C7:lbhd-0397",
+       "a": "lbhd-0396",
+       "b": "lbhd-0397",
+       "kind": "passive",
+       "note": "R01-PP01 C7"
+      },
+      {
+       "id": "lbhd-0514:C8:lbhd-0399",
+       "a": "lbhd-0398",
+       "b": "lbhd-0399",
+       "kind": "passive",
+       "note": "R01-PP01 C8"
+      },
+      {
+       "id": "lbhd-0514:C9:lbhd-0401",
+       "a": "lbhd-0400",
+       "b": "lbhd-0401",
+       "kind": "passive",
+       "note": "R01-PP01 C9"
+      },
+      {
+       "id": "lbhd-0514:C10:lbhd-0403",
+       "a": "lbhd-0402",
+       "b": "lbhd-0403",
+       "kind": "passive",
+       "note": "R01-PP01 C10"
+      },
+      {
+       "id": "lbhd-0514:C11:lbhd-0405",
+       "a": "lbhd-0404",
+       "b": "lbhd-0405",
+       "kind": "passive",
+       "note": "R01-PP01 C11"
+      },
+      {
+       "id": "lbhd-0514:C12:lbhd-0407",
+       "a": "lbhd-0406",
+       "b": "lbhd-0407",
+       "kind": "passive",
+       "note": "R01-PP01 C12"
+      },
+      {
+       "id": "lbhd-0514:C13:lbhd-0409",
+       "a": "lbhd-0408",
+       "b": "lbhd-0409",
+       "kind": "passive",
+       "note": "R01-PP01 C13"
+      },
+      {
+       "id": "lbhd-0514:C14:lbhd-0411",
+       "a": "lbhd-0410",
+       "b": "lbhd-0411",
+       "kind": "passive",
+       "note": "R01-PP01 C14"
+      },
+      {
+       "id": "lbhd-0514:C15:lbhd-0413",
+       "a": "lbhd-0412",
+       "b": "lbhd-0413",
+       "kind": "passive",
+       "note": "R01-PP01 C15"
+      },
+      {
+       "id": "lbhd-0514:C16:lbhd-0415",
+       "a": "lbhd-0414",
+       "b": "lbhd-0415",
+       "kind": "passive",
+       "note": "R01-PP01 C16"
+      }
+     ]
+    },
+    {
+     "id": "lbhd-0024",
+     "profileId": "eng-patch-panel-2u",
+     "label": "R01-PP02",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 23,
+      "side": "rear"
+     },
+     "eng": {
+      "panelId": "lbhd-0515"
+     },
+     "links": [
+      {
+       "id": "lbhd-0515:A1:lbhd-0417",
+       "a": "lbhd-0416",
+       "b": "lbhd-0417",
+       "kind": "passive",
+       "note": "R01-PP02 A1"
+      },
+      {
+       "id": "lbhd-0515:A2:lbhd-0419",
+       "a": "lbhd-0418",
+       "b": "lbhd-0419",
+       "kind": "passive",
+       "note": "R01-PP02 A2"
+      },
+      {
+       "id": "lbhd-0515:A3:lbhd-0421",
+       "a": "lbhd-0420",
+       "b": "lbhd-0421",
+       "kind": "passive",
+       "note": "R01-PP02 A3"
+      },
+      {
+       "id": "lbhd-0515:A4:lbhd-0423",
+       "a": "lbhd-0422",
+       "b": "lbhd-0423",
+       "kind": "passive",
+       "note": "R01-PP02 A4"
+      },
+      {
+       "id": "lbhd-0515:A5:lbhd-0425",
+       "a": "lbhd-0424",
+       "b": "lbhd-0425",
+       "kind": "passive",
+       "note": "R01-PP02 A5"
+      },
+      {
+       "id": "lbhd-0515:A6:lbhd-0427",
+       "a": "lbhd-0426",
+       "b": "lbhd-0427",
+       "kind": "passive",
+       "note": "R01-PP02 A6"
+      },
+      {
+       "id": "lbhd-0515:A7:lbhd-0429",
+       "a": "lbhd-0428",
+       "b": "lbhd-0429",
+       "kind": "passive",
+       "note": "R01-PP02 A7"
+      },
+      {
+       "id": "lbhd-0515:A8:lbhd-0431",
+       "a": "lbhd-0430",
+       "b": "lbhd-0431",
+       "kind": "passive",
+       "note": "R01-PP02 A8"
+      },
+      {
+       "id": "lbhd-0515:A9:lbhd-0433",
+       "a": "lbhd-0432",
+       "b": "lbhd-0433",
+       "kind": "passive",
+       "note": "R01-PP02 A9"
+      },
+      {
+       "id": "lbhd-0515:A10:lbhd-0435",
+       "a": "lbhd-0434",
+       "b": "lbhd-0435",
+       "kind": "passive",
+       "note": "R01-PP02 A10"
+      },
+      {
+       "id": "lbhd-0515:A11:lbhd-0437",
+       "a": "lbhd-0436",
+       "b": "lbhd-0437",
+       "kind": "passive",
+       "note": "R01-PP02 A11"
+      },
+      {
+       "id": "lbhd-0515:A12:lbhd-0439",
+       "a": "lbhd-0438",
+       "b": "lbhd-0439",
+       "kind": "passive",
+       "note": "R01-PP02 A12"
+      },
+      {
+       "id": "lbhd-0515:A13:lbhd-0441",
+       "a": "lbhd-0440",
+       "b": "lbhd-0441",
+       "kind": "passive",
+       "note": "R01-PP02 A13"
+      },
+      {
+       "id": "lbhd-0515:A14:lbhd-0443",
+       "a": "lbhd-0442",
+       "b": "lbhd-0443",
+       "kind": "passive",
+       "note": "R01-PP02 A14"
+      },
+      {
+       "id": "lbhd-0515:A15:lbhd-0445",
+       "a": "lbhd-0444",
+       "b": "lbhd-0445",
+       "kind": "passive",
+       "note": "R01-PP02 A15"
+      },
+      {
+       "id": "lbhd-0515:A16:lbhd-0447",
+       "a": "lbhd-0446",
+       "b": "lbhd-0447",
+       "kind": "passive",
+       "note": "R01-PP02 A16"
+      },
+      {
+       "id": "lbhd-0515:B1:lbhd-0449",
+       "a": "lbhd-0448",
+       "b": "lbhd-0449",
+       "kind": "passive",
+       "note": "R01-PP02 B1"
+      },
+      {
+       "id": "lbhd-0515:B2:lbhd-0451",
+       "a": "lbhd-0450",
+       "b": "lbhd-0451",
+       "kind": "passive",
+       "note": "R01-PP02 B2"
+      },
+      {
+       "id": "lbhd-0515:B3:lbhd-0453",
+       "a": "lbhd-0452",
+       "b": "lbhd-0453",
+       "kind": "passive",
+       "note": "R01-PP02 B3"
+      },
+      {
+       "id": "lbhd-0515:B4:lbhd-0455",
+       "a": "lbhd-0454",
+       "b": "lbhd-0455",
+       "kind": "passive",
+       "note": "R01-PP02 B4"
+      },
+      {
+       "id": "lbhd-0515:B5:lbhd-0457",
+       "a": "lbhd-0456",
+       "b": "lbhd-0457",
+       "kind": "passive",
+       "note": "R01-PP02 B5"
+      },
+      {
+       "id": "lbhd-0515:B6:lbhd-0459",
+       "a": "lbhd-0458",
+       "b": "lbhd-0459",
+       "kind": "passive",
+       "note": "R01-PP02 B6"
+      },
+      {
+       "id": "lbhd-0515:B7:lbhd-0461",
+       "a": "lbhd-0460",
+       "b": "lbhd-0461",
+       "kind": "passive",
+       "note": "R01-PP02 B7"
+      },
+      {
+       "id": "lbhd-0515:B8:lbhd-0463",
+       "a": "lbhd-0462",
+       "b": "lbhd-0463",
+       "kind": "passive",
+       "note": "R01-PP02 B8"
+      },
+      {
+       "id": "lbhd-0515:B9:lbhd-0465",
+       "a": "lbhd-0464",
+       "b": "lbhd-0465",
+       "kind": "passive",
+       "note": "R01-PP02 B9"
+      },
+      {
+       "id": "lbhd-0515:B10:lbhd-0467",
+       "a": "lbhd-0466",
+       "b": "lbhd-0467",
+       "kind": "passive",
+       "note": "R01-PP02 B10"
+      },
+      {
+       "id": "lbhd-0515:B11:lbhd-0469",
+       "a": "lbhd-0468",
+       "b": "lbhd-0469",
+       "kind": "passive",
+       "note": "R01-PP02 B11"
+      },
+      {
+       "id": "lbhd-0515:B12:lbhd-0471",
+       "a": "lbhd-0470",
+       "b": "lbhd-0471",
+       "kind": "passive",
+       "note": "R01-PP02 B12"
+      },
+      {
+       "id": "lbhd-0515:B13:lbhd-0473",
+       "a": "lbhd-0472",
+       "b": "lbhd-0473",
+       "kind": "passive",
+       "note": "R01-PP02 B13"
+      },
+      {
+       "id": "lbhd-0515:B14:lbhd-0475",
+       "a": "lbhd-0474",
+       "b": "lbhd-0475",
+       "kind": "passive",
+       "note": "R01-PP02 B14"
+      },
+      {
+       "id": "lbhd-0515:B15:lbhd-0477",
+       "a": "lbhd-0476",
+       "b": "lbhd-0477",
+       "kind": "passive",
+       "note": "R01-PP02 B15"
+      },
+      {
+       "id": "lbhd-0515:B16:lbhd-0479",
+       "a": "lbhd-0478",
+       "b": "lbhd-0479",
+       "kind": "passive",
+       "note": "R01-PP02 B16"
+      }
+     ]
+    },
+    {
+     "id": "lbhd-0025",
+     "profileId": "eng-patch-panel-1u",
+     "label": "R01-PP03",
+     "zone": "videoWorld",
+     "rack": {
+      "rackId": "lbhd-0003",
+      "ru": 1,
+      "side": "rear"
+     },
+     "eng": {
+      "panelId": "lbhd-0516"
+     },
+     "links": [
+      {
+       "id": "lbhd-0516:A1:lbhd-0481",
+       "a": "lbhd-0480",
+       "b": "lbhd-0481",
+       "kind": "passive",
+       "note": "R01-PP03 A1"
+      },
+      {
+       "id": "lbhd-0516:A2:lbhd-0483",
+       "a": "lbhd-0482",
+       "b": "lbhd-0483",
+       "kind": "passive",
+       "note": "R01-PP03 A2"
+      },
+      {
+       "id": "lbhd-0516:A3:lbhd-0485",
+       "a": "lbhd-0484",
+       "b": "lbhd-0485",
+       "kind": "passive",
+       "note": "R01-PP03 A3"
+      },
+      {
+       "id": "lbhd-0516:A4:lbhd-0487",
+       "a": "lbhd-0486",
+       "b": "lbhd-0487",
+       "kind": "passive",
+       "note": "R01-PP03 A4"
+      },
+      {
+       "id": "lbhd-0516:A5:lbhd-0489",
+       "a": "lbhd-0488",
+       "b": "lbhd-0489",
+       "kind": "passive",
+       "note": "R01-PP03 A5"
+      },
+      {
+       "id": "lbhd-0516:A6:lbhd-0491",
+       "a": "lbhd-0490",
+       "b": "lbhd-0491",
+       "kind": "passive",
+       "note": "R01-PP03 A6"
+      },
+      {
+       "id": "lbhd-0516:A7:lbhd-0493",
+       "a": "lbhd-0492",
+       "b": "lbhd-0493",
+       "kind": "passive",
+       "note": "R01-PP03 A7"
+      },
+      {
+       "id": "lbhd-0516:A8:lbhd-0495",
+       "a": "lbhd-0494",
+       "b": "lbhd-0495",
+       "kind": "passive",
+       "note": "R01-PP03 A8"
+      }
+     ]
+    }
+   ],
+   "ports": [
+    {
+     "id": "lbhd-0029",
+     "deviceId": "lbhd-0004",
+     "label": "SDI in",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0030",
+     "deviceId": "lbhd-0004",
+     "label": "AC in",
+     "dir": "in",
+     "connector": "IEC C14",
+     "signal": "POWER"
+    },
+    {
+     "id": "lbhd-0031",
+     "deviceId": "lbhd-0004",
+     "label": "SDI loop out",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0032",
+     "deviceId": "lbhd-0004",
+     "label": "Ethernet",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0033",
+     "deviceId": "lbhd-0005",
+     "label": "SDI in",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0034",
+     "deviceId": "lbhd-0005",
+     "label": "Analog in L",
+     "dir": "in",
+     "connector": "XLR 3",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0035",
+     "deviceId": "lbhd-0005",
+     "label": "Analog in R",
+     "dir": "in",
+     "connector": "XLR 3",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0036",
+     "deviceId": "lbhd-0005",
+     "label": "AES in",
+     "dir": "in",
+     "connector": "XLR 3",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0037",
+     "deviceId": "lbhd-0005",
+     "label": "AC in",
+     "dir": "in",
+     "connector": "IEC C14",
+     "signal": "POWER"
+    },
+    {
+     "id": "lbhd-0038",
+     "deviceId": "lbhd-0005",
+     "label": "SDI loop out",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0039",
+     "deviceId": "lbhd-0005",
+     "label": "HDMI out",
+     "dir": "out",
+     "connector": "HDMI",
+     "signal": "HDMI"
+    },
+    {
+     "id": "lbhd-0040",
+     "deviceId": "lbhd-0005",
+     "label": "Ethernet",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0041",
+     "deviceId": "lbhd-0006",
+     "label": "In 1",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0042",
+     "deviceId": "lbhd-0006",
+     "label": "In 2",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0043",
+     "deviceId": "lbhd-0006",
+     "label": "In 3",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0044",
+     "deviceId": "lbhd-0006",
+     "label": "In 4",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0045",
+     "deviceId": "lbhd-0006",
+     "label": "In 5",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0046",
+     "deviceId": "lbhd-0006",
+     "label": "In 6",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0047",
+     "deviceId": "lbhd-0006",
+     "label": "In 7",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0048",
+     "deviceId": "lbhd-0006",
+     "label": "In 8",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0049",
+     "deviceId": "lbhd-0006",
+     "label": "In 9",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0050",
+     "deviceId": "lbhd-0006",
+     "label": "In 10",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0051",
+     "deviceId": "lbhd-0006",
+     "label": "In 11",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0052",
+     "deviceId": "lbhd-0006",
+     "label": "In 12",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0053",
+     "deviceId": "lbhd-0006",
+     "label": "In 13",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0054",
+     "deviceId": "lbhd-0006",
+     "label": "In 14",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0055",
+     "deviceId": "lbhd-0006",
+     "label": "In 15",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0056",
+     "deviceId": "lbhd-0006",
+     "label": "In 16",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0057",
+     "deviceId": "lbhd-0006",
+     "label": "In 17",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0058",
+     "deviceId": "lbhd-0006",
+     "label": "In 18",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0059",
+     "deviceId": "lbhd-0006",
+     "label": "In 19",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0060",
+     "deviceId": "lbhd-0006",
+     "label": "In 20",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0061",
+     "deviceId": "lbhd-0006",
+     "label": "In 21",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0062",
+     "deviceId": "lbhd-0006",
+     "label": "In 22",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0063",
+     "deviceId": "lbhd-0006",
+     "label": "In 23",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0064",
+     "deviceId": "lbhd-0006",
+     "label": "In 24",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0065",
+     "deviceId": "lbhd-0006",
+     "label": "In 25",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0066",
+     "deviceId": "lbhd-0006",
+     "label": "In 26",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0067",
+     "deviceId": "lbhd-0006",
+     "label": "In 27",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0068",
+     "deviceId": "lbhd-0006",
+     "label": "In 28",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0069",
+     "deviceId": "lbhd-0006",
+     "label": "In 29",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0070",
+     "deviceId": "lbhd-0006",
+     "label": "In 30",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0071",
+     "deviceId": "lbhd-0006",
+     "label": "In 31",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0072",
+     "deviceId": "lbhd-0006",
+     "label": "In 32",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0073",
+     "deviceId": "lbhd-0006",
+     "label": "In 33",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0074",
+     "deviceId": "lbhd-0006",
+     "label": "In 34",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0075",
+     "deviceId": "lbhd-0006",
+     "label": "In 35",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0076",
+     "deviceId": "lbhd-0006",
+     "label": "In 36",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0077",
+     "deviceId": "lbhd-0006",
+     "label": "In 37",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0078",
+     "deviceId": "lbhd-0006",
+     "label": "In 38",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0079",
+     "deviceId": "lbhd-0006",
+     "label": "In 39",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0080",
+     "deviceId": "lbhd-0006",
+     "label": "In 40",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0081",
+     "deviceId": "lbhd-0006",
+     "label": "Ref in",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "REF"
+    },
+    {
+     "id": "lbhd-0082",
+     "deviceId": "lbhd-0006",
+     "label": "AC in",
+     "dir": "in",
+     "connector": "IEC C14",
+     "signal": "POWER"
+    },
+    {
+     "id": "lbhd-0083",
+     "deviceId": "lbhd-0006",
+     "label": "Out 1",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0084",
+     "deviceId": "lbhd-0006",
+     "label": "Out 2",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0085",
+     "deviceId": "lbhd-0006",
+     "label": "Out 3",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0086",
+     "deviceId": "lbhd-0006",
+     "label": "Out 4",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0087",
+     "deviceId": "lbhd-0006",
+     "label": "Out 5",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0088",
+     "deviceId": "lbhd-0006",
+     "label": "Out 6",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0089",
+     "deviceId": "lbhd-0006",
+     "label": "Out 7",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0090",
+     "deviceId": "lbhd-0006",
+     "label": "Out 8",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0091",
+     "deviceId": "lbhd-0006",
+     "label": "Out 9",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0092",
+     "deviceId": "lbhd-0006",
+     "label": "Out 10",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0093",
+     "deviceId": "lbhd-0006",
+     "label": "Out 11",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0094",
+     "deviceId": "lbhd-0006",
+     "label": "Out 12",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0095",
+     "deviceId": "lbhd-0006",
+     "label": "Out 13",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0096",
+     "deviceId": "lbhd-0006",
+     "label": "Out 14",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0097",
+     "deviceId": "lbhd-0006",
+     "label": "Out 15",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0098",
+     "deviceId": "lbhd-0006",
+     "label": "Out 16",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0099",
+     "deviceId": "lbhd-0006",
+     "label": "Out 17",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0100",
+     "deviceId": "lbhd-0006",
+     "label": "Out 18",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0101",
+     "deviceId": "lbhd-0006",
+     "label": "Out 19",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0102",
+     "deviceId": "lbhd-0006",
+     "label": "Out 20",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0103",
+     "deviceId": "lbhd-0006",
+     "label": "Out 21",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0104",
+     "deviceId": "lbhd-0006",
+     "label": "Out 22",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0105",
+     "deviceId": "lbhd-0006",
+     "label": "Out 23",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0106",
+     "deviceId": "lbhd-0006",
+     "label": "Out 24",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0107",
+     "deviceId": "lbhd-0006",
+     "label": "Out 25",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0108",
+     "deviceId": "lbhd-0006",
+     "label": "Out 26",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0109",
+     "deviceId": "lbhd-0006",
+     "label": "Out 27",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0110",
+     "deviceId": "lbhd-0006",
+     "label": "Out 28",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0111",
+     "deviceId": "lbhd-0006",
+     "label": "Out 29",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0112",
+     "deviceId": "lbhd-0006",
+     "label": "Out 30",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0113",
+     "deviceId": "lbhd-0006",
+     "label": "Out 31",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0114",
+     "deviceId": "lbhd-0006",
+     "label": "Out 32",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0115",
+     "deviceId": "lbhd-0006",
+     "label": "Out 33",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0116",
+     "deviceId": "lbhd-0006",
+     "label": "Out 34",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0117",
+     "deviceId": "lbhd-0006",
+     "label": "Out 35",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0118",
+     "deviceId": "lbhd-0006",
+     "label": "Out 36",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0119",
+     "deviceId": "lbhd-0006",
+     "label": "Out 37",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0120",
+     "deviceId": "lbhd-0006",
+     "label": "Out 38",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0121",
+     "deviceId": "lbhd-0006",
+     "label": "Out 39",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0122",
+     "deviceId": "lbhd-0006",
+     "label": "Out 40",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0123",
+     "deviceId": "lbhd-0006",
+     "label": "Ref loop out",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "REF"
+    },
+    {
+     "id": "lbhd-0124",
+     "deviceId": "lbhd-0006",
+     "label": "Ethernet",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0125",
+     "deviceId": "lbhd-0007",
+     "label": "Main in L",
+     "dir": "in",
+     "connector": "XLR 3",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0126",
+     "deviceId": "lbhd-0007",
+     "label": "Main in R",
+     "dir": "in",
+     "connector": "XLR 3",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0127",
+     "deviceId": "lbhd-0007",
+     "label": "Ch in 1",
+     "dir": "in",
+     "connector": "XLR 3",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0128",
+     "deviceId": "lbhd-0007",
+     "label": "Ch in 2",
+     "dir": "in",
+     "connector": "XLR 3",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0129",
+     "deviceId": "lbhd-0007",
+     "label": "Ch in 3",
+     "dir": "in",
+     "connector": "XLR 3",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0130",
+     "deviceId": "lbhd-0007",
+     "label": "Ch in 4",
+     "dir": "in",
+     "connector": "XLR 3",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0131",
+     "deviceId": "lbhd-0007",
+     "label": "Ch in 5",
+     "dir": "in",
+     "connector": "1/4\" TRS",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0132",
+     "deviceId": "lbhd-0007",
+     "label": "Ch in 6",
+     "dir": "in",
+     "connector": "1/4\" TRS",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0133",
+     "deviceId": "lbhd-0007",
+     "label": "AC in",
+     "dir": "in",
+     "connector": "IEC C14",
+     "signal": "POWER"
+    },
+    {
+     "id": "lbhd-0134",
+     "deviceId": "lbhd-0007",
+     "label": "Main out L",
+     "dir": "out",
+     "connector": "XLR 3",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0135",
+     "deviceId": "lbhd-0007",
+     "label": "Main out R",
+     "dir": "out",
+     "connector": "XLR 3",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0136",
+     "deviceId": "lbhd-0007",
+     "label": "Ch out 1",
+     "dir": "out",
+     "connector": "XLR 3",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0137",
+     "deviceId": "lbhd-0007",
+     "label": "Ch out 2",
+     "dir": "out",
+     "connector": "XLR 3",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0138",
+     "deviceId": "lbhd-0007",
+     "label": "Ch out 3",
+     "dir": "out",
+     "connector": "XLR 3",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0139",
+     "deviceId": "lbhd-0007",
+     "label": "Ch out 4",
+     "dir": "out",
+     "connector": "XLR 3",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0140",
+     "deviceId": "lbhd-0007",
+     "label": "Ch out 5",
+     "dir": "out",
+     "connector": "1/4\" TRS",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0141",
+     "deviceId": "lbhd-0007",
+     "label": "Ch out 6",
+     "dir": "out",
+     "connector": "1/4\" TRS",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0142",
+     "deviceId": "lbhd-0008",
+     "label": "SDI in 1",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0143",
+     "deviceId": "lbhd-0008",
+     "label": "SDI in 2",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0144",
+     "deviceId": "lbhd-0008",
+     "label": "DC in 10-18V",
+     "dir": "in",
+     "connector": "Custom",
+     "signal": "POWER"
+    },
+    {
+     "id": "lbhd-0145",
+     "deviceId": "lbhd-0008",
+     "label": "SDI out 1",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0146",
+     "deviceId": "lbhd-0008",
+     "label": "SDI out 2",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0147",
+     "deviceId": "lbhd-0008",
+     "label": "Ext ref (loop) 1",
+     "dir": "bidi",
+     "connector": "BNC",
+     "signal": "REF"
+    },
+    {
+     "id": "lbhd-0148",
+     "deviceId": "lbhd-0008",
+     "label": "Ext ref (loop) 2",
+     "dir": "bidi",
+     "connector": "BNC",
+     "signal": "REF"
+    },
+    {
+     "id": "lbhd-0149",
+     "deviceId": "lbhd-0008",
+     "label": "Ethernet",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0150",
+     "deviceId": "lbhd-0009",
+     "label": "Ethernet in (PoE)",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0151",
+     "deviceId": "lbhd-0009",
+     "label": "Ethernet out",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0152",
+     "deviceId": "lbhd-0010",
+     "label": "ROP remote 1",
+     "dir": "bidi",
+     "connector": "Multipin",
+     "signal": "CONTROL"
+    },
+    {
+     "id": "lbhd-0153",
+     "deviceId": "lbhd-0010",
+     "label": "ROP remote 2",
+     "dir": "bidi",
+     "connector": "Multipin",
+     "signal": "CONTROL"
+    },
+    {
+     "id": "lbhd-0154",
+     "deviceId": "lbhd-0010",
+     "label": "ROP remote 3",
+     "dir": "bidi",
+     "connector": "Multipin",
+     "signal": "CONTROL"
+    },
+    {
+     "id": "lbhd-0155",
+     "deviceId": "lbhd-0010",
+     "label": "ROP remote 4",
+     "dir": "bidi",
+     "connector": "Multipin",
+     "signal": "CONTROL"
+    },
+    {
+     "id": "lbhd-0156",
+     "deviceId": "lbhd-0011",
+     "label": "SDI in 1",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0157",
+     "deviceId": "lbhd-0011",
+     "label": "SDI in 2",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0158",
+     "deviceId": "lbhd-0011",
+     "label": "SDI in 3",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0159",
+     "deviceId": "lbhd-0011",
+     "label": "SDI in 4",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0160",
+     "deviceId": "lbhd-0011",
+     "label": "SDI in 5",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0161",
+     "deviceId": "lbhd-0011",
+     "label": "SDI in 6",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0162",
+     "deviceId": "lbhd-0011",
+     "label": "SDI in 7",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0163",
+     "deviceId": "lbhd-0011",
+     "label": "SDI in 8",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0164",
+     "deviceId": "lbhd-0011",
+     "label": "SDI in 9",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0165",
+     "deviceId": "lbhd-0011",
+     "label": "SDI in 10",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0166",
+     "deviceId": "lbhd-0011",
+     "label": "SDI in 11",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0167",
+     "deviceId": "lbhd-0011",
+     "label": "SDI in 12",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0168",
+     "deviceId": "lbhd-0011",
+     "label": "SDI in 13",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0169",
+     "deviceId": "lbhd-0011",
+     "label": "SDI in 14",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0170",
+     "deviceId": "lbhd-0011",
+     "label": "SDI in 15",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0171",
+     "deviceId": "lbhd-0011",
+     "label": "SDI in 16",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0172",
+     "deviceId": "lbhd-0011",
+     "label": "SDI in 17",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0173",
+     "deviceId": "lbhd-0011",
+     "label": "SDI in 18",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0174",
+     "deviceId": "lbhd-0011",
+     "label": "SDI in 19",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0175",
+     "deviceId": "lbhd-0011",
+     "label": "SDI in 20",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0176",
+     "deviceId": "lbhd-0011",
+     "label": "Ref in",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "REF"
+    },
+    {
+     "id": "lbhd-0177",
+     "deviceId": "lbhd-0011",
+     "label": "Analog in 1",
+     "dir": "in",
+     "connector": "1/4\" TRS",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0178",
+     "deviceId": "lbhd-0011",
+     "label": "Analog in 2",
+     "dir": "in",
+     "connector": "1/4\" TRS",
+     "signal": "AUDIO"
+    },
+    {
+     "id": "lbhd-0179",
+     "deviceId": "lbhd-0011",
+     "label": "AC in",
+     "dir": "in",
+     "connector": "IEC C14",
+     "signal": "POWER"
+    },
+    {
+     "id": "lbhd-0180",
+     "deviceId": "lbhd-0011",
+     "label": "SDI out 1",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0181",
+     "deviceId": "lbhd-0011",
+     "label": "SDI out 2",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0182",
+     "deviceId": "lbhd-0011",
+     "label": "SDI out 3",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0183",
+     "deviceId": "lbhd-0011",
+     "label": "SDI out 4",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0184",
+     "deviceId": "lbhd-0011",
+     "label": "SDI out 5",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0185",
+     "deviceId": "lbhd-0011",
+     "label": "SDI out 6",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0186",
+     "deviceId": "lbhd-0011",
+     "label": "SDI out 7",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0187",
+     "deviceId": "lbhd-0011",
+     "label": "SDI out 8",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0188",
+     "deviceId": "lbhd-0011",
+     "label": "SDI out 9",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0189",
+     "deviceId": "lbhd-0011",
+     "label": "SDI out 10",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0190",
+     "deviceId": "lbhd-0011",
+     "label": "SDI out 11",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0191",
+     "deviceId": "lbhd-0011",
+     "label": "SDI out 12",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0192",
+     "deviceId": "lbhd-0011",
+     "label": "Multiview 1",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0193",
+     "deviceId": "lbhd-0011",
+     "label": "Multiview 2",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0194",
+     "deviceId": "lbhd-0011",
+     "label": "Ethernet",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0195",
+     "deviceId": "lbhd-0012",
+     "label": "Return 1",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0196",
+     "deviceId": "lbhd-0012",
+     "label": "Return 2",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0197",
+     "deviceId": "lbhd-0012",
+     "label": "Return 3",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0198",
+     "deviceId": "lbhd-0012",
+     "label": "Return 4",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0199",
+     "deviceId": "lbhd-0012",
+     "label": "Prompter",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0200",
+     "deviceId": "lbhd-0012",
+     "label": "Ref in",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "REF"
+    },
+    {
+     "id": "lbhd-0201",
+     "deviceId": "lbhd-0012",
+     "label": "AC in",
+     "dir": "in",
+     "connector": "IEC C14",
+     "signal": "POWER"
+    },
+    {
+     "id": "lbhd-0202",
+     "deviceId": "lbhd-0012",
+     "label": "12G-SDI out 1",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0203",
+     "deviceId": "lbhd-0012",
+     "label": "12G-SDI out 2",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0204",
+     "deviceId": "lbhd-0012",
+     "label": "3G-SDI out 1",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0205",
+     "deviceId": "lbhd-0012",
+     "label": "3G-SDI out 2",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0206",
+     "deviceId": "lbhd-0012",
+     "label": "3G-SDI out 3",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0207",
+     "deviceId": "lbhd-0012",
+     "label": "3G-SDI out 4",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0208",
+     "deviceId": "lbhd-0012",
+     "label": "3G-SDI out 5",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0209",
+     "deviceId": "lbhd-0012",
+     "label": "HD-SDI out / PM",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0210",
+     "deviceId": "lbhd-0012",
+     "label": "Camera fiber",
+     "dir": "bidi",
+     "connector": "SMPTE 311",
+     "signal": "FIBER"
+    },
+    {
+     "id": "lbhd-0211",
+     "deviceId": "lbhd-0012",
+     "label": "ROP remote",
+     "dir": "bidi",
+     "connector": "Multipin",
+     "signal": "CONTROL"
+    },
+    {
+     "id": "lbhd-0212",
+     "deviceId": "lbhd-0012",
+     "label": "Comm / tally",
+     "dir": "bidi",
+     "connector": "Multipin",
+     "signal": "INTERCOM"
+    },
+    {
+     "id": "lbhd-0213",
+     "deviceId": "lbhd-0012",
+     "label": "LAN",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0214",
+     "deviceId": "lbhd-0012",
+     "label": "LAN trunk",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0215",
+     "deviceId": "lbhd-0013",
+     "label": "Return 1",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0216",
+     "deviceId": "lbhd-0013",
+     "label": "Return 2",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0217",
+     "deviceId": "lbhd-0013",
+     "label": "Return 3",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0218",
+     "deviceId": "lbhd-0013",
+     "label": "Return 4",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0219",
+     "deviceId": "lbhd-0013",
+     "label": "Prompter",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0220",
+     "deviceId": "lbhd-0013",
+     "label": "Ref in",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "REF"
+    },
+    {
+     "id": "lbhd-0221",
+     "deviceId": "lbhd-0013",
+     "label": "AC in",
+     "dir": "in",
+     "connector": "IEC C14",
+     "signal": "POWER"
+    },
+    {
+     "id": "lbhd-0222",
+     "deviceId": "lbhd-0013",
+     "label": "12G-SDI out 1",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0223",
+     "deviceId": "lbhd-0013",
+     "label": "12G-SDI out 2",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0224",
+     "deviceId": "lbhd-0013",
+     "label": "3G-SDI out 1",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0225",
+     "deviceId": "lbhd-0013",
+     "label": "3G-SDI out 2",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0226",
+     "deviceId": "lbhd-0013",
+     "label": "3G-SDI out 3",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0227",
+     "deviceId": "lbhd-0013",
+     "label": "3G-SDI out 4",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0228",
+     "deviceId": "lbhd-0013",
+     "label": "3G-SDI out 5",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0229",
+     "deviceId": "lbhd-0013",
+     "label": "HD-SDI out / PM",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0230",
+     "deviceId": "lbhd-0013",
+     "label": "Camera fiber",
+     "dir": "bidi",
+     "connector": "SMPTE 311",
+     "signal": "FIBER"
+    },
+    {
+     "id": "lbhd-0231",
+     "deviceId": "lbhd-0013",
+     "label": "ROP remote",
+     "dir": "bidi",
+     "connector": "Multipin",
+     "signal": "CONTROL"
+    },
+    {
+     "id": "lbhd-0232",
+     "deviceId": "lbhd-0013",
+     "label": "Comm / tally",
+     "dir": "bidi",
+     "connector": "Multipin",
+     "signal": "INTERCOM"
+    },
+    {
+     "id": "lbhd-0233",
+     "deviceId": "lbhd-0013",
+     "label": "LAN",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0234",
+     "deviceId": "lbhd-0013",
+     "label": "LAN trunk",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0235",
+     "deviceId": "lbhd-0014",
+     "label": "Return 1",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0236",
+     "deviceId": "lbhd-0014",
+     "label": "Return 2",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0237",
+     "deviceId": "lbhd-0014",
+     "label": "Return 3",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0238",
+     "deviceId": "lbhd-0014",
+     "label": "Return 4",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0239",
+     "deviceId": "lbhd-0014",
+     "label": "Prompter",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0240",
+     "deviceId": "lbhd-0014",
+     "label": "Ref in",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "REF"
+    },
+    {
+     "id": "lbhd-0241",
+     "deviceId": "lbhd-0014",
+     "label": "AC in",
+     "dir": "in",
+     "connector": "IEC C14",
+     "signal": "POWER"
+    },
+    {
+     "id": "lbhd-0242",
+     "deviceId": "lbhd-0014",
+     "label": "12G-SDI out 1",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0243",
+     "deviceId": "lbhd-0014",
+     "label": "12G-SDI out 2",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0244",
+     "deviceId": "lbhd-0014",
+     "label": "3G-SDI out 1",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0245",
+     "deviceId": "lbhd-0014",
+     "label": "3G-SDI out 2",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0246",
+     "deviceId": "lbhd-0014",
+     "label": "3G-SDI out 3",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0247",
+     "deviceId": "lbhd-0014",
+     "label": "3G-SDI out 4",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0248",
+     "deviceId": "lbhd-0014",
+     "label": "3G-SDI out 5",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0249",
+     "deviceId": "lbhd-0014",
+     "label": "HD-SDI out / PM",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0250",
+     "deviceId": "lbhd-0014",
+     "label": "Camera fiber",
+     "dir": "bidi",
+     "connector": "SMPTE 311",
+     "signal": "FIBER"
+    },
+    {
+     "id": "lbhd-0251",
+     "deviceId": "lbhd-0014",
+     "label": "ROP remote",
+     "dir": "bidi",
+     "connector": "Multipin",
+     "signal": "CONTROL"
+    },
+    {
+     "id": "lbhd-0252",
+     "deviceId": "lbhd-0014",
+     "label": "Comm / tally",
+     "dir": "bidi",
+     "connector": "Multipin",
+     "signal": "INTERCOM"
+    },
+    {
+     "id": "lbhd-0253",
+     "deviceId": "lbhd-0014",
+     "label": "LAN",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0254",
+     "deviceId": "lbhd-0014",
+     "label": "LAN trunk",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0255",
+     "deviceId": "lbhd-0015",
+     "label": "Return 1",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0256",
+     "deviceId": "lbhd-0015",
+     "label": "Return 2",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0257",
+     "deviceId": "lbhd-0015",
+     "label": "Return 3",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0258",
+     "deviceId": "lbhd-0015",
+     "label": "Return 4",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0259",
+     "deviceId": "lbhd-0015",
+     "label": "Prompter",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0260",
+     "deviceId": "lbhd-0015",
+     "label": "Ref in",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "REF"
+    },
+    {
+     "id": "lbhd-0261",
+     "deviceId": "lbhd-0015",
+     "label": "AC in",
+     "dir": "in",
+     "connector": "IEC C14",
+     "signal": "POWER"
+    },
+    {
+     "id": "lbhd-0262",
+     "deviceId": "lbhd-0015",
+     "label": "12G-SDI out 1",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0263",
+     "deviceId": "lbhd-0015",
+     "label": "12G-SDI out 2",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0264",
+     "deviceId": "lbhd-0015",
+     "label": "3G-SDI out 1",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0265",
+     "deviceId": "lbhd-0015",
+     "label": "3G-SDI out 2",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0266",
+     "deviceId": "lbhd-0015",
+     "label": "3G-SDI out 3",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0267",
+     "deviceId": "lbhd-0015",
+     "label": "3G-SDI out 4",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0268",
+     "deviceId": "lbhd-0015",
+     "label": "3G-SDI out 5",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0269",
+     "deviceId": "lbhd-0015",
+     "label": "HD-SDI out / PM",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0270",
+     "deviceId": "lbhd-0015",
+     "label": "Camera fiber",
+     "dir": "bidi",
+     "connector": "SMPTE 311",
+     "signal": "FIBER"
+    },
+    {
+     "id": "lbhd-0271",
+     "deviceId": "lbhd-0015",
+     "label": "ROP remote",
+     "dir": "bidi",
+     "connector": "Multipin",
+     "signal": "CONTROL"
+    },
+    {
+     "id": "lbhd-0272",
+     "deviceId": "lbhd-0015",
+     "label": "Comm / tally",
+     "dir": "bidi",
+     "connector": "Multipin",
+     "signal": "INTERCOM"
+    },
+    {
+     "id": "lbhd-0273",
+     "deviceId": "lbhd-0015",
+     "label": "LAN",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0274",
+     "deviceId": "lbhd-0015",
+     "label": "LAN trunk",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0275",
+     "deviceId": "lbhd-0016",
+     "label": "AC in A",
+     "dir": "in",
+     "connector": "IEC C14",
+     "signal": "POWER"
+    },
+    {
+     "id": "lbhd-0276",
+     "deviceId": "lbhd-0016",
+     "label": "AC in B",
+     "dir": "in",
+     "connector": "IEC C14",
+     "signal": "POWER"
+    },
+    {
+     "id": "lbhd-0277",
+     "deviceId": "lbhd-0016",
+     "label": "Frame ref (loop) 1",
+     "dir": "bidi",
+     "connector": "BNC",
+     "signal": "REF"
+    },
+    {
+     "id": "lbhd-0278",
+     "deviceId": "lbhd-0016",
+     "label": "Frame ref (loop) 2",
+     "dir": "bidi",
+     "connector": "BNC",
+     "signal": "REF"
+    },
+    {
+     "id": "lbhd-0279",
+     "deviceId": "lbhd-0016",
+     "label": "Ethernet",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0280",
+     "deviceId": "lbhd-0017",
+     "label": "AC in (supply)",
+     "dir": "in",
+     "connector": "Custom",
+     "signal": "POWER"
+    },
+    {
+     "id": "lbhd-0281",
+     "deviceId": "lbhd-0018",
+     "label": "AC in (supply)",
+     "dir": "in",
+     "connector": "Custom",
+     "signal": "POWER"
+    },
+    {
+     "id": "lbhd-0282",
+     "deviceId": "lbhd-0019",
+     "label": "AC in",
+     "dir": "in",
+     "connector": "IEC C14",
+     "signal": "POWER"
+    },
+    {
+     "id": "lbhd-0283",
+     "deviceId": "lbhd-0019",
+     "label": "Port 1",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0284",
+     "deviceId": "lbhd-0019",
+     "label": "Port 2",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0285",
+     "deviceId": "lbhd-0019",
+     "label": "Port 3",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0286",
+     "deviceId": "lbhd-0019",
+     "label": "Port 4",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0287",
+     "deviceId": "lbhd-0019",
+     "label": "Port 5",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0288",
+     "deviceId": "lbhd-0019",
+     "label": "Port 6",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0289",
+     "deviceId": "lbhd-0019",
+     "label": "Port 7",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0290",
+     "deviceId": "lbhd-0019",
+     "label": "Port 8",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0291",
+     "deviceId": "lbhd-0019",
+     "label": "Port 9",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0292",
+     "deviceId": "lbhd-0019",
+     "label": "Port 10",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0293",
+     "deviceId": "lbhd-0019",
+     "label": "Port 11",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0294",
+     "deviceId": "lbhd-0019",
+     "label": "Port 12",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0295",
+     "deviceId": "lbhd-0019",
+     "label": "Port 13",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0296",
+     "deviceId": "lbhd-0019",
+     "label": "Port 14",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0297",
+     "deviceId": "lbhd-0019",
+     "label": "Port 15",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0298",
+     "deviceId": "lbhd-0019",
+     "label": "Port 16",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0299",
+     "deviceId": "lbhd-0019",
+     "label": "Port 17",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0300",
+     "deviceId": "lbhd-0019",
+     "label": "Port 18",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0301",
+     "deviceId": "lbhd-0019",
+     "label": "Port 19",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0302",
+     "deviceId": "lbhd-0019",
+     "label": "Port 20",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0303",
+     "deviceId": "lbhd-0019",
+     "label": "Port 21",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0304",
+     "deviceId": "lbhd-0019",
+     "label": "Port 22",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0305",
+     "deviceId": "lbhd-0019",
+     "label": "Port 23",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0306",
+     "deviceId": "lbhd-0019",
+     "label": "Port 24",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0307",
+     "deviceId": "lbhd-0021",
+     "label": "AC in",
+     "dir": "in",
+     "connector": "IEC C14",
+     "signal": "POWER"
+    },
+    {
+     "id": "lbhd-0308",
+     "deviceId": "lbhd-0022",
+     "label": "SDI in 1",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0309",
+     "deviceId": "lbhd-0022",
+     "label": "SDI in 2",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0310",
+     "deviceId": "lbhd-0022",
+     "label": "SDI in 3",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0311",
+     "deviceId": "lbhd-0022",
+     "label": "SDI in 4",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0312",
+     "deviceId": "lbhd-0022",
+     "label": "AC in",
+     "dir": "in",
+     "connector": "IEC C14",
+     "signal": "POWER"
+    },
+    {
+     "id": "lbhd-0313",
+     "deviceId": "lbhd-0022",
+     "label": "SDI loop out 1",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0314",
+     "deviceId": "lbhd-0022",
+     "label": "SDI loop out 2",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0315",
+     "deviceId": "lbhd-0022",
+     "label": "SDI loop out 3",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0316",
+     "deviceId": "lbhd-0022",
+     "label": "SDI loop out 4",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0317",
+     "deviceId": "lbhd-0022",
+     "label": "HD/UHD out",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0318",
+     "deviceId": "lbhd-0022",
+     "label": "HDMI out",
+     "dir": "out",
+     "connector": "HDMI",
+     "signal": "HDMI"
+    },
+    {
+     "id": "lbhd-0319",
+     "deviceId": "lbhd-0022",
+     "label": "Ethernet (PoE+)",
+     "dir": "bidi",
+     "connector": "RJ45",
+     "signal": "NETWORK"
+    },
+    {
+     "id": "lbhd-0320",
+     "deviceId": "lbhd-0023",
+     "label": "Front A01",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "IN 1"
+    },
+    {
+     "id": "lbhd-0321",
+     "deviceId": "lbhd-0023",
+     "label": "Rear A01",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0322",
+     "deviceId": "lbhd-0023",
+     "label": "Front A02",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "IN 2"
+    },
+    {
+     "id": "lbhd-0323",
+     "deviceId": "lbhd-0023",
+     "label": "Rear A02",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0324",
+     "deviceId": "lbhd-0023",
+     "label": "Front A03",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "IN 3"
+    },
+    {
+     "id": "lbhd-0325",
+     "deviceId": "lbhd-0023",
+     "label": "Rear A03",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0326",
+     "deviceId": "lbhd-0023",
+     "label": "Front A04",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "IN 4"
+    },
+    {
+     "id": "lbhd-0327",
+     "deviceId": "lbhd-0023",
+     "label": "Rear A04",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0328",
+     "deviceId": "lbhd-0023",
+     "label": "Front A05",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "IN 5"
+    },
+    {
+     "id": "lbhd-0329",
+     "deviceId": "lbhd-0023",
+     "label": "Rear A05",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0330",
+     "deviceId": "lbhd-0023",
+     "label": "Front A06",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "IN 6"
+    },
+    {
+     "id": "lbhd-0331",
+     "deviceId": "lbhd-0023",
+     "label": "Rear A06",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0332",
+     "deviceId": "lbhd-0023",
+     "label": "Front A07",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "IN 7"
+    },
+    {
+     "id": "lbhd-0333",
+     "deviceId": "lbhd-0023",
+     "label": "Rear A07",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0334",
+     "deviceId": "lbhd-0023",
+     "label": "Front A08",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "IN 8"
+    },
+    {
+     "id": "lbhd-0335",
+     "deviceId": "lbhd-0023",
+     "label": "Rear A08",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0336",
+     "deviceId": "lbhd-0023",
+     "label": "Front A09",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "IN 9"
+    },
+    {
+     "id": "lbhd-0337",
+     "deviceId": "lbhd-0023",
+     "label": "Rear A09",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0338",
+     "deviceId": "lbhd-0023",
+     "label": "Front A10",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "IN 10"
+    },
+    {
+     "id": "lbhd-0339",
+     "deviceId": "lbhd-0023",
+     "label": "Rear A10",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0340",
+     "deviceId": "lbhd-0023",
+     "label": "Front A11",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "IN 11"
+    },
+    {
+     "id": "lbhd-0341",
+     "deviceId": "lbhd-0023",
+     "label": "Rear A11",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0342",
+     "deviceId": "lbhd-0023",
+     "label": "Front A12",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "IN 12"
+    },
+    {
+     "id": "lbhd-0343",
+     "deviceId": "lbhd-0023",
+     "label": "Rear A12",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0344",
+     "deviceId": "lbhd-0023",
+     "label": "Front A13",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0345",
+     "deviceId": "lbhd-0023",
+     "label": "Rear A13",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0346",
+     "deviceId": "lbhd-0023",
+     "label": "Front A14",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0347",
+     "deviceId": "lbhd-0023",
+     "label": "Rear A14",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0348",
+     "deviceId": "lbhd-0023",
+     "label": "Front A15",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0349",
+     "deviceId": "lbhd-0023",
+     "label": "Rear A15",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0350",
+     "deviceId": "lbhd-0023",
+     "label": "Front A16",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0351",
+     "deviceId": "lbhd-0023",
+     "label": "Rear A16",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0352",
+     "deviceId": "lbhd-0023",
+     "label": "Front B01",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "OUT 1"
+    },
+    {
+     "id": "lbhd-0353",
+     "deviceId": "lbhd-0023",
+     "label": "Rear B01",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0354",
+     "deviceId": "lbhd-0023",
+     "label": "Front B02",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "OUT 2"
+    },
+    {
+     "id": "lbhd-0355",
+     "deviceId": "lbhd-0023",
+     "label": "Rear B02",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0356",
+     "deviceId": "lbhd-0023",
+     "label": "Front B03",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "OUT 3"
+    },
+    {
+     "id": "lbhd-0357",
+     "deviceId": "lbhd-0023",
+     "label": "Rear B03",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0358",
+     "deviceId": "lbhd-0023",
+     "label": "Front B04",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "OUT 4"
+    },
+    {
+     "id": "lbhd-0359",
+     "deviceId": "lbhd-0023",
+     "label": "Rear B04",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0360",
+     "deviceId": "lbhd-0023",
+     "label": "Front B05",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "OUT 5"
+    },
+    {
+     "id": "lbhd-0361",
+     "deviceId": "lbhd-0023",
+     "label": "Rear B05",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0362",
+     "deviceId": "lbhd-0023",
+     "label": "Front B06",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "OUT 6"
+    },
+    {
+     "id": "lbhd-0363",
+     "deviceId": "lbhd-0023",
+     "label": "Rear B06",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0364",
+     "deviceId": "lbhd-0023",
+     "label": "Front B07",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "OUT 7"
+    },
+    {
+     "id": "lbhd-0365",
+     "deviceId": "lbhd-0023",
+     "label": "Rear B07",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0366",
+     "deviceId": "lbhd-0023",
+     "label": "Front B08",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "OUT 8"
+    },
+    {
+     "id": "lbhd-0367",
+     "deviceId": "lbhd-0023",
+     "label": "Rear B08",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0368",
+     "deviceId": "lbhd-0023",
+     "label": "Front B09",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "OUT 9"
+    },
+    {
+     "id": "lbhd-0369",
+     "deviceId": "lbhd-0023",
+     "label": "Rear B09",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0370",
+     "deviceId": "lbhd-0023",
+     "label": "Front B10",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "OUT 10"
+    },
+    {
+     "id": "lbhd-0371",
+     "deviceId": "lbhd-0023",
+     "label": "Rear B10",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0372",
+     "deviceId": "lbhd-0023",
+     "label": "Front B11",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "OUT 11"
+    },
+    {
+     "id": "lbhd-0373",
+     "deviceId": "lbhd-0023",
+     "label": "Rear B11",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0374",
+     "deviceId": "lbhd-0023",
+     "label": "Front B12",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "OUT 12"
+    },
+    {
+     "id": "lbhd-0375",
+     "deviceId": "lbhd-0023",
+     "label": "Rear B12",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0376",
+     "deviceId": "lbhd-0023",
+     "label": "Front B13",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "OUT 13"
+    },
+    {
+     "id": "lbhd-0377",
+     "deviceId": "lbhd-0023",
+     "label": "Rear B13",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0378",
+     "deviceId": "lbhd-0023",
+     "label": "Front B14",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "OUT 14"
+    },
+    {
+     "id": "lbhd-0379",
+     "deviceId": "lbhd-0023",
+     "label": "Rear B14",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0380",
+     "deviceId": "lbhd-0023",
+     "label": "Front B15",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "OUT 15"
+    },
+    {
+     "id": "lbhd-0381",
+     "deviceId": "lbhd-0023",
+     "label": "Rear B15",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0382",
+     "deviceId": "lbhd-0023",
+     "label": "Front B16",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "OUT 16"
+    },
+    {
+     "id": "lbhd-0383",
+     "deviceId": "lbhd-0023",
+     "label": "Rear B16",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0384",
+     "deviceId": "lbhd-0023",
+     "label": "Front C01",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0385",
+     "deviceId": "lbhd-0023",
+     "label": "Rear C01",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0386",
+     "deviceId": "lbhd-0023",
+     "label": "Front C02",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0387",
+     "deviceId": "lbhd-0023",
+     "label": "Rear C02",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0388",
+     "deviceId": "lbhd-0023",
+     "label": "Front C03",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0389",
+     "deviceId": "lbhd-0023",
+     "label": "Rear C03",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0390",
+     "deviceId": "lbhd-0023",
+     "label": "Front C04",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0391",
+     "deviceId": "lbhd-0023",
+     "label": "Rear C04",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0392",
+     "deviceId": "lbhd-0023",
+     "label": "Front C05",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0393",
+     "deviceId": "lbhd-0023",
+     "label": "Rear C05",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0394",
+     "deviceId": "lbhd-0023",
+     "label": "Front C06",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0395",
+     "deviceId": "lbhd-0023",
+     "label": "Rear C06",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0396",
+     "deviceId": "lbhd-0023",
+     "label": "Front C07",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0397",
+     "deviceId": "lbhd-0023",
+     "label": "Rear C07",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0398",
+     "deviceId": "lbhd-0023",
+     "label": "Front C08",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0399",
+     "deviceId": "lbhd-0023",
+     "label": "Rear C08",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0400",
+     "deviceId": "lbhd-0023",
+     "label": "Front C09",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0401",
+     "deviceId": "lbhd-0023",
+     "label": "Rear C09",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0402",
+     "deviceId": "lbhd-0023",
+     "label": "Front C10",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0403",
+     "deviceId": "lbhd-0023",
+     "label": "Rear C10",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0404",
+     "deviceId": "lbhd-0023",
+     "label": "Front C11",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0405",
+     "deviceId": "lbhd-0023",
+     "label": "Rear C11",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0406",
+     "deviceId": "lbhd-0023",
+     "label": "Front C12",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0407",
+     "deviceId": "lbhd-0023",
+     "label": "Rear C12",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0408",
+     "deviceId": "lbhd-0023",
+     "label": "Front C13",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0409",
+     "deviceId": "lbhd-0023",
+     "label": "Rear C13",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0410",
+     "deviceId": "lbhd-0023",
+     "label": "Front C14",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0411",
+     "deviceId": "lbhd-0023",
+     "label": "Rear C14",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0412",
+     "deviceId": "lbhd-0023",
+     "label": "Front C15",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0413",
+     "deviceId": "lbhd-0023",
+     "label": "Rear C15",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0414",
+     "deviceId": "lbhd-0023",
+     "label": "Front C16",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "signal": "SDI",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0415",
+     "deviceId": "lbhd-0023",
+     "label": "Rear C16",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbhd-0416",
+     "deviceId": "lbhd-0024",
+     "label": "Front A01",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0417",
+     "deviceId": "lbhd-0024",
+     "label": "Rear A01",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0418",
+     "deviceId": "lbhd-0024",
+     "label": "Front A02",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0419",
+     "deviceId": "lbhd-0024",
+     "label": "Rear A02",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0420",
+     "deviceId": "lbhd-0024",
+     "label": "Front A03",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0421",
+     "deviceId": "lbhd-0024",
+     "label": "Rear A03",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0422",
+     "deviceId": "lbhd-0024",
+     "label": "Front A04",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0423",
+     "deviceId": "lbhd-0024",
+     "label": "Rear A04",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0424",
+     "deviceId": "lbhd-0024",
+     "label": "Front A05",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0425",
+     "deviceId": "lbhd-0024",
+     "label": "Rear A05",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0426",
+     "deviceId": "lbhd-0024",
+     "label": "Front A06",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0427",
+     "deviceId": "lbhd-0024",
+     "label": "Rear A06",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0428",
+     "deviceId": "lbhd-0024",
+     "label": "Front A07",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0429",
+     "deviceId": "lbhd-0024",
+     "label": "Rear A07",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0430",
+     "deviceId": "lbhd-0024",
+     "label": "Front A08",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0431",
+     "deviceId": "lbhd-0024",
+     "label": "Rear A08",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0432",
+     "deviceId": "lbhd-0024",
+     "label": "Front A09",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0433",
+     "deviceId": "lbhd-0024",
+     "label": "Rear A09",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0434",
+     "deviceId": "lbhd-0024",
+     "label": "Front A10",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0435",
+     "deviceId": "lbhd-0024",
+     "label": "Rear A10",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0436",
+     "deviceId": "lbhd-0024",
+     "label": "Front A11",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0437",
+     "deviceId": "lbhd-0024",
+     "label": "Rear A11",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0438",
+     "deviceId": "lbhd-0024",
+     "label": "Front A12",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0439",
+     "deviceId": "lbhd-0024",
+     "label": "Rear A12",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0440",
+     "deviceId": "lbhd-0024",
+     "label": "Front A13",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0441",
+     "deviceId": "lbhd-0024",
+     "label": "Rear A13",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0442",
+     "deviceId": "lbhd-0024",
+     "label": "Front A14",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0443",
+     "deviceId": "lbhd-0024",
+     "label": "Rear A14",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0444",
+     "deviceId": "lbhd-0024",
+     "label": "Front A15",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0445",
+     "deviceId": "lbhd-0024",
+     "label": "Rear A15",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0446",
+     "deviceId": "lbhd-0024",
+     "label": "Front A16",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0447",
+     "deviceId": "lbhd-0024",
+     "label": "Rear A16",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0448",
+     "deviceId": "lbhd-0024",
+     "label": "Front B01",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0449",
+     "deviceId": "lbhd-0024",
+     "label": "Rear B01",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0450",
+     "deviceId": "lbhd-0024",
+     "label": "Front B02",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0451",
+     "deviceId": "lbhd-0024",
+     "label": "Rear B02",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0452",
+     "deviceId": "lbhd-0024",
+     "label": "Front B03",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0453",
+     "deviceId": "lbhd-0024",
+     "label": "Rear B03",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0454",
+     "deviceId": "lbhd-0024",
+     "label": "Front B04",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0455",
+     "deviceId": "lbhd-0024",
+     "label": "Rear B04",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0456",
+     "deviceId": "lbhd-0024",
+     "label": "Front B05",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0457",
+     "deviceId": "lbhd-0024",
+     "label": "Rear B05",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0458",
+     "deviceId": "lbhd-0024",
+     "label": "Front B06",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0459",
+     "deviceId": "lbhd-0024",
+     "label": "Rear B06",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0460",
+     "deviceId": "lbhd-0024",
+     "label": "Front B07",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0461",
+     "deviceId": "lbhd-0024",
+     "label": "Rear B07",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0462",
+     "deviceId": "lbhd-0024",
+     "label": "Front B08",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0463",
+     "deviceId": "lbhd-0024",
+     "label": "Rear B08",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0464",
+     "deviceId": "lbhd-0024",
+     "label": "Front B09",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0465",
+     "deviceId": "lbhd-0024",
+     "label": "Rear B09",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0466",
+     "deviceId": "lbhd-0024",
+     "label": "Front B10",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0467",
+     "deviceId": "lbhd-0024",
+     "label": "Rear B10",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0468",
+     "deviceId": "lbhd-0024",
+     "label": "Front B11",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0469",
+     "deviceId": "lbhd-0024",
+     "label": "Rear B11",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0470",
+     "deviceId": "lbhd-0024",
+     "label": "Front B12",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0471",
+     "deviceId": "lbhd-0024",
+     "label": "Rear B12",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0472",
+     "deviceId": "lbhd-0024",
+     "label": "Front B13",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0473",
+     "deviceId": "lbhd-0024",
+     "label": "Rear B13",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0474",
+     "deviceId": "lbhd-0024",
+     "label": "Front B14",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0475",
+     "deviceId": "lbhd-0024",
+     "label": "Rear B14",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0476",
+     "deviceId": "lbhd-0024",
+     "label": "Front B15",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0477",
+     "deviceId": "lbhd-0024",
+     "label": "Rear B15",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0478",
+     "deviceId": "lbhd-0024",
+     "label": "Front B16",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0479",
+     "deviceId": "lbhd-0024",
+     "label": "Rear B16",
+     "dir": "bidi",
+     "connector": "BNC",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0480",
+     "deviceId": "lbhd-0025",
+     "label": "Front 01",
+     "dir": "bidi",
+     "connector": "Custom",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0481",
+     "deviceId": "lbhd-0025",
+     "label": "Rear 01",
+     "dir": "bidi",
+     "connector": "Custom",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0482",
+     "deviceId": "lbhd-0025",
+     "label": "Front 02",
+     "dir": "bidi",
+     "connector": "Custom",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0483",
+     "deviceId": "lbhd-0025",
+     "label": "Rear 02",
+     "dir": "bidi",
+     "connector": "Custom",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0484",
+     "deviceId": "lbhd-0025",
+     "label": "Front 03",
+     "dir": "bidi",
+     "connector": "Custom",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0485",
+     "deviceId": "lbhd-0025",
+     "label": "Rear 03",
+     "dir": "bidi",
+     "connector": "Custom",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0486",
+     "deviceId": "lbhd-0025",
+     "label": "Front 04",
+     "dir": "bidi",
+     "connector": "Custom",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0487",
+     "deviceId": "lbhd-0025",
+     "label": "Rear 04",
+     "dir": "bidi",
+     "connector": "Custom",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0488",
+     "deviceId": "lbhd-0025",
+     "label": "Front 05",
+     "dir": "bidi",
+     "connector": "Custom",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0489",
+     "deviceId": "lbhd-0025",
+     "label": "Rear 05",
+     "dir": "bidi",
+     "connector": "Custom",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0490",
+     "deviceId": "lbhd-0025",
+     "label": "Front 06",
+     "dir": "bidi",
+     "connector": "Custom",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0491",
+     "deviceId": "lbhd-0025",
+     "label": "Rear 06",
+     "dir": "bidi",
+     "connector": "Custom",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0492",
+     "deviceId": "lbhd-0025",
+     "label": "Front 07",
+     "dir": "bidi",
+     "connector": "Custom",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0493",
+     "deviceId": "lbhd-0025",
+     "label": "Rear 07",
+     "dir": "bidi",
+     "connector": "Custom",
+     "side": "rear"
+    },
+    {
+     "id": "lbhd-0494",
+     "deviceId": "lbhd-0025",
+     "label": "Front 08",
+     "dir": "bidi",
+     "connector": "Custom",
+     "side": "front",
+     "name": "TBC"
+    },
+    {
+     "id": "lbhd-0495",
+     "deviceId": "lbhd-0025",
+     "label": "Rear 08",
+     "dir": "bidi",
+     "connector": "Custom",
+     "side": "rear"
+    }
+   ],
+   "cables": [],
+   "panels": [
+    {
+     "id": "lbhd-0514",
+     "rackId": "lbhd-0003",
+     "ru": 3,
+     "at": 18,
+     "side": "rear",
+     "kind": "designer",
+     "name": "Video I/O · 12 IN / 16 OUT",
+     "code": "R01-PP01",
+     "rows": [
+      "A",
+      "B",
+      "C"
+     ],
+     "cols": 16,
+     "signal": "SDI",
+     "deviceId": "lbhd-0023",
+     "dept": "",
+     "color": "",
+     "connectors": [
+      {
+       "key": "A1",
+       "label": "IN 1",
+       "connector": "BNC",
+       "front": "lbhd-0320",
+       "rear": "lbhd-0321",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "in",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "A2",
+       "label": "IN 2",
+       "connector": "BNC",
+       "front": "lbhd-0322",
+       "rear": "lbhd-0323",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "in",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "A3",
+       "label": "IN 3",
+       "connector": "BNC",
+       "front": "lbhd-0324",
+       "rear": "lbhd-0325",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "in",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "A4",
+       "label": "IN 4",
+       "connector": "BNC",
+       "front": "lbhd-0326",
+       "rear": "lbhd-0327",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "in",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "A5",
+       "label": "IN 5",
+       "connector": "BNC",
+       "front": "lbhd-0328",
+       "rear": "lbhd-0329",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "in",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "A6",
+       "label": "IN 6",
+       "connector": "BNC",
+       "front": "lbhd-0330",
+       "rear": "lbhd-0331",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "in",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "A7",
+       "label": "IN 7",
+       "connector": "BNC",
+       "front": "lbhd-0332",
+       "rear": "lbhd-0333",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "in",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "A8",
+       "label": "IN 8",
+       "connector": "BNC",
+       "front": "lbhd-0334",
+       "rear": "lbhd-0335",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "in",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "A9",
+       "label": "IN 9",
+       "connector": "BNC",
+       "front": "lbhd-0336",
+       "rear": "lbhd-0337",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "in",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "A10",
+       "label": "IN 10",
+       "connector": "BNC",
+       "front": "lbhd-0338",
+       "rear": "lbhd-0339",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "in",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "A11",
+       "label": "IN 11",
+       "connector": "BNC",
+       "front": "lbhd-0340",
+       "rear": "lbhd-0341",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "in",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "A12",
+       "label": "IN 12",
+       "connector": "BNC",
+       "front": "lbhd-0342",
+       "rear": "lbhd-0343",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "in",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "A13",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0344",
+       "rear": "lbhd-0345",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A14",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0346",
+       "rear": "lbhd-0347",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A15",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0348",
+       "rear": "lbhd-0349",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A16",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0350",
+       "rear": "lbhd-0351",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "B1",
+       "label": "OUT 1",
+       "connector": "BNC",
+       "front": "lbhd-0352",
+       "rear": "lbhd-0353",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "out",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "B2",
+       "label": "OUT 2",
+       "connector": "BNC",
+       "front": "lbhd-0354",
+       "rear": "lbhd-0355",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "out",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "B3",
+       "label": "OUT 3",
+       "connector": "BNC",
+       "front": "lbhd-0356",
+       "rear": "lbhd-0357",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "out",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "B4",
+       "label": "OUT 4",
+       "connector": "BNC",
+       "front": "lbhd-0358",
+       "rear": "lbhd-0359",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "out",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "B5",
+       "label": "OUT 5",
+       "connector": "BNC",
+       "front": "lbhd-0360",
+       "rear": "lbhd-0361",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "out",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "B6",
+       "label": "OUT 6",
+       "connector": "BNC",
+       "front": "lbhd-0362",
+       "rear": "lbhd-0363",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "out",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "B7",
+       "label": "OUT 7",
+       "connector": "BNC",
+       "front": "lbhd-0364",
+       "rear": "lbhd-0365",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "out",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "B8",
+       "label": "OUT 8",
+       "connector": "BNC",
+       "front": "lbhd-0366",
+       "rear": "lbhd-0367",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "out",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "B9",
+       "label": "OUT 9",
+       "connector": "BNC",
+       "front": "lbhd-0368",
+       "rear": "lbhd-0369",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "out",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "B10",
+       "label": "OUT 10",
+       "connector": "BNC",
+       "front": "lbhd-0370",
+       "rear": "lbhd-0371",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "out",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "B11",
+       "label": "OUT 11",
+       "connector": "BNC",
+       "front": "lbhd-0372",
+       "rear": "lbhd-0373",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "out",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "B12",
+       "label": "OUT 12",
+       "connector": "BNC",
+       "front": "lbhd-0374",
+       "rear": "lbhd-0375",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "out",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "B13",
+       "label": "OUT 13",
+       "connector": "BNC",
+       "front": "lbhd-0376",
+       "rear": "lbhd-0377",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "out",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "B14",
+       "label": "OUT 14",
+       "connector": "BNC",
+       "front": "lbhd-0378",
+       "rear": "lbhd-0379",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "out",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "B15",
+       "label": "OUT 15",
+       "connector": "BNC",
+       "front": "lbhd-0380",
+       "rear": "lbhd-0381",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "out",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "B16",
+       "label": "OUT 16",
+       "connector": "BNC",
+       "front": "lbhd-0382",
+       "rear": "lbhd-0383",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "out",
+       "dept": "",
+       "color": "",
+       "spare": false
+      },
+      {
+       "key": "C1",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0384",
+       "rear": "lbhd-0385",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "C2",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0386",
+       "rear": "lbhd-0387",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "C3",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0388",
+       "rear": "lbhd-0389",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "C4",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0390",
+       "rear": "lbhd-0391",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "C5",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0392",
+       "rear": "lbhd-0393",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "C6",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0394",
+       "rear": "lbhd-0395",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "C7",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0396",
+       "rear": "lbhd-0397",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "C8",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0398",
+       "rear": "lbhd-0399",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "C9",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0400",
+       "rear": "lbhd-0401",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "C10",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0402",
+       "rear": "lbhd-0403",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "C11",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0404",
+       "rear": "lbhd-0405",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "C12",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0406",
+       "rear": "lbhd-0407",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "C13",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0408",
+       "rear": "lbhd-0409",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "C14",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0410",
+       "rear": "lbhd-0411",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "C15",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0412",
+       "rear": "lbhd-0413",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "C16",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0414",
+       "rear": "lbhd-0415",
+       "mode": "thru",
+       "signal": "SDI",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      }
+     ],
+     "ports": [
+      {
+       "key": "A1",
+       "label": "IN 1",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A2",
+       "label": "IN 2",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A3",
+       "label": "IN 3",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A4",
+       "label": "IN 4",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A5",
+       "label": "IN 5",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A6",
+       "label": "IN 6",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A7",
+       "label": "IN 7",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A8",
+       "label": "IN 8",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A9",
+       "label": "IN 9",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A10",
+       "label": "IN 10",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A11",
+       "label": "IN 11",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A12",
+       "label": "IN 12",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A13",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A14",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A15",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A16",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B1",
+       "label": "OUT 1",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B2",
+       "label": "OUT 2",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B3",
+       "label": "OUT 3",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B4",
+       "label": "OUT 4",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B5",
+       "label": "OUT 5",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B6",
+       "label": "OUT 6",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B7",
+       "label": "OUT 7",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B8",
+       "label": "OUT 8",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B9",
+       "label": "OUT 9",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B10",
+       "label": "OUT 10",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B11",
+       "label": "OUT 11",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B12",
+       "label": "OUT 12",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B13",
+       "label": "OUT 13",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B14",
+       "label": "OUT 14",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B15",
+       "label": "OUT 15",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B16",
+       "label": "OUT 16",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "C1",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "C2",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "C3",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "C4",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "C5",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "C6",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "C7",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "C8",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "C9",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "C10",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "C11",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "C12",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "C13",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "C14",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "C15",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "C16",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      }
+     ],
+     "connector": "BNC"
+    },
+    {
+     "id": "lbhd-0515",
+     "rackId": "lbhd-0003",
+     "ru": 2,
+     "at": 23,
+     "side": "rear",
+     "kind": "designer",
+     "name": "BNC 32 patch · use to confirm",
+     "code": "R01-PP02",
+     "rows": [
+      "A",
+      "B"
+     ],
+     "cols": 16,
+     "signal": "UNASSIGNED",
+     "deviceId": "lbhd-0024",
+     "dept": "",
+     "color": "",
+     "connectors": [
+      {
+       "key": "A1",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0416",
+       "rear": "lbhd-0417",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A2",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0418",
+       "rear": "lbhd-0419",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A3",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0420",
+       "rear": "lbhd-0421",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A4",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0422",
+       "rear": "lbhd-0423",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A5",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0424",
+       "rear": "lbhd-0425",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A6",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0426",
+       "rear": "lbhd-0427",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A7",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0428",
+       "rear": "lbhd-0429",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A8",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0430",
+       "rear": "lbhd-0431",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A9",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0432",
+       "rear": "lbhd-0433",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A10",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0434",
+       "rear": "lbhd-0435",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A11",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0436",
+       "rear": "lbhd-0437",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A12",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0438",
+       "rear": "lbhd-0439",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A13",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0440",
+       "rear": "lbhd-0441",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A14",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0442",
+       "rear": "lbhd-0443",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A15",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0444",
+       "rear": "lbhd-0445",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A16",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0446",
+       "rear": "lbhd-0447",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "B1",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0448",
+       "rear": "lbhd-0449",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "B2",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0450",
+       "rear": "lbhd-0451",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "B3",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0452",
+       "rear": "lbhd-0453",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "B4",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0454",
+       "rear": "lbhd-0455",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "B5",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0456",
+       "rear": "lbhd-0457",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "B6",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0458",
+       "rear": "lbhd-0459",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "B7",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0460",
+       "rear": "lbhd-0461",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "B8",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0462",
+       "rear": "lbhd-0463",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "B9",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0464",
+       "rear": "lbhd-0465",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "B10",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0466",
+       "rear": "lbhd-0467",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "B11",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0468",
+       "rear": "lbhd-0469",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "B12",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0470",
+       "rear": "lbhd-0471",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "B13",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0472",
+       "rear": "lbhd-0473",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "B14",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0474",
+       "rear": "lbhd-0475",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "B15",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0476",
+       "rear": "lbhd-0477",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "B16",
+       "label": "TBC",
+       "connector": "BNC",
+       "front": "lbhd-0478",
+       "rear": "lbhd-0479",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      }
+     ],
+     "ports": [
+      {
+       "key": "A1",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A2",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A3",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A4",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A5",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A6",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A7",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A8",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A9",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A10",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A11",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A12",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A13",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A14",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A15",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A16",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B1",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B2",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B3",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B4",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B5",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B6",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B7",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B8",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B9",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B10",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B11",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B12",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B13",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B14",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B15",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "B16",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      }
+     ],
+     "connector": "BNC"
+    },
+    {
+     "id": "lbhd-0516",
+     "rackId": "lbhd-0003",
+     "ru": 1,
+     "at": 1,
+     "side": "rear",
+     "kind": "designer",
+     "name": "D-series 8 patch · connectors to confirm",
+     "code": "R01-PP03",
+     "rows": [
+      "A"
+     ],
+     "cols": 8,
+     "signal": "UNASSIGNED",
+     "deviceId": "lbhd-0025",
+     "dept": "",
+     "color": "",
+     "connectors": [
+      {
+       "key": "A1",
+       "label": "TBC",
+       "connector": "Custom",
+       "front": "lbhd-0480",
+       "rear": "lbhd-0481",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A2",
+       "label": "TBC",
+       "connector": "Custom",
+       "front": "lbhd-0482",
+       "rear": "lbhd-0483",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A3",
+       "label": "TBC",
+       "connector": "Custom",
+       "front": "lbhd-0484",
+       "rear": "lbhd-0485",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A4",
+       "label": "TBC",
+       "connector": "Custom",
+       "front": "lbhd-0486",
+       "rear": "lbhd-0487",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A5",
+       "label": "TBC",
+       "connector": "Custom",
+       "front": "lbhd-0488",
+       "rear": "lbhd-0489",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A6",
+       "label": "TBC",
+       "connector": "Custom",
+       "front": "lbhd-0490",
+       "rear": "lbhd-0491",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A7",
+       "label": "TBC",
+       "connector": "Custom",
+       "front": "lbhd-0492",
+       "rear": "lbhd-0493",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      },
+      {
+       "key": "A8",
+       "label": "TBC",
+       "connector": "Custom",
+       "front": "lbhd-0494",
+       "rear": "lbhd-0495",
+       "mode": "thru",
+       "signal": "UNASSIGNED",
+       "direction": "bidi",
+       "dept": "",
+       "color": "",
+       "spare": true
+      }
+     ],
+     "ports": [
+      {
+       "key": "A1",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A2",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A3",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A4",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A5",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A6",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A7",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      },
+      {
+       "key": "A8",
+       "label": "TBC",
+       "system": "",
+       "status": "spare"
+      }
+     ],
+     "connector": "connector to confirm"
+    }
+   ]
+  }
+ ],
+ "devices": [
+  {
+   "id": "lbhd-0026",
+   "profileId": "lite-bmd-deckhd",
+   "label": "HyperDeck 1",
+   "zone": "videoWorld"
+  },
+  {
+   "id": "lbhd-0027",
+   "profileId": "lite-bmd-deckhd",
+   "label": "HyperDeck 2",
+   "zone": "videoWorld"
+  },
+  {
+   "id": "lbhd-0028",
+   "profileId": "lite-bmd-deckhd",
+   "label": "HyperDeck 3",
+   "zone": "videoWorld"
+  }
+ ],
+ "ports": [
+  {
+   "id": "lbhd-0496",
+   "deviceId": "lbhd-0026",
+   "label": "SDI in",
+   "dir": "in",
+   "connector": "BNC",
+   "signal": "SDI"
+  },
+  {
+   "id": "lbhd-0497",
+   "deviceId": "lbhd-0026",
+   "label": "Ref in",
+   "dir": "in",
+   "connector": "BNC",
+   "signal": "REF"
+  },
+  {
+   "id": "lbhd-0498",
+   "deviceId": "lbhd-0026",
+   "label": "AC in",
+   "dir": "in",
+   "connector": "IEC C14",
+   "signal": "POWER"
+  },
+  {
+   "id": "lbhd-0499",
+   "deviceId": "lbhd-0026",
+   "label": "SDI out",
+   "dir": "out",
+   "connector": "BNC",
+   "signal": "SDI"
+  },
+  {
+   "id": "lbhd-0500",
+   "deviceId": "lbhd-0026",
+   "label": "HDMI out",
+   "dir": "out",
+   "connector": "HDMI",
+   "signal": "HDMI"
+  },
+  {
+   "id": "lbhd-0501",
+   "deviceId": "lbhd-0026",
+   "label": "Ethernet",
+   "dir": "bidi",
+   "connector": "RJ45",
+   "signal": "NETWORK"
+  },
+  {
+   "id": "lbhd-0502",
+   "deviceId": "lbhd-0027",
+   "label": "SDI in",
+   "dir": "in",
+   "connector": "BNC",
+   "signal": "SDI"
+  },
+  {
+   "id": "lbhd-0503",
+   "deviceId": "lbhd-0027",
+   "label": "Ref in",
+   "dir": "in",
+   "connector": "BNC",
+   "signal": "REF"
+  },
+  {
+   "id": "lbhd-0504",
+   "deviceId": "lbhd-0027",
+   "label": "AC in",
+   "dir": "in",
+   "connector": "IEC C14",
+   "signal": "POWER"
+  },
+  {
+   "id": "lbhd-0505",
+   "deviceId": "lbhd-0027",
+   "label": "SDI out",
+   "dir": "out",
+   "connector": "BNC",
+   "signal": "SDI"
+  },
+  {
+   "id": "lbhd-0506",
+   "deviceId": "lbhd-0027",
+   "label": "HDMI out",
+   "dir": "out",
+   "connector": "HDMI",
+   "signal": "HDMI"
+  },
+  {
+   "id": "lbhd-0507",
+   "deviceId": "lbhd-0027",
+   "label": "Ethernet",
+   "dir": "bidi",
+   "connector": "RJ45",
+   "signal": "NETWORK"
+  },
+  {
+   "id": "lbhd-0508",
+   "deviceId": "lbhd-0028",
+   "label": "SDI in",
+   "dir": "in",
+   "connector": "BNC",
+   "signal": "SDI"
+  },
+  {
+   "id": "lbhd-0509",
+   "deviceId": "lbhd-0028",
+   "label": "Ref in",
+   "dir": "in",
+   "connector": "BNC",
+   "signal": "REF"
+  },
+  {
+   "id": "lbhd-0510",
+   "deviceId": "lbhd-0028",
+   "label": "AC in",
+   "dir": "in",
+   "connector": "IEC C14",
+   "signal": "POWER"
+  },
+  {
+   "id": "lbhd-0511",
+   "deviceId": "lbhd-0028",
+   "label": "SDI out",
+   "dir": "out",
+   "connector": "BNC",
+   "signal": "SDI"
+  },
+  {
+   "id": "lbhd-0512",
+   "deviceId": "lbhd-0028",
+   "label": "HDMI out",
+   "dir": "out",
+   "connector": "HDMI",
+   "signal": "HDMI"
+  },
+  {
+   "id": "lbhd-0513",
+   "deviceId": "lbhd-0028",
+   "label": "Ethernet",
+   "dir": "bidi",
+   "connector": "RJ45",
+   "signal": "NETWORK"
+  }
+ ],
+ "cables": [],
+ "counts": {
+  "racks": 1,
+  "devices": 25,
+  "cables": 0
+ }
+}

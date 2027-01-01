@@ -1,0 +1,61 @@
+// Lite-BMD rack packages: what ships in imports/ must import cleanly and match the tech sheet.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import GLProd from '../src/production/index.js';
+import { blankShow } from './helpers.js';
+import { BUILDS, OUT, build, group, schedule } from '../tools/lite-bmd/build.mjs';
+
+const A = GLProd.eng.addto;
+const text = (b) => readFileSync(join(OUT, `${b.name}.json`), 'utf8');
+const SHEET = { UHD: { ins: 24, outs: 24, chains: 8, router: 80, decks: 2 }, HD: { ins: 12, outs: 16, chains: 4, router: 40, decks: 3 } };
+
+for (const b of BUILDS) {
+  const load = (times = 1) => {
+    const f = blankShow('X');
+    const pv = A.previewImport(f, text(b), []);
+    assert.equal(pv.format, 'package');
+    for (let i = 0; i < times; i++) { const r = A.applyImport(f, pv); assert.ok(!r.error); assert.deepEqual(r.notes, []); }
+    return f;
+  };
+  const portsOf = (f, re) => Object.values(f.devices).filter((d) => re.test(d.label)).map((d) => Object.values(f.ports).filter((p) => p.deviceId === d.id));
+
+  test(`${b.name}: the shipped file is what the builder makes`, () => assert.deepEqual(JSON.parse(text(b)), build(b)));
+
+  test(`${b.name}: imports with the tech sheet's counts`, () => {
+    const f = load();
+    const want = SHEET[b.id];
+    const io = Object.values(f.patchPanels).find((p) => /^Video I\/O/.test(p.name));
+    assert.equal(io.connectors.filter((c) => /^IN \d+$/.test(c.label)).length, want.ins);
+    assert.equal(io.connectors.filter((c) => /^OUT \d+$/.test(c.label)).length, want.outs);
+    assert.deepEqual(io.ports.slice(0, 2).map((p) => [p.key, p.label]), [['A1', 'IN 1'], ['A2', 'IN 2']]); // Racks › Patch panels reads these
+    assert.ok(io.connectors.every((c) => f.ports[c.front] && f.ports[c.rear]));
+    assert.equal(portsOf(f, /^CCU \d/).length, want.chains);
+    assert.equal(portsOf(f, /^HyperDeck/).length, want.decks);
+    const [r] = portsOf(f, /^Videohub/);
+    assert.equal(r.filter((p) => /^In \d+$/.test(p.label)).length, want.router);
+    assert.equal(r.filter((p) => /^Out \d+$/.test(p.label)).length, want.router);
+  });
+
+  test(`${b.name}: every port belongs to a device; powered devices have a power port; all five groups present`, () => {
+    const f = load();
+    assert.ok(Object.values(f.ports).every((p) => f.devices[p.deviceId]));
+    for (const d of Object.values(f.devices)) {
+      if (d.eng?.panelId || /tally|ROP tray|button/.test(d.label)) continue; // passive, PoE or undocumented
+      assert.ok(Object.values(f.ports).some((p) => p.deviceId === d.id && p.signal === 'POWER'), d.label);
+    }
+    const groups = new Set(Object.values(f.ports).filter((p) => p.signal !== 'UNASSIGNED').map(group));
+    for (const g of ['Power', 'Signal inputs', 'Signal outputs', 'Network', 'Reference']) assert.ok(groups.has(g), g);
+    const pkg = build(b);
+    const nonPanel = [...pkg.racks[0].ports, ...pkg.ports].filter((p) => !p.side).length;
+    assert.equal(schedule(pkg).length, nonPanel + 48 + 32 + 8);
+  });
+
+  test(`${b.name}: no critical or blocking findings, also when two units are added`, () => {
+    const f = load(2);
+    assert.equal(Object.keys(f.racks).length, 2);
+    assert.equal(Object.keys(f.cables).length, 0);
+    assert.deepEqual(GLProd.eng.validate.validate(f).filter((x) => ['critical', 'blocking', 'warning'].includes(x.severity)).map((x) => x.title), []);
+  });
+}
