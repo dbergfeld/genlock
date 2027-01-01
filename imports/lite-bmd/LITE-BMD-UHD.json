@@ -31,6 +31,7 @@
     ]
    ],
    "notes": "Inside the rack, per the owner; runs the Blackmagic control software. Model, height, position and display/USB connections are not documented.",
+   "autoPower": false,
    "io": null,
    "panel": null,
    "ports": {
@@ -79,6 +80,7 @@
       ]
      ],
      "notes": "Drawing says only \"Rack monitor\". Loop, network and AC inlet to confirm.",
+     "autoPower": false,
      "io": null,
      "panel": null,
      "ports": {
@@ -117,6 +119,7 @@
       ]
      ],
      "notes": "Ports are the published Audio Monitor 12G G3. The drawing says only \"Audio monitor\": confirm the model.",
+     "autoPower": false,
      "io": null,
      "panel": null,
      "ports": {
@@ -159,6 +162,7 @@
       ]
      ],
      "notes": "Drawing says \"Behringer 8-channel\"; ports are the app record for the MX882.",
+     "autoPower": false,
      "io": null,
      "panel": null,
      "ports": {
@@ -213,6 +217,7 @@
       ]
      ],
      "notes": "12G 40x40 confirmed by the owner (the tech sheet says 80x). Two internal AC supplies, 46.5 W max.",
+     "autoPower": false,
      "io": [
       40,
       40
@@ -335,6 +340,7 @@
       ]
      ],
      "notes": "Runs on DC: needs its external mains adapter.",
+     "autoPower": false,
      "io": null,
      "panel": null,
      "ports": {
@@ -377,6 +383,7 @@
       ]
      ],
      "notes": "Ports are the app record for the Videohub Smart Control Pro. Powered by PoE, so the switch port must supply it.",
+     "autoPower": false,
      "io": null,
      "panel": null,
      "ports": {
@@ -411,6 +418,7 @@
       ]
      ],
      "notes": "One remote cable per ROP to its CCU. Connector to confirm.",
+     "autoPower": false,
      "io": null,
      "panel": null,
      "ports": {
@@ -451,7 +459,11 @@
       ]
      ],
      "notes": "4 M/E per the tech sheet, confirmed by the owner. 40 in, 24 out, 2 RU and two AC supplies as published. In 8K mode connectors work in groups of four.",
-     "io": null,
+     "autoPower": false,
+     "io": [
+      40,
+      24
+     ],
      "panel": null,
      "ports": {
       "tpl": "Blackmagic ATEM Constellation 8K",
@@ -556,6 +568,7 @@
       ]
      ],
      "notes": "Three third-width units in one rack unit, kept as one device because GENLOCK reports side-by-side devices as overlapping. Each runs on AC or PoE+.",
+     "autoPower": false,
      "io": null,
      "panel": null,
      "ports": {
@@ -626,6 +639,7 @@
       ]
      ],
      "notes": "The drawing says only \"CCU\". The AK-UCU600 is the CCU on the Lite-BMD-HD1 order; swap the definition if the show carries another. 500 W includes the camera head.",
+     "autoPower": false,
      "io": null,
      "panel": null,
      "ports": {
@@ -680,6 +694,7 @@
       ]
      ],
      "notes": "Inlet type, rating and outlet count are not documented. Enter them in the rack Power tab, then assign feeds.",
+     "autoPower": false,
      "io": null,
      "panel": null,
      "ports": {
@@ -713,6 +728,7 @@
       ]
      ],
      "notes": "PoE confirmed by the owner. Model, PoE budget, which ports supply it and uplink/SFP ports are not documented.",
+     "autoPower": false,
      "io": null,
      "panel": null,
      "ports": {
@@ -771,6 +787,7 @@
       ]
      ],
      "notes": "Contents are not documented, so no ports are listed.",
+     "autoPower": false,
      "io": null,
      "panel": null,
      "ports": {
@@ -5680,6 +5697,7 @@
       ]
      ],
      "notes": "Drawing says only \"Rack monitor\". Loop, network and AC inlet to confirm.",
+     "autoPower": false,
      "io": null,
      "panel": null,
      "ports": {
@@ -5722,6 +5740,7 @@
       ]
      ],
      "notes": "Tech sheet says \"Hyperdeck 4K\"; ports are the app record for the Studio 4K Pro. Full width, as in the two-bay drawing. Confirm the model.",
+     "autoPower": false,
      "io": null,
      "panel": null,
      "ports": {
@@ -5772,6 +5791,7 @@
       ]
      ],
      "notes": "The system is RTS 2-wire, 4-wire capable. Party-line connectors are not documented.",
+     "autoPower": false,
      "io": null,
      "panel": null,
      "ports": {
@@ -5805,6 +5825,7 @@
       ]
      ],
      "notes": "Drawing says only \"Dual rack monitor\"; ports are the app record for the SmartView Duo.",
+     "autoPower": false,
      "io": null,
      "panel": null,
      "ports": {
@@ -5845,6 +5866,7 @@
       ]
      ],
      "notes": "Ports are the app record for the Videohub Smart Control Pro. Powered by PoE, so the switch port must supply it.",
+     "autoPower": false,
      "io": null,
      "panel": null,
      "ports": {
@@ -5879,6 +5901,7 @@
       ]
      ],
      "notes": "The drawing says only \"CCU\". The AK-UCU600 is the CCU on the Lite-BMD-HD1 order; swap the definition if the show carries another. 500 W includes the camera head.",
+     "autoPower": false,
      "io": null,
      "panel": null,
      "ports": {
@@ -5937,6 +5960,7 @@
       ]
      ],
      "notes": "Card load is not documented, so card connectors are not listed. Frame reference count and second supply to confirm.",
+     "autoPower": false,
      "io": null,
      "panel": null,
      "ports": {

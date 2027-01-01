@@ -5,7 +5,9 @@
 | `LITE-BMD-UHD.json` | LITE-BMD-UHD-1 to UHD-7 | 12 router IN / 12 router OUT, 4 REF OUT, 2 switcher IN / 2 OUT | 8 |
 | `LITE-BMD-HD.json` | LITE-HD-1 to HD-4 | 12 IN / 16 OUT | 4 |
 
-**To upload:** open the show, **+ Add** (header) › **Import**, choose the `.json`, **Import into this show**. Import once per unit, then rename the rack. The `.csv` files are the port schedule to read or check against the rack; don't import them.
+**Built into the live app** (claude.ai artifact, layer 2.1.0-data.24): PPU › Select PPU System, or **+ Add** › **Saved packages**. Pick the unit there and say whether CCU 5-8 travel; the files below are only needed elsewhere. To rebuild: download the live `app.js` and `production.js`, run `node tools/lite-bmd/patch-live.mjs <live dir> <out dir>` and publish both. It expects a live build without this patch; to change a setup already in the app, replace the data in `LITE_BMD`. The live build is ahead of `src/` and `artifact/` in this repo, which do not carry this.
+
+**To upload a file:** open the show, **+ Add** (header) › **Import**, choose the `.json`, **Import into this show**. Import once per unit, then rename the rack. The `.csv` files are the port schedule to read or check against the rack; don't import them.
 
 Ports are grouped as power, signal inputs, signal outputs, network, reference, and control/comms/camera. The schedule's Source column says where each came from. `CONFIRM ON RACK` means the model or connector is not documented; the app shows those devices as Unverified.
 

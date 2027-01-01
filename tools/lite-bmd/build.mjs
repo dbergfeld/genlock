@@ -12,7 +12,8 @@
 //   owner    told to us by the owner: UHD router 12G, PoE switch, left/right bay, one BNC 32 and its contents, no 48-way panel, D-series 8 contents
 //   confirm  the model or connector is not documented: a planning figure to check on the rack
 // Where the sheet and the drawing disagree the device comes in unracked; nothing is squeezed in.
-// No internal wiring and no power feeds are created: neither is documented.
+// No internal wiring and no power feeds are created: neither is documented. `autoPower: false` keeps the live app
+// from inventing them (it would add a power strip, 12 outlets per power manager, and mains cords on PoE panels).
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,8 +44,8 @@ const DEF = {
   leader: { name: 'Leader LV5350 waveform monitor', kind: 'rackmon', cat: 'Record & monitoring', ru: 3, width: 0.5, w: 60, basis: 'maker', ports: [...seq(2, 'SDI in', 'in', 'BNC', 'SDI'), ...seq(2, 'Ext ref (loop)', 'bidi', 'BNC', 'REF'), ...seq(2, 'SDI out', 'out', 'BNC', 'SDI'), eth(), ['DC in 10-18V', 'in', 'Custom', 'POWER']], note: 'Runs on DC: needs its external mains adapter.' },
   buttons: { name: 'Videohub button panel (model to confirm)', kind: 'buttons', cat: 'Routing', ru: 1, basis: 'confirm', ports: [eth('Ethernet in (PoE)'), eth('Ethernet out')], note: 'Ports are the app record for the Videohub Smart Control Pro. Powered by PoE, so the switch port must supply it.' },
   rop: { name: 'Four-ROP tray', kind: 'shelf', cat: 'Rack hardware', ru: 3, basis: 'confirm', ports: seq(4, 'ROP remote', 'bidi', 'Multipin', 'CONTROL'), note: 'One remote cable per ROP to its CCU. Connector to confirm.' },
-  atem8k: { name: 'Blackmagic ATEM Constellation 8K', kind: 'switcher', cat: 'Switching', ru: 2, psu: 'Dual', basis: 'sheet', ports: [...seq(40, 'SDI in', 'in', 'BNC', 'SDI'), refIn, ['MADI in', 'in', 'BNC', 'AUDIO'], ...seq(24, 'SDI out', 'out', 'BNC', 'SDI'), ['MADI out', 'out', 'BNC', 'AUDIO'], eth(), ['RS-422 remote', 'bidi', 'D-sub', 'CONTROL'], ...acAB], note: '4 M/E per the tech sheet, confirmed by the owner. 40 in, 24 out, 2 RU and two AC supplies as published. In 8K mode connectors work in groups of four.' },
-  atemhd: { name: 'Blackmagic ATEM 2 M/E Constellation HD', kind: 'switcher', cat: 'Switching', ru: 1, basis: 'sheet', ports: [...seq(20, 'SDI in', 'in', 'BNC', 'SDI'), refIn, ...seq(2, 'Analog in', 'in', '1/4" TRS', 'AUDIO'), ...seq(12, 'SDI out', 'out', 'BNC', 'SDI'), ...seq(2, 'Multiview', 'out', 'BNC', 'SDI'), eth(), ac()], note: 'HD Constellation 2 M/E per the tech sheet. Placed where the drawing has a 1 RU "Switcher control panel", because its panel is built in. Separate multiview connectors to confirm.' },
+  atem8k: { name: 'Blackmagic ATEM Constellation 8K', kind: 'switcher', cat: 'Switching', ru: 2, psu: 'Dual', io: [40, 24], basis: 'sheet', ports: [...seq(40, 'SDI in', 'in', 'BNC', 'SDI'), refIn, ['MADI in', 'in', 'BNC', 'AUDIO'], ...seq(24, 'SDI out', 'out', 'BNC', 'SDI'), ['MADI out', 'out', 'BNC', 'AUDIO'], eth(), ['RS-422 remote', 'bidi', 'D-sub', 'CONTROL'], ...acAB], note: '4 M/E per the tech sheet, confirmed by the owner. 40 in, 24 out, 2 RU and two AC supplies as published. In 8K mode connectors work in groups of four.' },
+  atemhd: { name: 'Blackmagic ATEM 2 M/E Constellation HD', kind: 'switcher', cat: 'Switching', ru: 1, io: [20, 12], basis: 'sheet', ports: [...seq(20, 'SDI in', 'in', 'BNC', 'SDI'), refIn, ...seq(2, 'Analog in', 'in', '1/4" TRS', 'AUDIO'), ...seq(12, 'SDI out', 'out', 'BNC', 'SDI'), ...seq(2, 'Multiview', 'out', 'BNC', 'SDI'), eth(), ac()], note: 'HD Constellation 2 M/E per the tech sheet. Placed where the drawing has a 1 RU "Switcher control panel", because its panel is built in. Separate multiview connectors to confirm.' },
   ccu: { name: 'CCU · Panasonic AK-UCU600', kind: 'ccu', cat: 'Cameras', ru: 2, w: 500, lb: 19.6, basis: 'confirm', ports: [['Camera fiber', 'bidi', 'SMPTE 311', 'FIBER'], ...seq(4, 'Return', 'in', 'BNC', 'SDI'), ['Prompter', 'in', 'BNC', 'SDI'], refIn, ...seq(2, '12G-SDI out', 'out', 'BNC', 'SDI'), ...seq(5, '3G-SDI out', 'out', 'BNC', 'SDI'), ['HD-SDI out / PM', 'out', 'BNC', 'SDI'], ['ROP remote', 'bidi', 'Multipin', 'CONTROL'], ['Comm / tally', 'bidi', 'Multipin', 'INTERCOM'], eth('LAN'), eth('LAN trunk'), ac()], note: 'The drawing says only "CCU". The AK-UCU600 is the CCU on the Lite-BMD-HD1 order; swap the definition if the show carries another. 500 W includes the camera head.' },
   opengear: { name: 'openGear 3.0 frame 2 RU', kind: 'cardframe', cat: 'Fiber/Copper', ru: 2, psu: 'Dual', basis: 'confirm', ports: [...seq(2, 'Frame ref (loop)', 'bidi', 'BNC', 'REF'), eth(), ...acAB], note: 'Card load is not documented, so card connectors are not listed. Frame reference count and second supply to confirm.' },
   pdu: { name: 'Power manager 1 RU (model to confirm)', kind: 'pdu', cat: 'Power', ru: 1, basis: 'confirm', ports: [['AC in (supply)', 'in', 'Custom', 'POWER']], note: 'Inlet type, rating and outlet count are not documented. Enter them in the rack Power tab, then assign feeds.' },
@@ -106,7 +107,7 @@ function profile(key) {
   return {
     id: `lite-bmd-${key}`, cat: d.cat, kind: d.kind, name: d.name, model: '', ru: d.ru, width: d.width ?? 1, w: d.w ?? null, lb: d.lb ?? null, est: d.basis === 'confirm',
     rows: [['Rack units', `${d.ru} RU`], ...(d.psu ? [['PSU', d.psu]] : []), ['Ports from', BASIS[d.basis]]],
-    notes: d.note, io: d.io ?? null, panel: null, ports: { tpl: d.name, ins: list('in'), outs: list('out'), net: list('bidi') },
+    notes: d.note, autoPower: false, io: d.io ?? null, panel: null, ports: { tpl: d.name, ins: list('in'), outs: list('out'), net: list('bidi') },
   };
 }
 
