@@ -61,7 +61,7 @@
           h("b", null, `LITE-BMD-${k}`),
           h(Select, { value: unit[k] ?? "", onChange: (v) => setUnit({ ...unit, [k]: v }), options: [["", "Choose unit"], ...LITE_BMD.units(k).map((u) => [u, u])], "aria-label": `LITE-BMD-${k} unit` }),
           k === "UHD" ? h("label", null, h("input", { type: "checkbox", checked: ccu, onChange: (e) => setCcu(e.target.checked) }), " Carry CCU 5\u20138") : null,
-          h("span", { className: "glp-faint" }, `${p.counts.racks} rack${p.counts.racks === 1 ? "" : "s"} \xB7 ${p.counts.devices} devices${k === "HD" ? " \xB7 layout not yet confirmed" : ""}`),
+          h("span", { className: "glp-faint" }, `${p.racks[0].rack.bays === 2 ? "1 double-wide rack" : "1 rack"} \xB7 ${p.counts.devices} devices${k === "HD" ? " \xB7 layout not yet confirmed" : ""}`),
           h("span", { className: "glp-sp" }),
           h(Btn, { small: true, primary: true, disabled: !unit[k], onClick: () => onAdd(p) }, "Add to show"),
           h(Btn, { small: true, onClick: () => download(`${p.name}.genlock-package.json`, JSON.stringify(p, null, 1), "application/json") }, "Download")

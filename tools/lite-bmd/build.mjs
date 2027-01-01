@@ -73,7 +73,8 @@ const D8 = [...run(2, 'NET', 'bidi', 'NETWORK').map((x) => ({ ...x, connector: '
 
 export const BUILDS = [
   {
-    id: 'UHD', name: 'LITE-BMD-UHD', units: 'LITE-BMD-UHD-1 to UHD-7', ins: 12, outs: 12, chains: 8,
+    // `wide`: one double-wide case. The bays are laid out as two racks here and joined in joinBays.
+    id: 'UHD', wide: true, name: 'LITE-BMD-UHD', units: 'LITE-BMD-UHD-1 to UHD-7', ins: 12, outs: 12, chains: 8,
     racks: [
       {
         name: 'LITE-BMD-UHD LEFT BAY', panels: true, rear: mainRear('netpoe'),
@@ -122,11 +123,31 @@ function device(f, key, label, place = {}) {
   return r.id;
 }
 
+// Two bays become one rack with `bays: 2`. The live app counts bays as seen from the face a unit is mounted on, so a rear
+// unit behind the front left bay is in bay 1, the right of the rear view.
+function joinBays(pkg, name) {
+  const [left, right] = pkg.racks;
+  const old = right.devices[0].rack.rackId;
+  const rackId = left.devices[0].rack.rackId;
+  [left, right].forEach((t, i) => {
+    for (const d of t.devices) d.rack = { ...d.rack, rackId, bay: d.rack.side === 'rear' ? 1 - i : i };
+    for (const p of t.panels) p.bay = p.side === 'rear' ? 1 - i : i;
+  });
+  Object.assign(left.profiles, right.profiles);
+  for (const k of ['devices', 'ports', 'panels']) left[k].push(...right[k]);
+  Object.assign(left, { name, rack: { ...left.rack, bays: 2 } });
+  pkg.racks = [left];
+  pkg.counts.racks = 1;
+  if (JSON.stringify(pkg).includes(old)) throw new Error('right bay still referenced');
+}
+/** Physical bay, as seen from the front. */
+export const bayName = (r) => r.bay === undefined ? '' : (r.side === 'rear' ? 1 - r.bay : r.bay) ? 'right bay ' : 'left bay ';
+
 export function build(b) {
   const f = empty();
   const at = (top, ru) => RU - top - ru + 2;
   const rackIds = b.racks.map((r) => {
-    const rackId = must(createRack(f, { name: r.name, ru: RU, zone: 'videoWorld', caseProfile: 'FLYPACK WORKSTATION · 28 RU' })).id;
+    const rackId = must(createRack(f, { name: r.name, ru: RU, zone: 'videoWorld', caseProfile: b.wide ? 'FLYPACK WORKSTATION · 28 RU DOUBLE WIDE' : 'FLYPACK WORKSTATION · 28 RU' })).id;
     for (const side of ['front', 'rear']) for (const [k, l, top] of r[side]) device(f, k, l, { rackId, ru: at(top, DEF[k].ru), side });
     return rackId;
   });
@@ -159,7 +180,8 @@ export function build(b) {
   const pkg = capturePackage(f, { name: b.name, rackIds, deviceIds: loose, notes: `${b.units}. ${b.ins} IN / ${b.outs} OUT on the rear panel, ${b.chains} camera chains. Loose devices need a rack position. No internal wiring or power feeds: not documented.` });
   pkg.source = { show: '', showId: '' };
   pkg.savedAt = SAVED;
-  pkg.racks.forEach((t, i) => Object.assign(t, { name: b.racks[i].name, savedAt: SAVED }));
+  pkg.racks.forEach((t, i) => Object.assign(t, { name: b.wide ? b.name : b.racks[i].name, savedAt: SAVED }));
+  if (b.wide) joinBays(pkg, b.name);
   // stable ids, so a rebuild with no changes gives the same file
   let n = 0;
   const seen = new Map();
@@ -189,13 +211,13 @@ export function schedule(pkg) {
     if (d.eng?.panelId) continue;
     const p = prof[d.profileId];
     const basis = p.rows.find((r) => r[0] === 'Ports from')[1];
-    const pos = d.rack ? `U${d.rack.ru}${p.ru > 1 ? `-${d.rack.ru + p.ru - 1}` : ''} ${d.rack.side}` : 'NOT PLACED';
+    const pos = d.rack ? `${bayName(d.rack)}U${d.rack.ru}${p.ru > 1 ? `-${d.rack.ru + p.ru - 1}` : ''} ${d.rack.side}` : 'NOT PLACED';
     for (const q of ports.filter((x) => x.deviceId === d.id)) rows.push([group(q), rack, d.label, pos, q.label, q.dir === 'bidi' ? 'in/out' : q.dir, q.connector === 'Custom' ? 'TO CONFIRM' : q.connector, basis, p.notes]);
   }
   for (const t of pkg.racks) for (const pp of t.panels) for (const c of pp.connectors) {
     const io = c.label !== 'TBC';
     const owner = !/^Video I\/O/.test(pp.name);
-    rows.push([io ? group({ dir: c.direction, signal: c.signal }) : 'Unassigned panel positions', t.name, pp.name, `U${pp.at}${pp.ru > 1 ? `-${pp.at + pp.ru - 1}` : ''} rear`, `${c.key} · ${c.label}`, c.direction === 'bidi' ? 'in/out' : c.direction, c.connector === 'Custom' ? 'TO CONFIRM' : c.connector, io ? `${owner ? 'Owner' : 'Tech sheet'} (count); position in panel: CONFIRM` : BASIS.confirm, /^SW /.test(c.label) ? 'Assignable in the Blackmagic software on the system computer.' : '']);
+    rows.push([io ? group({ dir: c.direction, signal: c.signal }) : 'Unassigned panel positions', t.name, pp.name, `${bayName(pp)}U${pp.at}${pp.ru > 1 ? `-${pp.at + pp.ru - 1}` : ''} rear`, `${c.key} · ${c.label}`, c.direction === 'bidi' ? 'in/out' : c.direction, c.connector === 'Custom' ? 'TO CONFIRM' : c.connector, io ? `${owner ? 'Owner' : 'Tech sheet'} (count); position in panel: CONFIRM` : BASIS.confirm, /^SW /.test(c.label) ? 'Assignable in the Blackmagic software on the system computer.' : '']);
   }
   const order = [...GROUPS, 'Unassigned panel positions'];
   return rows.map((r, i) => [r, i]).sort((a, b) => order.indexOf(a[0][0]) - order.indexOf(b[0][0]) || a[1] - b[1]).map(([r]) => r);

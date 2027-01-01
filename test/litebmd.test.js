@@ -5,11 +5,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import GLProd from '../src/production/index.js';
 import { blankShow } from './helpers.js';
-import { BUILDS, OUT, build, group, schedule } from '../tools/lite-bmd/build.mjs';
+import { BUILDS, OUT, bayName, build, group, schedule } from '../tools/lite-bmd/build.mjs';
 
 const A = GLProd.eng.addto;
 const text = (b) => readFileSync(join(OUT, `${b.name}.json`), 'utf8');
-const SHEET = { UHD: { ins: 12, outs: 12, io: /^BNC 32/, lab: 'RTR ', panelWays: 32 + 8, chains: 8, router: 40, decks: 2, hubAt: 19, racks: 2 }, HD: { ins: 12, outs: 16, io: /^Video I\/O/, lab: '', panelWays: 48 + 32 + 8, chains: 4, router: 40, decks: 3, hubAt: 20, racks: 1 } };
+const SHEET = { UHD: { ins: 12, outs: 12, io: /^BNC 32/, lab: 'RTR ', panelWays: 32 + 8, chains: 8, router: 40, decks: 2, hubAt: 19, racks: 1 }, HD: { ins: 12, outs: 16, io: /^Video I\/O/, lab: '', panelWays: 48 + 32 + 8, chains: 4, router: 40, decks: 3, hubAt: 20, racks: 1 } };
 
 for (const b of BUILDS) {
   const load = (times = 1) => {
@@ -58,9 +58,27 @@ for (const b of BUILDS) {
     const f = load(2);
     assert.equal(Object.keys(f.racks).length, 2 * SHEET[b.id].racks);
     assert.equal(Object.keys(f.cables).length, 0);
-    assert.deepEqual(GLProd.eng.validate.validate(f).filter((x) => ['critical', 'blocking', 'warning'].includes(x.severity)).map((x) => x.title), []);
+    assert.deepEqual(GLProd.eng.validate.validate(f).filter((x) => ['critical', 'blocking', 'warning'].includes(x.severity)).filter((x) => !(b.wide && x.rule === 'overlap')) // this repo's older app has no bays; the next test checks each bay
+      .map((x) => x.title), []);
   });
 }
+
+test('LITE-BMD-UHD: one double-wide rack; nothing overlaps within a bay', () => {
+  const pkg = build(BUILDS[0]);
+  assert.equal(pkg.racks.length, 1);
+  const [t] = pkg.racks;
+  assert.equal(t.rack.bays, 2);
+  assert.ok(t.panels.every((p) => t.devices.some((d) => d.id === p.deviceId && d.rack.bay === p.bay)));
+  const seen = new Map();
+  for (const d of t.devices) for (let u = d.rack.ru; u < d.rack.ru + t.profiles[d.profileId].ru; u++) {
+    assert.ok(u >= 1 && u <= 28);
+    const k = `${d.rack.side} ${d.rack.bay} ${u}`;
+    assert.ok(!seen.has(k), `${k}: ${seen.get(k)} and ${d.label}`);
+    seen.set(k, d.label);
+  }
+  // the rear gear is behind the router and switcher, which the app stores as the right of the rear view
+  assert.ok(t.devices.filter((d) => d.rack.side === 'rear').every((d) => d.rack.bay === 1 && bayName(d.rack) === 'left bay '));
+});
 
 test('LITE-BMD-UHD: the 2 RU Constellation 8K and both decks are racked; only the system computer is not', () => {
   const pkg = build(BUILDS[0]);
@@ -72,7 +90,8 @@ test('LITE-BMD-UHD: the 2 RU Constellation 8K and both decks are racked; only th
 });
 
 test('LITE-BMD-UHD: owner-confirmed details', () => {
-  const [left, right] = build(BUILDS[0]).racks;
+  const [left] = build(BUILDS[0]).racks;
+  const right = { devices: left.devices.filter((d) => bayName(d.rack) === 'right bay ') };
   const bnc = left.panels.find((p) => /^BNC 32/.test(p.name));
   const count = (re, dir, signal) => bnc.connectors.filter((c) => re.test(c.label) && c.direction === dir && c.signal === signal).length;
   assert.deepEqual([count(/^RTR IN/, 'in', 'SDI'), count(/^RTR OUT/, 'out', 'SDI'), count(/^REF OUT/, 'out', 'REF'), count(/^SW IN/, 'in', 'SDI'), count(/^SW OUT/, 'out', 'SDI')], [12, 12, 4, 2, 2]);
