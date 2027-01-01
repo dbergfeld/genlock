@@ -11,7 +11,7 @@ Ports are grouped as power, signal inputs, signal outputs, network, reference, a
 
 ## To confirm on a rack
 
-1. **UHD layout.** It imports as two 28 RU racks, left and right bay, from the two-bay UHD3 drawing: the only one with room for the 2 RU Constellation 8K (confirmed by the owner, as is the 40x40 router; the tech sheet says 80x). That drawing has no rear, so the power managers, switch, tally tray and patch panels are at the 28U drawing's rear positions, in the left bay. Confirm the bay, and that UHD-1 to UHD-7 all match UHD-3. Two dark panels in the right bay (U12 and U1-2) are not identified and are left out.
+1. **UHD layout.** It imports as two 28 RU racks, left and right bay, from the two-bay UHD3 drawing: the only one with room for the 2 RU Constellation 8K (confirmed by the owner, as is the 40x40 router; the tech sheet says 80x). That drawing has no rear, so the power managers, switch, tally tray and patch panels are at the 28U drawing's rear positions, in the left bay. The owner confirmed that UHD-1 to UHD-7 are all two-bay. Confirm which bay the rear gear is in. Two dark panels in the right bay (U12 and U1-2) are not identified and are left out.
 2. **Unracked on import:** UHD CCU 5-8 (neither drawing shows them) and the three HD HyperDecks (the drawing shows two). On both builds, confirm whether the router is the 6G or 12G model.
 3. **Power managers:** inlet, rating and outlet count. No feeds are assigned until then.
 4. **Rear panel:** which positions are IN and OUT (numbering is assumed), what the BNC 32 and D-series 8 panels carry, and which connector is house reference in.
