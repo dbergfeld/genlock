@@ -9,7 +9,7 @@ import { BUILDS, OUT, build, group, schedule } from '../tools/lite-bmd/build.mjs
 
 const A = GLProd.eng.addto;
 const text = (b) => readFileSync(join(OUT, `${b.name}.json`), 'utf8');
-const SHEET = { UHD: { ins: 24, outs: 24, chains: 8, router: 40, decks: 2, hubAt: 19, racks: 2 }, HD: { ins: 12, outs: 16, chains: 4, router: 40, decks: 3, hubAt: 20, racks: 1 } };
+const SHEET = { UHD: { ins: 12, outs: 12, io: /^BNC 32/, lab: 'RTR ', panelWays: 32 + 8, chains: 8, router: 40, decks: 2, hubAt: 19, racks: 2 }, HD: { ins: 12, outs: 16, io: /^Video I\/O/, lab: '', panelWays: 48 + 32 + 8, chains: 4, router: 40, decks: 3, hubAt: 20, racks: 1 } };
 
 for (const b of BUILDS) {
   const load = (times = 1) => {
@@ -26,10 +26,10 @@ for (const b of BUILDS) {
   test(`${b.name}: imports with the tech sheet's counts`, () => {
     const f = load();
     const want = SHEET[b.id];
-    const io = Object.values(f.patchPanels).find((p) => /^Video I\/O/.test(p.name));
-    assert.equal(io.connectors.filter((c) => /^IN \d+$/.test(c.label)).length, want.ins);
-    assert.equal(io.connectors.filter((c) => /^OUT \d+$/.test(c.label)).length, want.outs);
-    assert.deepEqual(io.ports.slice(0, 2).map((p) => [p.key, p.label]), [['A1', 'IN 1'], ['A2', 'IN 2']]); // Racks › Patch panels reads these
+    const io = Object.values(f.patchPanels).find((p) => want.io.test(p.name));
+    assert.equal(io.connectors.filter((c) => new RegExp(`^${want.lab}IN \\d+$`).test(c.label)).length, want.ins);
+    assert.equal(io.connectors.filter((c) => new RegExp(`^${want.lab}OUT \\d+$`).test(c.label)).length, want.outs);
+    assert.deepEqual(io.ports.slice(0, 2).map((p) => [p.key, p.label]), [['A1', `${want.lab}IN 1`], ['A2', `${want.lab}IN 2`]]); // Racks › Patch panels reads these
     assert.ok(io.connectors.every((c) => f.ports[c.front] && f.ports[c.rear]));
     assert.equal(portsOf(f, /^CCU \d/).length, want.chains);
     assert.equal(portsOf(f, /^HyperDeck/).length, want.decks);
@@ -51,7 +51,7 @@ for (const b of BUILDS) {
     for (const g of ['Power', 'Signal inputs', 'Signal outputs', 'Network', 'Reference']) assert.ok(groups.has(g), g);
     const pkg = build(b);
     const nonPanel = [...pkg.racks.flatMap((t) => t.ports), ...pkg.ports].filter((p) => !p.side).length;
-    assert.equal(schedule(pkg).length, nonPanel + 48 + 32 + 8);
+    assert.equal(schedule(pkg).length, nonPanel + SHEET[b.id].panelWays);
   });
 
   test(`${b.name}: no critical or blocking findings, also when two units are added`, () => {
@@ -77,6 +77,7 @@ test('LITE-BMD-UHD: owner-confirmed details', () => {
   const count = (re, dir, signal) => bnc.connectors.filter((c) => re.test(c.label) && c.direction === dir && c.signal === signal).length;
   assert.deepEqual([count(/^RTR IN/, 'in', 'SDI'), count(/^RTR OUT/, 'out', 'SDI'), count(/^REF OUT/, 'out', 'REF'), count(/^SW IN/, 'in', 'SDI'), count(/^SW OUT/, 'out', 'SDI')], [12, 12, 4, 2, 2]);
   assert.equal(bnc.connectors.length, 32);
+  assert.deepEqual(left.panels.map((p) => p.connectors.length), [32, 8]); // no 48-way panel
   assert.deepEqual(right.devices.filter((d) => /^CCU/.test(d.label)).map((d) => [d.label.slice(0, 5), d.rack.ru, d.rack.side]), [['CCU 5', 13, 'front'], ['CCU 6', 10, 'front'], ['CCU 7', 8, 'front'], ['CCU 8', 6, 'front']]);
   const name = (re) => left.profiles[left.devices.find((d) => re.test(d.label)).profileId].name;
   assert.match(name(/^Videohub/), /12G/);

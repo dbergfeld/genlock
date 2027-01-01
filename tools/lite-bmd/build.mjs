@@ -9,7 +9,7 @@
 //            room for the 2 RU switcher the owner confirmed; it has no rear, so the UHD rear gear is the
 //            28U drawing's, in the left bay per the owner.
 //   maker    manufacturer's published specs (or the app's own record, which cites them)
-//   owner    told to us by the owner: UHD router 12G, PoE switch, left/right bay, BNC 32 contents
+//   owner    told to us by the owner: UHD router 12G, PoE switch, left/right bay, one BNC 32 and its contents, no 48-way panel
 //   confirm  the model or connector is not documented: a planning figure to check on the rack
 // Where the sheet and the drawing disagree the device comes in unracked; nothing is squeezed in.
 // No internal wiring and no power feeds are created: neither is documented.
@@ -70,7 +70,7 @@ const BNC32 = [...run(12, 'RTR IN', 'in', 'SDI'), ...run(4, 'REF OUT', 'out', 'R
 
 export const BUILDS = [
   {
-    id: 'UHD', name: 'LITE-BMD-UHD', units: 'LITE-BMD-UHD-1 to UHD-7', ins: 24, outs: 24, chains: 8,
+    id: 'UHD', name: 'LITE-BMD-UHD', units: 'LITE-BMD-UHD-1 to UHD-7', ins: 12, outs: 12, chains: 8,
     racks: [
       {
         name: 'LITE-BMD-UHD LEFT BAY', panels: true, rear: mainRear('netpoe'),
@@ -137,6 +137,7 @@ export function build(b) {
     rebuild(f, id);
     return id;
   };
+  if (!b.bnc32) { // the 48-way panel: HD only
   const io = panel(9, 3, { name: `Video I/O · ${b.ins} IN / ${b.outs} OUT`, rows: 3, cols: 16, connector: 'BNC', signal: 'SDI' });
   const keys = f.patchPanels[io].connectors.map((c) => c.key);
   const outAt = b.ins <= 16 ? 16 : b.ins; // outputs start on a new row when the inputs fit on one
@@ -144,6 +145,7 @@ export function build(b) {
     const n = i < b.ins ? ['IN', i + 1, 'in'] : i >= outAt && i < outAt + b.outs ? ['OUT', i - outAt + 1, 'out'] : null;
     must(updateConnector(f, io, k, n ? { label: `${n[0]} ${n[1]}`, direction: n[2] } : { label: 'TBC', spare: true }));
   });
+  }
   for (const [top, ru, o] of [[5, 2, { name: b.bnc32 ? 'BNC 32 patch · router, reference, switcher' : 'BNC 32 patch · use to confirm', rows: 2, cols: 16, connector: 'BNC', signal: 'UNASSIGNED' }], [28, 1, { name: 'D-series 8 patch · connectors to confirm', rows: 1, cols: 8, connector: 'Custom', signal: 'UNASSIGNED' }]]) {
     const id = panel(top, ru, o);
     const use = o.cols === 16 ? b.bnc32 : null;

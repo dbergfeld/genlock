@@ -2,7 +2,7 @@
  "id": "lbuhd-0001",
  "kind": "package",
  "name": "LITE-BMD-UHD",
- "notes": "LITE-BMD-UHD-1 to UHD-7. 24 IN / 24 OUT on the rear panel, 8 camera chains. Loose devices need a rack position. No internal wiring or power feeds: not documented.",
+ "notes": "LITE-BMD-UHD-1 to UHD-7. 12 IN / 12 OUT on the rear panel, 8 camera chains. Loose devices need a rack position. No internal wiring or power feeds: not documented.",
  "savedAt": "2027-01-01T00:00:00.000Z",
  "source": {
   "show": "",
@@ -780,34 +780,6 @@
       "net": []
      }
     },
-    "eng-patch-panel-3u": {
-     "id": "eng-patch-panel-3u",
-     "cat": "Patch panels",
-     "kind": "patch",
-     "name": "Patch panel 3 RU (designer)",
-     "model": "",
-     "ru": 3,
-     "width": 1,
-     "w": 0,
-     "lb": null,
-     "est": false,
-     "rows": [
-      [
-       "Rack units",
-       "3 RU"
-      ],
-      [
-       "Power",
-       "0 W"
-      ]
-     ],
-     "notes": "Passive. Built in the patch panel designer; connectors and mapping are per panel.",
-     "ports": {
-      "ins": [],
-      "outs": [],
-      "net": []
-     }
-    },
     "eng-patch-panel-2u": {
      "id": "eng-patch-panel-2u",
      "cat": "Patch panels",
@@ -1055,360 +1027,8 @@
     },
     {
      "id": "lbuhd-0034",
-     "profileId": "eng-patch-panel-3u",
-     "label": "R01-PP01",
-     "zone": "videoWorld",
-     "rack": {
-      "rackId": "lbuhd-0004",
-      "ru": 18,
-      "side": "rear"
-     },
-     "eng": {
-      "panelId": "lbuhd-0688"
-     },
-     "links": [
-      {
-       "id": "lbuhd-0688:A1:lbuhd-0511",
-       "a": "lbuhd-0510",
-       "b": "lbuhd-0511",
-       "kind": "passive",
-       "note": "R01-PP01 A1"
-      },
-      {
-       "id": "lbuhd-0688:A2:lbuhd-0513",
-       "a": "lbuhd-0512",
-       "b": "lbuhd-0513",
-       "kind": "passive",
-       "note": "R01-PP01 A2"
-      },
-      {
-       "id": "lbuhd-0688:A3:lbuhd-0515",
-       "a": "lbuhd-0514",
-       "b": "lbuhd-0515",
-       "kind": "passive",
-       "note": "R01-PP01 A3"
-      },
-      {
-       "id": "lbuhd-0688:A4:lbuhd-0517",
-       "a": "lbuhd-0516",
-       "b": "lbuhd-0517",
-       "kind": "passive",
-       "note": "R01-PP01 A4"
-      },
-      {
-       "id": "lbuhd-0688:A5:lbuhd-0519",
-       "a": "lbuhd-0518",
-       "b": "lbuhd-0519",
-       "kind": "passive",
-       "note": "R01-PP01 A5"
-      },
-      {
-       "id": "lbuhd-0688:A6:lbuhd-0521",
-       "a": "lbuhd-0520",
-       "b": "lbuhd-0521",
-       "kind": "passive",
-       "note": "R01-PP01 A6"
-      },
-      {
-       "id": "lbuhd-0688:A7:lbuhd-0523",
-       "a": "lbuhd-0522",
-       "b": "lbuhd-0523",
-       "kind": "passive",
-       "note": "R01-PP01 A7"
-      },
-      {
-       "id": "lbuhd-0688:A8:lbuhd-0525",
-       "a": "lbuhd-0524",
-       "b": "lbuhd-0525",
-       "kind": "passive",
-       "note": "R01-PP01 A8"
-      },
-      {
-       "id": "lbuhd-0688:A9:lbuhd-0527",
-       "a": "lbuhd-0526",
-       "b": "lbuhd-0527",
-       "kind": "passive",
-       "note": "R01-PP01 A9"
-      },
-      {
-       "id": "lbuhd-0688:A10:lbuhd-0529",
-       "a": "lbuhd-0528",
-       "b": "lbuhd-0529",
-       "kind": "passive",
-       "note": "R01-PP01 A10"
-      },
-      {
-       "id": "lbuhd-0688:A11:lbuhd-0531",
-       "a": "lbuhd-0530",
-       "b": "lbuhd-0531",
-       "kind": "passive",
-       "note": "R01-PP01 A11"
-      },
-      {
-       "id": "lbuhd-0688:A12:lbuhd-0533",
-       "a": "lbuhd-0532",
-       "b": "lbuhd-0533",
-       "kind": "passive",
-       "note": "R01-PP01 A12"
-      },
-      {
-       "id": "lbuhd-0688:A13:lbuhd-0535",
-       "a": "lbuhd-0534",
-       "b": "lbuhd-0535",
-       "kind": "passive",
-       "note": "R01-PP01 A13"
-      },
-      {
-       "id": "lbuhd-0688:A14:lbuhd-0537",
-       "a": "lbuhd-0536",
-       "b": "lbuhd-0537",
-       "kind": "passive",
-       "note": "R01-PP01 A14"
-      },
-      {
-       "id": "lbuhd-0688:A15:lbuhd-0539",
-       "a": "lbuhd-0538",
-       "b": "lbuhd-0539",
-       "kind": "passive",
-       "note": "R01-PP01 A15"
-      },
-      {
-       "id": "lbuhd-0688:A16:lbuhd-0541",
-       "a": "lbuhd-0540",
-       "b": "lbuhd-0541",
-       "kind": "passive",
-       "note": "R01-PP01 A16"
-      },
-      {
-       "id": "lbuhd-0688:B1:lbuhd-0543",
-       "a": "lbuhd-0542",
-       "b": "lbuhd-0543",
-       "kind": "passive",
-       "note": "R01-PP01 B1"
-      },
-      {
-       "id": "lbuhd-0688:B2:lbuhd-0545",
-       "a": "lbuhd-0544",
-       "b": "lbuhd-0545",
-       "kind": "passive",
-       "note": "R01-PP01 B2"
-      },
-      {
-       "id": "lbuhd-0688:B3:lbuhd-0547",
-       "a": "lbuhd-0546",
-       "b": "lbuhd-0547",
-       "kind": "passive",
-       "note": "R01-PP01 B3"
-      },
-      {
-       "id": "lbuhd-0688:B4:lbuhd-0549",
-       "a": "lbuhd-0548",
-       "b": "lbuhd-0549",
-       "kind": "passive",
-       "note": "R01-PP01 B4"
-      },
-      {
-       "id": "lbuhd-0688:B5:lbuhd-0551",
-       "a": "lbuhd-0550",
-       "b": "lbuhd-0551",
-       "kind": "passive",
-       "note": "R01-PP01 B5"
-      },
-      {
-       "id": "lbuhd-0688:B6:lbuhd-0553",
-       "a": "lbuhd-0552",
-       "b": "lbuhd-0553",
-       "kind": "passive",
-       "note": "R01-PP01 B6"
-      },
-      {
-       "id": "lbuhd-0688:B7:lbuhd-0555",
-       "a": "lbuhd-0554",
-       "b": "lbuhd-0555",
-       "kind": "passive",
-       "note": "R01-PP01 B7"
-      },
-      {
-       "id": "lbuhd-0688:B8:lbuhd-0557",
-       "a": "lbuhd-0556",
-       "b": "lbuhd-0557",
-       "kind": "passive",
-       "note": "R01-PP01 B8"
-      },
-      {
-       "id": "lbuhd-0688:B9:lbuhd-0559",
-       "a": "lbuhd-0558",
-       "b": "lbuhd-0559",
-       "kind": "passive",
-       "note": "R01-PP01 B9"
-      },
-      {
-       "id": "lbuhd-0688:B10:lbuhd-0561",
-       "a": "lbuhd-0560",
-       "b": "lbuhd-0561",
-       "kind": "passive",
-       "note": "R01-PP01 B10"
-      },
-      {
-       "id": "lbuhd-0688:B11:lbuhd-0563",
-       "a": "lbuhd-0562",
-       "b": "lbuhd-0563",
-       "kind": "passive",
-       "note": "R01-PP01 B11"
-      },
-      {
-       "id": "lbuhd-0688:B12:lbuhd-0565",
-       "a": "lbuhd-0564",
-       "b": "lbuhd-0565",
-       "kind": "passive",
-       "note": "R01-PP01 B12"
-      },
-      {
-       "id": "lbuhd-0688:B13:lbuhd-0567",
-       "a": "lbuhd-0566",
-       "b": "lbuhd-0567",
-       "kind": "passive",
-       "note": "R01-PP01 B13"
-      },
-      {
-       "id": "lbuhd-0688:B14:lbuhd-0569",
-       "a": "lbuhd-0568",
-       "b": "lbuhd-0569",
-       "kind": "passive",
-       "note": "R01-PP01 B14"
-      },
-      {
-       "id": "lbuhd-0688:B15:lbuhd-0571",
-       "a": "lbuhd-0570",
-       "b": "lbuhd-0571",
-       "kind": "passive",
-       "note": "R01-PP01 B15"
-      },
-      {
-       "id": "lbuhd-0688:B16:lbuhd-0573",
-       "a": "lbuhd-0572",
-       "b": "lbuhd-0573",
-       "kind": "passive",
-       "note": "R01-PP01 B16"
-      },
-      {
-       "id": "lbuhd-0688:C1:lbuhd-0575",
-       "a": "lbuhd-0574",
-       "b": "lbuhd-0575",
-       "kind": "passive",
-       "note": "R01-PP01 C1"
-      },
-      {
-       "id": "lbuhd-0688:C2:lbuhd-0577",
-       "a": "lbuhd-0576",
-       "b": "lbuhd-0577",
-       "kind": "passive",
-       "note": "R01-PP01 C2"
-      },
-      {
-       "id": "lbuhd-0688:C3:lbuhd-0579",
-       "a": "lbuhd-0578",
-       "b": "lbuhd-0579",
-       "kind": "passive",
-       "note": "R01-PP01 C3"
-      },
-      {
-       "id": "lbuhd-0688:C4:lbuhd-0581",
-       "a": "lbuhd-0580",
-       "b": "lbuhd-0581",
-       "kind": "passive",
-       "note": "R01-PP01 C4"
-      },
-      {
-       "id": "lbuhd-0688:C5:lbuhd-0583",
-       "a": "lbuhd-0582",
-       "b": "lbuhd-0583",
-       "kind": "passive",
-       "note": "R01-PP01 C5"
-      },
-      {
-       "id": "lbuhd-0688:C6:lbuhd-0585",
-       "a": "lbuhd-0584",
-       "b": "lbuhd-0585",
-       "kind": "passive",
-       "note": "R01-PP01 C6"
-      },
-      {
-       "id": "lbuhd-0688:C7:lbuhd-0587",
-       "a": "lbuhd-0586",
-       "b": "lbuhd-0587",
-       "kind": "passive",
-       "note": "R01-PP01 C7"
-      },
-      {
-       "id": "lbuhd-0688:C8:lbuhd-0589",
-       "a": "lbuhd-0588",
-       "b": "lbuhd-0589",
-       "kind": "passive",
-       "note": "R01-PP01 C8"
-      },
-      {
-       "id": "lbuhd-0688:C9:lbuhd-0591",
-       "a": "lbuhd-0590",
-       "b": "lbuhd-0591",
-       "kind": "passive",
-       "note": "R01-PP01 C9"
-      },
-      {
-       "id": "lbuhd-0688:C10:lbuhd-0593",
-       "a": "lbuhd-0592",
-       "b": "lbuhd-0593",
-       "kind": "passive",
-       "note": "R01-PP01 C10"
-      },
-      {
-       "id": "lbuhd-0688:C11:lbuhd-0595",
-       "a": "lbuhd-0594",
-       "b": "lbuhd-0595",
-       "kind": "passive",
-       "note": "R01-PP01 C11"
-      },
-      {
-       "id": "lbuhd-0688:C12:lbuhd-0597",
-       "a": "lbuhd-0596",
-       "b": "lbuhd-0597",
-       "kind": "passive",
-       "note": "R01-PP01 C12"
-      },
-      {
-       "id": "lbuhd-0688:C13:lbuhd-0599",
-       "a": "lbuhd-0598",
-       "b": "lbuhd-0599",
-       "kind": "passive",
-       "note": "R01-PP01 C13"
-      },
-      {
-       "id": "lbuhd-0688:C14:lbuhd-0601",
-       "a": "lbuhd-0600",
-       "b": "lbuhd-0601",
-       "kind": "passive",
-       "note": "R01-PP01 C14"
-      },
-      {
-       "id": "lbuhd-0688:C15:lbuhd-0603",
-       "a": "lbuhd-0602",
-       "b": "lbuhd-0603",
-       "kind": "passive",
-       "note": "R01-PP01 C15"
-      },
-      {
-       "id": "lbuhd-0688:C16:lbuhd-0605",
-       "a": "lbuhd-0604",
-       "b": "lbuhd-0605",
-       "kind": "passive",
-       "note": "R01-PP01 C16"
-      }
-     ]
-    },
-    {
-     "id": "lbuhd-0035",
      "profileId": "eng-patch-panel-2u",
-     "label": "R01-PP02",
+     "label": "R01-PP01",
      "zone": "videoWorld",
      "rack": {
       "rackId": "lbuhd-0004",
@@ -1416,239 +1036,239 @@
       "side": "rear"
      },
      "eng": {
-      "panelId": "lbuhd-0689"
+      "panelId": "lbuhd-0591"
      },
      "links": [
       {
-       "id": "lbuhd-0689:A1:lbuhd-0607",
-       "a": "lbuhd-0606",
-       "b": "lbuhd-0607",
+       "id": "lbuhd-0591:A1:lbuhd-0510",
+       "a": "lbuhd-0509",
+       "b": "lbuhd-0510",
        "kind": "passive",
-       "note": "R01-PP02 A1"
+       "note": "R01-PP01 A1"
       },
       {
-       "id": "lbuhd-0689:A2:lbuhd-0609",
-       "a": "lbuhd-0608",
-       "b": "lbuhd-0609",
+       "id": "lbuhd-0591:A2:lbuhd-0512",
+       "a": "lbuhd-0511",
+       "b": "lbuhd-0512",
        "kind": "passive",
-       "note": "R01-PP02 A2"
+       "note": "R01-PP01 A2"
       },
       {
-       "id": "lbuhd-0689:A3:lbuhd-0611",
-       "a": "lbuhd-0610",
-       "b": "lbuhd-0611",
+       "id": "lbuhd-0591:A3:lbuhd-0514",
+       "a": "lbuhd-0513",
+       "b": "lbuhd-0514",
        "kind": "passive",
-       "note": "R01-PP02 A3"
+       "note": "R01-PP01 A3"
       },
       {
-       "id": "lbuhd-0689:A4:lbuhd-0613",
-       "a": "lbuhd-0612",
-       "b": "lbuhd-0613",
+       "id": "lbuhd-0591:A4:lbuhd-0516",
+       "a": "lbuhd-0515",
+       "b": "lbuhd-0516",
        "kind": "passive",
-       "note": "R01-PP02 A4"
+       "note": "R01-PP01 A4"
       },
       {
-       "id": "lbuhd-0689:A5:lbuhd-0615",
-       "a": "lbuhd-0614",
-       "b": "lbuhd-0615",
+       "id": "lbuhd-0591:A5:lbuhd-0518",
+       "a": "lbuhd-0517",
+       "b": "lbuhd-0518",
        "kind": "passive",
-       "note": "R01-PP02 A5"
+       "note": "R01-PP01 A5"
       },
       {
-       "id": "lbuhd-0689:A6:lbuhd-0617",
-       "a": "lbuhd-0616",
-       "b": "lbuhd-0617",
+       "id": "lbuhd-0591:A6:lbuhd-0520",
+       "a": "lbuhd-0519",
+       "b": "lbuhd-0520",
        "kind": "passive",
-       "note": "R01-PP02 A6"
+       "note": "R01-PP01 A6"
       },
       {
-       "id": "lbuhd-0689:A7:lbuhd-0619",
-       "a": "lbuhd-0618",
-       "b": "lbuhd-0619",
+       "id": "lbuhd-0591:A7:lbuhd-0522",
+       "a": "lbuhd-0521",
+       "b": "lbuhd-0522",
        "kind": "passive",
-       "note": "R01-PP02 A7"
+       "note": "R01-PP01 A7"
       },
       {
-       "id": "lbuhd-0689:A8:lbuhd-0621",
-       "a": "lbuhd-0620",
-       "b": "lbuhd-0621",
+       "id": "lbuhd-0591:A8:lbuhd-0524",
+       "a": "lbuhd-0523",
+       "b": "lbuhd-0524",
        "kind": "passive",
-       "note": "R01-PP02 A8"
+       "note": "R01-PP01 A8"
       },
       {
-       "id": "lbuhd-0689:A9:lbuhd-0623",
-       "a": "lbuhd-0622",
-       "b": "lbuhd-0623",
+       "id": "lbuhd-0591:A9:lbuhd-0526",
+       "a": "lbuhd-0525",
+       "b": "lbuhd-0526",
        "kind": "passive",
-       "note": "R01-PP02 A9"
+       "note": "R01-PP01 A9"
       },
       {
-       "id": "lbuhd-0689:A10:lbuhd-0625",
-       "a": "lbuhd-0624",
-       "b": "lbuhd-0625",
+       "id": "lbuhd-0591:A10:lbuhd-0528",
+       "a": "lbuhd-0527",
+       "b": "lbuhd-0528",
        "kind": "passive",
-       "note": "R01-PP02 A10"
+       "note": "R01-PP01 A10"
       },
       {
-       "id": "lbuhd-0689:A11:lbuhd-0627",
-       "a": "lbuhd-0626",
-       "b": "lbuhd-0627",
+       "id": "lbuhd-0591:A11:lbuhd-0530",
+       "a": "lbuhd-0529",
+       "b": "lbuhd-0530",
        "kind": "passive",
-       "note": "R01-PP02 A11"
+       "note": "R01-PP01 A11"
       },
       {
-       "id": "lbuhd-0689:A12:lbuhd-0629",
-       "a": "lbuhd-0628",
-       "b": "lbuhd-0629",
+       "id": "lbuhd-0591:A12:lbuhd-0532",
+       "a": "lbuhd-0531",
+       "b": "lbuhd-0532",
        "kind": "passive",
-       "note": "R01-PP02 A12"
+       "note": "R01-PP01 A12"
       },
       {
-       "id": "lbuhd-0689:A13:lbuhd-0631",
-       "a": "lbuhd-0630",
-       "b": "lbuhd-0631",
+       "id": "lbuhd-0591:A13:lbuhd-0534",
+       "a": "lbuhd-0533",
+       "b": "lbuhd-0534",
        "kind": "passive",
-       "note": "R01-PP02 A13"
+       "note": "R01-PP01 A13"
       },
       {
-       "id": "lbuhd-0689:A14:lbuhd-0633",
-       "a": "lbuhd-0632",
-       "b": "lbuhd-0633",
+       "id": "lbuhd-0591:A14:lbuhd-0536",
+       "a": "lbuhd-0535",
+       "b": "lbuhd-0536",
        "kind": "passive",
-       "note": "R01-PP02 A14"
+       "note": "R01-PP01 A14"
       },
       {
-       "id": "lbuhd-0689:A15:lbuhd-0635",
-       "a": "lbuhd-0634",
-       "b": "lbuhd-0635",
+       "id": "lbuhd-0591:A15:lbuhd-0538",
+       "a": "lbuhd-0537",
+       "b": "lbuhd-0538",
        "kind": "passive",
-       "note": "R01-PP02 A15"
+       "note": "R01-PP01 A15"
       },
       {
-       "id": "lbuhd-0689:A16:lbuhd-0637",
-       "a": "lbuhd-0636",
-       "b": "lbuhd-0637",
+       "id": "lbuhd-0591:A16:lbuhd-0540",
+       "a": "lbuhd-0539",
+       "b": "lbuhd-0540",
        "kind": "passive",
-       "note": "R01-PP02 A16"
+       "note": "R01-PP01 A16"
       },
       {
-       "id": "lbuhd-0689:B1:lbuhd-0639",
-       "a": "lbuhd-0638",
-       "b": "lbuhd-0639",
+       "id": "lbuhd-0591:B1:lbuhd-0542",
+       "a": "lbuhd-0541",
+       "b": "lbuhd-0542",
        "kind": "passive",
-       "note": "R01-PP02 B1"
+       "note": "R01-PP01 B1"
       },
       {
-       "id": "lbuhd-0689:B2:lbuhd-0641",
-       "a": "lbuhd-0640",
-       "b": "lbuhd-0641",
+       "id": "lbuhd-0591:B2:lbuhd-0544",
+       "a": "lbuhd-0543",
+       "b": "lbuhd-0544",
        "kind": "passive",
-       "note": "R01-PP02 B2"
+       "note": "R01-PP01 B2"
       },
       {
-       "id": "lbuhd-0689:B3:lbuhd-0643",
-       "a": "lbuhd-0642",
-       "b": "lbuhd-0643",
+       "id": "lbuhd-0591:B3:lbuhd-0546",
+       "a": "lbuhd-0545",
+       "b": "lbuhd-0546",
        "kind": "passive",
-       "note": "R01-PP02 B3"
+       "note": "R01-PP01 B3"
       },
       {
-       "id": "lbuhd-0689:B4:lbuhd-0645",
-       "a": "lbuhd-0644",
-       "b": "lbuhd-0645",
+       "id": "lbuhd-0591:B4:lbuhd-0548",
+       "a": "lbuhd-0547",
+       "b": "lbuhd-0548",
        "kind": "passive",
-       "note": "R01-PP02 B4"
+       "note": "R01-PP01 B4"
       },
       {
-       "id": "lbuhd-0689:B5:lbuhd-0647",
-       "a": "lbuhd-0646",
-       "b": "lbuhd-0647",
+       "id": "lbuhd-0591:B5:lbuhd-0550",
+       "a": "lbuhd-0549",
+       "b": "lbuhd-0550",
        "kind": "passive",
-       "note": "R01-PP02 B5"
+       "note": "R01-PP01 B5"
       },
       {
-       "id": "lbuhd-0689:B6:lbuhd-0649",
-       "a": "lbuhd-0648",
-       "b": "lbuhd-0649",
+       "id": "lbuhd-0591:B6:lbuhd-0552",
+       "a": "lbuhd-0551",
+       "b": "lbuhd-0552",
        "kind": "passive",
-       "note": "R01-PP02 B6"
+       "note": "R01-PP01 B6"
       },
       {
-       "id": "lbuhd-0689:B7:lbuhd-0651",
-       "a": "lbuhd-0650",
-       "b": "lbuhd-0651",
+       "id": "lbuhd-0591:B7:lbuhd-0554",
+       "a": "lbuhd-0553",
+       "b": "lbuhd-0554",
        "kind": "passive",
-       "note": "R01-PP02 B7"
+       "note": "R01-PP01 B7"
       },
       {
-       "id": "lbuhd-0689:B8:lbuhd-0653",
-       "a": "lbuhd-0652",
-       "b": "lbuhd-0653",
+       "id": "lbuhd-0591:B8:lbuhd-0556",
+       "a": "lbuhd-0555",
+       "b": "lbuhd-0556",
        "kind": "passive",
-       "note": "R01-PP02 B8"
+       "note": "R01-PP01 B8"
       },
       {
-       "id": "lbuhd-0689:B9:lbuhd-0655",
-       "a": "lbuhd-0654",
-       "b": "lbuhd-0655",
+       "id": "lbuhd-0591:B9:lbuhd-0558",
+       "a": "lbuhd-0557",
+       "b": "lbuhd-0558",
        "kind": "passive",
-       "note": "R01-PP02 B9"
+       "note": "R01-PP01 B9"
       },
       {
-       "id": "lbuhd-0689:B10:lbuhd-0657",
-       "a": "lbuhd-0656",
-       "b": "lbuhd-0657",
+       "id": "lbuhd-0591:B10:lbuhd-0560",
+       "a": "lbuhd-0559",
+       "b": "lbuhd-0560",
        "kind": "passive",
-       "note": "R01-PP02 B10"
+       "note": "R01-PP01 B10"
       },
       {
-       "id": "lbuhd-0689:B11:lbuhd-0659",
-       "a": "lbuhd-0658",
-       "b": "lbuhd-0659",
+       "id": "lbuhd-0591:B11:lbuhd-0562",
+       "a": "lbuhd-0561",
+       "b": "lbuhd-0562",
        "kind": "passive",
-       "note": "R01-PP02 B11"
+       "note": "R01-PP01 B11"
       },
       {
-       "id": "lbuhd-0689:B12:lbuhd-0661",
-       "a": "lbuhd-0660",
-       "b": "lbuhd-0661",
+       "id": "lbuhd-0591:B12:lbuhd-0564",
+       "a": "lbuhd-0563",
+       "b": "lbuhd-0564",
        "kind": "passive",
-       "note": "R01-PP02 B12"
+       "note": "R01-PP01 B12"
       },
       {
-       "id": "lbuhd-0689:B13:lbuhd-0663",
-       "a": "lbuhd-0662",
-       "b": "lbuhd-0663",
+       "id": "lbuhd-0591:B13:lbuhd-0566",
+       "a": "lbuhd-0565",
+       "b": "lbuhd-0566",
        "kind": "passive",
-       "note": "R01-PP02 B13"
+       "note": "R01-PP01 B13"
       },
       {
-       "id": "lbuhd-0689:B14:lbuhd-0665",
-       "a": "lbuhd-0664",
-       "b": "lbuhd-0665",
+       "id": "lbuhd-0591:B14:lbuhd-0568",
+       "a": "lbuhd-0567",
+       "b": "lbuhd-0568",
        "kind": "passive",
-       "note": "R01-PP02 B14"
+       "note": "R01-PP01 B14"
       },
       {
-       "id": "lbuhd-0689:B15:lbuhd-0667",
-       "a": "lbuhd-0666",
-       "b": "lbuhd-0667",
+       "id": "lbuhd-0591:B15:lbuhd-0570",
+       "a": "lbuhd-0569",
+       "b": "lbuhd-0570",
        "kind": "passive",
-       "note": "R01-PP02 B15"
+       "note": "R01-PP01 B15"
       },
       {
-       "id": "lbuhd-0689:B16:lbuhd-0669",
-       "a": "lbuhd-0668",
-       "b": "lbuhd-0669",
+       "id": "lbuhd-0591:B16:lbuhd-0572",
+       "a": "lbuhd-0571",
+       "b": "lbuhd-0572",
        "kind": "passive",
-       "note": "R01-PP02 B16"
+       "note": "R01-PP01 B16"
       }
      ]
     },
     {
-     "id": "lbuhd-0036",
+     "id": "lbuhd-0035",
      "profileId": "eng-patch-panel-1u",
-     "label": "R01-PP03",
+     "label": "R01-PP02",
      "zone": "videoWorld",
      "rack": {
       "rackId": "lbuhd-0004",
@@ -1656,71 +1276,71 @@
       "side": "rear"
      },
      "eng": {
-      "panelId": "lbuhd-0690"
+      "panelId": "lbuhd-0592"
      },
      "links": [
       {
-       "id": "lbuhd-0690:A1:lbuhd-0671",
-       "a": "lbuhd-0670",
-       "b": "lbuhd-0671",
+       "id": "lbuhd-0592:A1:lbuhd-0574",
+       "a": "lbuhd-0573",
+       "b": "lbuhd-0574",
        "kind": "passive",
-       "note": "R01-PP03 A1"
+       "note": "R01-PP02 A1"
       },
       {
-       "id": "lbuhd-0690:A2:lbuhd-0673",
-       "a": "lbuhd-0672",
-       "b": "lbuhd-0673",
+       "id": "lbuhd-0592:A2:lbuhd-0576",
+       "a": "lbuhd-0575",
+       "b": "lbuhd-0576",
        "kind": "passive",
-       "note": "R01-PP03 A2"
+       "note": "R01-PP02 A2"
       },
       {
-       "id": "lbuhd-0690:A3:lbuhd-0675",
-       "a": "lbuhd-0674",
-       "b": "lbuhd-0675",
+       "id": "lbuhd-0592:A3:lbuhd-0578",
+       "a": "lbuhd-0577",
+       "b": "lbuhd-0578",
        "kind": "passive",
-       "note": "R01-PP03 A3"
+       "note": "R01-PP02 A3"
       },
       {
-       "id": "lbuhd-0690:A4:lbuhd-0677",
-       "a": "lbuhd-0676",
-       "b": "lbuhd-0677",
+       "id": "lbuhd-0592:A4:lbuhd-0580",
+       "a": "lbuhd-0579",
+       "b": "lbuhd-0580",
        "kind": "passive",
-       "note": "R01-PP03 A4"
+       "note": "R01-PP02 A4"
       },
       {
-       "id": "lbuhd-0690:A5:lbuhd-0679",
-       "a": "lbuhd-0678",
-       "b": "lbuhd-0679",
+       "id": "lbuhd-0592:A5:lbuhd-0582",
+       "a": "lbuhd-0581",
+       "b": "lbuhd-0582",
        "kind": "passive",
-       "note": "R01-PP03 A5"
+       "note": "R01-PP02 A5"
       },
       {
-       "id": "lbuhd-0690:A6:lbuhd-0681",
-       "a": "lbuhd-0680",
-       "b": "lbuhd-0681",
+       "id": "lbuhd-0592:A6:lbuhd-0584",
+       "a": "lbuhd-0583",
+       "b": "lbuhd-0584",
        "kind": "passive",
-       "note": "R01-PP03 A6"
+       "note": "R01-PP02 A6"
       },
       {
-       "id": "lbuhd-0690:A7:lbuhd-0683",
-       "a": "lbuhd-0682",
-       "b": "lbuhd-0683",
+       "id": "lbuhd-0592:A7:lbuhd-0586",
+       "a": "lbuhd-0585",
+       "b": "lbuhd-0586",
        "kind": "passive",
-       "note": "R01-PP03 A7"
+       "note": "R01-PP02 A7"
       },
       {
-       "id": "lbuhd-0690:A8:lbuhd-0685",
-       "a": "lbuhd-0684",
-       "b": "lbuhd-0685",
+       "id": "lbuhd-0592:A8:lbuhd-0588",
+       "a": "lbuhd-0587",
+       "b": "lbuhd-0588",
        "kind": "passive",
-       "note": "R01-PP03 A8"
+       "note": "R01-PP02 A8"
       }
      ]
     }
    ],
    "ports": [
     {
-     "id": "lbuhd-0038",
+     "id": "lbuhd-0037",
      "deviceId": "lbuhd-0006",
      "label": "SDI in",
      "dir": "in",
@@ -1728,7 +1348,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0039",
+     "id": "lbuhd-0038",
      "deviceId": "lbuhd-0006",
      "label": "AC in",
      "dir": "in",
@@ -1736,7 +1356,7 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0040",
+     "id": "lbuhd-0039",
      "deviceId": "lbuhd-0006",
      "label": "SDI loop out",
      "dir": "out",
@@ -1744,7 +1364,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0041",
+     "id": "lbuhd-0040",
      "deviceId": "lbuhd-0006",
      "label": "Ethernet",
      "dir": "bidi",
@@ -1752,7 +1372,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0042",
+     "id": "lbuhd-0041",
      "deviceId": "lbuhd-0007",
      "label": "SDI in",
      "dir": "in",
@@ -1760,7 +1380,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0043",
+     "id": "lbuhd-0042",
      "deviceId": "lbuhd-0007",
      "label": "Analog in L",
      "dir": "in",
@@ -1768,7 +1388,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0044",
+     "id": "lbuhd-0043",
      "deviceId": "lbuhd-0007",
      "label": "Analog in R",
      "dir": "in",
@@ -1776,7 +1396,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0045",
+     "id": "lbuhd-0044",
      "deviceId": "lbuhd-0007",
      "label": "AES in",
      "dir": "in",
@@ -1784,7 +1404,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0046",
+     "id": "lbuhd-0045",
      "deviceId": "lbuhd-0007",
      "label": "AC in",
      "dir": "in",
@@ -1792,7 +1412,7 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0047",
+     "id": "lbuhd-0046",
      "deviceId": "lbuhd-0007",
      "label": "SDI loop out",
      "dir": "out",
@@ -1800,7 +1420,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0048",
+     "id": "lbuhd-0047",
      "deviceId": "lbuhd-0007",
      "label": "HDMI out",
      "dir": "out",
@@ -1808,7 +1428,7 @@
      "signal": "HDMI"
     },
     {
-     "id": "lbuhd-0049",
+     "id": "lbuhd-0048",
      "deviceId": "lbuhd-0007",
      "label": "Ethernet",
      "dir": "bidi",
@@ -1816,7 +1436,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0050",
+     "id": "lbuhd-0049",
      "deviceId": "lbuhd-0008",
      "label": "Main in L",
      "dir": "in",
@@ -1824,7 +1444,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0051",
+     "id": "lbuhd-0050",
      "deviceId": "lbuhd-0008",
      "label": "Main in R",
      "dir": "in",
@@ -1832,7 +1452,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0052",
+     "id": "lbuhd-0051",
      "deviceId": "lbuhd-0008",
      "label": "Ch in 1",
      "dir": "in",
@@ -1840,7 +1460,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0053",
+     "id": "lbuhd-0052",
      "deviceId": "lbuhd-0008",
      "label": "Ch in 2",
      "dir": "in",
@@ -1848,7 +1468,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0054",
+     "id": "lbuhd-0053",
      "deviceId": "lbuhd-0008",
      "label": "Ch in 3",
      "dir": "in",
@@ -1856,7 +1476,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0055",
+     "id": "lbuhd-0054",
      "deviceId": "lbuhd-0008",
      "label": "Ch in 4",
      "dir": "in",
@@ -1864,7 +1484,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0056",
+     "id": "lbuhd-0055",
      "deviceId": "lbuhd-0008",
      "label": "Ch in 5",
      "dir": "in",
@@ -1872,7 +1492,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0057",
+     "id": "lbuhd-0056",
      "deviceId": "lbuhd-0008",
      "label": "Ch in 6",
      "dir": "in",
@@ -1880,7 +1500,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0058",
+     "id": "lbuhd-0057",
      "deviceId": "lbuhd-0008",
      "label": "AC in",
      "dir": "in",
@@ -1888,7 +1508,7 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0059",
+     "id": "lbuhd-0058",
      "deviceId": "lbuhd-0008",
      "label": "Main out L",
      "dir": "out",
@@ -1896,7 +1516,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0060",
+     "id": "lbuhd-0059",
      "deviceId": "lbuhd-0008",
      "label": "Main out R",
      "dir": "out",
@@ -1904,7 +1524,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0061",
+     "id": "lbuhd-0060",
      "deviceId": "lbuhd-0008",
      "label": "Ch out 1",
      "dir": "out",
@@ -1912,7 +1532,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0062",
+     "id": "lbuhd-0061",
      "deviceId": "lbuhd-0008",
      "label": "Ch out 2",
      "dir": "out",
@@ -1920,7 +1540,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0063",
+     "id": "lbuhd-0062",
      "deviceId": "lbuhd-0008",
      "label": "Ch out 3",
      "dir": "out",
@@ -1928,7 +1548,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0064",
+     "id": "lbuhd-0063",
      "deviceId": "lbuhd-0008",
      "label": "Ch out 4",
      "dir": "out",
@@ -1936,7 +1556,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0065",
+     "id": "lbuhd-0064",
      "deviceId": "lbuhd-0008",
      "label": "Ch out 5",
      "dir": "out",
@@ -1944,7 +1564,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0066",
+     "id": "lbuhd-0065",
      "deviceId": "lbuhd-0008",
      "label": "Ch out 6",
      "dir": "out",
@@ -1952,7 +1572,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0067",
+     "id": "lbuhd-0066",
      "deviceId": "lbuhd-0009",
      "label": "In 1",
      "dir": "in",
@@ -1960,7 +1580,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0068",
+     "id": "lbuhd-0067",
      "deviceId": "lbuhd-0009",
      "label": "In 2",
      "dir": "in",
@@ -1968,7 +1588,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0069",
+     "id": "lbuhd-0068",
      "deviceId": "lbuhd-0009",
      "label": "In 3",
      "dir": "in",
@@ -1976,7 +1596,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0070",
+     "id": "lbuhd-0069",
      "deviceId": "lbuhd-0009",
      "label": "In 4",
      "dir": "in",
@@ -1984,7 +1604,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0071",
+     "id": "lbuhd-0070",
      "deviceId": "lbuhd-0009",
      "label": "In 5",
      "dir": "in",
@@ -1992,7 +1612,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0072",
+     "id": "lbuhd-0071",
      "deviceId": "lbuhd-0009",
      "label": "In 6",
      "dir": "in",
@@ -2000,7 +1620,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0073",
+     "id": "lbuhd-0072",
      "deviceId": "lbuhd-0009",
      "label": "In 7",
      "dir": "in",
@@ -2008,7 +1628,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0074",
+     "id": "lbuhd-0073",
      "deviceId": "lbuhd-0009",
      "label": "In 8",
      "dir": "in",
@@ -2016,7 +1636,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0075",
+     "id": "lbuhd-0074",
      "deviceId": "lbuhd-0009",
      "label": "In 9",
      "dir": "in",
@@ -2024,7 +1644,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0076",
+     "id": "lbuhd-0075",
      "deviceId": "lbuhd-0009",
      "label": "In 10",
      "dir": "in",
@@ -2032,7 +1652,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0077",
+     "id": "lbuhd-0076",
      "deviceId": "lbuhd-0009",
      "label": "In 11",
      "dir": "in",
@@ -2040,7 +1660,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0078",
+     "id": "lbuhd-0077",
      "deviceId": "lbuhd-0009",
      "label": "In 12",
      "dir": "in",
@@ -2048,7 +1668,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0079",
+     "id": "lbuhd-0078",
      "deviceId": "lbuhd-0009",
      "label": "In 13",
      "dir": "in",
@@ -2056,7 +1676,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0080",
+     "id": "lbuhd-0079",
      "deviceId": "lbuhd-0009",
      "label": "In 14",
      "dir": "in",
@@ -2064,7 +1684,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0081",
+     "id": "lbuhd-0080",
      "deviceId": "lbuhd-0009",
      "label": "In 15",
      "dir": "in",
@@ -2072,7 +1692,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0082",
+     "id": "lbuhd-0081",
      "deviceId": "lbuhd-0009",
      "label": "In 16",
      "dir": "in",
@@ -2080,7 +1700,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0083",
+     "id": "lbuhd-0082",
      "deviceId": "lbuhd-0009",
      "label": "In 17",
      "dir": "in",
@@ -2088,7 +1708,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0084",
+     "id": "lbuhd-0083",
      "deviceId": "lbuhd-0009",
      "label": "In 18",
      "dir": "in",
@@ -2096,7 +1716,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0085",
+     "id": "lbuhd-0084",
      "deviceId": "lbuhd-0009",
      "label": "In 19",
      "dir": "in",
@@ -2104,7 +1724,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0086",
+     "id": "lbuhd-0085",
      "deviceId": "lbuhd-0009",
      "label": "In 20",
      "dir": "in",
@@ -2112,7 +1732,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0087",
+     "id": "lbuhd-0086",
      "deviceId": "lbuhd-0009",
      "label": "In 21",
      "dir": "in",
@@ -2120,7 +1740,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0088",
+     "id": "lbuhd-0087",
      "deviceId": "lbuhd-0009",
      "label": "In 22",
      "dir": "in",
@@ -2128,7 +1748,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0089",
+     "id": "lbuhd-0088",
      "deviceId": "lbuhd-0009",
      "label": "In 23",
      "dir": "in",
@@ -2136,7 +1756,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0090",
+     "id": "lbuhd-0089",
      "deviceId": "lbuhd-0009",
      "label": "In 24",
      "dir": "in",
@@ -2144,7 +1764,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0091",
+     "id": "lbuhd-0090",
      "deviceId": "lbuhd-0009",
      "label": "In 25",
      "dir": "in",
@@ -2152,7 +1772,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0092",
+     "id": "lbuhd-0091",
      "deviceId": "lbuhd-0009",
      "label": "In 26",
      "dir": "in",
@@ -2160,7 +1780,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0093",
+     "id": "lbuhd-0092",
      "deviceId": "lbuhd-0009",
      "label": "In 27",
      "dir": "in",
@@ -2168,7 +1788,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0094",
+     "id": "lbuhd-0093",
      "deviceId": "lbuhd-0009",
      "label": "In 28",
      "dir": "in",
@@ -2176,7 +1796,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0095",
+     "id": "lbuhd-0094",
      "deviceId": "lbuhd-0009",
      "label": "In 29",
      "dir": "in",
@@ -2184,7 +1804,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0096",
+     "id": "lbuhd-0095",
      "deviceId": "lbuhd-0009",
      "label": "In 30",
      "dir": "in",
@@ -2192,7 +1812,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0097",
+     "id": "lbuhd-0096",
      "deviceId": "lbuhd-0009",
      "label": "In 31",
      "dir": "in",
@@ -2200,7 +1820,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0098",
+     "id": "lbuhd-0097",
      "deviceId": "lbuhd-0009",
      "label": "In 32",
      "dir": "in",
@@ -2208,7 +1828,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0099",
+     "id": "lbuhd-0098",
      "deviceId": "lbuhd-0009",
      "label": "In 33",
      "dir": "in",
@@ -2216,7 +1836,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0100",
+     "id": "lbuhd-0099",
      "deviceId": "lbuhd-0009",
      "label": "In 34",
      "dir": "in",
@@ -2224,7 +1844,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0101",
+     "id": "lbuhd-0100",
      "deviceId": "lbuhd-0009",
      "label": "In 35",
      "dir": "in",
@@ -2232,7 +1852,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0102",
+     "id": "lbuhd-0101",
      "deviceId": "lbuhd-0009",
      "label": "In 36",
      "dir": "in",
@@ -2240,7 +1860,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0103",
+     "id": "lbuhd-0102",
      "deviceId": "lbuhd-0009",
      "label": "In 37",
      "dir": "in",
@@ -2248,7 +1868,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0104",
+     "id": "lbuhd-0103",
      "deviceId": "lbuhd-0009",
      "label": "In 38",
      "dir": "in",
@@ -2256,7 +1876,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0105",
+     "id": "lbuhd-0104",
      "deviceId": "lbuhd-0009",
      "label": "In 39",
      "dir": "in",
@@ -2264,7 +1884,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0106",
+     "id": "lbuhd-0105",
      "deviceId": "lbuhd-0009",
      "label": "In 40",
      "dir": "in",
@@ -2272,7 +1892,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0107",
+     "id": "lbuhd-0106",
      "deviceId": "lbuhd-0009",
      "label": "Ref in",
      "dir": "in",
@@ -2280,9 +1900,17 @@
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0108",
+     "id": "lbuhd-0107",
      "deviceId": "lbuhd-0009",
      "label": "AC in A",
+     "dir": "in",
+     "connector": "IEC C14",
+     "signal": "POWER"
+    },
+    {
+     "id": "lbuhd-0108",
+     "deviceId": "lbuhd-0009",
+     "label": "AC in B",
      "dir": "in",
      "connector": "IEC C14",
      "signal": "POWER"
@@ -2290,21 +1918,13 @@
     {
      "id": "lbuhd-0109",
      "deviceId": "lbuhd-0009",
-     "label": "AC in B",
-     "dir": "in",
-     "connector": "IEC C14",
-     "signal": "POWER"
-    },
-    {
-     "id": "lbuhd-0110",
-     "deviceId": "lbuhd-0009",
      "label": "Out 1",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0111",
+     "id": "lbuhd-0110",
      "deviceId": "lbuhd-0009",
      "label": "Out 2",
      "dir": "out",
@@ -2312,7 +1932,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0112",
+     "id": "lbuhd-0111",
      "deviceId": "lbuhd-0009",
      "label": "Out 3",
      "dir": "out",
@@ -2320,7 +1940,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0113",
+     "id": "lbuhd-0112",
      "deviceId": "lbuhd-0009",
      "label": "Out 4",
      "dir": "out",
@@ -2328,7 +1948,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0114",
+     "id": "lbuhd-0113",
      "deviceId": "lbuhd-0009",
      "label": "Out 5",
      "dir": "out",
@@ -2336,7 +1956,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0115",
+     "id": "lbuhd-0114",
      "deviceId": "lbuhd-0009",
      "label": "Out 6",
      "dir": "out",
@@ -2344,7 +1964,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0116",
+     "id": "lbuhd-0115",
      "deviceId": "lbuhd-0009",
      "label": "Out 7",
      "dir": "out",
@@ -2352,7 +1972,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0117",
+     "id": "lbuhd-0116",
      "deviceId": "lbuhd-0009",
      "label": "Out 8",
      "dir": "out",
@@ -2360,7 +1980,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0118",
+     "id": "lbuhd-0117",
      "deviceId": "lbuhd-0009",
      "label": "Out 9",
      "dir": "out",
@@ -2368,7 +1988,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0119",
+     "id": "lbuhd-0118",
      "deviceId": "lbuhd-0009",
      "label": "Out 10",
      "dir": "out",
@@ -2376,7 +1996,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0120",
+     "id": "lbuhd-0119",
      "deviceId": "lbuhd-0009",
      "label": "Out 11",
      "dir": "out",
@@ -2384,7 +2004,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0121",
+     "id": "lbuhd-0120",
      "deviceId": "lbuhd-0009",
      "label": "Out 12",
      "dir": "out",
@@ -2392,7 +2012,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0122",
+     "id": "lbuhd-0121",
      "deviceId": "lbuhd-0009",
      "label": "Out 13",
      "dir": "out",
@@ -2400,7 +2020,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0123",
+     "id": "lbuhd-0122",
      "deviceId": "lbuhd-0009",
      "label": "Out 14",
      "dir": "out",
@@ -2408,7 +2028,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0124",
+     "id": "lbuhd-0123",
      "deviceId": "lbuhd-0009",
      "label": "Out 15",
      "dir": "out",
@@ -2416,7 +2036,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0125",
+     "id": "lbuhd-0124",
      "deviceId": "lbuhd-0009",
      "label": "Out 16",
      "dir": "out",
@@ -2424,7 +2044,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0126",
+     "id": "lbuhd-0125",
      "deviceId": "lbuhd-0009",
      "label": "Out 17",
      "dir": "out",
@@ -2432,7 +2052,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0127",
+     "id": "lbuhd-0126",
      "deviceId": "lbuhd-0009",
      "label": "Out 18",
      "dir": "out",
@@ -2440,7 +2060,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0128",
+     "id": "lbuhd-0127",
      "deviceId": "lbuhd-0009",
      "label": "Out 19",
      "dir": "out",
@@ -2448,7 +2068,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0129",
+     "id": "lbuhd-0128",
      "deviceId": "lbuhd-0009",
      "label": "Out 20",
      "dir": "out",
@@ -2456,7 +2076,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0130",
+     "id": "lbuhd-0129",
      "deviceId": "lbuhd-0009",
      "label": "Out 21",
      "dir": "out",
@@ -2464,7 +2084,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0131",
+     "id": "lbuhd-0130",
      "deviceId": "lbuhd-0009",
      "label": "Out 22",
      "dir": "out",
@@ -2472,7 +2092,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0132",
+     "id": "lbuhd-0131",
      "deviceId": "lbuhd-0009",
      "label": "Out 23",
      "dir": "out",
@@ -2480,7 +2100,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0133",
+     "id": "lbuhd-0132",
      "deviceId": "lbuhd-0009",
      "label": "Out 24",
      "dir": "out",
@@ -2488,7 +2108,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0134",
+     "id": "lbuhd-0133",
      "deviceId": "lbuhd-0009",
      "label": "Out 25",
      "dir": "out",
@@ -2496,7 +2116,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0135",
+     "id": "lbuhd-0134",
      "deviceId": "lbuhd-0009",
      "label": "Out 26",
      "dir": "out",
@@ -2504,7 +2124,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0136",
+     "id": "lbuhd-0135",
      "deviceId": "lbuhd-0009",
      "label": "Out 27",
      "dir": "out",
@@ -2512,7 +2132,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0137",
+     "id": "lbuhd-0136",
      "deviceId": "lbuhd-0009",
      "label": "Out 28",
      "dir": "out",
@@ -2520,7 +2140,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0138",
+     "id": "lbuhd-0137",
      "deviceId": "lbuhd-0009",
      "label": "Out 29",
      "dir": "out",
@@ -2528,7 +2148,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0139",
+     "id": "lbuhd-0138",
      "deviceId": "lbuhd-0009",
      "label": "Out 30",
      "dir": "out",
@@ -2536,7 +2156,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0140",
+     "id": "lbuhd-0139",
      "deviceId": "lbuhd-0009",
      "label": "Out 31",
      "dir": "out",
@@ -2544,7 +2164,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0141",
+     "id": "lbuhd-0140",
      "deviceId": "lbuhd-0009",
      "label": "Out 32",
      "dir": "out",
@@ -2552,7 +2172,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0142",
+     "id": "lbuhd-0141",
      "deviceId": "lbuhd-0009",
      "label": "Out 33",
      "dir": "out",
@@ -2560,7 +2180,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0143",
+     "id": "lbuhd-0142",
      "deviceId": "lbuhd-0009",
      "label": "Out 34",
      "dir": "out",
@@ -2568,7 +2188,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0144",
+     "id": "lbuhd-0143",
      "deviceId": "lbuhd-0009",
      "label": "Out 35",
      "dir": "out",
@@ -2576,7 +2196,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0145",
+     "id": "lbuhd-0144",
      "deviceId": "lbuhd-0009",
      "label": "Out 36",
      "dir": "out",
@@ -2584,7 +2204,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0146",
+     "id": "lbuhd-0145",
      "deviceId": "lbuhd-0009",
      "label": "Out 37",
      "dir": "out",
@@ -2592,7 +2212,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0147",
+     "id": "lbuhd-0146",
      "deviceId": "lbuhd-0009",
      "label": "Out 38",
      "dir": "out",
@@ -2600,7 +2220,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0148",
+     "id": "lbuhd-0147",
      "deviceId": "lbuhd-0009",
      "label": "Out 39",
      "dir": "out",
@@ -2608,7 +2228,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0149",
+     "id": "lbuhd-0148",
      "deviceId": "lbuhd-0009",
      "label": "Out 40",
      "dir": "out",
@@ -2616,7 +2236,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0150",
+     "id": "lbuhd-0149",
      "deviceId": "lbuhd-0009",
      "label": "Ref loop out",
      "dir": "out",
@@ -2624,7 +2244,7 @@
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0151",
+     "id": "lbuhd-0150",
      "deviceId": "lbuhd-0009",
      "label": "Ethernet",
      "dir": "bidi",
@@ -2632,9 +2252,17 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0152",
+     "id": "lbuhd-0151",
      "deviceId": "lbuhd-0010",
      "label": "SDI in 1",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbuhd-0152",
+     "deviceId": "lbuhd-0010",
+     "label": "SDI in 2",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -2642,23 +2270,23 @@
     {
      "id": "lbuhd-0153",
      "deviceId": "lbuhd-0010",
-     "label": "SDI in 2",
-     "dir": "in",
-     "connector": "BNC",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0154",
-     "deviceId": "lbuhd-0010",
      "label": "DC in 10-18V",
      "dir": "in",
      "connector": "Custom",
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0155",
+     "id": "lbuhd-0154",
      "deviceId": "lbuhd-0010",
      "label": "SDI out 1",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbuhd-0155",
+     "deviceId": "lbuhd-0010",
+     "label": "SDI out 2",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -2666,21 +2294,13 @@
     {
      "id": "lbuhd-0156",
      "deviceId": "lbuhd-0010",
-     "label": "SDI out 2",
-     "dir": "out",
-     "connector": "BNC",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0157",
-     "deviceId": "lbuhd-0010",
      "label": "Ext ref (loop) 1",
      "dir": "bidi",
      "connector": "BNC",
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0158",
+     "id": "lbuhd-0157",
      "deviceId": "lbuhd-0010",
      "label": "Ext ref (loop) 2",
      "dir": "bidi",
@@ -2688,7 +2308,7 @@
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0159",
+     "id": "lbuhd-0158",
      "deviceId": "lbuhd-0010",
      "label": "Ethernet",
      "dir": "bidi",
@@ -2696,7 +2316,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0160",
+     "id": "lbuhd-0159",
      "deviceId": "lbuhd-0011",
      "label": "Ethernet in (PoE)",
      "dir": "bidi",
@@ -2704,7 +2324,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0161",
+     "id": "lbuhd-0160",
      "deviceId": "lbuhd-0011",
      "label": "Ethernet out",
      "dir": "bidi",
@@ -2712,7 +2332,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0162",
+     "id": "lbuhd-0161",
      "deviceId": "lbuhd-0012",
      "label": "ROP remote 1",
      "dir": "bidi",
@@ -2720,7 +2340,7 @@
      "signal": "CONTROL"
     },
     {
-     "id": "lbuhd-0163",
+     "id": "lbuhd-0162",
      "deviceId": "lbuhd-0012",
      "label": "ROP remote 2",
      "dir": "bidi",
@@ -2728,7 +2348,7 @@
      "signal": "CONTROL"
     },
     {
-     "id": "lbuhd-0164",
+     "id": "lbuhd-0163",
      "deviceId": "lbuhd-0012",
      "label": "ROP remote 3",
      "dir": "bidi",
@@ -2736,7 +2356,7 @@
      "signal": "CONTROL"
     },
     {
-     "id": "lbuhd-0165",
+     "id": "lbuhd-0164",
      "deviceId": "lbuhd-0012",
      "label": "ROP remote 4",
      "dir": "bidi",
@@ -2744,7 +2364,7 @@
      "signal": "CONTROL"
     },
     {
-     "id": "lbuhd-0166",
+     "id": "lbuhd-0165",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 1",
      "dir": "in",
@@ -2752,7 +2372,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0167",
+     "id": "lbuhd-0166",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 2",
      "dir": "in",
@@ -2760,7 +2380,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0168",
+     "id": "lbuhd-0167",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 3",
      "dir": "in",
@@ -2768,7 +2388,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0169",
+     "id": "lbuhd-0168",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 4",
      "dir": "in",
@@ -2776,7 +2396,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0170",
+     "id": "lbuhd-0169",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 5",
      "dir": "in",
@@ -2784,7 +2404,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0171",
+     "id": "lbuhd-0170",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 6",
      "dir": "in",
@@ -2792,7 +2412,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0172",
+     "id": "lbuhd-0171",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 7",
      "dir": "in",
@@ -2800,7 +2420,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0173",
+     "id": "lbuhd-0172",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 8",
      "dir": "in",
@@ -2808,7 +2428,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0174",
+     "id": "lbuhd-0173",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 9",
      "dir": "in",
@@ -2816,7 +2436,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0175",
+     "id": "lbuhd-0174",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 10",
      "dir": "in",
@@ -2824,7 +2444,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0176",
+     "id": "lbuhd-0175",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 11",
      "dir": "in",
@@ -2832,7 +2452,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0177",
+     "id": "lbuhd-0176",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 12",
      "dir": "in",
@@ -2840,7 +2460,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0178",
+     "id": "lbuhd-0177",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 13",
      "dir": "in",
@@ -2848,7 +2468,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0179",
+     "id": "lbuhd-0178",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 14",
      "dir": "in",
@@ -2856,7 +2476,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0180",
+     "id": "lbuhd-0179",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 15",
      "dir": "in",
@@ -2864,7 +2484,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0181",
+     "id": "lbuhd-0180",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 16",
      "dir": "in",
@@ -2872,7 +2492,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0182",
+     "id": "lbuhd-0181",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 17",
      "dir": "in",
@@ -2880,7 +2500,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0183",
+     "id": "lbuhd-0182",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 18",
      "dir": "in",
@@ -2888,7 +2508,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0184",
+     "id": "lbuhd-0183",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 19",
      "dir": "in",
@@ -2896,7 +2516,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0185",
+     "id": "lbuhd-0184",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 20",
      "dir": "in",
@@ -2904,7 +2524,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0186",
+     "id": "lbuhd-0185",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 21",
      "dir": "in",
@@ -2912,7 +2532,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0187",
+     "id": "lbuhd-0186",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 22",
      "dir": "in",
@@ -2920,7 +2540,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0188",
+     "id": "lbuhd-0187",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 23",
      "dir": "in",
@@ -2928,7 +2548,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0189",
+     "id": "lbuhd-0188",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 24",
      "dir": "in",
@@ -2936,7 +2556,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0190",
+     "id": "lbuhd-0189",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 25",
      "dir": "in",
@@ -2944,7 +2564,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0191",
+     "id": "lbuhd-0190",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 26",
      "dir": "in",
@@ -2952,7 +2572,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0192",
+     "id": "lbuhd-0191",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 27",
      "dir": "in",
@@ -2960,7 +2580,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0193",
+     "id": "lbuhd-0192",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 28",
      "dir": "in",
@@ -2968,7 +2588,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0194",
+     "id": "lbuhd-0193",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 29",
      "dir": "in",
@@ -2976,7 +2596,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0195",
+     "id": "lbuhd-0194",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 30",
      "dir": "in",
@@ -2984,7 +2604,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0196",
+     "id": "lbuhd-0195",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 31",
      "dir": "in",
@@ -2992,7 +2612,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0197",
+     "id": "lbuhd-0196",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 32",
      "dir": "in",
@@ -3000,7 +2620,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0198",
+     "id": "lbuhd-0197",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 33",
      "dir": "in",
@@ -3008,7 +2628,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0199",
+     "id": "lbuhd-0198",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 34",
      "dir": "in",
@@ -3016,7 +2636,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0200",
+     "id": "lbuhd-0199",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 35",
      "dir": "in",
@@ -3024,7 +2644,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0201",
+     "id": "lbuhd-0200",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 36",
      "dir": "in",
@@ -3032,7 +2652,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0202",
+     "id": "lbuhd-0201",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 37",
      "dir": "in",
@@ -3040,7 +2660,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0203",
+     "id": "lbuhd-0202",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 38",
      "dir": "in",
@@ -3048,7 +2668,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0204",
+     "id": "lbuhd-0203",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 39",
      "dir": "in",
@@ -3056,7 +2676,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0205",
+     "id": "lbuhd-0204",
      "deviceId": "lbuhd-0013",
      "label": "SDI in 40",
      "dir": "in",
@@ -3064,7 +2684,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0206",
+     "id": "lbuhd-0205",
      "deviceId": "lbuhd-0013",
      "label": "Ref in",
      "dir": "in",
@@ -3072,7 +2692,7 @@
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0207",
+     "id": "lbuhd-0206",
      "deviceId": "lbuhd-0013",
      "label": "MADI in",
      "dir": "in",
@@ -3080,7 +2700,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0208",
+     "id": "lbuhd-0207",
      "deviceId": "lbuhd-0013",
      "label": "AC in A",
      "dir": "in",
@@ -3088,7 +2708,7 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0209",
+     "id": "lbuhd-0208",
      "deviceId": "lbuhd-0013",
      "label": "AC in B",
      "dir": "in",
@@ -3096,7 +2716,7 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0210",
+     "id": "lbuhd-0209",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 1",
      "dir": "out",
@@ -3104,7 +2724,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0211",
+     "id": "lbuhd-0210",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 2",
      "dir": "out",
@@ -3112,7 +2732,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0212",
+     "id": "lbuhd-0211",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 3",
      "dir": "out",
@@ -3120,7 +2740,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0213",
+     "id": "lbuhd-0212",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 4",
      "dir": "out",
@@ -3128,7 +2748,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0214",
+     "id": "lbuhd-0213",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 5",
      "dir": "out",
@@ -3136,7 +2756,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0215",
+     "id": "lbuhd-0214",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 6",
      "dir": "out",
@@ -3144,7 +2764,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0216",
+     "id": "lbuhd-0215",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 7",
      "dir": "out",
@@ -3152,7 +2772,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0217",
+     "id": "lbuhd-0216",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 8",
      "dir": "out",
@@ -3160,7 +2780,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0218",
+     "id": "lbuhd-0217",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 9",
      "dir": "out",
@@ -3168,7 +2788,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0219",
+     "id": "lbuhd-0218",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 10",
      "dir": "out",
@@ -3176,7 +2796,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0220",
+     "id": "lbuhd-0219",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 11",
      "dir": "out",
@@ -3184,7 +2804,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0221",
+     "id": "lbuhd-0220",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 12",
      "dir": "out",
@@ -3192,7 +2812,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0222",
+     "id": "lbuhd-0221",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 13",
      "dir": "out",
@@ -3200,7 +2820,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0223",
+     "id": "lbuhd-0222",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 14",
      "dir": "out",
@@ -3208,7 +2828,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0224",
+     "id": "lbuhd-0223",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 15",
      "dir": "out",
@@ -3216,7 +2836,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0225",
+     "id": "lbuhd-0224",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 16",
      "dir": "out",
@@ -3224,7 +2844,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0226",
+     "id": "lbuhd-0225",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 17",
      "dir": "out",
@@ -3232,7 +2852,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0227",
+     "id": "lbuhd-0226",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 18",
      "dir": "out",
@@ -3240,7 +2860,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0228",
+     "id": "lbuhd-0227",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 19",
      "dir": "out",
@@ -3248,7 +2868,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0229",
+     "id": "lbuhd-0228",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 20",
      "dir": "out",
@@ -3256,7 +2876,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0230",
+     "id": "lbuhd-0229",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 21",
      "dir": "out",
@@ -3264,7 +2884,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0231",
+     "id": "lbuhd-0230",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 22",
      "dir": "out",
@@ -3272,7 +2892,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0232",
+     "id": "lbuhd-0231",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 23",
      "dir": "out",
@@ -3280,7 +2900,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0233",
+     "id": "lbuhd-0232",
      "deviceId": "lbuhd-0013",
      "label": "SDI out 24",
      "dir": "out",
@@ -3288,7 +2908,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0234",
+     "id": "lbuhd-0233",
      "deviceId": "lbuhd-0013",
      "label": "MADI out",
      "dir": "out",
@@ -3296,7 +2916,7 @@
      "signal": "AUDIO"
     },
     {
-     "id": "lbuhd-0235",
+     "id": "lbuhd-0234",
      "deviceId": "lbuhd-0013",
      "label": "Ethernet",
      "dir": "bidi",
@@ -3304,7 +2924,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0236",
+     "id": "lbuhd-0235",
      "deviceId": "lbuhd-0013",
      "label": "RS-422 remote",
      "dir": "bidi",
@@ -3312,7 +2932,7 @@
      "signal": "CONTROL"
     },
     {
-     "id": "lbuhd-0237",
+     "id": "lbuhd-0236",
      "deviceId": "lbuhd-0014",
      "label": "MV1 SDI in 1",
      "dir": "in",
@@ -3320,7 +2940,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0238",
+     "id": "lbuhd-0237",
      "deviceId": "lbuhd-0014",
      "label": "MV1 SDI in 2",
      "dir": "in",
@@ -3328,7 +2948,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0239",
+     "id": "lbuhd-0238",
      "deviceId": "lbuhd-0014",
      "label": "MV1 SDI in 3",
      "dir": "in",
@@ -3336,7 +2956,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0240",
+     "id": "lbuhd-0239",
      "deviceId": "lbuhd-0014",
      "label": "MV1 SDI in 4",
      "dir": "in",
@@ -3344,7 +2964,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0241",
+     "id": "lbuhd-0240",
      "deviceId": "lbuhd-0014",
      "label": "MV1 AC in",
      "dir": "in",
@@ -3352,7 +2972,7 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0242",
+     "id": "lbuhd-0241",
      "deviceId": "lbuhd-0014",
      "label": "MV2 SDI in 1",
      "dir": "in",
@@ -3360,7 +2980,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0243",
+     "id": "lbuhd-0242",
      "deviceId": "lbuhd-0014",
      "label": "MV2 SDI in 2",
      "dir": "in",
@@ -3368,7 +2988,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0244",
+     "id": "lbuhd-0243",
      "deviceId": "lbuhd-0014",
      "label": "MV2 SDI in 3",
      "dir": "in",
@@ -3376,7 +2996,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0245",
+     "id": "lbuhd-0244",
      "deviceId": "lbuhd-0014",
      "label": "MV2 SDI in 4",
      "dir": "in",
@@ -3384,7 +3004,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0246",
+     "id": "lbuhd-0245",
      "deviceId": "lbuhd-0014",
      "label": "MV2 AC in",
      "dir": "in",
@@ -3392,7 +3012,7 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0247",
+     "id": "lbuhd-0246",
      "deviceId": "lbuhd-0014",
      "label": "MV3 SDI in 1",
      "dir": "in",
@@ -3400,7 +3020,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0248",
+     "id": "lbuhd-0247",
      "deviceId": "lbuhd-0014",
      "label": "MV3 SDI in 2",
      "dir": "in",
@@ -3408,7 +3028,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0249",
+     "id": "lbuhd-0248",
      "deviceId": "lbuhd-0014",
      "label": "MV3 SDI in 3",
      "dir": "in",
@@ -3416,7 +3036,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0250",
+     "id": "lbuhd-0249",
      "deviceId": "lbuhd-0014",
      "label": "MV3 SDI in 4",
      "dir": "in",
@@ -3424,7 +3044,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0251",
+     "id": "lbuhd-0250",
      "deviceId": "lbuhd-0014",
      "label": "MV3 AC in",
      "dir": "in",
@@ -3432,7 +3052,7 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0252",
+     "id": "lbuhd-0251",
      "deviceId": "lbuhd-0014",
      "label": "MV1 SDI loop out 1",
      "dir": "out",
@@ -3440,7 +3060,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0253",
+     "id": "lbuhd-0252",
      "deviceId": "lbuhd-0014",
      "label": "MV1 SDI loop out 2",
      "dir": "out",
@@ -3448,7 +3068,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0254",
+     "id": "lbuhd-0253",
      "deviceId": "lbuhd-0014",
      "label": "MV1 SDI loop out 3",
      "dir": "out",
@@ -3456,7 +3076,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0255",
+     "id": "lbuhd-0254",
      "deviceId": "lbuhd-0014",
      "label": "MV1 SDI loop out 4",
      "dir": "out",
@@ -3464,7 +3084,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0256",
+     "id": "lbuhd-0255",
      "deviceId": "lbuhd-0014",
      "label": "MV1 HD/UHD out",
      "dir": "out",
@@ -3472,7 +3092,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0257",
+     "id": "lbuhd-0256",
      "deviceId": "lbuhd-0014",
      "label": "MV1 HDMI out",
      "dir": "out",
@@ -3480,7 +3100,7 @@
      "signal": "HDMI"
     },
     {
-     "id": "lbuhd-0258",
+     "id": "lbuhd-0257",
      "deviceId": "lbuhd-0014",
      "label": "MV2 SDI loop out 1",
      "dir": "out",
@@ -3488,7 +3108,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0259",
+     "id": "lbuhd-0258",
      "deviceId": "lbuhd-0014",
      "label": "MV2 SDI loop out 2",
      "dir": "out",
@@ -3496,7 +3116,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0260",
+     "id": "lbuhd-0259",
      "deviceId": "lbuhd-0014",
      "label": "MV2 SDI loop out 3",
      "dir": "out",
@@ -3504,7 +3124,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0261",
+     "id": "lbuhd-0260",
      "deviceId": "lbuhd-0014",
      "label": "MV2 SDI loop out 4",
      "dir": "out",
@@ -3512,7 +3132,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0262",
+     "id": "lbuhd-0261",
      "deviceId": "lbuhd-0014",
      "label": "MV2 HD/UHD out",
      "dir": "out",
@@ -3520,7 +3140,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0263",
+     "id": "lbuhd-0262",
      "deviceId": "lbuhd-0014",
      "label": "MV2 HDMI out",
      "dir": "out",
@@ -3528,7 +3148,7 @@
      "signal": "HDMI"
     },
     {
-     "id": "lbuhd-0264",
+     "id": "lbuhd-0263",
      "deviceId": "lbuhd-0014",
      "label": "MV3 SDI loop out 1",
      "dir": "out",
@@ -3536,7 +3156,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0265",
+     "id": "lbuhd-0264",
      "deviceId": "lbuhd-0014",
      "label": "MV3 SDI loop out 2",
      "dir": "out",
@@ -3544,7 +3164,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0266",
+     "id": "lbuhd-0265",
      "deviceId": "lbuhd-0014",
      "label": "MV3 SDI loop out 3",
      "dir": "out",
@@ -3552,7 +3172,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0267",
+     "id": "lbuhd-0266",
      "deviceId": "lbuhd-0014",
      "label": "MV3 SDI loop out 4",
      "dir": "out",
@@ -3560,7 +3180,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0268",
+     "id": "lbuhd-0267",
      "deviceId": "lbuhd-0014",
      "label": "MV3 HD/UHD out",
      "dir": "out",
@@ -3568,7 +3188,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0269",
+     "id": "lbuhd-0268",
      "deviceId": "lbuhd-0014",
      "label": "MV3 HDMI out",
      "dir": "out",
@@ -3576,7 +3196,7 @@
      "signal": "HDMI"
     },
     {
-     "id": "lbuhd-0270",
+     "id": "lbuhd-0269",
      "deviceId": "lbuhd-0014",
      "label": "MV1 Ethernet (PoE+)",
      "dir": "bidi",
@@ -3584,7 +3204,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0271",
+     "id": "lbuhd-0270",
      "deviceId": "lbuhd-0014",
      "label": "MV2 Ethernet (PoE+)",
      "dir": "bidi",
@@ -3592,7 +3212,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0272",
+     "id": "lbuhd-0271",
      "deviceId": "lbuhd-0014",
      "label": "MV3 Ethernet (PoE+)",
      "dir": "bidi",
@@ -3600,9 +3220,17 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0273",
+     "id": "lbuhd-0272",
      "deviceId": "lbuhd-0015",
      "label": "Return 1",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbuhd-0273",
+     "deviceId": "lbuhd-0015",
+     "label": "Return 2",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -3610,7 +3238,7 @@
     {
      "id": "lbuhd-0274",
      "deviceId": "lbuhd-0015",
-     "label": "Return 2",
+     "label": "Return 3",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -3618,7 +3246,7 @@
     {
      "id": "lbuhd-0275",
      "deviceId": "lbuhd-0015",
-     "label": "Return 3",
+     "label": "Return 4",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -3626,7 +3254,7 @@
     {
      "id": "lbuhd-0276",
      "deviceId": "lbuhd-0015",
-     "label": "Return 4",
+     "label": "Prompter",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -3634,21 +3262,13 @@
     {
      "id": "lbuhd-0277",
      "deviceId": "lbuhd-0015",
-     "label": "Prompter",
-     "dir": "in",
-     "connector": "BNC",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0278",
-     "deviceId": "lbuhd-0015",
      "label": "Ref in",
      "dir": "in",
      "connector": "BNC",
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0279",
+     "id": "lbuhd-0278",
      "deviceId": "lbuhd-0015",
      "label": "AC in",
      "dir": "in",
@@ -3656,9 +3276,17 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0280",
+     "id": "lbuhd-0279",
      "deviceId": "lbuhd-0015",
      "label": "12G-SDI out 1",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbuhd-0280",
+     "deviceId": "lbuhd-0015",
+     "label": "12G-SDI out 2",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -3666,7 +3294,7 @@
     {
      "id": "lbuhd-0281",
      "deviceId": "lbuhd-0015",
-     "label": "12G-SDI out 2",
+     "label": "3G-SDI out 1",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -3674,7 +3302,7 @@
     {
      "id": "lbuhd-0282",
      "deviceId": "lbuhd-0015",
-     "label": "3G-SDI out 1",
+     "label": "3G-SDI out 2",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -3682,7 +3310,7 @@
     {
      "id": "lbuhd-0283",
      "deviceId": "lbuhd-0015",
-     "label": "3G-SDI out 2",
+     "label": "3G-SDI out 3",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -3690,7 +3318,7 @@
     {
      "id": "lbuhd-0284",
      "deviceId": "lbuhd-0015",
-     "label": "3G-SDI out 3",
+     "label": "3G-SDI out 4",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -3698,7 +3326,7 @@
     {
      "id": "lbuhd-0285",
      "deviceId": "lbuhd-0015",
-     "label": "3G-SDI out 4",
+     "label": "3G-SDI out 5",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -3706,7 +3334,7 @@
     {
      "id": "lbuhd-0286",
      "deviceId": "lbuhd-0015",
-     "label": "3G-SDI out 5",
+     "label": "HD-SDI out / PM",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -3714,21 +3342,13 @@
     {
      "id": "lbuhd-0287",
      "deviceId": "lbuhd-0015",
-     "label": "HD-SDI out / PM",
-     "dir": "out",
-     "connector": "BNC",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0288",
-     "deviceId": "lbuhd-0015",
      "label": "Camera fiber",
      "dir": "bidi",
      "connector": "SMPTE 311",
      "signal": "FIBER"
     },
     {
-     "id": "lbuhd-0289",
+     "id": "lbuhd-0288",
      "deviceId": "lbuhd-0015",
      "label": "ROP remote",
      "dir": "bidi",
@@ -3736,7 +3356,7 @@
      "signal": "CONTROL"
     },
     {
-     "id": "lbuhd-0290",
+     "id": "lbuhd-0289",
      "deviceId": "lbuhd-0015",
      "label": "Comm / tally",
      "dir": "bidi",
@@ -3744,7 +3364,7 @@
      "signal": "INTERCOM"
     },
     {
-     "id": "lbuhd-0291",
+     "id": "lbuhd-0290",
      "deviceId": "lbuhd-0015",
      "label": "LAN",
      "dir": "bidi",
@@ -3752,7 +3372,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0292",
+     "id": "lbuhd-0291",
      "deviceId": "lbuhd-0015",
      "label": "LAN trunk",
      "dir": "bidi",
@@ -3760,9 +3380,17 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0293",
+     "id": "lbuhd-0292",
      "deviceId": "lbuhd-0016",
      "label": "Return 1",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbuhd-0293",
+     "deviceId": "lbuhd-0016",
+     "label": "Return 2",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -3770,7 +3398,7 @@
     {
      "id": "lbuhd-0294",
      "deviceId": "lbuhd-0016",
-     "label": "Return 2",
+     "label": "Return 3",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -3778,7 +3406,7 @@
     {
      "id": "lbuhd-0295",
      "deviceId": "lbuhd-0016",
-     "label": "Return 3",
+     "label": "Return 4",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -3786,7 +3414,7 @@
     {
      "id": "lbuhd-0296",
      "deviceId": "lbuhd-0016",
-     "label": "Return 4",
+     "label": "Prompter",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -3794,21 +3422,13 @@
     {
      "id": "lbuhd-0297",
      "deviceId": "lbuhd-0016",
-     "label": "Prompter",
-     "dir": "in",
-     "connector": "BNC",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0298",
-     "deviceId": "lbuhd-0016",
      "label": "Ref in",
      "dir": "in",
      "connector": "BNC",
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0299",
+     "id": "lbuhd-0298",
      "deviceId": "lbuhd-0016",
      "label": "AC in",
      "dir": "in",
@@ -3816,9 +3436,17 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0300",
+     "id": "lbuhd-0299",
      "deviceId": "lbuhd-0016",
      "label": "12G-SDI out 1",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbuhd-0300",
+     "deviceId": "lbuhd-0016",
+     "label": "12G-SDI out 2",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -3826,7 +3454,7 @@
     {
      "id": "lbuhd-0301",
      "deviceId": "lbuhd-0016",
-     "label": "12G-SDI out 2",
+     "label": "3G-SDI out 1",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -3834,7 +3462,7 @@
     {
      "id": "lbuhd-0302",
      "deviceId": "lbuhd-0016",
-     "label": "3G-SDI out 1",
+     "label": "3G-SDI out 2",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -3842,7 +3470,7 @@
     {
      "id": "lbuhd-0303",
      "deviceId": "lbuhd-0016",
-     "label": "3G-SDI out 2",
+     "label": "3G-SDI out 3",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -3850,7 +3478,7 @@
     {
      "id": "lbuhd-0304",
      "deviceId": "lbuhd-0016",
-     "label": "3G-SDI out 3",
+     "label": "3G-SDI out 4",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -3858,7 +3486,7 @@
     {
      "id": "lbuhd-0305",
      "deviceId": "lbuhd-0016",
-     "label": "3G-SDI out 4",
+     "label": "3G-SDI out 5",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -3866,7 +3494,7 @@
     {
      "id": "lbuhd-0306",
      "deviceId": "lbuhd-0016",
-     "label": "3G-SDI out 5",
+     "label": "HD-SDI out / PM",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -3874,21 +3502,13 @@
     {
      "id": "lbuhd-0307",
      "deviceId": "lbuhd-0016",
-     "label": "HD-SDI out / PM",
-     "dir": "out",
-     "connector": "BNC",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0308",
-     "deviceId": "lbuhd-0016",
      "label": "Camera fiber",
      "dir": "bidi",
      "connector": "SMPTE 311",
      "signal": "FIBER"
     },
     {
-     "id": "lbuhd-0309",
+     "id": "lbuhd-0308",
      "deviceId": "lbuhd-0016",
      "label": "ROP remote",
      "dir": "bidi",
@@ -3896,7 +3516,7 @@
      "signal": "CONTROL"
     },
     {
-     "id": "lbuhd-0310",
+     "id": "lbuhd-0309",
      "deviceId": "lbuhd-0016",
      "label": "Comm / tally",
      "dir": "bidi",
@@ -3904,7 +3524,7 @@
      "signal": "INTERCOM"
     },
     {
-     "id": "lbuhd-0311",
+     "id": "lbuhd-0310",
      "deviceId": "lbuhd-0016",
      "label": "LAN",
      "dir": "bidi",
@@ -3912,7 +3532,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0312",
+     "id": "lbuhd-0311",
      "deviceId": "lbuhd-0016",
      "label": "LAN trunk",
      "dir": "bidi",
@@ -3920,9 +3540,17 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0313",
+     "id": "lbuhd-0312",
      "deviceId": "lbuhd-0017",
      "label": "Return 1",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbuhd-0313",
+     "deviceId": "lbuhd-0017",
+     "label": "Return 2",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -3930,7 +3558,7 @@
     {
      "id": "lbuhd-0314",
      "deviceId": "lbuhd-0017",
-     "label": "Return 2",
+     "label": "Return 3",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -3938,7 +3566,7 @@
     {
      "id": "lbuhd-0315",
      "deviceId": "lbuhd-0017",
-     "label": "Return 3",
+     "label": "Return 4",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -3946,7 +3574,7 @@
     {
      "id": "lbuhd-0316",
      "deviceId": "lbuhd-0017",
-     "label": "Return 4",
+     "label": "Prompter",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -3954,21 +3582,13 @@
     {
      "id": "lbuhd-0317",
      "deviceId": "lbuhd-0017",
-     "label": "Prompter",
-     "dir": "in",
-     "connector": "BNC",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0318",
-     "deviceId": "lbuhd-0017",
      "label": "Ref in",
      "dir": "in",
      "connector": "BNC",
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0319",
+     "id": "lbuhd-0318",
      "deviceId": "lbuhd-0017",
      "label": "AC in",
      "dir": "in",
@@ -3976,9 +3596,17 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0320",
+     "id": "lbuhd-0319",
      "deviceId": "lbuhd-0017",
      "label": "12G-SDI out 1",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbuhd-0320",
+     "deviceId": "lbuhd-0017",
+     "label": "12G-SDI out 2",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -3986,7 +3614,7 @@
     {
      "id": "lbuhd-0321",
      "deviceId": "lbuhd-0017",
-     "label": "12G-SDI out 2",
+     "label": "3G-SDI out 1",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -3994,7 +3622,7 @@
     {
      "id": "lbuhd-0322",
      "deviceId": "lbuhd-0017",
-     "label": "3G-SDI out 1",
+     "label": "3G-SDI out 2",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -4002,7 +3630,7 @@
     {
      "id": "lbuhd-0323",
      "deviceId": "lbuhd-0017",
-     "label": "3G-SDI out 2",
+     "label": "3G-SDI out 3",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -4010,7 +3638,7 @@
     {
      "id": "lbuhd-0324",
      "deviceId": "lbuhd-0017",
-     "label": "3G-SDI out 3",
+     "label": "3G-SDI out 4",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -4018,7 +3646,7 @@
     {
      "id": "lbuhd-0325",
      "deviceId": "lbuhd-0017",
-     "label": "3G-SDI out 4",
+     "label": "3G-SDI out 5",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -4026,7 +3654,7 @@
     {
      "id": "lbuhd-0326",
      "deviceId": "lbuhd-0017",
-     "label": "3G-SDI out 5",
+     "label": "HD-SDI out / PM",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -4034,21 +3662,13 @@
     {
      "id": "lbuhd-0327",
      "deviceId": "lbuhd-0017",
-     "label": "HD-SDI out / PM",
-     "dir": "out",
-     "connector": "BNC",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0328",
-     "deviceId": "lbuhd-0017",
      "label": "Camera fiber",
      "dir": "bidi",
      "connector": "SMPTE 311",
      "signal": "FIBER"
     },
     {
-     "id": "lbuhd-0329",
+     "id": "lbuhd-0328",
      "deviceId": "lbuhd-0017",
      "label": "ROP remote",
      "dir": "bidi",
@@ -4056,7 +3676,7 @@
      "signal": "CONTROL"
     },
     {
-     "id": "lbuhd-0330",
+     "id": "lbuhd-0329",
      "deviceId": "lbuhd-0017",
      "label": "Comm / tally",
      "dir": "bidi",
@@ -4064,7 +3684,7 @@
      "signal": "INTERCOM"
     },
     {
-     "id": "lbuhd-0331",
+     "id": "lbuhd-0330",
      "deviceId": "lbuhd-0017",
      "label": "LAN",
      "dir": "bidi",
@@ -4072,7 +3692,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0332",
+     "id": "lbuhd-0331",
      "deviceId": "lbuhd-0017",
      "label": "LAN trunk",
      "dir": "bidi",
@@ -4080,7 +3700,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0333",
+     "id": "lbuhd-0332",
      "deviceId": "lbuhd-0018",
      "label": "Return 1",
      "dir": "in",
@@ -4088,7 +3708,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0334",
+     "id": "lbuhd-0333",
      "deviceId": "lbuhd-0018",
      "label": "Return 2",
      "dir": "in",
@@ -4096,7 +3716,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0335",
+     "id": "lbuhd-0334",
      "deviceId": "lbuhd-0018",
      "label": "Return 3",
      "dir": "in",
@@ -4104,7 +3724,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0336",
+     "id": "lbuhd-0335",
      "deviceId": "lbuhd-0018",
      "label": "Return 4",
      "dir": "in",
@@ -4112,7 +3732,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0337",
+     "id": "lbuhd-0336",
      "deviceId": "lbuhd-0018",
      "label": "Prompter",
      "dir": "in",
@@ -4120,7 +3740,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0338",
+     "id": "lbuhd-0337",
      "deviceId": "lbuhd-0018",
      "label": "Ref in",
      "dir": "in",
@@ -4128,7 +3748,7 @@
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0339",
+     "id": "lbuhd-0338",
      "deviceId": "lbuhd-0018",
      "label": "AC in",
      "dir": "in",
@@ -4136,7 +3756,7 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0340",
+     "id": "lbuhd-0339",
      "deviceId": "lbuhd-0018",
      "label": "12G-SDI out 1",
      "dir": "out",
@@ -4144,7 +3764,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0341",
+     "id": "lbuhd-0340",
      "deviceId": "lbuhd-0018",
      "label": "12G-SDI out 2",
      "dir": "out",
@@ -4152,7 +3772,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0342",
+     "id": "lbuhd-0341",
      "deviceId": "lbuhd-0018",
      "label": "3G-SDI out 1",
      "dir": "out",
@@ -4160,7 +3780,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0343",
+     "id": "lbuhd-0342",
      "deviceId": "lbuhd-0018",
      "label": "3G-SDI out 2",
      "dir": "out",
@@ -4168,7 +3788,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0344",
+     "id": "lbuhd-0343",
      "deviceId": "lbuhd-0018",
      "label": "3G-SDI out 3",
      "dir": "out",
@@ -4176,7 +3796,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0345",
+     "id": "lbuhd-0344",
      "deviceId": "lbuhd-0018",
      "label": "3G-SDI out 4",
      "dir": "out",
@@ -4184,7 +3804,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0346",
+     "id": "lbuhd-0345",
      "deviceId": "lbuhd-0018",
      "label": "3G-SDI out 5",
      "dir": "out",
@@ -4192,7 +3812,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0347",
+     "id": "lbuhd-0346",
      "deviceId": "lbuhd-0018",
      "label": "HD-SDI out / PM",
      "dir": "out",
@@ -4200,7 +3820,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0348",
+     "id": "lbuhd-0347",
      "deviceId": "lbuhd-0018",
      "label": "Camera fiber",
      "dir": "bidi",
@@ -4208,7 +3828,7 @@
      "signal": "FIBER"
     },
     {
-     "id": "lbuhd-0349",
+     "id": "lbuhd-0348",
      "deviceId": "lbuhd-0018",
      "label": "ROP remote",
      "dir": "bidi",
@@ -4216,7 +3836,7 @@
      "signal": "CONTROL"
     },
     {
-     "id": "lbuhd-0350",
+     "id": "lbuhd-0349",
      "deviceId": "lbuhd-0018",
      "label": "Comm / tally",
      "dir": "bidi",
@@ -4224,7 +3844,7 @@
      "signal": "INTERCOM"
     },
     {
-     "id": "lbuhd-0351",
+     "id": "lbuhd-0350",
      "deviceId": "lbuhd-0018",
      "label": "LAN",
      "dir": "bidi",
@@ -4232,7 +3852,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0352",
+     "id": "lbuhd-0351",
      "deviceId": "lbuhd-0018",
      "label": "LAN trunk",
      "dir": "bidi",
@@ -4240,7 +3860,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0353",
+     "id": "lbuhd-0352",
      "deviceId": "lbuhd-0019",
      "label": "AC in (supply)",
      "dir": "in",
@@ -4248,7 +3868,7 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0354",
+     "id": "lbuhd-0353",
      "deviceId": "lbuhd-0020",
      "label": "AC in (supply)",
      "dir": "in",
@@ -4256,7 +3876,7 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0355",
+     "id": "lbuhd-0354",
      "deviceId": "lbuhd-0021",
      "label": "AC in",
      "dir": "in",
@@ -4264,7 +3884,7 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0356",
+     "id": "lbuhd-0355",
      "deviceId": "lbuhd-0021",
      "label": "Port 1",
      "dir": "bidi",
@@ -4272,7 +3892,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0357",
+     "id": "lbuhd-0356",
      "deviceId": "lbuhd-0021",
      "label": "Port 2",
      "dir": "bidi",
@@ -4280,7 +3900,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0358",
+     "id": "lbuhd-0357",
      "deviceId": "lbuhd-0021",
      "label": "Port 3",
      "dir": "bidi",
@@ -4288,7 +3908,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0359",
+     "id": "lbuhd-0358",
      "deviceId": "lbuhd-0021",
      "label": "Port 4",
      "dir": "bidi",
@@ -4296,7 +3916,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0360",
+     "id": "lbuhd-0359",
      "deviceId": "lbuhd-0021",
      "label": "Port 5",
      "dir": "bidi",
@@ -4304,7 +3924,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0361",
+     "id": "lbuhd-0360",
      "deviceId": "lbuhd-0021",
      "label": "Port 6",
      "dir": "bidi",
@@ -4312,7 +3932,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0362",
+     "id": "lbuhd-0361",
      "deviceId": "lbuhd-0021",
      "label": "Port 7",
      "dir": "bidi",
@@ -4320,7 +3940,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0363",
+     "id": "lbuhd-0362",
      "deviceId": "lbuhd-0021",
      "label": "Port 8",
      "dir": "bidi",
@@ -4328,7 +3948,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0364",
+     "id": "lbuhd-0363",
      "deviceId": "lbuhd-0021",
      "label": "Port 9",
      "dir": "bidi",
@@ -4336,7 +3956,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0365",
+     "id": "lbuhd-0364",
      "deviceId": "lbuhd-0021",
      "label": "Port 10",
      "dir": "bidi",
@@ -4344,7 +3964,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0366",
+     "id": "lbuhd-0365",
      "deviceId": "lbuhd-0021",
      "label": "Port 11",
      "dir": "bidi",
@@ -4352,7 +3972,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0367",
+     "id": "lbuhd-0366",
      "deviceId": "lbuhd-0021",
      "label": "Port 12",
      "dir": "bidi",
@@ -4360,7 +3980,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0368",
+     "id": "lbuhd-0367",
      "deviceId": "lbuhd-0021",
      "label": "Port 13",
      "dir": "bidi",
@@ -4368,7 +3988,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0369",
+     "id": "lbuhd-0368",
      "deviceId": "lbuhd-0021",
      "label": "Port 14",
      "dir": "bidi",
@@ -4376,7 +3996,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0370",
+     "id": "lbuhd-0369",
      "deviceId": "lbuhd-0021",
      "label": "Port 15",
      "dir": "bidi",
@@ -4384,7 +4004,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0371",
+     "id": "lbuhd-0370",
      "deviceId": "lbuhd-0021",
      "label": "Port 16",
      "dir": "bidi",
@@ -4392,7 +4012,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0372",
+     "id": "lbuhd-0371",
      "deviceId": "lbuhd-0021",
      "label": "Port 17",
      "dir": "bidi",
@@ -4400,7 +4020,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0373",
+     "id": "lbuhd-0372",
      "deviceId": "lbuhd-0021",
      "label": "Port 18",
      "dir": "bidi",
@@ -4408,7 +4028,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0374",
+     "id": "lbuhd-0373",
      "deviceId": "lbuhd-0021",
      "label": "Port 19",
      "dir": "bidi",
@@ -4416,7 +4036,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0375",
+     "id": "lbuhd-0374",
      "deviceId": "lbuhd-0021",
      "label": "Port 20",
      "dir": "bidi",
@@ -4424,7 +4044,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0376",
+     "id": "lbuhd-0375",
      "deviceId": "lbuhd-0021",
      "label": "Port 21",
      "dir": "bidi",
@@ -4432,7 +4052,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0377",
+     "id": "lbuhd-0376",
      "deviceId": "lbuhd-0021",
      "label": "Port 22",
      "dir": "bidi",
@@ -4440,7 +4060,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0378",
+     "id": "lbuhd-0377",
      "deviceId": "lbuhd-0021",
      "label": "Port 23",
      "dir": "bidi",
@@ -4448,7 +4068,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0379",
+     "id": "lbuhd-0378",
      "deviceId": "lbuhd-0021",
      "label": "Port 24",
      "dir": "bidi",
@@ -4456,920 +4076,8 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0510",
+     "id": "lbuhd-0509",
      "deviceId": "lbuhd-0034",
-     "label": "Front A01",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 1"
-    },
-    {
-     "id": "lbuhd-0511",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear A01",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0512",
-     "deviceId": "lbuhd-0034",
-     "label": "Front A02",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 2"
-    },
-    {
-     "id": "lbuhd-0513",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear A02",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0514",
-     "deviceId": "lbuhd-0034",
-     "label": "Front A03",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 3"
-    },
-    {
-     "id": "lbuhd-0515",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear A03",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0516",
-     "deviceId": "lbuhd-0034",
-     "label": "Front A04",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 4"
-    },
-    {
-     "id": "lbuhd-0517",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear A04",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0518",
-     "deviceId": "lbuhd-0034",
-     "label": "Front A05",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 5"
-    },
-    {
-     "id": "lbuhd-0519",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear A05",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0520",
-     "deviceId": "lbuhd-0034",
-     "label": "Front A06",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 6"
-    },
-    {
-     "id": "lbuhd-0521",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear A06",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0522",
-     "deviceId": "lbuhd-0034",
-     "label": "Front A07",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 7"
-    },
-    {
-     "id": "lbuhd-0523",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear A07",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0524",
-     "deviceId": "lbuhd-0034",
-     "label": "Front A08",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 8"
-    },
-    {
-     "id": "lbuhd-0525",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear A08",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0526",
-     "deviceId": "lbuhd-0034",
-     "label": "Front A09",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 9"
-    },
-    {
-     "id": "lbuhd-0527",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear A09",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0528",
-     "deviceId": "lbuhd-0034",
-     "label": "Front A10",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 10"
-    },
-    {
-     "id": "lbuhd-0529",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear A10",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0530",
-     "deviceId": "lbuhd-0034",
-     "label": "Front A11",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 11"
-    },
-    {
-     "id": "lbuhd-0531",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear A11",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0532",
-     "deviceId": "lbuhd-0034",
-     "label": "Front A12",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 12"
-    },
-    {
-     "id": "lbuhd-0533",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear A12",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0534",
-     "deviceId": "lbuhd-0034",
-     "label": "Front A13",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 13"
-    },
-    {
-     "id": "lbuhd-0535",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear A13",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0536",
-     "deviceId": "lbuhd-0034",
-     "label": "Front A14",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 14"
-    },
-    {
-     "id": "lbuhd-0537",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear A14",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0538",
-     "deviceId": "lbuhd-0034",
-     "label": "Front A15",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 15"
-    },
-    {
-     "id": "lbuhd-0539",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear A15",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0540",
-     "deviceId": "lbuhd-0034",
-     "label": "Front A16",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 16"
-    },
-    {
-     "id": "lbuhd-0541",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear A16",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0542",
-     "deviceId": "lbuhd-0034",
-     "label": "Front B01",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 17"
-    },
-    {
-     "id": "lbuhd-0543",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear B01",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0544",
-     "deviceId": "lbuhd-0034",
-     "label": "Front B02",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 18"
-    },
-    {
-     "id": "lbuhd-0545",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear B02",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0546",
-     "deviceId": "lbuhd-0034",
-     "label": "Front B03",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 19"
-    },
-    {
-     "id": "lbuhd-0547",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear B03",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0548",
-     "deviceId": "lbuhd-0034",
-     "label": "Front B04",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 20"
-    },
-    {
-     "id": "lbuhd-0549",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear B04",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0550",
-     "deviceId": "lbuhd-0034",
-     "label": "Front B05",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 21"
-    },
-    {
-     "id": "lbuhd-0551",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear B05",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0552",
-     "deviceId": "lbuhd-0034",
-     "label": "Front B06",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 22"
-    },
-    {
-     "id": "lbuhd-0553",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear B06",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0554",
-     "deviceId": "lbuhd-0034",
-     "label": "Front B07",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 23"
-    },
-    {
-     "id": "lbuhd-0555",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear B07",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0556",
-     "deviceId": "lbuhd-0034",
-     "label": "Front B08",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "IN 24"
-    },
-    {
-     "id": "lbuhd-0557",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear B08",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0558",
-     "deviceId": "lbuhd-0034",
-     "label": "Front B09",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 1"
-    },
-    {
-     "id": "lbuhd-0559",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear B09",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0560",
-     "deviceId": "lbuhd-0034",
-     "label": "Front B10",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 2"
-    },
-    {
-     "id": "lbuhd-0561",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear B10",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0562",
-     "deviceId": "lbuhd-0034",
-     "label": "Front B11",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 3"
-    },
-    {
-     "id": "lbuhd-0563",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear B11",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0564",
-     "deviceId": "lbuhd-0034",
-     "label": "Front B12",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 4"
-    },
-    {
-     "id": "lbuhd-0565",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear B12",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0566",
-     "deviceId": "lbuhd-0034",
-     "label": "Front B13",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 5"
-    },
-    {
-     "id": "lbuhd-0567",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear B13",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0568",
-     "deviceId": "lbuhd-0034",
-     "label": "Front B14",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 6"
-    },
-    {
-     "id": "lbuhd-0569",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear B14",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0570",
-     "deviceId": "lbuhd-0034",
-     "label": "Front B15",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 7"
-    },
-    {
-     "id": "lbuhd-0571",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear B15",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0572",
-     "deviceId": "lbuhd-0034",
-     "label": "Front B16",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 8"
-    },
-    {
-     "id": "lbuhd-0573",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear B16",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0574",
-     "deviceId": "lbuhd-0034",
-     "label": "Front C01",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 9"
-    },
-    {
-     "id": "lbuhd-0575",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear C01",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0576",
-     "deviceId": "lbuhd-0034",
-     "label": "Front C02",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 10"
-    },
-    {
-     "id": "lbuhd-0577",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear C02",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0578",
-     "deviceId": "lbuhd-0034",
-     "label": "Front C03",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 11"
-    },
-    {
-     "id": "lbuhd-0579",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear C03",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0580",
-     "deviceId": "lbuhd-0034",
-     "label": "Front C04",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 12"
-    },
-    {
-     "id": "lbuhd-0581",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear C04",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0582",
-     "deviceId": "lbuhd-0034",
-     "label": "Front C05",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 13"
-    },
-    {
-     "id": "lbuhd-0583",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear C05",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0584",
-     "deviceId": "lbuhd-0034",
-     "label": "Front C06",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 14"
-    },
-    {
-     "id": "lbuhd-0585",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear C06",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0586",
-     "deviceId": "lbuhd-0034",
-     "label": "Front C07",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 15"
-    },
-    {
-     "id": "lbuhd-0587",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear C07",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0588",
-     "deviceId": "lbuhd-0034",
-     "label": "Front C08",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 16"
-    },
-    {
-     "id": "lbuhd-0589",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear C08",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0590",
-     "deviceId": "lbuhd-0034",
-     "label": "Front C09",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 17"
-    },
-    {
-     "id": "lbuhd-0591",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear C09",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0592",
-     "deviceId": "lbuhd-0034",
-     "label": "Front C10",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 18"
-    },
-    {
-     "id": "lbuhd-0593",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear C10",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0594",
-     "deviceId": "lbuhd-0034",
-     "label": "Front C11",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 19"
-    },
-    {
-     "id": "lbuhd-0595",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear C11",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0596",
-     "deviceId": "lbuhd-0034",
-     "label": "Front C12",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 20"
-    },
-    {
-     "id": "lbuhd-0597",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear C12",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0598",
-     "deviceId": "lbuhd-0034",
-     "label": "Front C13",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 21"
-    },
-    {
-     "id": "lbuhd-0599",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear C13",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0600",
-     "deviceId": "lbuhd-0034",
-     "label": "Front C14",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 22"
-    },
-    {
-     "id": "lbuhd-0601",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear C14",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0602",
-     "deviceId": "lbuhd-0034",
-     "label": "Front C15",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 23"
-    },
-    {
-     "id": "lbuhd-0603",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear C15",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0604",
-     "deviceId": "lbuhd-0034",
-     "label": "Front C16",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "front",
-     "signal": "SDI",
-     "name": "OUT 24"
-    },
-    {
-     "id": "lbuhd-0605",
-     "deviceId": "lbuhd-0034",
-     "label": "Rear C16",
-     "dir": "bidi",
-     "connector": "BNC",
-     "side": "rear",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0606",
-     "deviceId": "lbuhd-0035",
      "label": "Front A01",
      "dir": "bidi",
      "connector": "BNC",
@@ -5378,8 +4086,8 @@
      "name": "RTR IN 1"
     },
     {
-     "id": "lbuhd-0607",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0510",
+     "deviceId": "lbuhd-0034",
      "label": "Rear A01",
      "dir": "bidi",
      "connector": "BNC",
@@ -5387,8 +4095,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0608",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0511",
+     "deviceId": "lbuhd-0034",
      "label": "Front A02",
      "dir": "bidi",
      "connector": "BNC",
@@ -5397,8 +4105,8 @@
      "name": "RTR IN 2"
     },
     {
-     "id": "lbuhd-0609",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0512",
+     "deviceId": "lbuhd-0034",
      "label": "Rear A02",
      "dir": "bidi",
      "connector": "BNC",
@@ -5406,8 +4114,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0610",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0513",
+     "deviceId": "lbuhd-0034",
      "label": "Front A03",
      "dir": "bidi",
      "connector": "BNC",
@@ -5416,8 +4124,8 @@
      "name": "RTR IN 3"
     },
     {
-     "id": "lbuhd-0611",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0514",
+     "deviceId": "lbuhd-0034",
      "label": "Rear A03",
      "dir": "bidi",
      "connector": "BNC",
@@ -5425,8 +4133,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0612",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0515",
+     "deviceId": "lbuhd-0034",
      "label": "Front A04",
      "dir": "bidi",
      "connector": "BNC",
@@ -5435,8 +4143,8 @@
      "name": "RTR IN 4"
     },
     {
-     "id": "lbuhd-0613",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0516",
+     "deviceId": "lbuhd-0034",
      "label": "Rear A04",
      "dir": "bidi",
      "connector": "BNC",
@@ -5444,8 +4152,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0614",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0517",
+     "deviceId": "lbuhd-0034",
      "label": "Front A05",
      "dir": "bidi",
      "connector": "BNC",
@@ -5454,8 +4162,8 @@
      "name": "RTR IN 5"
     },
     {
-     "id": "lbuhd-0615",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0518",
+     "deviceId": "lbuhd-0034",
      "label": "Rear A05",
      "dir": "bidi",
      "connector": "BNC",
@@ -5463,8 +4171,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0616",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0519",
+     "deviceId": "lbuhd-0034",
      "label": "Front A06",
      "dir": "bidi",
      "connector": "BNC",
@@ -5473,8 +4181,8 @@
      "name": "RTR IN 6"
     },
     {
-     "id": "lbuhd-0617",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0520",
+     "deviceId": "lbuhd-0034",
      "label": "Rear A06",
      "dir": "bidi",
      "connector": "BNC",
@@ -5482,8 +4190,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0618",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0521",
+     "deviceId": "lbuhd-0034",
      "label": "Front A07",
      "dir": "bidi",
      "connector": "BNC",
@@ -5492,8 +4200,8 @@
      "name": "RTR IN 7"
     },
     {
-     "id": "lbuhd-0619",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0522",
+     "deviceId": "lbuhd-0034",
      "label": "Rear A07",
      "dir": "bidi",
      "connector": "BNC",
@@ -5501,8 +4209,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0620",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0523",
+     "deviceId": "lbuhd-0034",
      "label": "Front A08",
      "dir": "bidi",
      "connector": "BNC",
@@ -5511,8 +4219,8 @@
      "name": "RTR IN 8"
     },
     {
-     "id": "lbuhd-0621",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0524",
+     "deviceId": "lbuhd-0034",
      "label": "Rear A08",
      "dir": "bidi",
      "connector": "BNC",
@@ -5520,8 +4228,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0622",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0525",
+     "deviceId": "lbuhd-0034",
      "label": "Front A09",
      "dir": "bidi",
      "connector": "BNC",
@@ -5530,8 +4238,8 @@
      "name": "RTR IN 9"
     },
     {
-     "id": "lbuhd-0623",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0526",
+     "deviceId": "lbuhd-0034",
      "label": "Rear A09",
      "dir": "bidi",
      "connector": "BNC",
@@ -5539,8 +4247,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0624",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0527",
+     "deviceId": "lbuhd-0034",
      "label": "Front A10",
      "dir": "bidi",
      "connector": "BNC",
@@ -5549,8 +4257,8 @@
      "name": "RTR IN 10"
     },
     {
-     "id": "lbuhd-0625",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0528",
+     "deviceId": "lbuhd-0034",
      "label": "Rear A10",
      "dir": "bidi",
      "connector": "BNC",
@@ -5558,8 +4266,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0626",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0529",
+     "deviceId": "lbuhd-0034",
      "label": "Front A11",
      "dir": "bidi",
      "connector": "BNC",
@@ -5568,8 +4276,8 @@
      "name": "RTR IN 11"
     },
     {
-     "id": "lbuhd-0627",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0530",
+     "deviceId": "lbuhd-0034",
      "label": "Rear A11",
      "dir": "bidi",
      "connector": "BNC",
@@ -5577,8 +4285,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0628",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0531",
+     "deviceId": "lbuhd-0034",
      "label": "Front A12",
      "dir": "bidi",
      "connector": "BNC",
@@ -5587,8 +4295,8 @@
      "name": "RTR IN 12"
     },
     {
-     "id": "lbuhd-0629",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0532",
+     "deviceId": "lbuhd-0034",
      "label": "Rear A12",
      "dir": "bidi",
      "connector": "BNC",
@@ -5596,8 +4304,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0630",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0533",
+     "deviceId": "lbuhd-0034",
      "label": "Front A13",
      "dir": "bidi",
      "connector": "BNC",
@@ -5606,8 +4314,8 @@
      "name": "REF OUT 1"
     },
     {
-     "id": "lbuhd-0631",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0534",
+     "deviceId": "lbuhd-0034",
      "label": "Rear A13",
      "dir": "bidi",
      "connector": "BNC",
@@ -5615,8 +4323,8 @@
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0632",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0535",
+     "deviceId": "lbuhd-0034",
      "label": "Front A14",
      "dir": "bidi",
      "connector": "BNC",
@@ -5625,8 +4333,8 @@
      "name": "REF OUT 2"
     },
     {
-     "id": "lbuhd-0633",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0536",
+     "deviceId": "lbuhd-0034",
      "label": "Rear A14",
      "dir": "bidi",
      "connector": "BNC",
@@ -5634,8 +4342,8 @@
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0634",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0537",
+     "deviceId": "lbuhd-0034",
      "label": "Front A15",
      "dir": "bidi",
      "connector": "BNC",
@@ -5644,8 +4352,8 @@
      "name": "REF OUT 3"
     },
     {
-     "id": "lbuhd-0635",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0538",
+     "deviceId": "lbuhd-0034",
      "label": "Rear A15",
      "dir": "bidi",
      "connector": "BNC",
@@ -5653,8 +4361,8 @@
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0636",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0539",
+     "deviceId": "lbuhd-0034",
      "label": "Front A16",
      "dir": "bidi",
      "connector": "BNC",
@@ -5663,8 +4371,8 @@
      "name": "REF OUT 4"
     },
     {
-     "id": "lbuhd-0637",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0540",
+     "deviceId": "lbuhd-0034",
      "label": "Rear A16",
      "dir": "bidi",
      "connector": "BNC",
@@ -5672,8 +4380,8 @@
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0638",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0541",
+     "deviceId": "lbuhd-0034",
      "label": "Front B01",
      "dir": "bidi",
      "connector": "BNC",
@@ -5682,8 +4390,8 @@
      "name": "RTR OUT 1"
     },
     {
-     "id": "lbuhd-0639",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0542",
+     "deviceId": "lbuhd-0034",
      "label": "Rear B01",
      "dir": "bidi",
      "connector": "BNC",
@@ -5691,8 +4399,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0640",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0543",
+     "deviceId": "lbuhd-0034",
      "label": "Front B02",
      "dir": "bidi",
      "connector": "BNC",
@@ -5701,8 +4409,8 @@
      "name": "RTR OUT 2"
     },
     {
-     "id": "lbuhd-0641",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0544",
+     "deviceId": "lbuhd-0034",
      "label": "Rear B02",
      "dir": "bidi",
      "connector": "BNC",
@@ -5710,8 +4418,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0642",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0545",
+     "deviceId": "lbuhd-0034",
      "label": "Front B03",
      "dir": "bidi",
      "connector": "BNC",
@@ -5720,8 +4428,8 @@
      "name": "RTR OUT 3"
     },
     {
-     "id": "lbuhd-0643",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0546",
+     "deviceId": "lbuhd-0034",
      "label": "Rear B03",
      "dir": "bidi",
      "connector": "BNC",
@@ -5729,8 +4437,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0644",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0547",
+     "deviceId": "lbuhd-0034",
      "label": "Front B04",
      "dir": "bidi",
      "connector": "BNC",
@@ -5739,8 +4447,8 @@
      "name": "RTR OUT 4"
     },
     {
-     "id": "lbuhd-0645",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0548",
+     "deviceId": "lbuhd-0034",
      "label": "Rear B04",
      "dir": "bidi",
      "connector": "BNC",
@@ -5748,8 +4456,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0646",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0549",
+     "deviceId": "lbuhd-0034",
      "label": "Front B05",
      "dir": "bidi",
      "connector": "BNC",
@@ -5758,8 +4466,8 @@
      "name": "RTR OUT 5"
     },
     {
-     "id": "lbuhd-0647",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0550",
+     "deviceId": "lbuhd-0034",
      "label": "Rear B05",
      "dir": "bidi",
      "connector": "BNC",
@@ -5767,8 +4475,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0648",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0551",
+     "deviceId": "lbuhd-0034",
      "label": "Front B06",
      "dir": "bidi",
      "connector": "BNC",
@@ -5777,8 +4485,8 @@
      "name": "RTR OUT 6"
     },
     {
-     "id": "lbuhd-0649",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0552",
+     "deviceId": "lbuhd-0034",
      "label": "Rear B06",
      "dir": "bidi",
      "connector": "BNC",
@@ -5786,8 +4494,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0650",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0553",
+     "deviceId": "lbuhd-0034",
      "label": "Front B07",
      "dir": "bidi",
      "connector": "BNC",
@@ -5796,8 +4504,8 @@
      "name": "RTR OUT 7"
     },
     {
-     "id": "lbuhd-0651",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0554",
+     "deviceId": "lbuhd-0034",
      "label": "Rear B07",
      "dir": "bidi",
      "connector": "BNC",
@@ -5805,8 +4513,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0652",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0555",
+     "deviceId": "lbuhd-0034",
      "label": "Front B08",
      "dir": "bidi",
      "connector": "BNC",
@@ -5815,8 +4523,8 @@
      "name": "RTR OUT 8"
     },
     {
-     "id": "lbuhd-0653",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0556",
+     "deviceId": "lbuhd-0034",
      "label": "Rear B08",
      "dir": "bidi",
      "connector": "BNC",
@@ -5824,8 +4532,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0654",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0557",
+     "deviceId": "lbuhd-0034",
      "label": "Front B09",
      "dir": "bidi",
      "connector": "BNC",
@@ -5834,8 +4542,8 @@
      "name": "RTR OUT 9"
     },
     {
-     "id": "lbuhd-0655",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0558",
+     "deviceId": "lbuhd-0034",
      "label": "Rear B09",
      "dir": "bidi",
      "connector": "BNC",
@@ -5843,8 +4551,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0656",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0559",
+     "deviceId": "lbuhd-0034",
      "label": "Front B10",
      "dir": "bidi",
      "connector": "BNC",
@@ -5853,8 +4561,8 @@
      "name": "RTR OUT 10"
     },
     {
-     "id": "lbuhd-0657",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0560",
+     "deviceId": "lbuhd-0034",
      "label": "Rear B10",
      "dir": "bidi",
      "connector": "BNC",
@@ -5862,8 +4570,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0658",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0561",
+     "deviceId": "lbuhd-0034",
      "label": "Front B11",
      "dir": "bidi",
      "connector": "BNC",
@@ -5872,8 +4580,8 @@
      "name": "RTR OUT 11"
     },
     {
-     "id": "lbuhd-0659",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0562",
+     "deviceId": "lbuhd-0034",
      "label": "Rear B11",
      "dir": "bidi",
      "connector": "BNC",
@@ -5881,8 +4589,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0660",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0563",
+     "deviceId": "lbuhd-0034",
      "label": "Front B12",
      "dir": "bidi",
      "connector": "BNC",
@@ -5891,8 +4599,8 @@
      "name": "RTR OUT 12"
     },
     {
-     "id": "lbuhd-0661",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0564",
+     "deviceId": "lbuhd-0034",
      "label": "Rear B12",
      "dir": "bidi",
      "connector": "BNC",
@@ -5900,8 +4608,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0662",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0565",
+     "deviceId": "lbuhd-0034",
      "label": "Front B13",
      "dir": "bidi",
      "connector": "BNC",
@@ -5910,8 +4618,8 @@
      "name": "SW IN 1"
     },
     {
-     "id": "lbuhd-0663",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0566",
+     "deviceId": "lbuhd-0034",
      "label": "Rear B13",
      "dir": "bidi",
      "connector": "BNC",
@@ -5919,8 +4627,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0664",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0567",
+     "deviceId": "lbuhd-0034",
      "label": "Front B14",
      "dir": "bidi",
      "connector": "BNC",
@@ -5929,8 +4637,8 @@
      "name": "SW IN 2"
     },
     {
-     "id": "lbuhd-0665",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0568",
+     "deviceId": "lbuhd-0034",
      "label": "Rear B14",
      "dir": "bidi",
      "connector": "BNC",
@@ -5938,8 +4646,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0666",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0569",
+     "deviceId": "lbuhd-0034",
      "label": "Front B15",
      "dir": "bidi",
      "connector": "BNC",
@@ -5948,8 +4656,8 @@
      "name": "SW OUT 1"
     },
     {
-     "id": "lbuhd-0667",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0570",
+     "deviceId": "lbuhd-0034",
      "label": "Rear B15",
      "dir": "bidi",
      "connector": "BNC",
@@ -5957,8 +4665,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0668",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0571",
+     "deviceId": "lbuhd-0034",
      "label": "Front B16",
      "dir": "bidi",
      "connector": "BNC",
@@ -5967,8 +4675,8 @@
      "name": "SW OUT 2"
     },
     {
-     "id": "lbuhd-0669",
-     "deviceId": "lbuhd-0035",
+     "id": "lbuhd-0572",
+     "deviceId": "lbuhd-0034",
      "label": "Rear B16",
      "dir": "bidi",
      "connector": "BNC",
@@ -5976,8 +4684,8 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0670",
-     "deviceId": "lbuhd-0036",
+     "id": "lbuhd-0573",
+     "deviceId": "lbuhd-0035",
      "label": "Front 01",
      "dir": "bidi",
      "connector": "Custom",
@@ -5985,16 +4693,16 @@
      "name": "TBC"
     },
     {
-     "id": "lbuhd-0671",
-     "deviceId": "lbuhd-0036",
+     "id": "lbuhd-0574",
+     "deviceId": "lbuhd-0035",
      "label": "Rear 01",
      "dir": "bidi",
      "connector": "Custom",
      "side": "rear"
     },
     {
-     "id": "lbuhd-0672",
-     "deviceId": "lbuhd-0036",
+     "id": "lbuhd-0575",
+     "deviceId": "lbuhd-0035",
      "label": "Front 02",
      "dir": "bidi",
      "connector": "Custom",
@@ -6002,16 +4710,16 @@
      "name": "TBC"
     },
     {
-     "id": "lbuhd-0673",
-     "deviceId": "lbuhd-0036",
+     "id": "lbuhd-0576",
+     "deviceId": "lbuhd-0035",
      "label": "Rear 02",
      "dir": "bidi",
      "connector": "Custom",
      "side": "rear"
     },
     {
-     "id": "lbuhd-0674",
-     "deviceId": "lbuhd-0036",
+     "id": "lbuhd-0577",
+     "deviceId": "lbuhd-0035",
      "label": "Front 03",
      "dir": "bidi",
      "connector": "Custom",
@@ -6019,16 +4727,16 @@
      "name": "TBC"
     },
     {
-     "id": "lbuhd-0675",
-     "deviceId": "lbuhd-0036",
+     "id": "lbuhd-0578",
+     "deviceId": "lbuhd-0035",
      "label": "Rear 03",
      "dir": "bidi",
      "connector": "Custom",
      "side": "rear"
     },
     {
-     "id": "lbuhd-0676",
-     "deviceId": "lbuhd-0036",
+     "id": "lbuhd-0579",
+     "deviceId": "lbuhd-0035",
      "label": "Front 04",
      "dir": "bidi",
      "connector": "Custom",
@@ -6036,16 +4744,16 @@
      "name": "TBC"
     },
     {
-     "id": "lbuhd-0677",
-     "deviceId": "lbuhd-0036",
+     "id": "lbuhd-0580",
+     "deviceId": "lbuhd-0035",
      "label": "Rear 04",
      "dir": "bidi",
      "connector": "Custom",
      "side": "rear"
     },
     {
-     "id": "lbuhd-0678",
-     "deviceId": "lbuhd-0036",
+     "id": "lbuhd-0581",
+     "deviceId": "lbuhd-0035",
      "label": "Front 05",
      "dir": "bidi",
      "connector": "Custom",
@@ -6053,16 +4761,16 @@
      "name": "TBC"
     },
     {
-     "id": "lbuhd-0679",
-     "deviceId": "lbuhd-0036",
+     "id": "lbuhd-0582",
+     "deviceId": "lbuhd-0035",
      "label": "Rear 05",
      "dir": "bidi",
      "connector": "Custom",
      "side": "rear"
     },
     {
-     "id": "lbuhd-0680",
-     "deviceId": "lbuhd-0036",
+     "id": "lbuhd-0583",
+     "deviceId": "lbuhd-0035",
      "label": "Front 06",
      "dir": "bidi",
      "connector": "Custom",
@@ -6070,16 +4778,16 @@
      "name": "TBC"
     },
     {
-     "id": "lbuhd-0681",
-     "deviceId": "lbuhd-0036",
+     "id": "lbuhd-0584",
+     "deviceId": "lbuhd-0035",
      "label": "Rear 06",
      "dir": "bidi",
      "connector": "Custom",
      "side": "rear"
     },
     {
-     "id": "lbuhd-0682",
-     "deviceId": "lbuhd-0036",
+     "id": "lbuhd-0585",
+     "deviceId": "lbuhd-0035",
      "label": "Front 07",
      "dir": "bidi",
      "connector": "Custom",
@@ -6087,16 +4795,16 @@
      "name": "TBC"
     },
     {
-     "id": "lbuhd-0683",
-     "deviceId": "lbuhd-0036",
+     "id": "lbuhd-0586",
+     "deviceId": "lbuhd-0035",
      "label": "Rear 07",
      "dir": "bidi",
      "connector": "Custom",
      "side": "rear"
     },
     {
-     "id": "lbuhd-0684",
-     "deviceId": "lbuhd-0036",
+     "id": "lbuhd-0587",
+     "deviceId": "lbuhd-0035",
      "label": "Front 08",
      "dir": "bidi",
      "connector": "Custom",
@@ -6104,8 +4812,8 @@
      "name": "TBC"
     },
     {
-     "id": "lbuhd-0685",
-     "deviceId": "lbuhd-0036",
+     "id": "lbuhd-0588",
+     "deviceId": "lbuhd-0035",
      "label": "Rear 08",
      "dir": "bidi",
      "connector": "Custom",
@@ -6115,31 +4823,30 @@
    "cables": [],
    "panels": [
     {
-     "id": "lbuhd-0688",
+     "id": "lbuhd-0591",
      "rackId": "lbuhd-0004",
-     "ru": 3,
-     "at": 18,
+     "ru": 2,
+     "at": 23,
      "side": "rear",
      "kind": "designer",
-     "name": "Video I/O · 24 IN / 24 OUT",
+     "name": "BNC 32 patch · router, reference, switcher",
      "code": "R01-PP01",
      "rows": [
       "A",
-      "B",
-      "C"
+      "B"
      ],
      "cols": 16,
-     "signal": "SDI",
+     "signal": "UNASSIGNED",
      "deviceId": "lbuhd-0034",
      "dept": "",
      "color": "",
      "connectors": [
       {
        "key": "A1",
-       "label": "IN 1",
+       "label": "RTR IN 1",
        "connector": "BNC",
-       "front": "lbuhd-0510",
-       "rear": "lbuhd-0511",
+       "front": "lbuhd-0509",
+       "rear": "lbuhd-0510",
        "mode": "thru",
        "signal": "SDI",
        "direction": "in",
@@ -6149,10 +4856,10 @@
       },
       {
        "key": "A2",
-       "label": "IN 2",
+       "label": "RTR IN 2",
        "connector": "BNC",
-       "front": "lbuhd-0512",
-       "rear": "lbuhd-0513",
+       "front": "lbuhd-0511",
+       "rear": "lbuhd-0512",
        "mode": "thru",
        "signal": "SDI",
        "direction": "in",
@@ -6162,10 +4869,10 @@
       },
       {
        "key": "A3",
-       "label": "IN 3",
+       "label": "RTR IN 3",
        "connector": "BNC",
-       "front": "lbuhd-0514",
-       "rear": "lbuhd-0515",
+       "front": "lbuhd-0513",
+       "rear": "lbuhd-0514",
        "mode": "thru",
        "signal": "SDI",
        "direction": "in",
@@ -6175,10 +4882,10 @@
       },
       {
        "key": "A4",
-       "label": "IN 4",
+       "label": "RTR IN 4",
        "connector": "BNC",
-       "front": "lbuhd-0516",
-       "rear": "lbuhd-0517",
+       "front": "lbuhd-0515",
+       "rear": "lbuhd-0516",
        "mode": "thru",
        "signal": "SDI",
        "direction": "in",
@@ -6188,10 +4895,10 @@
       },
       {
        "key": "A5",
-       "label": "IN 5",
+       "label": "RTR IN 5",
        "connector": "BNC",
-       "front": "lbuhd-0518",
-       "rear": "lbuhd-0519",
+       "front": "lbuhd-0517",
+       "rear": "lbuhd-0518",
        "mode": "thru",
        "signal": "SDI",
        "direction": "in",
@@ -6201,10 +4908,10 @@
       },
       {
        "key": "A6",
-       "label": "IN 6",
+       "label": "RTR IN 6",
        "connector": "BNC",
-       "front": "lbuhd-0520",
-       "rear": "lbuhd-0521",
+       "front": "lbuhd-0519",
+       "rear": "lbuhd-0520",
        "mode": "thru",
        "signal": "SDI",
        "direction": "in",
@@ -6214,10 +4921,10 @@
       },
       {
        "key": "A7",
-       "label": "IN 7",
+       "label": "RTR IN 7",
        "connector": "BNC",
-       "front": "lbuhd-0522",
-       "rear": "lbuhd-0523",
+       "front": "lbuhd-0521",
+       "rear": "lbuhd-0522",
        "mode": "thru",
        "signal": "SDI",
        "direction": "in",
@@ -6227,10 +4934,10 @@
       },
       {
        "key": "A8",
-       "label": "IN 8",
+       "label": "RTR IN 8",
        "connector": "BNC",
-       "front": "lbuhd-0524",
-       "rear": "lbuhd-0525",
+       "front": "lbuhd-0523",
+       "rear": "lbuhd-0524",
        "mode": "thru",
        "signal": "SDI",
        "direction": "in",
@@ -6240,10 +4947,10 @@
       },
       {
        "key": "A9",
-       "label": "IN 9",
+       "label": "RTR IN 9",
        "connector": "BNC",
-       "front": "lbuhd-0526",
-       "rear": "lbuhd-0527",
+       "front": "lbuhd-0525",
+       "rear": "lbuhd-0526",
        "mode": "thru",
        "signal": "SDI",
        "direction": "in",
@@ -6253,10 +4960,10 @@
       },
       {
        "key": "A10",
-       "label": "IN 10",
+       "label": "RTR IN 10",
        "connector": "BNC",
-       "front": "lbuhd-0528",
-       "rear": "lbuhd-0529",
+       "front": "lbuhd-0527",
+       "rear": "lbuhd-0528",
        "mode": "thru",
        "signal": "SDI",
        "direction": "in",
@@ -6266,10 +4973,10 @@
       },
       {
        "key": "A11",
-       "label": "IN 11",
+       "label": "RTR IN 11",
        "connector": "BNC",
-       "front": "lbuhd-0530",
-       "rear": "lbuhd-0531",
+       "front": "lbuhd-0529",
+       "rear": "lbuhd-0530",
        "mode": "thru",
        "signal": "SDI",
        "direction": "in",
@@ -6279,10 +4986,10 @@
       },
       {
        "key": "A12",
-       "label": "IN 12",
+       "label": "RTR IN 12",
        "connector": "BNC",
-       "front": "lbuhd-0532",
-       "rear": "lbuhd-0533",
+       "front": "lbuhd-0531",
+       "rear": "lbuhd-0532",
        "mode": "thru",
        "signal": "SDI",
        "direction": "in",
@@ -6292,166 +4999,166 @@
       },
       {
        "key": "A13",
-       "label": "IN 13",
+       "label": "REF OUT 1",
        "connector": "BNC",
-       "front": "lbuhd-0534",
-       "rear": "lbuhd-0535",
+       "front": "lbuhd-0533",
+       "rear": "lbuhd-0534",
        "mode": "thru",
-       "signal": "SDI",
-       "direction": "in",
+       "signal": "REF",
+       "direction": "out",
        "dept": "",
        "color": "",
        "spare": false
       },
       {
        "key": "A14",
-       "label": "IN 14",
+       "label": "REF OUT 2",
        "connector": "BNC",
-       "front": "lbuhd-0536",
-       "rear": "lbuhd-0537",
+       "front": "lbuhd-0535",
+       "rear": "lbuhd-0536",
        "mode": "thru",
-       "signal": "SDI",
-       "direction": "in",
+       "signal": "REF",
+       "direction": "out",
        "dept": "",
        "color": "",
        "spare": false
       },
       {
        "key": "A15",
-       "label": "IN 15",
+       "label": "REF OUT 3",
        "connector": "BNC",
-       "front": "lbuhd-0538",
-       "rear": "lbuhd-0539",
+       "front": "lbuhd-0537",
+       "rear": "lbuhd-0538",
        "mode": "thru",
-       "signal": "SDI",
-       "direction": "in",
+       "signal": "REF",
+       "direction": "out",
        "dept": "",
        "color": "",
        "spare": false
       },
       {
        "key": "A16",
-       "label": "IN 16",
+       "label": "REF OUT 4",
        "connector": "BNC",
-       "front": "lbuhd-0540",
-       "rear": "lbuhd-0541",
+       "front": "lbuhd-0539",
+       "rear": "lbuhd-0540",
        "mode": "thru",
-       "signal": "SDI",
-       "direction": "in",
+       "signal": "REF",
+       "direction": "out",
        "dept": "",
        "color": "",
        "spare": false
       },
       {
        "key": "B1",
-       "label": "IN 17",
+       "label": "RTR OUT 1",
        "connector": "BNC",
-       "front": "lbuhd-0542",
-       "rear": "lbuhd-0543",
+       "front": "lbuhd-0541",
+       "rear": "lbuhd-0542",
        "mode": "thru",
        "signal": "SDI",
-       "direction": "in",
+       "direction": "out",
        "dept": "",
        "color": "",
        "spare": false
       },
       {
        "key": "B2",
-       "label": "IN 18",
+       "label": "RTR OUT 2",
        "connector": "BNC",
-       "front": "lbuhd-0544",
-       "rear": "lbuhd-0545",
+       "front": "lbuhd-0543",
+       "rear": "lbuhd-0544",
        "mode": "thru",
        "signal": "SDI",
-       "direction": "in",
+       "direction": "out",
        "dept": "",
        "color": "",
        "spare": false
       },
       {
        "key": "B3",
-       "label": "IN 19",
+       "label": "RTR OUT 3",
        "connector": "BNC",
-       "front": "lbuhd-0546",
-       "rear": "lbuhd-0547",
+       "front": "lbuhd-0545",
+       "rear": "lbuhd-0546",
        "mode": "thru",
        "signal": "SDI",
-       "direction": "in",
+       "direction": "out",
        "dept": "",
        "color": "",
        "spare": false
       },
       {
        "key": "B4",
-       "label": "IN 20",
+       "label": "RTR OUT 4",
        "connector": "BNC",
-       "front": "lbuhd-0548",
-       "rear": "lbuhd-0549",
+       "front": "lbuhd-0547",
+       "rear": "lbuhd-0548",
        "mode": "thru",
        "signal": "SDI",
-       "direction": "in",
+       "direction": "out",
        "dept": "",
        "color": "",
        "spare": false
       },
       {
        "key": "B5",
-       "label": "IN 21",
+       "label": "RTR OUT 5",
        "connector": "BNC",
-       "front": "lbuhd-0550",
-       "rear": "lbuhd-0551",
+       "front": "lbuhd-0549",
+       "rear": "lbuhd-0550",
        "mode": "thru",
        "signal": "SDI",
-       "direction": "in",
+       "direction": "out",
        "dept": "",
        "color": "",
        "spare": false
       },
       {
        "key": "B6",
-       "label": "IN 22",
+       "label": "RTR OUT 6",
        "connector": "BNC",
-       "front": "lbuhd-0552",
-       "rear": "lbuhd-0553",
+       "front": "lbuhd-0551",
+       "rear": "lbuhd-0552",
        "mode": "thru",
        "signal": "SDI",
-       "direction": "in",
+       "direction": "out",
        "dept": "",
        "color": "",
        "spare": false
       },
       {
        "key": "B7",
-       "label": "IN 23",
+       "label": "RTR OUT 7",
        "connector": "BNC",
-       "front": "lbuhd-0554",
-       "rear": "lbuhd-0555",
+       "front": "lbuhd-0553",
+       "rear": "lbuhd-0554",
        "mode": "thru",
        "signal": "SDI",
-       "direction": "in",
+       "direction": "out",
        "dept": "",
        "color": "",
        "spare": false
       },
       {
        "key": "B8",
-       "label": "IN 24",
+       "label": "RTR OUT 8",
        "connector": "BNC",
-       "front": "lbuhd-0556",
-       "rear": "lbuhd-0557",
+       "front": "lbuhd-0555",
+       "rear": "lbuhd-0556",
        "mode": "thru",
        "signal": "SDI",
-       "direction": "in",
+       "direction": "out",
        "dept": "",
        "color": "",
        "spare": false
       },
       {
        "key": "B9",
-       "label": "OUT 1",
+       "label": "RTR OUT 9",
        "connector": "BNC",
-       "front": "lbuhd-0558",
-       "rear": "lbuhd-0559",
+       "front": "lbuhd-0557",
+       "rear": "lbuhd-0558",
        "mode": "thru",
        "signal": "SDI",
        "direction": "out",
@@ -6461,10 +5168,10 @@
       },
       {
        "key": "B10",
-       "label": "OUT 2",
+       "label": "RTR OUT 10",
        "connector": "BNC",
-       "front": "lbuhd-0560",
-       "rear": "lbuhd-0561",
+       "front": "lbuhd-0559",
+       "rear": "lbuhd-0560",
        "mode": "thru",
        "signal": "SDI",
        "direction": "out",
@@ -6474,10 +5181,10 @@
       },
       {
        "key": "B11",
-       "label": "OUT 3",
+       "label": "RTR OUT 11",
        "connector": "BNC",
-       "front": "lbuhd-0562",
-       "rear": "lbuhd-0563",
+       "front": "lbuhd-0561",
+       "rear": "lbuhd-0562",
        "mode": "thru",
        "signal": "SDI",
        "direction": "out",
@@ -6487,10 +5194,10 @@
       },
       {
        "key": "B12",
-       "label": "OUT 4",
+       "label": "RTR OUT 12",
        "connector": "BNC",
-       "front": "lbuhd-0564",
-       "rear": "lbuhd-0565",
+       "front": "lbuhd-0563",
+       "rear": "lbuhd-0564",
        "mode": "thru",
        "signal": "SDI",
        "direction": "out",
@@ -6500,36 +5207,36 @@
       },
       {
        "key": "B13",
-       "label": "OUT 5",
+       "label": "SW IN 1",
        "connector": "BNC",
-       "front": "lbuhd-0566",
-       "rear": "lbuhd-0567",
+       "front": "lbuhd-0565",
+       "rear": "lbuhd-0566",
        "mode": "thru",
        "signal": "SDI",
-       "direction": "out",
+       "direction": "in",
        "dept": "",
        "color": "",
        "spare": false
       },
       {
        "key": "B14",
-       "label": "OUT 6",
+       "label": "SW IN 2",
        "connector": "BNC",
-       "front": "lbuhd-0568",
-       "rear": "lbuhd-0569",
+       "front": "lbuhd-0567",
+       "rear": "lbuhd-0568",
        "mode": "thru",
        "signal": "SDI",
-       "direction": "out",
+       "direction": "in",
        "dept": "",
        "color": "",
        "spare": false
       },
       {
        "key": "B15",
-       "label": "OUT 7",
+       "label": "SW OUT 1",
        "connector": "BNC",
-       "front": "lbuhd-0570",
-       "rear": "lbuhd-0571",
+       "front": "lbuhd-0569",
+       "rear": "lbuhd-0570",
        "mode": "thru",
        "signal": "SDI",
        "direction": "out",
@@ -6539,218 +5246,10 @@
       },
       {
        "key": "B16",
-       "label": "OUT 8",
+       "label": "SW OUT 2",
        "connector": "BNC",
-       "front": "lbuhd-0572",
-       "rear": "lbuhd-0573",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "C1",
-       "label": "OUT 9",
-       "connector": "BNC",
-       "front": "lbuhd-0574",
-       "rear": "lbuhd-0575",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "C2",
-       "label": "OUT 10",
-       "connector": "BNC",
-       "front": "lbuhd-0576",
-       "rear": "lbuhd-0577",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "C3",
-       "label": "OUT 11",
-       "connector": "BNC",
-       "front": "lbuhd-0578",
-       "rear": "lbuhd-0579",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "C4",
-       "label": "OUT 12",
-       "connector": "BNC",
-       "front": "lbuhd-0580",
-       "rear": "lbuhd-0581",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "C5",
-       "label": "OUT 13",
-       "connector": "BNC",
-       "front": "lbuhd-0582",
-       "rear": "lbuhd-0583",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "C6",
-       "label": "OUT 14",
-       "connector": "BNC",
-       "front": "lbuhd-0584",
-       "rear": "lbuhd-0585",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "C7",
-       "label": "OUT 15",
-       "connector": "BNC",
-       "front": "lbuhd-0586",
-       "rear": "lbuhd-0587",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "C8",
-       "label": "OUT 16",
-       "connector": "BNC",
-       "front": "lbuhd-0588",
-       "rear": "lbuhd-0589",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "C9",
-       "label": "OUT 17",
-       "connector": "BNC",
-       "front": "lbuhd-0590",
-       "rear": "lbuhd-0591",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "C10",
-       "label": "OUT 18",
-       "connector": "BNC",
-       "front": "lbuhd-0592",
-       "rear": "lbuhd-0593",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "C11",
-       "label": "OUT 19",
-       "connector": "BNC",
-       "front": "lbuhd-0594",
-       "rear": "lbuhd-0595",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "C12",
-       "label": "OUT 20",
-       "connector": "BNC",
-       "front": "lbuhd-0596",
-       "rear": "lbuhd-0597",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "C13",
-       "label": "OUT 21",
-       "connector": "BNC",
-       "front": "lbuhd-0598",
-       "rear": "lbuhd-0599",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "C14",
-       "label": "OUT 22",
-       "connector": "BNC",
-       "front": "lbuhd-0600",
-       "rear": "lbuhd-0601",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "C15",
-       "label": "OUT 23",
-       "connector": "BNC",
-       "front": "lbuhd-0602",
-       "rear": "lbuhd-0603",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "C16",
-       "label": "OUT 24",
-       "connector": "BNC",
-       "front": "lbuhd-0604",
-       "rear": "lbuhd-0605",
+       "front": "lbuhd-0571",
+       "rear": "lbuhd-0572",
        "mode": "thru",
        "signal": "SDI",
        "direction": "out",
@@ -6762,289 +5261,193 @@
      "ports": [
       {
        "key": "A1",
-       "label": "IN 1",
+       "label": "RTR IN 1",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A2",
-       "label": "IN 2",
+       "label": "RTR IN 2",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A3",
-       "label": "IN 3",
+       "label": "RTR IN 3",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A4",
-       "label": "IN 4",
+       "label": "RTR IN 4",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A5",
-       "label": "IN 5",
+       "label": "RTR IN 5",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A6",
-       "label": "IN 6",
+       "label": "RTR IN 6",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A7",
-       "label": "IN 7",
+       "label": "RTR IN 7",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A8",
-       "label": "IN 8",
+       "label": "RTR IN 8",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A9",
-       "label": "IN 9",
+       "label": "RTR IN 9",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A10",
-       "label": "IN 10",
+       "label": "RTR IN 10",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A11",
-       "label": "IN 11",
+       "label": "RTR IN 11",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A12",
-       "label": "IN 12",
+       "label": "RTR IN 12",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A13",
-       "label": "IN 13",
+       "label": "REF OUT 1",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A14",
-       "label": "IN 14",
+       "label": "REF OUT 2",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A15",
-       "label": "IN 15",
+       "label": "REF OUT 3",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A16",
-       "label": "IN 16",
+       "label": "REF OUT 4",
        "system": "",
        "status": "spare"
       },
       {
        "key": "B1",
-       "label": "IN 17",
+       "label": "RTR OUT 1",
        "system": "",
        "status": "spare"
       },
       {
        "key": "B2",
-       "label": "IN 18",
+       "label": "RTR OUT 2",
        "system": "",
        "status": "spare"
       },
       {
        "key": "B3",
-       "label": "IN 19",
+       "label": "RTR OUT 3",
        "system": "",
        "status": "spare"
       },
       {
        "key": "B4",
-       "label": "IN 20",
+       "label": "RTR OUT 4",
        "system": "",
        "status": "spare"
       },
       {
        "key": "B5",
-       "label": "IN 21",
+       "label": "RTR OUT 5",
        "system": "",
        "status": "spare"
       },
       {
        "key": "B6",
-       "label": "IN 22",
+       "label": "RTR OUT 6",
        "system": "",
        "status": "spare"
       },
       {
        "key": "B7",
-       "label": "IN 23",
+       "label": "RTR OUT 7",
        "system": "",
        "status": "spare"
       },
       {
        "key": "B8",
-       "label": "IN 24",
+       "label": "RTR OUT 8",
        "system": "",
        "status": "spare"
       },
       {
        "key": "B9",
-       "label": "OUT 1",
+       "label": "RTR OUT 9",
        "system": "",
        "status": "spare"
       },
       {
        "key": "B10",
-       "label": "OUT 2",
+       "label": "RTR OUT 10",
        "system": "",
        "status": "spare"
       },
       {
        "key": "B11",
-       "label": "OUT 3",
+       "label": "RTR OUT 11",
        "system": "",
        "status": "spare"
       },
       {
        "key": "B12",
-       "label": "OUT 4",
+       "label": "RTR OUT 12",
        "system": "",
        "status": "spare"
       },
       {
        "key": "B13",
-       "label": "OUT 5",
+       "label": "SW IN 1",
        "system": "",
        "status": "spare"
       },
       {
        "key": "B14",
-       "label": "OUT 6",
+       "label": "SW IN 2",
        "system": "",
        "status": "spare"
       },
       {
        "key": "B15",
-       "label": "OUT 7",
+       "label": "SW OUT 1",
        "system": "",
        "status": "spare"
       },
       {
        "key": "B16",
-       "label": "OUT 8",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "C1",
-       "label": "OUT 9",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "C2",
-       "label": "OUT 10",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "C3",
-       "label": "OUT 11",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "C4",
-       "label": "OUT 12",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "C5",
-       "label": "OUT 13",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "C6",
-       "label": "OUT 14",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "C7",
-       "label": "OUT 15",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "C8",
-       "label": "OUT 16",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "C9",
-       "label": "OUT 17",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "C10",
-       "label": "OUT 18",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "C11",
-       "label": "OUT 19",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "C12",
-       "label": "OUT 20",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "C13",
-       "label": "OUT 21",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "C14",
-       "label": "OUT 22",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "C15",
-       "label": "OUT 23",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "C16",
-       "label": "OUT 24",
+       "label": "SW OUT 2",
        "system": "",
        "status": "spare"
       }
@@ -7052,19 +5455,18 @@
      "connector": "BNC"
     },
     {
-     "id": "lbuhd-0689",
+     "id": "lbuhd-0592",
      "rackId": "lbuhd-0004",
-     "ru": 2,
-     "at": 23,
+     "ru": 1,
+     "at": 1,
      "side": "rear",
      "kind": "designer",
-     "name": "BNC 32 patch · router, reference, switcher",
+     "name": "D-series 8 patch · connectors to confirm",
      "code": "R01-PP02",
      "rows": [
-      "A",
-      "B"
+      "A"
      ],
-     "cols": 16,
+     "cols": 8,
      "signal": "UNASSIGNED",
      "deviceId": "lbuhd-0035",
      "dept": "",
@@ -7072,641 +5474,10 @@
      "connectors": [
       {
        "key": "A1",
-       "label": "RTR IN 1",
-       "connector": "BNC",
-       "front": "lbuhd-0606",
-       "rear": "lbuhd-0607",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "in",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "A2",
-       "label": "RTR IN 2",
-       "connector": "BNC",
-       "front": "lbuhd-0608",
-       "rear": "lbuhd-0609",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "in",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "A3",
-       "label": "RTR IN 3",
-       "connector": "BNC",
-       "front": "lbuhd-0610",
-       "rear": "lbuhd-0611",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "in",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "A4",
-       "label": "RTR IN 4",
-       "connector": "BNC",
-       "front": "lbuhd-0612",
-       "rear": "lbuhd-0613",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "in",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "A5",
-       "label": "RTR IN 5",
-       "connector": "BNC",
-       "front": "lbuhd-0614",
-       "rear": "lbuhd-0615",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "in",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "A6",
-       "label": "RTR IN 6",
-       "connector": "BNC",
-       "front": "lbuhd-0616",
-       "rear": "lbuhd-0617",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "in",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "A7",
-       "label": "RTR IN 7",
-       "connector": "BNC",
-       "front": "lbuhd-0618",
-       "rear": "lbuhd-0619",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "in",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "A8",
-       "label": "RTR IN 8",
-       "connector": "BNC",
-       "front": "lbuhd-0620",
-       "rear": "lbuhd-0621",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "in",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "A9",
-       "label": "RTR IN 9",
-       "connector": "BNC",
-       "front": "lbuhd-0622",
-       "rear": "lbuhd-0623",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "in",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "A10",
-       "label": "RTR IN 10",
-       "connector": "BNC",
-       "front": "lbuhd-0624",
-       "rear": "lbuhd-0625",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "in",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "A11",
-       "label": "RTR IN 11",
-       "connector": "BNC",
-       "front": "lbuhd-0626",
-       "rear": "lbuhd-0627",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "in",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "A12",
-       "label": "RTR IN 12",
-       "connector": "BNC",
-       "front": "lbuhd-0628",
-       "rear": "lbuhd-0629",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "in",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "A13",
-       "label": "REF OUT 1",
-       "connector": "BNC",
-       "front": "lbuhd-0630",
-       "rear": "lbuhd-0631",
-       "mode": "thru",
-       "signal": "REF",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "A14",
-       "label": "REF OUT 2",
-       "connector": "BNC",
-       "front": "lbuhd-0632",
-       "rear": "lbuhd-0633",
-       "mode": "thru",
-       "signal": "REF",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "A15",
-       "label": "REF OUT 3",
-       "connector": "BNC",
-       "front": "lbuhd-0634",
-       "rear": "lbuhd-0635",
-       "mode": "thru",
-       "signal": "REF",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "A16",
-       "label": "REF OUT 4",
-       "connector": "BNC",
-       "front": "lbuhd-0636",
-       "rear": "lbuhd-0637",
-       "mode": "thru",
-       "signal": "REF",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "B1",
-       "label": "RTR OUT 1",
-       "connector": "BNC",
-       "front": "lbuhd-0638",
-       "rear": "lbuhd-0639",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "B2",
-       "label": "RTR OUT 2",
-       "connector": "BNC",
-       "front": "lbuhd-0640",
-       "rear": "lbuhd-0641",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "B3",
-       "label": "RTR OUT 3",
-       "connector": "BNC",
-       "front": "lbuhd-0642",
-       "rear": "lbuhd-0643",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "B4",
-       "label": "RTR OUT 4",
-       "connector": "BNC",
-       "front": "lbuhd-0644",
-       "rear": "lbuhd-0645",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "B5",
-       "label": "RTR OUT 5",
-       "connector": "BNC",
-       "front": "lbuhd-0646",
-       "rear": "lbuhd-0647",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "B6",
-       "label": "RTR OUT 6",
-       "connector": "BNC",
-       "front": "lbuhd-0648",
-       "rear": "lbuhd-0649",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "B7",
-       "label": "RTR OUT 7",
-       "connector": "BNC",
-       "front": "lbuhd-0650",
-       "rear": "lbuhd-0651",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "B8",
-       "label": "RTR OUT 8",
-       "connector": "BNC",
-       "front": "lbuhd-0652",
-       "rear": "lbuhd-0653",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "B9",
-       "label": "RTR OUT 9",
-       "connector": "BNC",
-       "front": "lbuhd-0654",
-       "rear": "lbuhd-0655",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "B10",
-       "label": "RTR OUT 10",
-       "connector": "BNC",
-       "front": "lbuhd-0656",
-       "rear": "lbuhd-0657",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "B11",
-       "label": "RTR OUT 11",
-       "connector": "BNC",
-       "front": "lbuhd-0658",
-       "rear": "lbuhd-0659",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "B12",
-       "label": "RTR OUT 12",
-       "connector": "BNC",
-       "front": "lbuhd-0660",
-       "rear": "lbuhd-0661",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "B13",
-       "label": "SW IN 1",
-       "connector": "BNC",
-       "front": "lbuhd-0662",
-       "rear": "lbuhd-0663",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "in",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "B14",
-       "label": "SW IN 2",
-       "connector": "BNC",
-       "front": "lbuhd-0664",
-       "rear": "lbuhd-0665",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "in",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "B15",
-       "label": "SW OUT 1",
-       "connector": "BNC",
-       "front": "lbuhd-0666",
-       "rear": "lbuhd-0667",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      },
-      {
-       "key": "B16",
-       "label": "SW OUT 2",
-       "connector": "BNC",
-       "front": "lbuhd-0668",
-       "rear": "lbuhd-0669",
-       "mode": "thru",
-       "signal": "SDI",
-       "direction": "out",
-       "dept": "",
-       "color": "",
-       "spare": false
-      }
-     ],
-     "ports": [
-      {
-       "key": "A1",
-       "label": "RTR IN 1",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "A2",
-       "label": "RTR IN 2",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "A3",
-       "label": "RTR IN 3",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "A4",
-       "label": "RTR IN 4",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "A5",
-       "label": "RTR IN 5",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "A6",
-       "label": "RTR IN 6",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "A7",
-       "label": "RTR IN 7",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "A8",
-       "label": "RTR IN 8",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "A9",
-       "label": "RTR IN 9",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "A10",
-       "label": "RTR IN 10",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "A11",
-       "label": "RTR IN 11",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "A12",
-       "label": "RTR IN 12",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "A13",
-       "label": "REF OUT 1",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "A14",
-       "label": "REF OUT 2",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "A15",
-       "label": "REF OUT 3",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "A16",
-       "label": "REF OUT 4",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "B1",
-       "label": "RTR OUT 1",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "B2",
-       "label": "RTR OUT 2",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "B3",
-       "label": "RTR OUT 3",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "B4",
-       "label": "RTR OUT 4",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "B5",
-       "label": "RTR OUT 5",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "B6",
-       "label": "RTR OUT 6",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "B7",
-       "label": "RTR OUT 7",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "B8",
-       "label": "RTR OUT 8",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "B9",
-       "label": "RTR OUT 9",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "B10",
-       "label": "RTR OUT 10",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "B11",
-       "label": "RTR OUT 11",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "B12",
-       "label": "RTR OUT 12",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "B13",
-       "label": "SW IN 1",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "B14",
-       "label": "SW IN 2",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "B15",
-       "label": "SW OUT 1",
-       "system": "",
-       "status": "spare"
-      },
-      {
-       "key": "B16",
-       "label": "SW OUT 2",
-       "system": "",
-       "status": "spare"
-      }
-     ],
-     "connector": "BNC"
-    },
-    {
-     "id": "lbuhd-0690",
-     "rackId": "lbuhd-0004",
-     "ru": 1,
-     "at": 1,
-     "side": "rear",
-     "kind": "designer",
-     "name": "D-series 8 patch · connectors to confirm",
-     "code": "R01-PP03",
-     "rows": [
-      "A"
-     ],
-     "cols": 8,
-     "signal": "UNASSIGNED",
-     "deviceId": "lbuhd-0036",
-     "dept": "",
-     "color": "",
-     "connectors": [
-      {
-       "key": "A1",
        "label": "TBC",
        "connector": "Custom",
-       "front": "lbuhd-0670",
-       "rear": "lbuhd-0671",
+       "front": "lbuhd-0573",
+       "rear": "lbuhd-0574",
        "mode": "thru",
        "signal": "UNASSIGNED",
        "direction": "bidi",
@@ -7718,8 +5489,8 @@
        "key": "A2",
        "label": "TBC",
        "connector": "Custom",
-       "front": "lbuhd-0672",
-       "rear": "lbuhd-0673",
+       "front": "lbuhd-0575",
+       "rear": "lbuhd-0576",
        "mode": "thru",
        "signal": "UNASSIGNED",
        "direction": "bidi",
@@ -7731,8 +5502,8 @@
        "key": "A3",
        "label": "TBC",
        "connector": "Custom",
-       "front": "lbuhd-0674",
-       "rear": "lbuhd-0675",
+       "front": "lbuhd-0577",
+       "rear": "lbuhd-0578",
        "mode": "thru",
        "signal": "UNASSIGNED",
        "direction": "bidi",
@@ -7744,8 +5515,8 @@
        "key": "A4",
        "label": "TBC",
        "connector": "Custom",
-       "front": "lbuhd-0676",
-       "rear": "lbuhd-0677",
+       "front": "lbuhd-0579",
+       "rear": "lbuhd-0580",
        "mode": "thru",
        "signal": "UNASSIGNED",
        "direction": "bidi",
@@ -7757,8 +5528,8 @@
        "key": "A5",
        "label": "TBC",
        "connector": "Custom",
-       "front": "lbuhd-0678",
-       "rear": "lbuhd-0679",
+       "front": "lbuhd-0581",
+       "rear": "lbuhd-0582",
        "mode": "thru",
        "signal": "UNASSIGNED",
        "direction": "bidi",
@@ -7770,8 +5541,8 @@
        "key": "A6",
        "label": "TBC",
        "connector": "Custom",
-       "front": "lbuhd-0680",
-       "rear": "lbuhd-0681",
+       "front": "lbuhd-0583",
+       "rear": "lbuhd-0584",
        "mode": "thru",
        "signal": "UNASSIGNED",
        "direction": "bidi",
@@ -7783,8 +5554,8 @@
        "key": "A7",
        "label": "TBC",
        "connector": "Custom",
-       "front": "lbuhd-0682",
-       "rear": "lbuhd-0683",
+       "front": "lbuhd-0585",
+       "rear": "lbuhd-0586",
        "mode": "thru",
        "signal": "UNASSIGNED",
        "direction": "bidi",
@@ -7796,8 +5567,8 @@
        "key": "A8",
        "label": "TBC",
        "connector": "Custom",
-       "front": "lbuhd-0684",
-       "rear": "lbuhd-0685",
+       "front": "lbuhd-0587",
+       "rear": "lbuhd-0588",
        "mode": "thru",
        "signal": "UNASSIGNED",
        "direction": "bidi",
@@ -8292,7 +6063,7 @@
    ],
    "ports": [
     {
-     "id": "lbuhd-0380",
+     "id": "lbuhd-0379",
      "deviceId": "lbuhd-0023",
      "label": "SDI in",
      "dir": "in",
@@ -8300,7 +6071,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0381",
+     "id": "lbuhd-0380",
      "deviceId": "lbuhd-0023",
      "label": "AC in",
      "dir": "in",
@@ -8308,7 +6079,7 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0382",
+     "id": "lbuhd-0381",
      "deviceId": "lbuhd-0023",
      "label": "SDI loop out",
      "dir": "out",
@@ -8316,7 +6087,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0383",
+     "id": "lbuhd-0382",
      "deviceId": "lbuhd-0023",
      "label": "Ethernet",
      "dir": "bidi",
@@ -8324,7 +6095,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0384",
+     "id": "lbuhd-0383",
      "deviceId": "lbuhd-0024",
      "label": "SDI in",
      "dir": "in",
@@ -8332,7 +6103,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0385",
+     "id": "lbuhd-0384",
      "deviceId": "lbuhd-0024",
      "label": "HDMI in",
      "dir": "in",
@@ -8340,7 +6111,7 @@
      "signal": "HDMI"
     },
     {
-     "id": "lbuhd-0386",
+     "id": "lbuhd-0385",
      "deviceId": "lbuhd-0024",
      "label": "Ref in",
      "dir": "in",
@@ -8348,7 +6119,7 @@
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0387",
+     "id": "lbuhd-0386",
      "deviceId": "lbuhd-0024",
      "label": "Timecode in",
      "dir": "in",
@@ -8356,7 +6127,7 @@
      "signal": "TC"
     },
     {
-     "id": "lbuhd-0388",
+     "id": "lbuhd-0387",
      "deviceId": "lbuhd-0024",
      "label": "RS-422 in",
      "dir": "in",
@@ -8364,9 +6135,17 @@
      "signal": "CONTROL"
     },
     {
-     "id": "lbuhd-0389",
+     "id": "lbuhd-0388",
      "deviceId": "lbuhd-0024",
      "label": "AC in A",
+     "dir": "in",
+     "connector": "IEC C14",
+     "signal": "POWER"
+    },
+    {
+     "id": "lbuhd-0389",
+     "deviceId": "lbuhd-0024",
+     "label": "AC in B",
      "dir": "in",
      "connector": "IEC C14",
      "signal": "POWER"
@@ -8374,15 +6153,15 @@
     {
      "id": "lbuhd-0390",
      "deviceId": "lbuhd-0024",
-     "label": "AC in B",
-     "dir": "in",
-     "connector": "IEC C14",
-     "signal": "POWER"
+     "label": "SDI out A",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
     },
     {
      "id": "lbuhd-0391",
      "deviceId": "lbuhd-0024",
-     "label": "SDI out A",
+     "label": "SDI out B",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -8390,7 +6169,7 @@
     {
      "id": "lbuhd-0392",
      "deviceId": "lbuhd-0024",
-     "label": "SDI out B",
+     "label": "SDI loop out",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -8398,7 +6177,7 @@
     {
      "id": "lbuhd-0393",
      "deviceId": "lbuhd-0024",
-     "label": "SDI loop out",
+     "label": "Monitor out (3G)",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -8406,21 +6185,13 @@
     {
      "id": "lbuhd-0394",
      "deviceId": "lbuhd-0024",
-     "label": "Monitor out (3G)",
-     "dir": "out",
-     "connector": "BNC",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0395",
-     "deviceId": "lbuhd-0024",
      "label": "HDMI out",
      "dir": "out",
      "connector": "HDMI",
      "signal": "HDMI"
     },
     {
-     "id": "lbuhd-0396",
+     "id": "lbuhd-0395",
      "deviceId": "lbuhd-0024",
      "label": "Ref out",
      "dir": "out",
@@ -8428,7 +6199,7 @@
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0397",
+     "id": "lbuhd-0396",
      "deviceId": "lbuhd-0024",
      "label": "Timecode out",
      "dir": "out",
@@ -8436,7 +6207,7 @@
      "signal": "TC"
     },
     {
-     "id": "lbuhd-0398",
+     "id": "lbuhd-0397",
      "deviceId": "lbuhd-0024",
      "label": "RS-422 out",
      "dir": "out",
@@ -8444,7 +6215,7 @@
      "signal": "CONTROL"
     },
     {
-     "id": "lbuhd-0399",
+     "id": "lbuhd-0398",
      "deviceId": "lbuhd-0024",
      "label": "Ethernet 10G",
      "dir": "bidi",
@@ -8452,7 +6223,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0400",
+     "id": "lbuhd-0399",
      "deviceId": "lbuhd-0025",
      "label": "SDI in",
      "dir": "in",
@@ -8460,7 +6231,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0401",
+     "id": "lbuhd-0400",
      "deviceId": "lbuhd-0025",
      "label": "HDMI in",
      "dir": "in",
@@ -8468,7 +6239,7 @@
      "signal": "HDMI"
     },
     {
-     "id": "lbuhd-0402",
+     "id": "lbuhd-0401",
      "deviceId": "lbuhd-0025",
      "label": "Ref in",
      "dir": "in",
@@ -8476,7 +6247,7 @@
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0403",
+     "id": "lbuhd-0402",
      "deviceId": "lbuhd-0025",
      "label": "Timecode in",
      "dir": "in",
@@ -8484,7 +6255,7 @@
      "signal": "TC"
     },
     {
-     "id": "lbuhd-0404",
+     "id": "lbuhd-0403",
      "deviceId": "lbuhd-0025",
      "label": "RS-422 in",
      "dir": "in",
@@ -8492,9 +6263,17 @@
      "signal": "CONTROL"
     },
     {
-     "id": "lbuhd-0405",
+     "id": "lbuhd-0404",
      "deviceId": "lbuhd-0025",
      "label": "AC in A",
+     "dir": "in",
+     "connector": "IEC C14",
+     "signal": "POWER"
+    },
+    {
+     "id": "lbuhd-0405",
+     "deviceId": "lbuhd-0025",
+     "label": "AC in B",
      "dir": "in",
      "connector": "IEC C14",
      "signal": "POWER"
@@ -8502,21 +6281,13 @@
     {
      "id": "lbuhd-0406",
      "deviceId": "lbuhd-0025",
-     "label": "AC in B",
-     "dir": "in",
-     "connector": "IEC C14",
-     "signal": "POWER"
-    },
-    {
-     "id": "lbuhd-0407",
-     "deviceId": "lbuhd-0025",
      "label": "SDI out A",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0408",
+     "id": "lbuhd-0407",
      "deviceId": "lbuhd-0025",
      "label": "SDI out B",
      "dir": "out",
@@ -8524,7 +6295,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0409",
+     "id": "lbuhd-0408",
      "deviceId": "lbuhd-0025",
      "label": "SDI loop out",
      "dir": "out",
@@ -8532,7 +6303,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0410",
+     "id": "lbuhd-0409",
      "deviceId": "lbuhd-0025",
      "label": "Monitor out (3G)",
      "dir": "out",
@@ -8540,7 +6311,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0411",
+     "id": "lbuhd-0410",
      "deviceId": "lbuhd-0025",
      "label": "HDMI out",
      "dir": "out",
@@ -8548,7 +6319,7 @@
      "signal": "HDMI"
     },
     {
-     "id": "lbuhd-0412",
+     "id": "lbuhd-0411",
      "deviceId": "lbuhd-0025",
      "label": "Ref out",
      "dir": "out",
@@ -8556,7 +6327,7 @@
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0413",
+     "id": "lbuhd-0412",
      "deviceId": "lbuhd-0025",
      "label": "Timecode out",
      "dir": "out",
@@ -8564,7 +6335,7 @@
      "signal": "TC"
     },
     {
-     "id": "lbuhd-0414",
+     "id": "lbuhd-0413",
      "deviceId": "lbuhd-0025",
      "label": "RS-422 out",
      "dir": "out",
@@ -8572,7 +6343,7 @@
      "signal": "CONTROL"
     },
     {
-     "id": "lbuhd-0415",
+     "id": "lbuhd-0414",
      "deviceId": "lbuhd-0025",
      "label": "Ethernet 10G",
      "dir": "bidi",
@@ -8580,7 +6351,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0416",
+     "id": "lbuhd-0415",
      "deviceId": "lbuhd-0026",
      "label": "AC in",
      "dir": "in",
@@ -8588,7 +6359,7 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0417",
+     "id": "lbuhd-0416",
      "deviceId": "lbuhd-0027",
      "label": "SDI in 1",
      "dir": "in",
@@ -8596,7 +6367,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0418",
+     "id": "lbuhd-0417",
      "deviceId": "lbuhd-0027",
      "label": "SDI in 2",
      "dir": "in",
@@ -8604,7 +6375,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0419",
+     "id": "lbuhd-0418",
      "deviceId": "lbuhd-0027",
      "label": "DC in 12V",
      "dir": "in",
@@ -8612,7 +6383,7 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0420",
+     "id": "lbuhd-0419",
      "deviceId": "lbuhd-0027",
      "label": "SDI loop out 1",
      "dir": "out",
@@ -8620,7 +6391,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0421",
+     "id": "lbuhd-0420",
      "deviceId": "lbuhd-0027",
      "label": "SDI loop out 2",
      "dir": "out",
@@ -8628,7 +6399,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0422",
+     "id": "lbuhd-0421",
      "deviceId": "lbuhd-0027",
      "label": "Ethernet",
      "dir": "bidi",
@@ -8636,7 +6407,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0423",
+     "id": "lbuhd-0422",
      "deviceId": "lbuhd-0028",
      "label": "Ethernet in (PoE)",
      "dir": "bidi",
@@ -8644,7 +6415,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0424",
+     "id": "lbuhd-0423",
      "deviceId": "lbuhd-0028",
      "label": "Ethernet out",
      "dir": "bidi",
@@ -8652,9 +6423,17 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0425",
+     "id": "lbuhd-0424",
      "deviceId": "lbuhd-0029",
      "label": "Return 1",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbuhd-0425",
+     "deviceId": "lbuhd-0029",
+     "label": "Return 2",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -8662,7 +6441,7 @@
     {
      "id": "lbuhd-0426",
      "deviceId": "lbuhd-0029",
-     "label": "Return 2",
+     "label": "Return 3",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -8670,7 +6449,7 @@
     {
      "id": "lbuhd-0427",
      "deviceId": "lbuhd-0029",
-     "label": "Return 3",
+     "label": "Return 4",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -8678,7 +6457,7 @@
     {
      "id": "lbuhd-0428",
      "deviceId": "lbuhd-0029",
-     "label": "Return 4",
+     "label": "Prompter",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -8686,21 +6465,13 @@
     {
      "id": "lbuhd-0429",
      "deviceId": "lbuhd-0029",
-     "label": "Prompter",
-     "dir": "in",
-     "connector": "BNC",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0430",
-     "deviceId": "lbuhd-0029",
      "label": "Ref in",
      "dir": "in",
      "connector": "BNC",
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0431",
+     "id": "lbuhd-0430",
      "deviceId": "lbuhd-0029",
      "label": "AC in",
      "dir": "in",
@@ -8708,9 +6479,17 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0432",
+     "id": "lbuhd-0431",
      "deviceId": "lbuhd-0029",
      "label": "12G-SDI out 1",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbuhd-0432",
+     "deviceId": "lbuhd-0029",
+     "label": "12G-SDI out 2",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -8718,7 +6497,7 @@
     {
      "id": "lbuhd-0433",
      "deviceId": "lbuhd-0029",
-     "label": "12G-SDI out 2",
+     "label": "3G-SDI out 1",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -8726,7 +6505,7 @@
     {
      "id": "lbuhd-0434",
      "deviceId": "lbuhd-0029",
-     "label": "3G-SDI out 1",
+     "label": "3G-SDI out 2",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -8734,7 +6513,7 @@
     {
      "id": "lbuhd-0435",
      "deviceId": "lbuhd-0029",
-     "label": "3G-SDI out 2",
+     "label": "3G-SDI out 3",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -8742,7 +6521,7 @@
     {
      "id": "lbuhd-0436",
      "deviceId": "lbuhd-0029",
-     "label": "3G-SDI out 3",
+     "label": "3G-SDI out 4",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -8750,7 +6529,7 @@
     {
      "id": "lbuhd-0437",
      "deviceId": "lbuhd-0029",
-     "label": "3G-SDI out 4",
+     "label": "3G-SDI out 5",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -8758,7 +6537,7 @@
     {
      "id": "lbuhd-0438",
      "deviceId": "lbuhd-0029",
-     "label": "3G-SDI out 5",
+     "label": "HD-SDI out / PM",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -8766,21 +6545,13 @@
     {
      "id": "lbuhd-0439",
      "deviceId": "lbuhd-0029",
-     "label": "HD-SDI out / PM",
-     "dir": "out",
-     "connector": "BNC",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0440",
-     "deviceId": "lbuhd-0029",
      "label": "Camera fiber",
      "dir": "bidi",
      "connector": "SMPTE 311",
      "signal": "FIBER"
     },
     {
-     "id": "lbuhd-0441",
+     "id": "lbuhd-0440",
      "deviceId": "lbuhd-0029",
      "label": "ROP remote",
      "dir": "bidi",
@@ -8788,7 +6559,7 @@
      "signal": "CONTROL"
     },
     {
-     "id": "lbuhd-0442",
+     "id": "lbuhd-0441",
      "deviceId": "lbuhd-0029",
      "label": "Comm / tally",
      "dir": "bidi",
@@ -8796,7 +6567,7 @@
      "signal": "INTERCOM"
     },
     {
-     "id": "lbuhd-0443",
+     "id": "lbuhd-0442",
      "deviceId": "lbuhd-0029",
      "label": "LAN",
      "dir": "bidi",
@@ -8804,7 +6575,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0444",
+     "id": "lbuhd-0443",
      "deviceId": "lbuhd-0029",
      "label": "LAN trunk",
      "dir": "bidi",
@@ -8812,9 +6583,17 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0445",
+     "id": "lbuhd-0444",
      "deviceId": "lbuhd-0030",
      "label": "Return 1",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbuhd-0445",
+     "deviceId": "lbuhd-0030",
+     "label": "Return 2",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -8822,7 +6601,7 @@
     {
      "id": "lbuhd-0446",
      "deviceId": "lbuhd-0030",
-     "label": "Return 2",
+     "label": "Return 3",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -8830,7 +6609,7 @@
     {
      "id": "lbuhd-0447",
      "deviceId": "lbuhd-0030",
-     "label": "Return 3",
+     "label": "Return 4",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -8838,7 +6617,7 @@
     {
      "id": "lbuhd-0448",
      "deviceId": "lbuhd-0030",
-     "label": "Return 4",
+     "label": "Prompter",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -8846,21 +6625,13 @@
     {
      "id": "lbuhd-0449",
      "deviceId": "lbuhd-0030",
-     "label": "Prompter",
-     "dir": "in",
-     "connector": "BNC",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0450",
-     "deviceId": "lbuhd-0030",
      "label": "Ref in",
      "dir": "in",
      "connector": "BNC",
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0451",
+     "id": "lbuhd-0450",
      "deviceId": "lbuhd-0030",
      "label": "AC in",
      "dir": "in",
@@ -8868,9 +6639,17 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0452",
+     "id": "lbuhd-0451",
      "deviceId": "lbuhd-0030",
      "label": "12G-SDI out 1",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbuhd-0452",
+     "deviceId": "lbuhd-0030",
+     "label": "12G-SDI out 2",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -8878,7 +6657,7 @@
     {
      "id": "lbuhd-0453",
      "deviceId": "lbuhd-0030",
-     "label": "12G-SDI out 2",
+     "label": "3G-SDI out 1",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -8886,7 +6665,7 @@
     {
      "id": "lbuhd-0454",
      "deviceId": "lbuhd-0030",
-     "label": "3G-SDI out 1",
+     "label": "3G-SDI out 2",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -8894,7 +6673,7 @@
     {
      "id": "lbuhd-0455",
      "deviceId": "lbuhd-0030",
-     "label": "3G-SDI out 2",
+     "label": "3G-SDI out 3",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -8902,7 +6681,7 @@
     {
      "id": "lbuhd-0456",
      "deviceId": "lbuhd-0030",
-     "label": "3G-SDI out 3",
+     "label": "3G-SDI out 4",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -8910,7 +6689,7 @@
     {
      "id": "lbuhd-0457",
      "deviceId": "lbuhd-0030",
-     "label": "3G-SDI out 4",
+     "label": "3G-SDI out 5",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -8918,7 +6697,7 @@
     {
      "id": "lbuhd-0458",
      "deviceId": "lbuhd-0030",
-     "label": "3G-SDI out 5",
+     "label": "HD-SDI out / PM",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -8926,21 +6705,13 @@
     {
      "id": "lbuhd-0459",
      "deviceId": "lbuhd-0030",
-     "label": "HD-SDI out / PM",
-     "dir": "out",
-     "connector": "BNC",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0460",
-     "deviceId": "lbuhd-0030",
      "label": "Camera fiber",
      "dir": "bidi",
      "connector": "SMPTE 311",
      "signal": "FIBER"
     },
     {
-     "id": "lbuhd-0461",
+     "id": "lbuhd-0460",
      "deviceId": "lbuhd-0030",
      "label": "ROP remote",
      "dir": "bidi",
@@ -8948,7 +6719,7 @@
      "signal": "CONTROL"
     },
     {
-     "id": "lbuhd-0462",
+     "id": "lbuhd-0461",
      "deviceId": "lbuhd-0030",
      "label": "Comm / tally",
      "dir": "bidi",
@@ -8956,7 +6727,7 @@
      "signal": "INTERCOM"
     },
     {
-     "id": "lbuhd-0463",
+     "id": "lbuhd-0462",
      "deviceId": "lbuhd-0030",
      "label": "LAN",
      "dir": "bidi",
@@ -8964,7 +6735,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0464",
+     "id": "lbuhd-0463",
      "deviceId": "lbuhd-0030",
      "label": "LAN trunk",
      "dir": "bidi",
@@ -8972,9 +6743,17 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0465",
+     "id": "lbuhd-0464",
      "deviceId": "lbuhd-0031",
      "label": "Return 1",
+     "dir": "in",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbuhd-0465",
+     "deviceId": "lbuhd-0031",
+     "label": "Return 2",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -8982,7 +6761,7 @@
     {
      "id": "lbuhd-0466",
      "deviceId": "lbuhd-0031",
-     "label": "Return 2",
+     "label": "Return 3",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -8990,7 +6769,7 @@
     {
      "id": "lbuhd-0467",
      "deviceId": "lbuhd-0031",
-     "label": "Return 3",
+     "label": "Return 4",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -8998,7 +6777,7 @@
     {
      "id": "lbuhd-0468",
      "deviceId": "lbuhd-0031",
-     "label": "Return 4",
+     "label": "Prompter",
      "dir": "in",
      "connector": "BNC",
      "signal": "SDI"
@@ -9006,21 +6785,13 @@
     {
      "id": "lbuhd-0469",
      "deviceId": "lbuhd-0031",
-     "label": "Prompter",
-     "dir": "in",
-     "connector": "BNC",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0470",
-     "deviceId": "lbuhd-0031",
      "label": "Ref in",
      "dir": "in",
      "connector": "BNC",
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0471",
+     "id": "lbuhd-0470",
      "deviceId": "lbuhd-0031",
      "label": "AC in",
      "dir": "in",
@@ -9028,9 +6799,17 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0472",
+     "id": "lbuhd-0471",
      "deviceId": "lbuhd-0031",
      "label": "12G-SDI out 1",
+     "dir": "out",
+     "connector": "BNC",
+     "signal": "SDI"
+    },
+    {
+     "id": "lbuhd-0472",
+     "deviceId": "lbuhd-0031",
+     "label": "12G-SDI out 2",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -9038,7 +6817,7 @@
     {
      "id": "lbuhd-0473",
      "deviceId": "lbuhd-0031",
-     "label": "12G-SDI out 2",
+     "label": "3G-SDI out 1",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -9046,7 +6825,7 @@
     {
      "id": "lbuhd-0474",
      "deviceId": "lbuhd-0031",
-     "label": "3G-SDI out 1",
+     "label": "3G-SDI out 2",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -9054,7 +6833,7 @@
     {
      "id": "lbuhd-0475",
      "deviceId": "lbuhd-0031",
-     "label": "3G-SDI out 2",
+     "label": "3G-SDI out 3",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -9062,7 +6841,7 @@
     {
      "id": "lbuhd-0476",
      "deviceId": "lbuhd-0031",
-     "label": "3G-SDI out 3",
+     "label": "3G-SDI out 4",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -9070,7 +6849,7 @@
     {
      "id": "lbuhd-0477",
      "deviceId": "lbuhd-0031",
-     "label": "3G-SDI out 4",
+     "label": "3G-SDI out 5",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -9078,7 +6857,7 @@
     {
      "id": "lbuhd-0478",
      "deviceId": "lbuhd-0031",
-     "label": "3G-SDI out 5",
+     "label": "HD-SDI out / PM",
      "dir": "out",
      "connector": "BNC",
      "signal": "SDI"
@@ -9086,21 +6865,13 @@
     {
      "id": "lbuhd-0479",
      "deviceId": "lbuhd-0031",
-     "label": "HD-SDI out / PM",
-     "dir": "out",
-     "connector": "BNC",
-     "signal": "SDI"
-    },
-    {
-     "id": "lbuhd-0480",
-     "deviceId": "lbuhd-0031",
      "label": "Camera fiber",
      "dir": "bidi",
      "connector": "SMPTE 311",
      "signal": "FIBER"
     },
     {
-     "id": "lbuhd-0481",
+     "id": "lbuhd-0480",
      "deviceId": "lbuhd-0031",
      "label": "ROP remote",
      "dir": "bidi",
@@ -9108,7 +6879,7 @@
      "signal": "CONTROL"
     },
     {
-     "id": "lbuhd-0482",
+     "id": "lbuhd-0481",
      "deviceId": "lbuhd-0031",
      "label": "Comm / tally",
      "dir": "bidi",
@@ -9116,7 +6887,7 @@
      "signal": "INTERCOM"
     },
     {
-     "id": "lbuhd-0483",
+     "id": "lbuhd-0482",
      "deviceId": "lbuhd-0031",
      "label": "LAN",
      "dir": "bidi",
@@ -9124,7 +6895,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0484",
+     "id": "lbuhd-0483",
      "deviceId": "lbuhd-0031",
      "label": "LAN trunk",
      "dir": "bidi",
@@ -9132,7 +6903,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0485",
+     "id": "lbuhd-0484",
      "deviceId": "lbuhd-0032",
      "label": "Return 1",
      "dir": "in",
@@ -9140,7 +6911,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0486",
+     "id": "lbuhd-0485",
      "deviceId": "lbuhd-0032",
      "label": "Return 2",
      "dir": "in",
@@ -9148,7 +6919,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0487",
+     "id": "lbuhd-0486",
      "deviceId": "lbuhd-0032",
      "label": "Return 3",
      "dir": "in",
@@ -9156,7 +6927,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0488",
+     "id": "lbuhd-0487",
      "deviceId": "lbuhd-0032",
      "label": "Return 4",
      "dir": "in",
@@ -9164,7 +6935,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0489",
+     "id": "lbuhd-0488",
      "deviceId": "lbuhd-0032",
      "label": "Prompter",
      "dir": "in",
@@ -9172,7 +6943,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0490",
+     "id": "lbuhd-0489",
      "deviceId": "lbuhd-0032",
      "label": "Ref in",
      "dir": "in",
@@ -9180,7 +6951,7 @@
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0491",
+     "id": "lbuhd-0490",
      "deviceId": "lbuhd-0032",
      "label": "AC in",
      "dir": "in",
@@ -9188,7 +6959,7 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0492",
+     "id": "lbuhd-0491",
      "deviceId": "lbuhd-0032",
      "label": "12G-SDI out 1",
      "dir": "out",
@@ -9196,7 +6967,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0493",
+     "id": "lbuhd-0492",
      "deviceId": "lbuhd-0032",
      "label": "12G-SDI out 2",
      "dir": "out",
@@ -9204,7 +6975,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0494",
+     "id": "lbuhd-0493",
      "deviceId": "lbuhd-0032",
      "label": "3G-SDI out 1",
      "dir": "out",
@@ -9212,7 +6983,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0495",
+     "id": "lbuhd-0494",
      "deviceId": "lbuhd-0032",
      "label": "3G-SDI out 2",
      "dir": "out",
@@ -9220,7 +6991,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0496",
+     "id": "lbuhd-0495",
      "deviceId": "lbuhd-0032",
      "label": "3G-SDI out 3",
      "dir": "out",
@@ -9228,7 +6999,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0497",
+     "id": "lbuhd-0496",
      "deviceId": "lbuhd-0032",
      "label": "3G-SDI out 4",
      "dir": "out",
@@ -9236,7 +7007,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0498",
+     "id": "lbuhd-0497",
      "deviceId": "lbuhd-0032",
      "label": "3G-SDI out 5",
      "dir": "out",
@@ -9244,7 +7015,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0499",
+     "id": "lbuhd-0498",
      "deviceId": "lbuhd-0032",
      "label": "HD-SDI out / PM",
      "dir": "out",
@@ -9252,7 +7023,7 @@
      "signal": "SDI"
     },
     {
-     "id": "lbuhd-0500",
+     "id": "lbuhd-0499",
      "deviceId": "lbuhd-0032",
      "label": "Camera fiber",
      "dir": "bidi",
@@ -9260,7 +7031,7 @@
      "signal": "FIBER"
     },
     {
-     "id": "lbuhd-0501",
+     "id": "lbuhd-0500",
      "deviceId": "lbuhd-0032",
      "label": "ROP remote",
      "dir": "bidi",
@@ -9268,7 +7039,7 @@
      "signal": "CONTROL"
     },
     {
-     "id": "lbuhd-0502",
+     "id": "lbuhd-0501",
      "deviceId": "lbuhd-0032",
      "label": "Comm / tally",
      "dir": "bidi",
@@ -9276,7 +7047,7 @@
      "signal": "INTERCOM"
     },
     {
-     "id": "lbuhd-0503",
+     "id": "lbuhd-0502",
      "deviceId": "lbuhd-0032",
      "label": "LAN",
      "dir": "bidi",
@@ -9284,7 +7055,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0504",
+     "id": "lbuhd-0503",
      "deviceId": "lbuhd-0032",
      "label": "LAN trunk",
      "dir": "bidi",
@@ -9292,7 +7063,7 @@
      "signal": "NETWORK"
     },
     {
-     "id": "lbuhd-0505",
+     "id": "lbuhd-0504",
      "deviceId": "lbuhd-0033",
      "label": "AC in A",
      "dir": "in",
@@ -9300,7 +7071,7 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0506",
+     "id": "lbuhd-0505",
      "deviceId": "lbuhd-0033",
      "label": "AC in B",
      "dir": "in",
@@ -9308,7 +7079,7 @@
      "signal": "POWER"
     },
     {
-     "id": "lbuhd-0507",
+     "id": "lbuhd-0506",
      "deviceId": "lbuhd-0033",
      "label": "Frame ref (loop) 1",
      "dir": "bidi",
@@ -9316,7 +7087,7 @@
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0508",
+     "id": "lbuhd-0507",
      "deviceId": "lbuhd-0033",
      "label": "Frame ref (loop) 2",
      "dir": "bidi",
@@ -9324,7 +7095,7 @@
      "signal": "REF"
     },
     {
-     "id": "lbuhd-0509",
+     "id": "lbuhd-0508",
      "deviceId": "lbuhd-0033",
      "label": "Ethernet",
      "dir": "bidi",
@@ -9338,7 +7109,7 @@
  ],
  "devices": [
   {
-   "id": "lbuhd-0037",
+   "id": "lbuhd-0036",
    "profileId": "lite-bmd-pc",
    "label": "System computer",
    "zone": "videoWorld"
@@ -9346,16 +7117,16 @@
  ],
  "ports": [
   {
-   "id": "lbuhd-0686",
-   "deviceId": "lbuhd-0037",
+   "id": "lbuhd-0589",
+   "deviceId": "lbuhd-0036",
    "label": "AC in",
    "dir": "in",
    "connector": "IEC C14",
    "signal": "POWER"
   },
   {
-   "id": "lbuhd-0687",
-   "deviceId": "lbuhd-0037",
+   "id": "lbuhd-0590",
+   "deviceId": "lbuhd-0036",
    "label": "Ethernet",
    "dir": "bidi",
    "connector": "RJ45",
@@ -9365,7 +7136,7 @@
  "cables": [],
  "counts": {
   "racks": 2,
-  "devices": 32,
+  "devices": 31,
   "cables": 0
  }
 }
