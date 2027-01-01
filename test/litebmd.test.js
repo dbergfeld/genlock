@@ -1,4 +1,4 @@
-// Lite-BMD rack packages: what ships in imports/ must import cleanly and match the tech sheet.
+// Lite-BMD rack packages: what ships in imports/ must import cleanly and match the tech sheet (UHD router: 40x40, confirmed by the owner).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { BUILDS, OUT, build, group, schedule } from '../tools/lite-bmd/build.mjs
 
 const A = GLProd.eng.addto;
 const text = (b) => readFileSync(join(OUT, `${b.name}.json`), 'utf8');
-const SHEET = { UHD: { ins: 24, outs: 24, chains: 8, router: 80, decks: 2 }, HD: { ins: 12, outs: 16, chains: 4, router: 40, decks: 3 } };
+const SHEET = { UHD: { ins: 24, outs: 24, chains: 8, router: 40, decks: 2 }, HD: { ins: 12, outs: 16, chains: 4, router: 40, decks: 3 } };
 
 for (const b of BUILDS) {
   const load = (times = 1) => {
@@ -33,6 +33,8 @@ for (const b of BUILDS) {
     assert.ok(io.connectors.every((c) => f.ports[c.front] && f.ports[c.rear]));
     assert.equal(portsOf(f, /^CCU \d/).length, want.chains);
     assert.equal(portsOf(f, /^HyperDeck/).length, want.decks);
+    const hub = Object.values(f.devices).find((d) => /^Videohub/.test(d.label));
+    assert.deepEqual([hub.rack.ru, hub.rack.side], [20, 'front']);
     const [r] = portsOf(f, /^Videohub/);
     assert.equal(r.filter((p) => /^In \d+$/.test(p.label)).length, want.router);
     assert.equal(r.filter((p) => /^Out \d+$/.test(p.label)).length, want.router);

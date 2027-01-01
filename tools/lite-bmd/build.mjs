@@ -3,7 +3,7 @@
 //   node tools/lite-bmd/build.mjs        writes imports/lite-bmd/*
 //
 // Sources, strongest first. Every device says which one its ports came from (`basis`):
-//   sheet    Fuse Systems Tech Specs: router size, rear-panel IN/OUT counts, switcher, decks, chains
+//   sheet    Fuse Systems Tech Specs (UHD router corrected to 40x40 by the owner): router size, rear-panel IN/OUT counts, switcher, decks, chains
 //   drawing  Lite-BMD 28U elevation (18 Nov 2026), as held in the app: what is where, front and rear
 //   maker    manufacturer's published specs (or the app's own record, which cites them)
 //   confirm  the model or connector is not documented: a planning figure to check on the rack
@@ -33,8 +33,7 @@ const router = (n) => [...seq(n, 'In', 'in', 'BNC', 'SDI'), refIn, ...seq(n, 'Ou
 const DEF = {
   monitor: { name: 'Rack monitor 6 RU (model to confirm)', kind: 'rackmon', cat: 'Record & monitoring', ru: 6, basis: 'confirm', ports: [['SDI in', 'in', 'BNC', 'SDI'], ['SDI loop out', 'out', 'BNC', 'SDI'], eth(), ac()], note: 'Drawing says only "Rack monitor". Loop, network and AC inlet to confirm.' },
   audio: { name: 'Blackmagic Audio Monitor 12G', kind: 'audiomon', cat: 'Record & monitoring', ru: 1, w: 55, basis: 'confirm', ports: [['SDI in', 'in', 'BNC', 'SDI'], ['Analog in L', 'in', 'XLR 3', 'AUDIO'], ['Analog in R', 'in', 'XLR 3', 'AUDIO'], ['AES in', 'in', 'XLR 3', 'AUDIO'], ['SDI loop out', 'out', 'BNC', 'SDI'], ['HDMI out', 'out', 'HDMI', 'HDMI'], eth(), ac()], note: 'Ports are the published Audio Monitor 12G G3. The drawing says only "Audio monitor": confirm the model.' },
-  hub40: { name: 'Blackmagic Smart Videohub 40x40', kind: 'router', cat: 'Routing', ru: 2, io: [40, 40], basis: 'sheet', ports: [...router(40), ac()], note: '40x router per the tech sheet; drawn as the legacy Smart Videohub 40x40. Confirm generation (6G or 12G).' },
-  hub80: { name: 'Blackmagic Videohub 80x80 12G', kind: 'router', cat: 'Routing', ru: 4, w: 92, io: [80, 80], psu: 'Dual', basis: 'sheet', ports: [...router(80), ...acAB], note: '80x router per the tech sheet; ports, 4 RU, 92 W and two AC supplies as published. The drawing shows a 2 RU 40x40 in its place.' },
+  hub40: { name: 'Blackmagic Smart Videohub 40x40', kind: 'router', cat: 'Routing', ru: 2, io: [40, 40], basis: 'sheet', ports: [...router(40), ac()], note: 'HD: 40x per the tech sheet and the drawing. UHD: 40x40 per the drawing and confirmed by the owner; the tech sheet says 80x. Confirm generation (6G or 12G): UHD at 50/60p on one cable needs 12G.' },
   behringer: { name: 'Behringer ULTRALINK PRO MX882', kind: 'audioconv', cat: 'Comms', ru: 1, w: 15, basis: 'confirm', ports: [['Main in L', 'in', 'XLR 3', 'AUDIO'], ['Main in R', 'in', 'XLR 3', 'AUDIO'], ...seq(6, 'Ch in', 'in', 'XLR 3', 'AUDIO').map((p, i) => (i < 4 ? p : [p[0], p[1], '1/4" TRS', p[3]])), ['Main out L', 'out', 'XLR 3', 'AUDIO'], ['Main out R', 'out', 'XLR 3', 'AUDIO'], ...seq(6, 'Ch out', 'out', 'XLR 3', 'AUDIO').map((p, i) => (i < 4 ? p : [p[0], p[1], '1/4" TRS', p[3]])), ac()], note: 'Drawing says "Behringer 8-channel"; ports are the app record for the MX882.' },
   leader: { name: 'Leader LV5350 waveform monitor', kind: 'rackmon', cat: 'Record & monitoring', ru: 3, width: 0.5, w: 60, basis: 'maker', ports: [...seq(2, 'SDI in', 'in', 'BNC', 'SDI'), ...seq(2, 'Ext ref (loop)', 'bidi', 'BNC', 'REF'), ...seq(2, 'SDI out', 'out', 'BNC', 'SDI'), eth(), ['DC in 10-18V', 'in', 'Custom', 'POWER']], note: 'Runs on DC: needs its external mains adapter.' },
   buttons: { name: 'Videohub button panel (model to confirm)', kind: 'buttons', cat: 'Routing', ru: 1, basis: 'confirm', ports: [eth('Ethernet in (PoE)'), eth('Ethernet out')], note: 'Ports are the app record for the Videohub Smart Control Pro. Powered by PoE, so the switch port must supply it.' },
@@ -59,8 +58,8 @@ const REAR = [['pdu', 'Power manager 1', 1], ['pdu', 'Power manager 2', 2], ['ne
 
 export const BUILDS = [
   {
-    id: 'UHD', name: 'LITE-BMD-UHD', units: 'LITE-BMD-UHD-1 to UHD-7', ins: 24, outs: 24, chains: 8, slot: { ROUTER: null, SWITCHER: ['ctrl', 'Switcher control panel'] },
-    loose: [['hub80', 'Videohub 80x80'], ['atem8k', 'ATEM Constellation 8K'], ['deck4k', 'HyperDeck 1'], ['deck4k', 'HyperDeck 2'], ['ccu', 'CCU 5'], ['ccu', 'CCU 6'], ['ccu', 'CCU 7'], ['ccu', 'CCU 8']],
+    id: 'UHD', name: 'LITE-BMD-UHD', units: 'LITE-BMD-UHD-1 to UHD-7', ins: 24, outs: 24, chains: 8, slot: { ROUTER: ['hub40', 'Videohub 40x40'], SWITCHER: ['ctrl', 'Switcher control panel'] },
+    loose: [['atem8k', 'ATEM Constellation 8K'], ['deck4k', 'HyperDeck 1'], ['deck4k', 'HyperDeck 2'], ['ccu', 'CCU 5'], ['ccu', 'CCU 6'], ['ccu', 'CCU 7'], ['ccu', 'CCU 8']],
   },
   {
     id: 'HD', name: 'LITE-BMD-HD', units: 'LITE-HD-1 to HD-4', ins: 12, outs: 16, chains: 4, slot: { ROUTER: ['hub40', 'Videohub 40x40'], SWITCHER: ['atemhd', 'ATEM 2 M/E Constellation HD'] },
@@ -97,7 +96,7 @@ export function build(b) {
   const at = (top, ru) => RU - top - ru + 2;
   for (const [side, slots] of [['front', FRONT], ['rear', REAR]]) for (const [k, l, top] of slots) {
     const s = k in b.slot ? b.slot[k] : [k, l];
-    if (s) device(f, s[0], s[1], { rackId, ru: at(top, DEF[s[0]].ru), side });
+    device(f, s[0], s[1], { rackId, ru: at(top, DEF[s[0]].ru), side });
   }
   const panel = (top, ru, o) => {
     const { id } = must(createPanel(f, { rackId, ru, side: 'rear', at: at(top, ru), ...o }));

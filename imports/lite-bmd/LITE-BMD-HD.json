@@ -163,7 +163,7 @@
        "Model: tech sheet. Ports: maker or app library"
       ]
      ],
-     "notes": "40x router per the tech sheet; drawn as the legacy Smart Videohub 40x40. Confirm generation (6G or 12G).",
+     "notes": "HD: 40x per the tech sheet and the drawing. UHD: 40x40 per the drawing and confirmed by the owner; the tech sheet says 80x. Confirm generation (6G or 12G): UHD at 50/60p on one cable needs 12G.",
      "io": [
       40,
       40

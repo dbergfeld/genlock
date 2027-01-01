@@ -11,7 +11,7 @@ Ports are grouped as power, signal inputs, signal outputs, network, reference, a
 
 ## To confirm on a rack
 
-1. **UHD router and switcher positions.** The tech sheet says 80x80 router (4 RU) and Constellation 8K (2 RU). The 28U drawing has a 2 RU 40x40 and a 1 RU control panel. Both come in unracked, and U20-21 front is left empty.
+1. **UHD switcher position.** The tech sheet says Constellation 8K (2 RU); the 28U drawing has a 1 RU control panel. The switcher comes in unracked. The UHD router is the 40x40 as drawn (confirmed by the owner; the tech sheet says 80x). On both builds, confirm whether it is the 6G or 12G model.
 2. **UHD CCU 5-8 and all HyperDecks** also come in unracked: the drawing shows four CCUs and two third-width decks.
 3. **Power managers:** inlet, rating and outlet count. No feeds are assigned until then.
 4. **Rear panel:** which positions are IN and OUT (numbering is assumed), what the BNC 32 and D-series 8 panels carry, and which connector is house reference in.
