@@ -4,7 +4,10 @@
 //
 // Sources, strongest first. Every device says which one its ports came from (`basis`):
 //   sheet    Fuse Systems Tech Specs (UHD router corrected to 40x40 by the owner): router size, rear-panel IN/OUT counts, switcher, decks, chains
-//   drawing  Lite-BMD 28U elevation (18 Nov 2026), as held in the app: what is where, front and rear
+//   drawing  the two elevations supplied 18 Nov 2026, as held in the app: what is where.
+//            HD uses the 28U rack (front and rear). UHD uses the two-bay UHD3 front, the only one with
+//            room for the 2 RU switcher the owner confirmed; it has no rear, so the UHD rear gear is the
+//            28U drawing's, put in the left bay.
 //   maker    manufacturer's published specs (or the app's own record, which cites them)
 //   confirm  the model or connector is not documented: a planning figure to check on the rack
 // Where the sheet and the drawing disagree the device comes in unracked; nothing is squeezed in.
@@ -38,8 +41,7 @@ const DEF = {
   leader: { name: 'Leader LV5350 waveform monitor', kind: 'rackmon', cat: 'Record & monitoring', ru: 3, width: 0.5, w: 60, basis: 'maker', ports: [...seq(2, 'SDI in', 'in', 'BNC', 'SDI'), ...seq(2, 'Ext ref (loop)', 'bidi', 'BNC', 'REF'), ...seq(2, 'SDI out', 'out', 'BNC', 'SDI'), eth(), ['DC in 10-18V', 'in', 'Custom', 'POWER']], note: 'Runs on DC: needs its external mains adapter.' },
   buttons: { name: 'Videohub button panel (model to confirm)', kind: 'buttons', cat: 'Routing', ru: 1, basis: 'confirm', ports: [eth('Ethernet in (PoE)'), eth('Ethernet out')], note: 'Ports are the app record for the Videohub Smart Control Pro. Powered by PoE, so the switch port must supply it.' },
   rop: { name: 'Four-ROP tray', kind: 'shelf', cat: 'Rack hardware', ru: 3, basis: 'confirm', ports: seq(4, 'ROP remote', 'bidi', 'Multipin', 'CONTROL'), note: 'One remote cable per ROP to its CCU. Connector to confirm.' },
-  ctrl: { name: 'Switcher control panel (model to confirm)', kind: 'switcher', cat: 'Switching', ru: 1, basis: 'confirm', ports: [eth(), ac()], note: 'Drawn as 1 RU. The Constellation 8K has its own panel built in, so this may be the switcher itself drawn at the wrong height.' },
-  atem8k: { name: 'Blackmagic ATEM Constellation 8K', kind: 'switcher', cat: 'Switching', ru: 2, psu: 'Dual', basis: 'sheet', ports: [...seq(40, 'SDI in', 'in', 'BNC', 'SDI'), refIn, ['MADI in', 'in', 'BNC', 'AUDIO'], ...seq(24, 'SDI out', 'out', 'BNC', 'SDI'), ['MADI out', 'out', 'BNC', 'AUDIO'], eth(), ['RS-422 remote', 'bidi', 'D-sub', 'CONTROL'], ...acAB], note: '4 M/E per the tech sheet. 40 in, 24 out, 2 RU and two AC supplies as published. In 8K mode connectors work in groups of four.' },
+  atem8k: { name: 'Blackmagic ATEM Constellation 8K', kind: 'switcher', cat: 'Switching', ru: 2, psu: 'Dual', basis: 'sheet', ports: [...seq(40, 'SDI in', 'in', 'BNC', 'SDI'), refIn, ['MADI in', 'in', 'BNC', 'AUDIO'], ...seq(24, 'SDI out', 'out', 'BNC', 'SDI'), ['MADI out', 'out', 'BNC', 'AUDIO'], eth(), ['RS-422 remote', 'bidi', 'D-sub', 'CONTROL'], ...acAB], note: '4 M/E per the tech sheet, confirmed by the owner. 40 in, 24 out, 2 RU and two AC supplies as published. In 8K mode connectors work in groups of four.' },
   atemhd: { name: 'Blackmagic ATEM 2 M/E Constellation HD', kind: 'switcher', cat: 'Switching', ru: 1, basis: 'sheet', ports: [...seq(20, 'SDI in', 'in', 'BNC', 'SDI'), refIn, ...seq(2, 'Analog in', 'in', '1/4" TRS', 'AUDIO'), ...seq(12, 'SDI out', 'out', 'BNC', 'SDI'), ...seq(2, 'Multiview', 'out', 'BNC', 'SDI'), eth(), ac()], note: 'HD Constellation 2 M/E per the tech sheet. Placed where the drawing has a 1 RU "Switcher control panel", because its panel is built in. Separate multiview connectors to confirm.' },
   ccu: { name: 'CCU · Panasonic AK-UCU600', kind: 'ccu', cat: 'Cameras', ru: 2, w: 500, lb: 19.6, basis: 'confirm', ports: [['Camera fiber', 'bidi', 'SMPTE 311', 'FIBER'], ...seq(4, 'Return', 'in', 'BNC', 'SDI'), ['Prompter', 'in', 'BNC', 'SDI'], refIn, ...seq(2, '12G-SDI out', 'out', 'BNC', 'SDI'), ...seq(5, '3G-SDI out', 'out', 'BNC', 'SDI'), ['HD-SDI out / PM', 'out', 'BNC', 'SDI'], ['ROP remote', 'bidi', 'Multipin', 'CONTROL'], ['Comm / tally', 'bidi', 'Multipin', 'INTERCOM'], eth('LAN'), eth('LAN trunk'), ac()], note: 'The drawing says only "CCU". The AK-UCU600 is the CCU on the Lite-BMD-HD1 order; swap the definition if the show carries another. 500 W includes the camera head.' },
   opengear: { name: 'openGear 3.0 frame 2 RU', kind: 'cardframe', cat: 'Fiber/Copper', ru: 2, psu: 'Dual', basis: 'confirm', ports: [...seq(2, 'Frame ref (loop)', 'bidi', 'BNC', 'REF'), eth(), ...acAB], note: 'Card load is not documented, so card connectors are not listed. Frame reference count and second supply to confirm.' },
@@ -47,22 +49,40 @@ const DEF = {
   net: { name: 'NETGEAR 24-port switch (model to confirm)', kind: 'netsw', cat: 'Network', ru: 1, basis: 'confirm', ports: [...seq(24, 'Port', 'bidi', 'RJ45', 'NETWORK'), ac()], note: 'Model, PoE and uplink/SFP ports are not documented.' },
   tally: { name: 'GPI / tally / converter tray', kind: 'converter', cat: 'Rack hardware', ru: 1, basis: 'confirm', ports: [], note: 'Contents are not documented, so no ports are listed.' },
   rts: { name: 'RTS power supply (model to confirm)', kind: 'comms', cat: 'Comms', ru: 1, width: 0.5, basis: 'confirm', ports: [ac()], note: 'The system is RTS 2-wire, 4-wire capable. Party-line connectors are not documented.' },
+  mv4x3: { name: 'Blackmagic MultiView 4 x3 on one shelf', kind: 'controller', cat: 'Record & monitoring', ru: 1, w: 48, lb: 3.84, basis: 'maker', ports: [1, 2, 3].flatMap((n) => [...seq(4, `MV${n} SDI in`, 'in', 'BNC', 'SDI'), ...seq(4, `MV${n} SDI loop out`, 'out', 'BNC', 'SDI'), [`MV${n} HD/UHD out`, 'out', 'BNC', 'SDI'], [`MV${n} HDMI out`, 'out', 'HDMI', 'HDMI'], eth(`MV${n} Ethernet (PoE+)`), ac(`MV${n} AC in`)]), note: 'Three third-width units in one rack unit, kept as one device because GENLOCK reports side-by-side devices as overlapping. Each runs on AC or PoE+.' },
+  dual: { name: 'Dual rack monitor 3 RU (model to confirm)', kind: 'rackmon', cat: 'Record & monitoring', ru: 3, basis: 'confirm', ports: [...seq(2, 'SDI in', 'in', 'BNC', 'SDI'), ...seq(2, 'SDI loop out', 'out', 'BNC', 'SDI'), eth(), ['DC in 12V', 'in', 'Custom', 'POWER']], note: 'Drawing says only "Dual rack monitor"; ports are the app record for the SmartView Duo.' },
   mv4: { name: 'Blackmagic MultiView 4', kind: 'controller', cat: 'Record & monitoring', ru: 1, width: 0.33, w: 16, lb: 1.28, basis: 'maker', ports: [...seq(4, 'SDI in', 'in', 'BNC', 'SDI'), ...seq(4, 'SDI loop out', 'out', 'BNC', 'SDI'), ['HD/UHD out', 'out', 'BNC', 'SDI'], ['HDMI out', 'out', 'HDMI', 'HDMI'], eth('Ethernet (PoE+)'), ac()], note: 'Runs on AC or PoE+.' },
-  deck4k: { name: 'Blackmagic HyperDeck Studio 4K Pro', kind: 'deck', cat: 'Record & monitoring', ru: 1, w: 100, lb: 5.7, psu: 'Dual', basis: 'sheet', ports: [['SDI in', 'in', 'BNC', 'SDI'], ['HDMI in', 'in', 'HDMI', 'HDMI'], refIn, ['Timecode in', 'in', 'XLR 3', 'TC'], ['SDI out A', 'out', 'BNC', 'SDI'], ['SDI out B', 'out', 'BNC', 'SDI'], ['SDI loop out', 'out', 'BNC', 'SDI'], ['Monitor out (3G)', 'out', 'BNC', 'SDI'], ['HDMI out', 'out', 'HDMI', 'HDMI'], ['Ref out', 'out', 'BNC', 'REF'], ['Timecode out', 'out', 'XLR 3', 'TC'], eth('Ethernet 10G'), ['RS-422 in', 'in', 'D-sub', 'CONTROL'], ['RS-422 out', 'out', 'D-sub', 'CONTROL'], ...acAB], note: 'Tech sheet says "Hyperdeck 4K"; ports are the app record for the Studio 4K Pro. It is full width, and the drawing shows third-width decks: confirm model and position.' },
+  deck4k: { name: 'Blackmagic HyperDeck Studio 4K Pro', kind: 'deck', cat: 'Record & monitoring', ru: 1, w: 100, lb: 5.7, psu: 'Dual', basis: 'sheet', ports: [['SDI in', 'in', 'BNC', 'SDI'], ['HDMI in', 'in', 'HDMI', 'HDMI'], refIn, ['Timecode in', 'in', 'XLR 3', 'TC'], ['SDI out A', 'out', 'BNC', 'SDI'], ['SDI out B', 'out', 'BNC', 'SDI'], ['SDI loop out', 'out', 'BNC', 'SDI'], ['Monitor out (3G)', 'out', 'BNC', 'SDI'], ['HDMI out', 'out', 'HDMI', 'HDMI'], ['Ref out', 'out', 'BNC', 'REF'], ['Timecode out', 'out', 'XLR 3', 'TC'], eth('Ethernet 10G'), ['RS-422 in', 'in', 'D-sub', 'CONTROL'], ['RS-422 out', 'out', 'D-sub', 'CONTROL'], ...acAB], note: 'Tech sheet says "Hyperdeck 4K"; ports are the app record for the Studio 4K Pro. Full width, as in the two-bay drawing. Confirm the model.' },
   deckhd: { name: 'Blackmagic HyperDeck Studio HD Mini', kind: 'deck', cat: 'Record & monitoring', ru: 1, width: 0.33, w: 50, basis: 'sheet', ports: [['SDI in', 'in', 'BNC', 'SDI'], refIn, ['SDI out', 'out', 'BNC', 'SDI'], ['HDMI out', 'out', 'HDMI', 'HDMI'], eth(), ac()], note: 'Tech sheet says three "Hyperdeck mini"; the drawing has room for two. Ref in is from the app record. Confirm generation.' },
 };
 
 // Drawing positions count from the top; the app counts from the bottom.
-const FRONT = [['monitor', 'Rack monitor', 1], ['audio', 'Audio monitor', 7], ['ROUTER', '', 8], ['behringer', 'Behringer 8-channel', 10], ['leader', 'Waveform LV5350', 11], ['buttons', 'Router button panel', 14], ['rop', 'ROP tray 1-4', 15], ['SWITCHER', '', 18], ['ccu', 'CCU 1', 19], ['ccu', 'CCU 2', 21], ['ccu', 'CCU 3', 23], ['ccu', 'CCU 4', 25], ['opengear', 'openGear frame', 27]];
-const REAR = [['pdu', 'Power manager 1', 1], ['pdu', 'Power manager 2', 2], ['net', 'Network switch', 3], ['tally', 'GPI / tally tray', 4], ['rts', 'RTS PSU', 14], ['mv4', 'MultiView 4', 15]];
+const MAIN_REAR = [['pdu', 'Power manager 1', 1], ['pdu', 'Power manager 2', 2], ['net', 'Network switch', 3], ['tally', 'GPI / tally tray', 4]];
+const ccus = (top) => [0, 1, 2, 3].map((i) => ['ccu', `CCU ${i + 1}`, top + i * 2]);
 
 export const BUILDS = [
   {
-    id: 'UHD', name: 'LITE-BMD-UHD', units: 'LITE-BMD-UHD-1 to UHD-7', ins: 24, outs: 24, chains: 8, slot: { ROUTER: ['hub40', 'Videohub 40x40'], SWITCHER: ['ctrl', 'Switcher control panel'] },
-    loose: [['atem8k', 'ATEM Constellation 8K'], ['deck4k', 'HyperDeck 1'], ['deck4k', 'HyperDeck 2'], ['ccu', 'CCU 5'], ['ccu', 'CCU 6'], ['ccu', 'CCU 7'], ['ccu', 'CCU 8']],
+    id: 'UHD', name: 'LITE-BMD-UHD', units: 'LITE-BMD-UHD-1 to UHD-7', ins: 24, outs: 24, chains: 8,
+    racks: [
+      {
+        name: 'LITE-BMD-UHD LEFT BAY', panels: true, rear: MAIN_REAR,
+        front: [['monitor', 'Rack monitor L', 1], ['audio', 'Audio monitor', 7], ['behringer', 'Behringer 8-channel', 8], ['hub40', 'Videohub 40x40', 9], ['leader', 'Waveform LV5350', 11], ['buttons', 'Router button panel L', 14], ['rop', 'ROP tray 1-4', 15], ['atem8k', 'ATEM Constellation 8K', 18], ['mv4x3', 'MultiView 4 shelf', 20], ...ccus(21)],
+      },
+      {
+        name: 'LITE-BMD-UHD RIGHT BAY', rear: [],
+        front: [['monitor', 'Rack monitor R', 1], ['deck4k', 'HyperDeck 1', 7], ['deck4k', 'HyperDeck 2', 8], ['rts', 'RTS PSU', 9], ['dual', 'Dual rack monitor', 11], ['buttons', 'Router button panel R', 14], ['opengear', 'openGear frame', 25]],
+      },
+    ],
+    loose: [['ccu', 'CCU 5'], ['ccu', 'CCU 6'], ['ccu', 'CCU 7'], ['ccu', 'CCU 8']],
   },
   {
-    id: 'HD', name: 'LITE-BMD-HD', units: 'LITE-HD-1 to HD-4', ins: 12, outs: 16, chains: 4, slot: { ROUTER: ['hub40', 'Videohub 40x40'], SWITCHER: ['atemhd', 'ATEM 2 M/E Constellation HD'] },
+    id: 'HD', name: 'LITE-BMD-HD', units: 'LITE-HD-1 to HD-4', ins: 12, outs: 16, chains: 4,
+    racks: [
+      {
+        name: 'LITE-BMD-HD', panels: true, rear: [...MAIN_REAR, ['rts', 'RTS PSU', 14], ['mv4', 'MultiView 4', 15]],
+        front: [['monitor', 'Rack monitor', 1], ['audio', 'Audio monitor', 7], ['hub40', 'Videohub 40x40', 8], ['behringer', 'Behringer 8-channel', 10], ['leader', 'Waveform LV5350', 11], ['buttons', 'Router button panel', 14], ['rop', 'ROP tray 1-4', 15], ['atemhd', 'ATEM 2 M/E Constellation HD', 18], ...ccus(19), ['opengear', 'openGear frame', 27]],
+      },
+    ],
     loose: [['deckhd', 'HyperDeck 1'], ['deckhd', 'HyperDeck 2'], ['deckhd', 'HyperDeck 3']],
   },
 ];
@@ -92,12 +112,13 @@ function device(f, key, label, place = {}) {
 
 export function build(b) {
   const f = empty();
-  const rackId = must(createRack(f, { name: b.name, ru: RU, zone: 'videoWorld', caseProfile: 'FLYPACK WORKSTATION · 28 RU' })).id;
   const at = (top, ru) => RU - top - ru + 2;
-  for (const [side, slots] of [['front', FRONT], ['rear', REAR]]) for (const [k, l, top] of slots) {
-    const s = k in b.slot ? b.slot[k] : [k, l];
-    device(f, s[0], s[1], { rackId, ru: at(top, DEF[s[0]].ru), side });
-  }
+  const rackIds = b.racks.map((r) => {
+    const rackId = must(createRack(f, { name: r.name, ru: RU, zone: 'videoWorld', caseProfile: 'FLYPACK WORKSTATION · 28 RU' })).id;
+    for (const side of ['front', 'rear']) for (const [k, l, top] of r[side]) device(f, k, l, { rackId, ru: at(top, DEF[k].ru), side });
+    return rackId;
+  });
+  const rackId = rackIds[b.racks.findIndex((r) => r.panels)];
   const panel = (top, ru, o) => {
     const { id } = must(createPanel(f, { rackId, ru, side: 'rear', at: at(top, ru), ...o }));
     const p = f.patchPanels[id];
@@ -119,10 +140,10 @@ export function build(b) {
     for (const c of f.patchPanels[id].connectors) must(updateConnector(f, id, c.key, { label: 'TBC', spare: true }));
   }
   const loose = b.loose.map(([k, l]) => device(f, k, l));
-  const pkg = capturePackage(f, { name: b.name, rackIds: [rackId], deviceIds: loose, notes: `${b.units}. ${b.ins} IN / ${b.outs} OUT on the rear panel, ${b.chains} camera chains. Loose devices need a rack position. No internal wiring or power feeds: not documented.` });
+  const pkg = capturePackage(f, { name: b.name, rackIds, deviceIds: loose, notes: `${b.units}. ${b.ins} IN / ${b.outs} OUT on the rear panel, ${b.chains} camera chains. Loose devices need a rack position. No internal wiring or power feeds: not documented.` });
   pkg.source = { show: '', showId: '' };
   pkg.savedAt = SAVED;
-  for (const t of pkg.racks) Object.assign(t, { name: b.name, savedAt: SAVED });
+  pkg.racks.forEach((t, i) => Object.assign(t, { name: b.racks[i].name, savedAt: SAVED }));
   // stable ids, so a rebuild with no changes gives the same file
   let n = 0;
   const seen = new Map();
@@ -143,21 +164,21 @@ export function group(p) {
   return p.dir === 'out' ? GROUPS[2] : GROUPS[1];
 }
 
+export const HEAD = ['Group', 'Rack', 'Device', 'Position', 'Port', 'Direction', 'Connector', 'Source', 'Note'];
 export function schedule(pkg) {
-  const t = pkg.racks[0];
-  const prof = { ...t.profiles, ...pkg.profiles };
-  const ports = [...t.ports, ...pkg.ports];
+  const prof = Object.assign({}, pkg.profiles, ...pkg.racks.map((t) => t.profiles));
+  const ports = [...pkg.racks.flatMap((t) => t.ports), ...pkg.ports];
   const rows = [];
-  for (const d of [...t.devices, ...pkg.devices]) {
+  for (const [rack, d] of [...pkg.racks.flatMap((t) => t.devices.map((x) => [t.name, x])), ...pkg.devices.map((x) => ['', x])]) {
     if (d.eng?.panelId) continue;
     const p = prof[d.profileId];
     const basis = p.rows.find((r) => r[0] === 'Ports from')[1];
     const pos = d.rack ? `U${d.rack.ru}${p.ru > 1 ? `-${d.rack.ru + p.ru - 1}` : ''} ${d.rack.side}` : 'NOT PLACED';
-    for (const q of ports.filter((x) => x.deviceId === d.id)) rows.push([group(q), d.label, pos, q.label, q.dir === 'bidi' ? 'in/out' : q.dir, q.connector === 'Custom' ? 'TO CONFIRM' : q.connector, basis, p.notes]);
+    for (const q of ports.filter((x) => x.deviceId === d.id)) rows.push([group(q), rack, d.label, pos, q.label, q.dir === 'bidi' ? 'in/out' : q.dir, q.connector === 'Custom' ? 'TO CONFIRM' : q.connector, basis, p.notes]);
   }
-  for (const pp of t.panels) for (const c of pp.connectors) {
+  for (const t of pkg.racks) for (const pp of t.panels) for (const c of pp.connectors) {
     const io = c.direction !== 'bidi';
-    rows.push([io ? (c.direction === 'in' ? GROUPS[1] : GROUPS[2]) : 'Unassigned panel positions', pp.name, `U${pp.at}-${pp.at + pp.ru - 1} rear`, `${c.key} · ${c.label}`, io ? c.direction : 'in/out', c.connector === 'Custom' ? 'TO CONFIRM' : c.connector, io ? 'Tech sheet (count); position in panel: CONFIRM' : BASIS.confirm, '']);
+    rows.push([io ? (c.direction === 'in' ? GROUPS[1] : GROUPS[2]) : 'Unassigned panel positions', t.name, pp.name, `U${pp.at}${pp.ru > 1 ? `-${pp.at + pp.ru - 1}` : ''} rear`, `${c.key} · ${c.label}`, io ? c.direction : 'in/out', c.connector === 'Custom' ? 'TO CONFIRM' : c.connector, io ? 'Tech sheet (count); position in panel: CONFIRM' : BASIS.confirm, '']);
   }
   const order = [...GROUPS, 'Unassigned panel positions'];
   return rows.map((r, i) => [r, i]).sort((a, b) => order.indexOf(a[0][0]) - order.indexOf(b[0][0]) || a[1] - b[1]).map(([r]) => r);
@@ -169,7 +190,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const pkg = build(b);
     writeFileSync(join(OUT, `${b.name}.json`), JSON.stringify(pkg, null, 1) + '\n');
     const rows = schedule(pkg);
-    writeFileSync(join(OUT, `${b.name} port schedule.csv`), csv([['Group', 'Device', 'Position', 'Port', 'Direction', 'Connector', 'Source', 'Note'], ...rows]));
+    writeFileSync(join(OUT, `${b.name} port schedule.csv`), csv([HEAD, ...rows]));
     console.log(b.name, pkg.counts, Object.fromEntries([...new Set(rows.map((r) => r[0]))].map((g) => [g, rows.filter((r) => r[0] === g).length])));
   }
 }

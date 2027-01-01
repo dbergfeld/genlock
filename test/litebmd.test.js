@@ -9,7 +9,7 @@ import { BUILDS, OUT, build, group, schedule } from '../tools/lite-bmd/build.mjs
 
 const A = GLProd.eng.addto;
 const text = (b) => readFileSync(join(OUT, `${b.name}.json`), 'utf8');
-const SHEET = { UHD: { ins: 24, outs: 24, chains: 8, router: 40, decks: 2 }, HD: { ins: 12, outs: 16, chains: 4, router: 40, decks: 3 } };
+const SHEET = { UHD: { ins: 24, outs: 24, chains: 8, router: 40, decks: 2, hubAt: 19, racks: 2 }, HD: { ins: 12, outs: 16, chains: 4, router: 40, decks: 3, hubAt: 20, racks: 1 } };
 
 for (const b of BUILDS) {
   const load = (times = 1) => {
@@ -34,7 +34,7 @@ for (const b of BUILDS) {
     assert.equal(portsOf(f, /^CCU \d/).length, want.chains);
     assert.equal(portsOf(f, /^HyperDeck/).length, want.decks);
     const hub = Object.values(f.devices).find((d) => /^Videohub/.test(d.label));
-    assert.deepEqual([hub.rack.ru, hub.rack.side], [20, 'front']);
+    assert.deepEqual([hub.rack.ru, hub.rack.side], [want.hubAt, 'front']);
     const [r] = portsOf(f, /^Videohub/);
     assert.equal(r.filter((p) => /^In \d+$/.test(p.label)).length, want.router);
     assert.equal(r.filter((p) => /^Out \d+$/.test(p.label)).length, want.router);
@@ -50,14 +50,23 @@ for (const b of BUILDS) {
     const groups = new Set(Object.values(f.ports).filter((p) => p.signal !== 'UNASSIGNED').map(group));
     for (const g of ['Power', 'Signal inputs', 'Signal outputs', 'Network', 'Reference']) assert.ok(groups.has(g), g);
     const pkg = build(b);
-    const nonPanel = [...pkg.racks[0].ports, ...pkg.ports].filter((p) => !p.side).length;
+    const nonPanel = [...pkg.racks.flatMap((t) => t.ports), ...pkg.ports].filter((p) => !p.side).length;
     assert.equal(schedule(pkg).length, nonPanel + 48 + 32 + 8);
   });
 
   test(`${b.name}: no critical or blocking findings, also when two units are added`, () => {
     const f = load(2);
-    assert.equal(Object.keys(f.racks).length, 2);
+    assert.equal(Object.keys(f.racks).length, 2 * SHEET[b.id].racks);
     assert.equal(Object.keys(f.cables).length, 0);
     assert.deepEqual(GLProd.eng.validate.validate(f).filter((x) => ['critical', 'blocking', 'warning'].includes(x.severity)).map((x) => x.title), []);
   });
 }
+
+test('LITE-BMD-UHD: the 2 RU Constellation 8K and both decks are racked; only CCU 5-8 are not', () => {
+  const pkg = build(BUILDS[0]);
+  const left = pkg.racks[0];
+  const sw = left.devices.find((d) => /Constellation 8K/.test(d.label));
+  assert.equal(left.profiles[sw.profileId].ru, 2);
+  assert.equal(sw.rack.ru, 10);
+  assert.deepEqual(pkg.devices.map((d) => d.label), ['CCU 5', 'CCU 6', 'CCU 7', 'CCU 8']);
+});
