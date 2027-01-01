@@ -16,7 +16,7 @@ Ports are grouped as power, signal inputs, signal outputs, network, reference, a
 3. **Unracked on import:** the UHD system computer (inside the rack; model and position unknown) and the three HD HyperDecks (the drawing shows two).
 4. **UHD BNC 32 panel:** one per system: 12 router in, 12 router out, 4 reference out, 2 switcher in, 2 switcher out (owner). Confirm the order on the panel and which router and switcher connectors they land on.
    There is no 48-way panel on UHD (owner), so the tech sheet's 24 IN / 24 OUT does not apply; U18-20 rear is left empty.
-5. **UHD D-series 8, and both small HD panels:** what they carry. Also where house reference comes in.
+5. **UHD D-series 8 panel:** 2 network, 2 audio in, 2 audio out, 2 comms (owner). Confirm the order and the connectors: etherCON for network and 3-pin XLR for audio and comms are assumed. **HD BNC 32 and D-series 8:** what they carry. On both builds, where house reference comes in.
 6. **Power managers:** inlet, rating and outlet count. No feeds are assigned until then.
 7. **Network switch:** model and uplinks (PoE confirmed for UHD; HD to confirm). **openGear frame:** card load and reference distribution.
 8. **Router:** UHD is the 12G 40x40 (owner). Confirm 6G or 12G for HD.

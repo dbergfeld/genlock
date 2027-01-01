@@ -83,3 +83,15 @@ test('LITE-BMD-UHD: owner-confirmed details', () => {
   assert.match(name(/^Videohub/), /12G/);
   assert.match(name(/^Network switch/), /PoE/);
 });
+
+test('LITE-BMD-UHD: the 8-way panel is 2 network, 2 audio in, 2 audio out, 2 comms', () => {
+  const pkg = build(BUILDS[0]);
+  const d8 = pkg.racks[0].panels.find((p) => /^D-series 8/.test(p.name));
+  assert.deepEqual(d8.connectors.map((c) => [c.label, c.direction, c.signal, c.connector]), [
+    ['NET 1', 'bidi', 'NETWORK', 'etherCON'], ['NET 2', 'bidi', 'NETWORK', 'etherCON'],
+    ['AUDIO IN 1', 'in', 'AUDIO', 'XLR 3'], ['AUDIO IN 2', 'in', 'AUDIO', 'XLR 3'],
+    ['AUDIO OUT 1', 'out', 'AUDIO', 'XLR 3'], ['AUDIO OUT 2', 'out', 'AUDIO', 'XLR 3'],
+    ['COMMS 1', 'bidi', 'INTERCOM', 'XLR 3'], ['COMMS 2', 'bidi', 'INTERCOM', 'XLR 3'],
+  ]);
+  assert.equal(schedule(pkg).filter((r) => r[0] === 'Unassigned panel positions').length, 0);
+});

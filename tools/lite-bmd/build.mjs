@@ -9,7 +9,7 @@
 //            room for the 2 RU switcher the owner confirmed; it has no rear, so the UHD rear gear is the
 //            28U drawing's, in the left bay per the owner.
 //   maker    manufacturer's published specs (or the app's own record, which cites them)
-//   owner    told to us by the owner: UHD router 12G, PoE switch, left/right bay, one BNC 32 and its contents, no 48-way panel
+//   owner    told to us by the owner: UHD router 12G, PoE switch, left/right bay, one BNC 32 and its contents, no 48-way panel, D-series 8 contents
 //   confirm  the model or connector is not documented: a planning figure to check on the rack
 // Where the sheet and the drawing disagree the device comes in unracked; nothing is squeezed in.
 // No internal wiring and no power feeds are created: neither is documented.
@@ -67,6 +67,8 @@ const ccus = (top) => [0, 1, 2, 3].map((i) => ['ccu', `CCU ${i + 1}`, top + i * 
 // The 32 positions the owner listed. The split is theirs; the order on the panel is assumed.
 const run = (n, label, direction, signal) => Array.from({ length: n }, (_, i) => ({ label: `${label} ${i + 1}`, direction, signal }));
 const BNC32 = [...run(12, 'RTR IN', 'in', 'SDI'), ...run(4, 'REF OUT', 'out', 'REF'), ...run(12, 'RTR OUT', 'out', 'SDI'), ...run(2, 'SW IN', 'in', 'SDI'), ...run(2, 'SW OUT', 'out', 'SDI')];
+// D-series 8: what it carries is the owner's; the order and the connector types are assumed.
+const D8 = [...run(2, 'NET', 'bidi', 'NETWORK').map((x) => ({ ...x, connector: 'etherCON' })), ...[...run(2, 'AUDIO IN', 'in', 'AUDIO'), ...run(2, 'AUDIO OUT', 'out', 'AUDIO'), ...run(2, 'COMMS', 'bidi', 'INTERCOM')].map((x) => ({ ...x, connector: 'XLR 3' }))];
 
 export const BUILDS = [
   {
@@ -82,7 +84,7 @@ export const BUILDS = [
       },
     ],
     loose: [['pc', 'System computer']],
-    bnc32: BNC32,
+    bnc32: BNC32, d8: D8,
   },
   {
     id: 'HD', name: 'LITE-BMD-HD', units: 'LITE-HD-1 to HD-4', ins: 12, outs: 16, chains: 4,
@@ -146,9 +148,10 @@ export function build(b) {
     must(updateConnector(f, io, k, n ? { label: `${n[0]} ${n[1]}`, direction: n[2] } : { label: 'TBC', spare: true }));
   });
   }
-  for (const [top, ru, o] of [[5, 2, { name: b.bnc32 ? 'BNC 32 patch · router, reference, switcher' : 'BNC 32 patch · use to confirm', rows: 2, cols: 16, connector: 'BNC', signal: 'UNASSIGNED' }], [28, 1, { name: 'D-series 8 patch · connectors to confirm', rows: 1, cols: 8, connector: 'Custom', signal: 'UNASSIGNED' }]]) {
+  for (const [top, ru, o] of [[5, 2, { name: b.bnc32 ? 'BNC 32 patch · router, reference, switcher' : 'BNC 32 patch · use to confirm', rows: 2, cols: 16, connector: 'BNC', signal: 'UNASSIGNED' }], [28, 1, { name: b.d8 ? 'D-series 8 patch · network, audio, comms' : 'D-series 8 patch · connectors to confirm', rows: 1, cols: 8, connector: 'Custom', signal: 'UNASSIGNED' }]]) {
     const id = panel(top, ru, o);
-    const use = o.cols === 16 ? b.bnc32 : null;
+    const use = o.cols === 16 ? b.bnc32 : b.d8;
+    if (use === b.d8 && use) f.patchPanels[id].connector = 'etherCON / XLR';
     f.patchPanels[id].connectors.map((c) => c.key).forEach((k, i) => must(updateConnector(f, id, k, use ? use[i] : { label: 'TBC', spare: true })));
   }
   const loose = b.loose.map(([k, l]) => device(f, k, l));
@@ -189,9 +192,9 @@ export function schedule(pkg) {
     for (const q of ports.filter((x) => x.deviceId === d.id)) rows.push([group(q), rack, d.label, pos, q.label, q.dir === 'bidi' ? 'in/out' : q.dir, q.connector === 'Custom' ? 'TO CONFIRM' : q.connector, basis, p.notes]);
   }
   for (const t of pkg.racks) for (const pp of t.panels) for (const c of pp.connectors) {
-    const io = c.direction !== 'bidi';
-    const owner = /^BNC 32/.test(pp.name);
-    rows.push([io ? group({ dir: c.direction, signal: c.signal }) : 'Unassigned panel positions', t.name, pp.name, `U${pp.at}${pp.ru > 1 ? `-${pp.at + pp.ru - 1}` : ''} rear`, `${c.key} · ${c.label}`, io ? c.direction : 'in/out', c.connector === 'Custom' ? 'TO CONFIRM' : c.connector, io ? `${owner ? 'Owner' : 'Tech sheet'} (count); position in panel: CONFIRM` : BASIS.confirm, /^SW /.test(c.label) ? 'Assignable in the Blackmagic software on the system computer.' : '']);
+    const io = c.label !== 'TBC';
+    const owner = !/^Video I\/O/.test(pp.name);
+    rows.push([io ? group({ dir: c.direction, signal: c.signal }) : 'Unassigned panel positions', t.name, pp.name, `U${pp.at}${pp.ru > 1 ? `-${pp.at + pp.ru - 1}` : ''} rear`, `${c.key} · ${c.label}`, c.direction === 'bidi' ? 'in/out' : c.direction, c.connector === 'Custom' ? 'TO CONFIRM' : c.connector, io ? `${owner ? 'Owner' : 'Tech sheet'} (count); position in panel${/^D-series/.test(pp.name) ? ' and connector' : ''}: CONFIRM` : BASIS.confirm, /^SW /.test(c.label) ? 'Assignable in the Blackmagic software on the system computer.' : '']);
   }
   const order = [...GROUPS, 'Unassigned panel positions'];
   return rows.map((r, i) => [r, i]).sort((a, b) => order.indexOf(a[0][0]) - order.indexOf(b[0][0]) || a[1] - b[1]).map(([r]) => r);

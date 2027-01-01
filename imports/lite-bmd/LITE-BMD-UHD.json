@@ -4688,136 +4688,152 @@
      "deviceId": "lbuhd-0035",
      "label": "Front 01",
      "dir": "bidi",
-     "connector": "Custom",
+     "connector": "etherCON",
      "side": "front",
-     "name": "TBC"
+     "signal": "NETWORK",
+     "name": "NET 1"
     },
     {
      "id": "lbuhd-0574",
      "deviceId": "lbuhd-0035",
      "label": "Rear 01",
      "dir": "bidi",
-     "connector": "Custom",
-     "side": "rear"
+     "connector": "etherCON",
+     "side": "rear",
+     "signal": "NETWORK"
     },
     {
      "id": "lbuhd-0575",
      "deviceId": "lbuhd-0035",
      "label": "Front 02",
      "dir": "bidi",
-     "connector": "Custom",
+     "connector": "etherCON",
      "side": "front",
-     "name": "TBC"
+     "signal": "NETWORK",
+     "name": "NET 2"
     },
     {
      "id": "lbuhd-0576",
      "deviceId": "lbuhd-0035",
      "label": "Rear 02",
      "dir": "bidi",
-     "connector": "Custom",
-     "side": "rear"
+     "connector": "etherCON",
+     "side": "rear",
+     "signal": "NETWORK"
     },
     {
      "id": "lbuhd-0577",
      "deviceId": "lbuhd-0035",
      "label": "Front 03",
      "dir": "bidi",
-     "connector": "Custom",
+     "connector": "XLR 3",
      "side": "front",
-     "name": "TBC"
+     "signal": "AUDIO",
+     "name": "AUDIO IN 1"
     },
     {
      "id": "lbuhd-0578",
      "deviceId": "lbuhd-0035",
      "label": "Rear 03",
      "dir": "bidi",
-     "connector": "Custom",
-     "side": "rear"
+     "connector": "XLR 3",
+     "side": "rear",
+     "signal": "AUDIO"
     },
     {
      "id": "lbuhd-0579",
      "deviceId": "lbuhd-0035",
      "label": "Front 04",
      "dir": "bidi",
-     "connector": "Custom",
+     "connector": "XLR 3",
      "side": "front",
-     "name": "TBC"
+     "signal": "AUDIO",
+     "name": "AUDIO IN 2"
     },
     {
      "id": "lbuhd-0580",
      "deviceId": "lbuhd-0035",
      "label": "Rear 04",
      "dir": "bidi",
-     "connector": "Custom",
-     "side": "rear"
+     "connector": "XLR 3",
+     "side": "rear",
+     "signal": "AUDIO"
     },
     {
      "id": "lbuhd-0581",
      "deviceId": "lbuhd-0035",
      "label": "Front 05",
      "dir": "bidi",
-     "connector": "Custom",
+     "connector": "XLR 3",
      "side": "front",
-     "name": "TBC"
+     "signal": "AUDIO",
+     "name": "AUDIO OUT 1"
     },
     {
      "id": "lbuhd-0582",
      "deviceId": "lbuhd-0035",
      "label": "Rear 05",
      "dir": "bidi",
-     "connector": "Custom",
-     "side": "rear"
+     "connector": "XLR 3",
+     "side": "rear",
+     "signal": "AUDIO"
     },
     {
      "id": "lbuhd-0583",
      "deviceId": "lbuhd-0035",
      "label": "Front 06",
      "dir": "bidi",
-     "connector": "Custom",
+     "connector": "XLR 3",
      "side": "front",
-     "name": "TBC"
+     "signal": "AUDIO",
+     "name": "AUDIO OUT 2"
     },
     {
      "id": "lbuhd-0584",
      "deviceId": "lbuhd-0035",
      "label": "Rear 06",
      "dir": "bidi",
-     "connector": "Custom",
-     "side": "rear"
+     "connector": "XLR 3",
+     "side": "rear",
+     "signal": "AUDIO"
     },
     {
      "id": "lbuhd-0585",
      "deviceId": "lbuhd-0035",
      "label": "Front 07",
      "dir": "bidi",
-     "connector": "Custom",
+     "connector": "XLR 3",
      "side": "front",
-     "name": "TBC"
+     "signal": "INTERCOM",
+     "name": "COMMS 1"
     },
     {
      "id": "lbuhd-0586",
      "deviceId": "lbuhd-0035",
      "label": "Rear 07",
      "dir": "bidi",
-     "connector": "Custom",
-     "side": "rear"
+     "connector": "XLR 3",
+     "side": "rear",
+     "signal": "INTERCOM"
     },
     {
      "id": "lbuhd-0587",
      "deviceId": "lbuhd-0035",
      "label": "Front 08",
      "dir": "bidi",
-     "connector": "Custom",
+     "connector": "XLR 3",
      "side": "front",
-     "name": "TBC"
+     "signal": "INTERCOM",
+     "name": "COMMS 2"
     },
     {
      "id": "lbuhd-0588",
      "deviceId": "lbuhd-0035",
      "label": "Rear 08",
      "dir": "bidi",
-     "connector": "Custom",
-     "side": "rear"
+     "connector": "XLR 3",
+     "side": "rear",
+     "signal": "INTERCOM"
     }
    ],
    "cables": [],
@@ -5461,7 +5477,7 @@
      "at": 1,
      "side": "rear",
      "kind": "designer",
-     "name": "D-series 8 patch · connectors to confirm",
+     "name": "D-series 8 patch · network, audio, comms",
      "code": "R01-PP02",
      "rows": [
       "A"
@@ -5474,160 +5490,160 @@
      "connectors": [
       {
        "key": "A1",
-       "label": "TBC",
-       "connector": "Custom",
+       "label": "NET 1",
+       "connector": "etherCON",
        "front": "lbuhd-0573",
        "rear": "lbuhd-0574",
        "mode": "thru",
-       "signal": "UNASSIGNED",
+       "signal": "NETWORK",
        "direction": "bidi",
        "dept": "",
        "color": "",
-       "spare": true
+       "spare": false
       },
       {
        "key": "A2",
-       "label": "TBC",
-       "connector": "Custom",
+       "label": "NET 2",
+       "connector": "etherCON",
        "front": "lbuhd-0575",
        "rear": "lbuhd-0576",
        "mode": "thru",
-       "signal": "UNASSIGNED",
+       "signal": "NETWORK",
        "direction": "bidi",
        "dept": "",
        "color": "",
-       "spare": true
+       "spare": false
       },
       {
        "key": "A3",
-       "label": "TBC",
-       "connector": "Custom",
+       "label": "AUDIO IN 1",
+       "connector": "XLR 3",
        "front": "lbuhd-0577",
        "rear": "lbuhd-0578",
        "mode": "thru",
-       "signal": "UNASSIGNED",
-       "direction": "bidi",
+       "signal": "AUDIO",
+       "direction": "in",
        "dept": "",
        "color": "",
-       "spare": true
+       "spare": false
       },
       {
        "key": "A4",
-       "label": "TBC",
-       "connector": "Custom",
+       "label": "AUDIO IN 2",
+       "connector": "XLR 3",
        "front": "lbuhd-0579",
        "rear": "lbuhd-0580",
        "mode": "thru",
-       "signal": "UNASSIGNED",
-       "direction": "bidi",
+       "signal": "AUDIO",
+       "direction": "in",
        "dept": "",
        "color": "",
-       "spare": true
+       "spare": false
       },
       {
        "key": "A5",
-       "label": "TBC",
-       "connector": "Custom",
+       "label": "AUDIO OUT 1",
+       "connector": "XLR 3",
        "front": "lbuhd-0581",
        "rear": "lbuhd-0582",
        "mode": "thru",
-       "signal": "UNASSIGNED",
-       "direction": "bidi",
+       "signal": "AUDIO",
+       "direction": "out",
        "dept": "",
        "color": "",
-       "spare": true
+       "spare": false
       },
       {
        "key": "A6",
-       "label": "TBC",
-       "connector": "Custom",
+       "label": "AUDIO OUT 2",
+       "connector": "XLR 3",
        "front": "lbuhd-0583",
        "rear": "lbuhd-0584",
        "mode": "thru",
-       "signal": "UNASSIGNED",
-       "direction": "bidi",
+       "signal": "AUDIO",
+       "direction": "out",
        "dept": "",
        "color": "",
-       "spare": true
+       "spare": false
       },
       {
        "key": "A7",
-       "label": "TBC",
-       "connector": "Custom",
+       "label": "COMMS 1",
+       "connector": "XLR 3",
        "front": "lbuhd-0585",
        "rear": "lbuhd-0586",
        "mode": "thru",
-       "signal": "UNASSIGNED",
+       "signal": "INTERCOM",
        "direction": "bidi",
        "dept": "",
        "color": "",
-       "spare": true
+       "spare": false
       },
       {
        "key": "A8",
-       "label": "TBC",
-       "connector": "Custom",
+       "label": "COMMS 2",
+       "connector": "XLR 3",
        "front": "lbuhd-0587",
        "rear": "lbuhd-0588",
        "mode": "thru",
-       "signal": "UNASSIGNED",
+       "signal": "INTERCOM",
        "direction": "bidi",
        "dept": "",
        "color": "",
-       "spare": true
+       "spare": false
       }
      ],
      "ports": [
       {
        "key": "A1",
-       "label": "TBC",
+       "label": "NET 1",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A2",
-       "label": "TBC",
+       "label": "NET 2",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A3",
-       "label": "TBC",
+       "label": "AUDIO IN 1",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A4",
-       "label": "TBC",
+       "label": "AUDIO IN 2",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A5",
-       "label": "TBC",
+       "label": "AUDIO OUT 1",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A6",
-       "label": "TBC",
+       "label": "AUDIO OUT 2",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A7",
-       "label": "TBC",
+       "label": "COMMS 1",
        "system": "",
        "status": "spare"
       },
       {
        "key": "A8",
-       "label": "TBC",
+       "label": "COMMS 2",
        "system": "",
        "status": "spare"
       }
      ],
-     "connector": "connector to confirm"
+     "connector": "etherCON / XLR"
     }
    ]
   },
