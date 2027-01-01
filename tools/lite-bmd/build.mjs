@@ -7,7 +7,7 @@
 //   drawing  the two elevations supplied 18 Nov 2026, as held in the app: what is where.
 //            HD uses the 28U rack (front and rear). UHD uses the two-bay UHD3 front, the only one with
 //            room for the 2 RU switcher the owner confirmed; it has no rear, so the UHD rear gear is the
-//            28U drawing's, put in the left bay.
+//            28U drawing's, in the left bay per the owner.
 //   maker    manufacturer's published specs (or the app's own record, which cites them)
 //   confirm  the model or connector is not documented: a planning figure to check on the rack
 // Where the sheet and the drawing disagree the device comes in unracked; nothing is squeezed in.
